@@ -196,7 +196,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/data_cabinet_preview.obj",
+        "model": "immersivenuclear:obj/data_cabinet.obj",
         "transform": {
           "gui": {
             "translation": [

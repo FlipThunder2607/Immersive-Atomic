@@ -262,22 +262,9 @@ public class GuiFilterPress extends GuiIEContainerBase
 		piece(IE_ORANGE, SOLUTION_X + 7, ROW2 - 3);
 		GuiGraphite.endTint();
 
-		// Fluid moving in the pipes (their cores)
 		// the heads' place now, for the pipes that end in them
 		float closing = closing(partialTicks), left = headLeft(closing), right = headRight(closing);
-		if(pumping() || refilling())
-		{
-			flow(36, 86, 40, 86, COL_SLURRY);
-			flow(39, 86, 39, 124, COL_SLURRY);
-			flow(39, 123, 43, 123, COL_SLURRY);
-			flow(51, 98, 51, 115, COL_SLURRY);
-			flow(51, 97, 90, 97, COL_SLURRY);
-		}
-		// only where the pipes show: from the vessel to the follower head, from the fixed head to the solution panel's edge
-		if(releasing())
-			at(left, () -> flow(108, 69, (int)Math.floor(left), 69, COL_SLURRY));
-		if(filtering())
-			at(right, () -> flow((int)Math.floor(right) + HEAD_W, 69, SOLUTION_X - 9, 69, COL_SOLUTION));
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		GlStateManager.color(1, 1, 1, 1);
 
 		ClientUtils.handleGuiTank(container.storage, guiLeft + STORAGE_X + 2, guiTop + ROW2 + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);

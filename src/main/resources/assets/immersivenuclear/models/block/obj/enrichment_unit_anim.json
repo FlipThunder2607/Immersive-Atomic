@@ -1,9 +1,7 @@
 {
   "textures": {
-    "#arc_furnace_active": "immersiveengineering:models/arc_furnace_active",
+    "#arc_furnace_active": "immersivenuclear:blocks/computers/arc_furnace_active",
     "#common_hazard": "immersivenuclear:blocks/common_hazard",
-    "#conversion_led_green_off": "immersivenuclear:blocks/conversion_led_green_off",
-    "#conversion_led_red_off": "immersivenuclear:blocks/conversion_led_red_off",
     "#crusher": "immersiveengineering:models/crusher",
     "#metal_decoration0_coil_hv_side": "immersiveengineering:blocks/metal_decoration0_coil_hv_side",
     "#metal_decoration0_coil_hv_top": "immersiveengineering:blocks/metal_decoration0_coil_hv_top",
@@ -25,8 +23,6 @@
     "particle": "immersiveengineering:blocks/storage_steel"
   },
   "parts": {
-    "lamp_green": 0.0,
-    "lamp_red": 0.0,
     "led_green": 0.0,
     "led_red": 0.0
   }

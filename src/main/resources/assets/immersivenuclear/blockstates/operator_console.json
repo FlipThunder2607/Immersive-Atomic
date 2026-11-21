@@ -193,7 +193,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/operator_console_preview.obj",
+        "model": "immersivenuclear:obj/operator_console.obj",
         "transform": {
           "gui": {
             "translation": [

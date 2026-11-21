@@ -246,14 +246,7 @@ public class GuiIndustrialDryer extends GuiIEContainerBase
 	/** Vapour in the duct, condensate to the tank, fines in the scrubber's glass, yellowcake through the valve and chute. */
 	void drawFlows()
 	{
-		if(in(TileIndustrialDryer.PHASE_DRY))
-		{
-			rect(DOME_CORE_X, DUCT_CORE_Y, 2, CHAMBER_Y - 6 - DUCT_CORE_Y, COL_VAPOUR);
-			rect(DOME_CORE_X, DUCT_CORE_Y, COND_CORE_X + 2 - DOME_CORE_X, 2, COL_VAPOUR);
-			rect(COND_CORE_X, DUCT_CORE_Y, 2, COND_Y - DUCT_CORE_Y, COL_VAPOUR);
-			rect(COND_CORE_X, COND_Y + COND_H, 2, DRAIN_CORE_Y - COND_Y - COND_H, COL_CONDENSATE);
-			rect(COND_CORE_X, DRAIN_CORE_Y, TANK_X - 4 - COND_CORE_X, 2, COL_CONDENSATE);
-		}
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		// The fines caught in the scrubber's sight glass
 		int fines = Math.round(5 * Math.min(1, container.fines / (float)TileIndustrialDryer.FINES_EVERY));
 		if(fines > 0)

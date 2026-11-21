@@ -259,7 +259,7 @@ public class GuiChemicalSeparator extends GuiIEContainerBase
 		}
 		GlStateManager.color(1, 1, 1, 1);
 
-		drawFlows();
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		GlStateManager.color(1, 1, 1, 1);
 
 		// Liquids

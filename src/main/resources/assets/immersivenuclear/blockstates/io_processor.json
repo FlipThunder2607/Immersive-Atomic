@@ -194,7 +194,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/io_processor_preview.obj",
+        "model": "immersivenuclear:obj/io_processor.obj",
         "transform": {
           "gui": {
             "translation": [

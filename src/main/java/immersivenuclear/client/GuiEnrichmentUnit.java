@@ -138,22 +138,7 @@ public class GuiEnrichmentUnit extends GuiIEContainerBase
 			rect(on ? 74 + k * 10 : 71 + k * 10, 86, 1, 1, on ? LED_GREEN : LED_RED);
 		if(!on)
 			return;
-		int product = COL_PRODUCT;
-		rect(36, 105, 8, 2, COL_NATURAL);                    // the natural hexafluoride into the autoclave and up
-		rect(55, 46, 2, 26, COL_NATURAL);
-		rect(60, FEED_Y + 1, CASCADE_X - 3 - 60, 2, COL_NATURAL);
-		for(int b = 0; b < 6; b++)
-		{
-			int x = CASCADE_X - 1 + b * PITCH;
-			if(b < banks)
-				rect(x, FEED_Y + 1, PITCH - 2, 2, COL_NATURAL);
-			rect(x, PRODUCT_Y + 1, PITCH - 2, 2, product);
-			rect(x, TAILS_Y + 1, PITCH - 2, 2, COL_TAILS);
-		}
-		rect(PURGE_P + 5, PRODUCT_Y + 5, 2, 28, product);    // down into the purgers, on to the tanks
-		rect(PURGE_T + 5, TAILS_Y + 5, 2, 19, COL_TAILS);
-		rect(238, 98, 4, 2, product);
-		rect(239, 110, 3, 2, COL_TAILS);
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		// a light runs round each rotor, faster as it spins up
 		int step = container.spin >= TileEnrichmentBase.SPIN_UP_TICKS ? 1 : 3;
 		for(int b = 0; b < banks; b++)

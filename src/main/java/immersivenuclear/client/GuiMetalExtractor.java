@@ -250,11 +250,7 @@ public class GuiMetalExtractor extends GuiIEContainerBase
 		piece(IE_ORANGE, TANK_X + 7, ROW2 - 3);
 		GuiGraphite.endTint();
 
-		// Liquid moving in the pipes: the effluent coming in while the vat fills, the depleted effluent while it drains
-		if(running() && container.phase == TileMetalExtractor.PHASE_FILL)
-			rect(INLET_X0, PIPE_Y, INLET_X1 - INLET_X0, 2, COL_EFFLUENT);
-		if(running() && container.phase == TileMetalExtractor.PHASE_DRAIN)
-			rect(OUTLET_X0, PIPE_Y, OUTLET_X1 - OUTLET_X0, 2, COL_DEPLETED);
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		GlStateManager.color(1, 1, 1, 1);
 		ClientUtils.handleGuiTank(container.depleted, guiLeft + TANK_X + 2, guiTop + ROW2 + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
 

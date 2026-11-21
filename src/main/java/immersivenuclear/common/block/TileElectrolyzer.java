@@ -74,6 +74,8 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	// Provisional values (the user's proposal, 31/10): 250 mB water -> 500 mB hydrogen + 250 mB oxygen in 5 s
 	public static final int WATER_PER_CYCLE = 250, H2_PER_CYCLE = 500, O2_PER_CYCLE = 250, CYCLE_TICKS = 100;
 	public static final int ENERGY_PER_TICK = 160, ENERGY_PER_TICK_STEAM = 110;
+	/** Its control systems (panels, manometers) while it is not running (the user, 21/11/2026, as the other line 2 machines). */
+	public static final int IDLE_PER_TICK = 1;
 	public static final int WATER_CAPACITY = 8000, H2_CAPACITY = 8000, O2_CAPACITY = 8000, ENERGY_CAPACITY = 32000, PUSH_PER_TICK = 200;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Each tank has its container slots: in (full or empty container) and out. */
@@ -142,14 +144,14 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 
 	/** Where each sound plays (template offsets): the rectifier, the cell stacks (the master), the circulation pump, the
 	 * water feed (the water port). */
-	static final int[] RECTIFIER_PART = {1, 0, 5}, PUMP_PART = {4, 0, 3}, FEED_PART = {2, -1, 0};
+	static final int[] RECTIFIER_PART = {-1, 0, 0}, PUMP_PART = {0, 0, 7}, FEED_PART = {-3, -1, 0};
 	final LoopSound rectifier = new LoopSound(() -> INSounds.soundElectrolyzerRectifierStart, () -> INSounds.soundElectrolyzerRectifierLoop, () -> INSounds.soundElectrolyzerRectifierStop, 20);
 	final LoopSound cells = new LoopSound(() -> INSounds.soundElectrolyzerCellsStart, () -> INSounds.soundElectrolyzerCellsLoop, () -> INSounds.soundElectrolyzerCellsStop, 20);
 	final LoopSound pump = new LoopSound(() -> INSounds.soundElectrolyzerPumpStart, () -> INSounds.soundElectrolyzerPumpLoop, () -> INSounds.soundElectrolyzerPumpStop, 24);
 	final LoopSound feed = new LoopSound(() -> INSounds.soundElectrolyzerFeedStart, () -> INSounds.soundElectrolyzerFeedLoop, () -> INSounds.soundElectrolyzerFeedStop, 16);
 
 	/** Running, as last sent to the clients (server), or as received (client): lights the panel's lamps. */
-	boolean sentRunning, clientRunning;
+	boolean sentRunning, clientRunning, sentPowered, clientPowered;
 
 	public TileElectrolyzer()
 	{
@@ -231,6 +233,8 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 			return false;
 		if(!right)
 			return false;
+		if(port == ElectrolyzerStructure.PORT_ENERGY)
+			return side == null || side == EnumFacing.UP;          // energy only through the cabinet's top (the model's power plate)
 		EnumFacing face = portWorldFace();
 		return side == null || face == null || side == face;
 	}
@@ -286,6 +290,8 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		{
 			handleContainers();
 			process();
+			if(state != STATE_RUNNING)
+				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the manometers and the red LED go dark when it runs out
 			sync();
 		}
 	}
@@ -325,17 +331,18 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	void vent()
 	{
 		venting = VENT_TICKS;
-		BlockPos at = MultiblockElectrolyzer.toWorld(getTriggerPos(), facing, mirrored, 4, 1, 0);
+		BlockPos at = MultiblockElectrolyzer.toWorld(getTriggerPos(), facing, mirrored, -1, 2, 3);   // the oxygen separator's top (9x5 machine)
 		world.playSound(null, at, INSounds.soundElectrolyzerVent, SoundCategory.BLOCKS, 0.8F, 1F);
 	}
 
 	/** Tells the clients when it starts or stops, so the lamps light and the sounds play. */
 	void sync()
 	{
-		boolean on = state == STATE_RUNNING;
-		if(on != sentRunning)
+		boolean on = state == STATE_RUNNING, powered = energy.getEnergyStored() > 0;
+		if(on != sentRunning || powered != sentPowered)
 		{
 			sentRunning = on;
+			sentPowered = powered;
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
@@ -346,6 +353,13 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	{
 		TileElectrolyzer m = getMaster();
 		return m != null && m.clientRunning;
+	}
+
+	/** Whether it has power, as the client knows it (the panel's red LED and the manometers' light). */
+	public boolean powered()
+	{
+		TileElectrolyzer m = getMaster();
+		return m != null && m.clientPowered;
 	}
 
 	/** A cycle starts with its water (or steam) and room for its hydrogen; the water is used up as it starts. */
@@ -578,13 +592,17 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	{
 		writePart(nbt);
 		if(isMaster())
+		{
 			nbt.setBoolean("running", state == STATE_RUNNING);
+			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
+		}
 	}
 
 	void readClient(NBTTagCompound nbt)
 	{
 		readPart(nbt);
 		clientRunning = nbt.getBoolean("running");
+		clientPowered = nbt.getBoolean("powered");
 	}
 
 	@Override

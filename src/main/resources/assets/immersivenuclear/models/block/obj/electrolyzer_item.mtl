@@ -1,29 +1,23 @@
+newmtl aluminum_tank_wall
+map_Kd #aluminum_tank_wall
+
 newmtl arc_furnace_active
 map_Kd #arc_furnace_active
-
-newmtl base_handrail
-map_Kd #base_handrail
-
-newmtl base_handwheel
-map_Kd #base_handwheel
 
 newmtl base_vent_cap
 map_Kd #base_vent_cap
 
-newmtl connector_transformer_hv
-map_Kd #connector_transformer_hv
-
 newmtl electrolyzer_cell_stack
 map_Kd #electrolyzer_cell_stack
-
-newmtl metal_decoration0_coil_lv_side
-map_Kd #metal_decoration0_coil_lv_side
 
 newmtl metal_decoration0_generator
 map_Kd #metal_decoration0_generator
 
 newmtl metal_decoration0_radiator_ctm
 map_Kd #metal_decoration0_radiator_ctm
+
+newmtl metal_decoration2_steel_post
+map_Kd #metal_decoration2_steel_post
 
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
@@ -40,18 +34,24 @@ map_Kd #pipe_band_h2
 newmtl pipe_band_o2
 map_Kd #pipe_band_o2
 
+newmtl precipitation_tank_wall
+map_Kd #precipitation_tank_wall
+
 newmtl precipitation_tank_wall_dark
 map_Kd #precipitation_tank_wall_dark
 
-newmtl steelwall
-map_Kd #steelwall
+newmtl red_led
+map_Kd #red_led
 
-newmtl stone_decoration_insulating_glass
-map_Kd #stone_decoration_insulating_glass
+newmtl redstone_conector
+map_Kd #redstone_conector
+
+newmtl sheetmetal_steel
+map_Kd #sheetmetal_steel
+
+newmtl steel_flor
+map_Kd #steel_flor
 
 newmtl storage_steel
 map_Kd #storage_steel
-
-newmtl tanque_visor_hazard_ampliada
-map_Kd #tanque_visor_hazard_ampliada
 

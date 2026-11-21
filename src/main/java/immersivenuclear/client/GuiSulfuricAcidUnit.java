@@ -39,10 +39,10 @@ public class GuiSulfuricAcidUnit extends GuiIEContainerBase
 	// Layout (same as gui_acido_sulfurico_v12_esboco.py)
 	static final int ROW1 = 37, ROW2 = 62, ROW3 = 117, TANK_Y = ROW2;
 	static final int WATER_X = 8, ACID_X = 210, STEAM_X = 240, CONTROL_X = 266;
-	static final int BLOWER_X = 40, BLOWER_Y = 102, BLOWER_W = 15, BLOWER_H = 34;
-	static final int BURNER_X = 56, BURNER_Y = 103, BURNER_W = 32, BURNER_H = 28;
-	static final int FLAME_X = 64, FLAME_Y = 111, FLAME_W = 16, FLAME_H = 9;
-	static final int MELTER_X = 60, MELTER_Y = 67, MELTER_W = 24, MELTER_H = 30;
+	static final int BLOWER_X = 36, BLOWER_Y = 104, BLOWER_W = 22, BLOWER_H = 32;   // pedestal, motor, turbine (21/11)
+	static final int BURNER_X = 58, BURNER_Y = 103, BURNER_W = 32, BURNER_H = 28;
+	static final int FLAME_X = 66, FLAME_Y = 111, FLAME_W = 16, FLAME_H = 9;
+	static final int MELTER_X = 62, MELTER_Y = 67, MELTER_W = 24, MELTER_H = 30;
 	static final int BOILER_X = 90, BOILER_Y = 80, BOILER_W = 28, BOILER_H = 56;
 	static final int DRUM_X = 86, DRUM_Y = 62, DRUM_W = 36, DRUM_H = 16, GLASS_X = 94, GLASS_Y = 66, GLASS_W = 20, GLASS_H = 6;
 	/** The converter; also JEI's click area (INJeiPlugin). */
@@ -148,7 +148,7 @@ public class GuiSulfuricAcidUnit extends GuiIEContainerBase
 		ClientUtils.handleGuiTank(container.acid, guiLeft + ACID_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
 		drawSteamTank();
 
-		drawFlows();
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		drawFlame();
 		drawDrum();
 		drawConverter();

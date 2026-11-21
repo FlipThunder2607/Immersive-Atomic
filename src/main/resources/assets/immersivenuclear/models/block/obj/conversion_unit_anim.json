@@ -1,6 +1,6 @@
 {
   "textures": {
-    "#arc_furnace_active": "immersiveengineering:models/arc_furnace_active",
+    "#arc_furnace_active": "immersivenuclear:blocks/computers/arc_furnace_active",
     "#conversion_glass": "immersivenuclear:blocks/conversion_glass",
     "#conversion_window_cell": "immersivenuclear:blocks/conversion_window_cell",
     "#conversion_window_cell_off": "immersivenuclear:blocks/conversion_window_cell_off",

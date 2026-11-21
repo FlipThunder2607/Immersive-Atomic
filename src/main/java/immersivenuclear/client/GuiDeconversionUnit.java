@@ -165,17 +165,7 @@ public class GuiDeconversionUnit extends GuiIEContainerBase
 	{
 		if(!running())
 			return;
-		rect(62, 45, 14, 2, COL_UF6);
-		rect(62, 59, 14, 2, COL_STEAM);
-		rect(83, 29, 2, REACTOR_Y - 29, COL_GAS);                 // off the reactor's top,
-		rect(82, 30, 81, 2, COL_GAS);                             // over to the first filter,
-		rect(161, 29, 2, 9, COL_GAS);
-		rect(166, 55, 10, 2, COL_GAS);                            // into the second,
-		rect(179, 29, 2, 9, COL_GAS);
-		rect(178, 30, 73, 2, COL_GAS);                            // over to the condenser,
-		rect(249, 29, 2, COND_Y - 29, COL_GAS);
-		rect(249, COND_Y + COND_H, 2, 31, COL_HF);                // and the acid down to its tank
-		rect(248, 98, 27, 2, COL_HF);
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		// bubbles in the reactor's sight glass
 		for(int k = 0; k < 3; k++)
 			rect(REACTOR_X + 8 + k * 2, REACTOR_Y + 14 + Math.floorMod(5 - ticks / 2 - k * 2, 5), 1, 1, 0xfff0e8b0);

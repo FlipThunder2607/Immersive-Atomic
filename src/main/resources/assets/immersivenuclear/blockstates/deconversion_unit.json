@@ -203,7 +203,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/deconversion_unit_preview.obj",
+        "model": "immersivenuclear:obj/deconversion_unit_item.obj",
         "transform": {
           "gui": {
             "translation": [

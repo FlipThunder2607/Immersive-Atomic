@@ -196,7 +196,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/precipitation_unit_preview.obj",
+        "model": "immersivenuclear:obj/precipitation_unit_item.obj",
         "transform": {
           "gui": {
             "translation": [

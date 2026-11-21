@@ -1,6 +1,6 @@
 {
   "textures": {
-    "#arc_furnace_active": "immersiveengineering:models/arc_furnace_active",
+    "#arc_furnace_active": "immersivenuclear:blocks/computers/arc_furnace_active",
     "#base_actuator": "immersivenuclear:blocks/base_actuator",
     "#base_brass": "immersivenuclear:blocks/base_brass",
     "#base_handrail": "immersivenuclear:blocks/base_handrail",

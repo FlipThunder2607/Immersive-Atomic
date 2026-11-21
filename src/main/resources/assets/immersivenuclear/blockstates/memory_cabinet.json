@@ -197,7 +197,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/memory_cabinet_preview.obj",
+        "model": "immersivenuclear:obj/memory_cabinet.obj",
         "transform": {
           "gui": {
             "translation": [

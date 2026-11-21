@@ -6,7 +6,7 @@
       "ambient": false
     },
     "textures": {
-      "#arc_furnace_active": "immersiveengineering:models/arc_furnace_active",
+      "#arc_furnace_active": "immersivenuclear:blocks/computers/arc_furnace_active",
       "#base_actuator": "immersivenuclear:blocks/base_actuator",
       "#base_brass": "immersivenuclear:blocks/base_brass",
       "#base_handrail": "immersivenuclear:blocks/base_handrail",
@@ -318,7 +318,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/industrial_dryer_preview.obj",
+        "model": "immersivenuclear:obj/industrial_dryer_item.obj",
         "transform": {
           "gui": {
             "translation": [

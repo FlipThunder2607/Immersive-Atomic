@@ -197,7 +197,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/metal_extractor_preview.obj",
+        "model": "immersivenuclear:obj/metal_extractor_item.obj",
         "transform": {
           "gui": {
             "translation": [

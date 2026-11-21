@@ -4,12 +4,6 @@ map_Kd #arc_furnace_active
 newmtl common_hazard
 map_Kd #common_hazard
 
-newmtl conversion_led_green_off
-map_Kd #conversion_led_green_off
-
-newmtl conversion_led_red_off
-map_Kd #conversion_led_red_off
-
 newmtl crusher
 map_Kd #crusher
 

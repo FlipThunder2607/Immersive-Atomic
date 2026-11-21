@@ -119,11 +119,13 @@ public class GlowLayer
 		GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 		GlStateManager.enableAlpha();
 		GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-		// drawn on the static model's own faces: pulled a hair towards the eye so it wins the depth test
+		// drawn on the static model's own faces: pulled a hair towards the eye so it wins the depth test. Only a hair: the
+		// offset's units grow with the distance (depth precision), and with -10 the electrolyzer's cells showed through the
+		// electrolyte tank over them when seen from afar (the user, 21/11/2026)
 		if(pullForward)
 		{
 			GlStateManager.enablePolygonOffset();
-			GlStateManager.doPolygonOffset(-1, -10);
+			GlStateManager.doPolygonOffset(-1, -2);
 		}
 		for(int i = 0; i < parts.length; i++)
 		{

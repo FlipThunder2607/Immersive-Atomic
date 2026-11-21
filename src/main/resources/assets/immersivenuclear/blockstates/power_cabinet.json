@@ -195,7 +195,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/power_cabinet_preview.obj",
+        "model": "immersivenuclear:obj/power_cabinet.obj",
         "transform": {
           "gui": {
             "translation": [

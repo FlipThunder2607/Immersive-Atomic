@@ -170,20 +170,13 @@ public class GuiConversionUnit extends GuiIEContainerBase
 				rect(196, 39, 4, 12, 0x30fff0a0);
 				rect(196, 57, 4, 12, 0x30fff0a0);
 			}
-			rect(96, 93, 5, 2, COL_H2);                      // hydrogen, up to the reactor's frame
-			rect(96, 47, 5, 2, COL_HF);                      // the acid over the top, around what stands in front of it
-			rect(104, 47, 4, 2, COL_HF);
-			rect(126, 47, 5, 2, COL_HF);
-			rect(134, 47, 24, 2, COL_HF);
-			rect(161, 52, 2, 2, COL_HF);                     // and down into the nozzle
-			rect(238, 93, 4, 2, COL_EFF);                    // effluent out
+			// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		}
 		// The cold traps: frost grows on the radiators with the batch; the hexafluoride only moves, and the drum only stirs, while they drain
 		int frost = Math.min(36, 36 * container.trapped / TileConversionUnit.TRAP_CAPACITY);
 		rect(219, 116 - frost, 10, frost, 0x70c8e8ff);
 		if(container.draining)
 		{
-			rect(238, 127, 4, 2, COL_UF6);
 			if(ticks % 8 < 4)
 				rect(176, 118, 58, 17, 0x28a6a2ac);
 		}

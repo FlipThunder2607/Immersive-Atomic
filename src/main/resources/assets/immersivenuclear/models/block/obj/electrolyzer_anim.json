@@ -1,28 +1,31 @@
 {
   "textures": {
-    "#arc_furnace_active": "immersiveengineering:models/arc_furnace_active",
-    "#base_handrail": "immersivenuclear:blocks/base_handrail",
-    "#base_handwheel": "immersivenuclear:blocks/base_handwheel",
+    "#aluminum_tank_wall": "immersivenuclear:blocks/aluminum_tank_wall",
+    "#arc_furnace_active": "immersivenuclear:blocks/computers/arc_furnace_active",
     "#base_vent_cap": "immersivenuclear:blocks/base_vent_cap",
-    "#connector_transformer_hv": "immersiveengineering:blocks/connector_transformer_hv",
     "#electrolyzer_cell_stack": "immersivenuclear:blocks/electrolyzer_cell_stack",
-    "#metal_decoration0_coil_lv_side": "immersiveengineering:blocks/metal_decoration0_coil_lv_side",
     "#metal_decoration0_generator": "immersiveengineering:blocks/metal_decoration0_generator",
     "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+    "#metal_decoration2_steel_post": "immersiveengineering:blocks/metal_decoration2_steel_post",
     "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
     "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
     "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
     "#pipe_band_h2": "immersivenuclear:blocks/pipe_band_h2",
     "#pipe_band_o2": "immersivenuclear:blocks/pipe_band_o2",
+    "#precipitation_tank_wall": "immersivenuclear:blocks/precipitation_tank_wall",
     "#precipitation_tank_wall_dark": "immersivenuclear:blocks/precipitation_tank_wall_dark",
-    "#steelwall": "immersivenuclear:blocks/steelwall",
-    "#stone_decoration_insulating_glass": "immersiveengineering:blocks/stone_decoration_insulating_glass",
+    "#red_led": "immersivenuclear:blocks/red_led",
+    "#redstone_conector": "immersivenuclear:blocks/redstone_conector",
+    "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+    "#steel_flor": "immersivenuclear:blocks/steel_flor",
     "#storage_steel": "immersiveengineering:blocks/storage_steel",
-    "#tanque_visor_hazard_ampliada": "immersivenuclear:blocks/tanque_visor_hazard_ampliada",
     "particle": "immersiveengineering:blocks/storage_steel"
   },
   "parts": {
     "cells": 0.0,
-    "lamp": 0.0
+    "gauges": 0.0,
+    "lamp": 0.0,
+    "led_green": 0.0,
+    "led_red": 0.0
   }
 }

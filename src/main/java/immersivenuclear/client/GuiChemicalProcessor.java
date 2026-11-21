@@ -207,11 +207,7 @@ public class GuiChemicalProcessor extends GuiIEContainerBase
 		}
 		GuiGraphite.endTint();
 
-		// Fluid moving in the pipes
-		if(filling())
-			rect(PIPE_W_X0, PIPE_W_Y, PIPE_W_X1 - PIPE_W_X0, 2, fillingRecycled() ? (container.recycledType == 3 ? COL_CONDENSATE : COL_EFFLUENT) : COL_WATER);
-		if(draining())
-			rect(PIPE_S_X0, PIPE_S_Y, PIPE_S_X1 - PIPE_S_X0, 2, COL_SLURRY);
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		GlStateManager.color(1, 1, 1, 1);
 
 		ClientUtils.handleGuiTank(container.recycled, guiLeft + RECYCLED_X + 2, guiTop + ROW2 + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);

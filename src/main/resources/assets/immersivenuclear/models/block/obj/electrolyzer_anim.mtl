@@ -4,3 +4,12 @@ map_Kd #arc_furnace_active
 newmtl electrolyzer_cell_stack
 map_Kd #electrolyzer_cell_stack
 
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl red_led
+map_Kd #red_led
+

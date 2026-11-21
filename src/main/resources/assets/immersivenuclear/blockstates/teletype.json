@@ -193,7 +193,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/teletype_preview.obj",
+        "model": "immersivenuclear:obj/teletype.obj",
         "transform": {
           "gui": {
             "translation": [

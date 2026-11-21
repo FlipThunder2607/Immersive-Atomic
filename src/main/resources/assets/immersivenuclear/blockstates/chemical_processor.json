@@ -195,7 +195,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/chemical_processor_preview.obj",
+        "model": "immersivenuclear:obj/chemical_processor.obj",
         "transform": {
           "gui": {
             "translation": [

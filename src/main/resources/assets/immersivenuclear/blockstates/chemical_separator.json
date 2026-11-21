@@ -196,7 +196,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/chemical_separator_preview.obj",
+        "model": "immersivenuclear:obj/chemical_separator.obj",
         "transform": {
           "gui": {
             "translation": [

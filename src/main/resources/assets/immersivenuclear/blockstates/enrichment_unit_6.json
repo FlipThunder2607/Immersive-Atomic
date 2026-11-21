@@ -335,7 +335,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/enrichment_unit_6_preview.obj",
+        "model": "immersivenuclear:obj/enrichment_unit_6.obj",
         "transform": {
           "gui": {
             "translation": [

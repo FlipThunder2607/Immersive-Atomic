@@ -201,7 +201,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/tape_unit_preview.obj",
+        "model": "immersivenuclear:obj/tape_unit.obj",
         "transform": {
           "gui": {
             "translation": [

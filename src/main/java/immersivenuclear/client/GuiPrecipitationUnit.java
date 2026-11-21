@@ -200,11 +200,7 @@ public class GuiPrecipitationUnit extends GuiIEContainerBase
 		piece(IE_ORANGE, EFFLUENT_X + 7, ROW2 - 3);
 		GuiGraphite.endTint();
 
-		// Liquid moving in the pipes: the solution coming in while the tank fills, the clear effluent while the screw runs
-		if(filling())
-			rect(INLET_X0, PIPE_CORE, INLET_X1 - INLET_X0, 2, COL_SOLUTION);
-		if(dewatering())
-			rect(OUTLET_X0, PIPE_CORE, OUTLET_X1 - OUTLET_X0, 2, COL_EFFLUENT);
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		GlStateManager.color(1, 1, 1, 1);
 		ClientUtils.handleGuiTank(container.effluent, guiLeft + EFFLUENT_X + 2, guiTop + ROW2 + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
 

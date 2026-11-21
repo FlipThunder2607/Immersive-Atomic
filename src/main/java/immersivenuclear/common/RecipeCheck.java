@@ -73,7 +73,7 @@ public final class RecipeCheck
 				checked++;
 				for(IngredientStack in : r.inputs)
 					if(empty(in))
-						bad.add("IN Workbench " + r.output.getItem().getRegistryName() + ": " + name(in) + " matches nothing");
+						bad.add("Instrumentation Workbench " + r.output.getItem().getRegistryName() + ": " + name(in) + " matches nothing");
 			}
 		// what we add to IE's machines
 		for(ArcFurnaceRecipe r : ArcFurnaceRecipe.recipeList)

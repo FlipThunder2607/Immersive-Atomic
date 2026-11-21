@@ -1,74 +1,90 @@
 package immersivenuclear.common.multiblock;
 
 /**
- * Electrolyzer, block by block: 5 wide x 7 long x 5 high. On a scaffolding floor with a steel sheetmetal deck, the two
- * cell stacks (HV capacitors) run along the middle, the rectifier (generators, heavy engineering) stands at the south
- * end with two HV relays on its roof, the gas separators and vessels (metal barrels, radiators for the cooler) stand
- * along the east side and the north end, the electrolyte tank (steel sheetmetal, slabs) over the stacks, the vent stack
- * (a fluid pipe) on top; a steel fence along the front.
+ * Electrolyzer, block by block: 5 wide x 9 long x 5 high (the user's build of 18/11/2026, for the model with the rectifier
+ * at the back). On a steel scaffolding and steel sheetmetal floor, the battery runs the whole length in the middle: two cell
+ * stacks (HV capacitors) with the electrolyte channel (chemical engineering) between them and the electrolyte tank (steel
+ * sheetmetal) over them. At the north end the rectifier (two generators, a barrel) and, on the back corner, the control
+ * cabinet (heavy engineering, the energy) with the trigger; the gas separators (barrels) and the piping (fluid pipes,
+ * aluminium sheetmetal) along the back; the gas header (fluid pipes) across the south end.
  *
- * Offsets are relative to the trigger (redstone engineering block, second layer, hit with the hammer on its front
- * face), in the reference orientation (facing NORTH): the front is WEST, so the player stands west of the structure
- * looking east; right = south, back = east, left = north. dx grows east, dz grows south.
- * Ports, where the model draws them: water (2,-1,0) in on the north face; oxygen (4,-1,0) and hydrogen (4,-1,6) out
- * on the back (east) face, at its north and south corners (the user, 01/11); energy on the heavy engineering of the south-west corner (0,-1..0,5..6),
- * the rectifier's inlets (the user, 01/11). No Minecraft classes here, so it can be tested on its own.
+ * Offsets are relative to the trigger (redstone engineering block, second layer, on the back corner of the north end), in
+ * the reference orientation (facing NORTH): the front is WEST, so the player stands west of the structure looking east;
+ * right = south, back = east, left = north. dx grows east, dz grows south.
+ * Ports (the user's marks in the base, as the model draws them): water in on the light engineering of the north end, its
+ * north face; hydrogen and oxygen out on the two chemical engineering blocks of the south end, their south faces
+ * (hydrogen on the back one, oxygen on the front one); energy ONLY into the top of the cabinet's upper heavy engineering block, where the model shows the power plate (the user,
+ * 18/11: the block over it is left free for IE's connector); redstone on the trigger.
+ * No Minecraft classes here, so it can be tested on its own.
  */
 public final class ElectrolyzerStructure
 {
-	public static final int MIN_DX = 0, MAX_DX = 4;
+	public static final int MIN_DX = -4, MAX_DX = 0;
 	public static final int MIN_DY = -1, MAX_DY = 3;
-	public static final int MIN_DZ = 0, MAX_DZ = 6;
+	public static final int MIN_DZ = 0, MAX_DZ = 8;
 
-	/** Master part (a cell stack, in the middle of the machine); holds the machine. */
-	public static final int MASTER_DX = 2, MASTER_DY = 0, MASTER_DZ = 3;
+	/** Master part (the electrolyte channel, in the middle of the battery); holds the machine. */
+	public static final int MASTER_DX = -2, MASTER_DY = 0, MASTER_DZ = 4;
 
 	/**
-	 * s steel scaffolding, S steel sheetmetal, b steel sheetmetal slab (lower), H heavy engineering, l light
-	 * engineering, R redstone engineering (trigger), G generator (the rectifier), r radiator, c HV capacitor (the cell
-	 * stacks), B metal barrel, p fluid pipe, f steel fence, v HV relay, Q chemical engineering, . air (not checked).
-	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the north end.
-	 * Read from the dev world build, x200..204, y4..8, z476..482 (01/11/2026). Updated from the user\'s new build (01/11/2026).
+	 * s steel scaffolding, S steel sheetmetal, A aluminium sheetmetal, H heavy engineering, l light engineering,
+	 * R redstone engineering (trigger), G generator (the rectifier), c HV capacitor (the cell stacks),
+	 * B metal barrel, p fluid pipe, Q chemical engineering, . air (not checked).
+	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the north end, the first
+	 * column the front (west).
+	 * Read from the dev world "Saa S", x388..392, y4..8, z1246..1254 (18/11/2026; the rectifier end rebuilt 21/11: two generators
+	 * instead of the radiators, more fluid pipes); the fluid pipe over the energy block
+	 * (x392 y8 z1247) taken out the same day so the connector fits.
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
-					"sSlSl",
+					"slSSs",
 					"sSSSs",
 					"sSSSs",
 					"sSSSs",
 					"sSSSs",
-					"HSSSs",
-					"HSSSl"},
+					"sSSSs",
+					"sSSSs",
+					"sSSSs",
+					"sQSQs"},
 			{ // y 5
-					"RBrBB",
-					"fcQcB",
-					"fcQcB",
-					"fcQcp",
-					"fcQcB",
-					"HGGSB",
-					"HGGBB"},
+					".BpGR",
+					".cQcH",
+					".cQcA",
+					".cQcB",
+					".cQcB",
+					".cQcB",
+					".cQcA",
+					".cQcp",
+					".pppp"},
 			{ // y 6
-					".BrBB",
-					"....B",
-					".pS.B",
-					"..S..",
-					".pS.B",
-					".GGSB",
-					".GGBB"},
+					".B.GH",
+					".cQcH",
+					".cQc.",
+					".cQcB",
+					".cQcB",
+					".cQcB",
+					".cQcp",
+					".cQc.",
+					"....."},
 			{ // y 7
-					".bbbb",
-					"....b",
-					"..b.B",
-					"..b..",
-					"..b.B",
-					"....b",
-					".vvbb"},
+					".B..H",
+					".SSSH",
+					".SSS.",
+					".SSS.",
+					".SSSB",
+					".SSSB",
+					".SSSp",
+					".SSS.",
+					"....."},
 			{ // y 8
-					".....",
-					".....",
+					".ppp.",
+					"...p.",
+					"...pp",
 					"....p",
-					".....",
-					".....",
+					"....p",
+					"....p",
+					"....p",
 					".....",
 					"....."},
 	};
@@ -84,13 +100,10 @@ public final class ElectrolyzerStructure
 	 */
 	static final int[][] PORTS = {
 			// dx, dy, dz, port, face dx, face dz
-			{2, -1, 0, PORT_WATER, 0, -1},
-			{4, -1, 0, PORT_OXYGEN, 1, 0},
-			{4, -1, 6, PORT_HYDROGEN, 1, 0},
-			{0, -1, 5, PORT_ENERGY, 0, 0},
-			{0, 0, 5, PORT_ENERGY, 0, 0},
-			{0, -1, 6, PORT_ENERGY, 0, 0},
-			{0, 0, 6, PORT_ENERGY, 0, 0},
+			{-3, -1, 0, PORT_WATER, 0, -1},
+			{-3, -1, 8, PORT_OXYGEN, 0, 1},
+			{-1, -1, 8, PORT_HYDROGEN, 0, 1},
+			{0, 2, 1, PORT_ENERGY, 0, 0},                      // only through its TOP (TileElectrolyzer), the model's power plate
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 

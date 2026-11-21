@@ -196,7 +196,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/printer_preview.obj",
+        "model": "immersivenuclear:obj/printer.obj",
         "transform": {
           "gui": {
             "translation": [

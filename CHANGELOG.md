@@ -10,6 +10,25 @@ the release title always carry the same version.
 
 ## [Unreleased]
 
+### Changed
+- **Electrolyzer remade** as a 5x9x5 multiblock (147 blocks): the long battery of two HV-capacitor cell stacks with the
+  electrolyte channel between them and the electrolyte tank over them, the rectifier and the control cabinet at the back,
+  the gas separators along the back. Water in at the rectifier's end, oxygen and hydrogen out at the other end; energy only
+  through the top of the control cabinet, where the model shows the power plate. New model, with tank bases, manometers and
+  red/green panel LEDs (red: powered but not running; green: running; the manometers are backlit while it has power). Its
+  control systems use 1 IF/t while it does not run, like the other line 2 machines. New interface in the current standard,
+  and new sounds without bubbling.
+- **IN Workbench renamed Instrumentation Workbench**, with its new model and an inventory icon the size of IE's Engineer's
+  Workbench.
+- **Interfaces:** one motor size for every machine; every pipe bend has its fitting and parallel pipes keep a gap; the
+  pipes no longer show the fluid flowing in them. The Sulfuric Acid Unit's blower redrawn (pedestal, motor, turbine).
+- Machine models updated: Sulfuric Acid Unit, Hydrofluoric Acid Kiln and Deconversion Unit.
+
+### Fixed
+- Glowing parts (cells, lamps, LEDs, gauges, coils) no longer flicker up close nor show through what covers them from afar:
+  each glowing copy now sits a hair off its face.
+- The Instrumentation Workbench's legs showed their texture turned the wrong way.
+
 ## [0.2.0] - 2026-11-16
 
 Line 2 is complete: from yellowcake to enriched uranium hexafluoride, with the line's own supplies (sulfuric acid,

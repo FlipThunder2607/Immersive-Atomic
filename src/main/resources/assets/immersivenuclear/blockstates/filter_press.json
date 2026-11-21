@@ -6,7 +6,7 @@
       "ambient": false
     },
     "textures": {
-      "#arc_furnace_active": "immersiveengineering:models/arc_furnace_active",
+      "#arc_furnace_active": "immersivenuclear:blocks/computers/arc_furnace_active",
       "#base_plate_in": "immersivenuclear:blocks/base_plate_in",
       "#conveyor_off": "immersiveengineering:blocks/conveyor_off",
       "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
@@ -198,7 +198,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/filter_press_preview.obj",
+        "model": "immersivenuclear:obj/filter_press_item.obj",
         "transform": {
           "gui": {
             "translation": [

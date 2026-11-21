@@ -333,7 +333,7 @@
     ],
     "preview": [
       {
-        "model": "immersivenuclear:obj/sulfuric_acid_unit_preview.obj",
+        "model": "immersivenuclear:obj/sulfuric_acid_unit.obj",
         "transform": {
           "gui": {
             "translation": [

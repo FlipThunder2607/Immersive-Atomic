@@ -162,13 +162,7 @@ public class GuiHFKiln extends GuiIEContainerBase
 	{
 		if(!running())
 			return;
-		rect(32, 94, 8, 2, COL_ACID);
-		rect(183, 25, 2, DISCH_Y - 25, COL_GAS);
-		rect(183, 25, 31, 2, COL_GAS);
-		rect(212, 25, 2, SCRUB_Y - 25, COL_GAS);
-		rect(212, SCRUB_Y + SCRUB_H, 2, COND_Y - SCRUB_Y - SCRUB_H, COL_GAS);
-		rect(212, COND_Y + COND_H, 2, 2, COL_HF);
-		rect(212, 96, 22, 2, COL_HF);
+		// no fluid painted in the pipes (the user, 21/11/2026: the piping standard)
 		// bubbles in the scrubber's sight glass
 		for(int k = 0; k < 3; k++)
 			rect(SCRUB_X + 6 + k * 2, SCRUB_Y + 9 + Math.floorMod(9 - ticks / 2 - k * 3, 9), 1, 1, 0xffd8f0ec);

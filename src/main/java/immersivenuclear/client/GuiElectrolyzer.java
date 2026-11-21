@@ -17,13 +17,13 @@ import net.minecraftforge.fml.client.config.GuiUtils;
 /**
  * Interface of the Electrolyzer, in the interface standard (01/11): separate riveted panels with the machine drawn
  * between them, the world showing through the gaps.
- *   [water: in / tank / out]  the RECTIFIER (fins, the green HV bushings, copper bus bars); the CELL STACK (blue cells
- *   between copper coil plates, its outlet header); the ELECTROLYTE TANK on its beam over the stack; the OXYGEN and
- *   HYDROGEN SEPARATORS (level gauges, pressure gauges, relief valves)  [hydrogen | oxygen | energy over the status lamp]
- * While it runs: bubbles rise in the cells, which glow softly between the plates (the part that glows); the water, the
- * gas from the header and each separator's gas move in their pipes; the electrolyte stands in the tank's window; the
- * oxygen's relief valve puffs when its tank is full and it vents.
- * Our sheet (textures/gui/electrolyzer_gui.png, made by ferramentas/gui_eletrolisador_v2_esboco.py --jogo with the
+ *   [water: in / tank / out]  the DEMINERALIZER and its feed pump; the RECTIFIER cabinet (the energy plate on its roof,
+ *   copper bus bars); the long BATTERY (blue cells between copper plates, the H2/O2 manifolds); the ELECTROLYTE TANK lying
+ *   over it; the HYDROGEN and OXYGEN SEPARATORS  [hydrogen | oxygen | energy over the status lamp]   (the 9x5 machine, 19/11)
+ * While it runs the cells glow softly between the plates; the electrolyte stands in the tank's window; the separators'
+ * gauges stir; the oxygen separator puffs when its tank is full and it vents. No bubbles and no fluid painted in the pipes
+ * (the user, 19/11).
+ * Our sheet (textures/gui/electrolyzer_gui.png, made by ferramentas/gui_eletrolisador_v4_esboco.py --jogo with the
  * same numbers) is the fixed background; what moves is drawn here.
  */
 public class GuiElectrolyzer extends GuiIEContainerBase
@@ -32,15 +32,15 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 	static final String SHEET = ImmersiveNuclear.MODID + ":textures/gui/electrolyzer_gui.png";
 	static final int SHEET_SIZE = 512;
 
-	// Layout (same as gui_eletrolisador_v2_esboco.py)
+	// Layout (same as gui_eletrolisador_v4_esboco.py)
 	static final int ROW1 = 37, ROW2 = 62, ROW3 = 117, TANK_Y = ROW2;
 	static final int WATER_X = 8, H2_X = 242, O2_X = 272, CONTROL_X = 298;
-	static final int RECT_X = 44, RECT_Y = 84, RECT_W = 40, RECT_H = 52;
+	static final int RECT_X = 60, RECT_Y = 60, RECT_W = 22, RECT_H = 76;
 	/** The cell stack; also JEI's click area (INJeiPlugin). */
-	public static final int STACK_X = 98, STACK_Y = 104, STACK_W = 72, STACK_H = 32;
-	static final int TANK_X = 104, TANK_Y0 = 54, TANK_W = 60, TANK_H = 28, LYE_X = 112, LYE_Y = 61, LYE_W = 44, LYE_H = 14;
-	static final int O2_SEP_X = 180, O2_SEP_Y = 44, O2_SEP_W = 20, O2_SEP_H = 92;
-	static final int H2_SEP_X = 206, H2_SEP_Y = 48, H2_SEP_W = 22, H2_SEP_H = 88;
+	public static final int STACK_X = 92, STACK_Y = 104, STACK_W = 94, STACK_H = 32;
+	static final int TANK_X = 88, TANK_Y0 = 70, TANK_W = 102, TANK_H = 26, LYE_X = 121, LYE_Y = 77, LYE_W = 36, LYE_H = 13;
+	static final int H2_SEP_X = 194, H2_SEP_Y = 58, H2_SEP_W = 18, H2_SEP_H = 78;
+	static final int O2_SEP_X = 215, O2_SEP_Y = 76, O2_SEP_W = 14, O2_SEP_H = 60;
 	static final int ENERGY_X = CONTROL_X + 2, ENERGY_Y = ROW1, ENERGY_W = 11, ENERGY_H = ROW2 + 51 - ROW1;
 	static final int LAMP_X = CONTROL_X, LAMP_Y = ROW3 + 2, LAMP_SIZE = 16;
 	static final int PANEL_X = ContainerElectrolyzer.INV_X - 8, PANEL_Y = ContainerElectrolyzer.INV_Y - 8;
@@ -131,7 +131,6 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 		ClientUtils.handleGuiTank(container.h2, guiLeft + H2_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
 		ClientUtils.handleGuiTank(container.o2, guiLeft + O2_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
 
-		drawFlows();
 		drawMachine(partialTicks);
 
 		// Energy (IE's red gradient, inside IE's 7 px) and the lamp's lens
@@ -144,26 +143,7 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 		Gui.drawModalRectWithCustomSizedTexture(guiLeft + LAMP_X + LAMP_SIZE / 2 - 5, guiTop + LAMP_Y + LAMP_SIZE / 2 - 5, LENS[0] + lamp() * LENS[2], LENS[1], LENS[2], LENS[3], SHEET_SIZE, SHEET_SIZE);
 	}
 
-	/** What moves in the pipes' cores while it runs. */
-	void drawFlows()
-	{
-		if(!running())
-			return;
-		int feed = container.steam ? COL_STEAM : COL_WATER;
-		rect(17, 21, 2, 6, feed);                       // water up out of its panel,
-		rect(17, 21, 98, 2, feed);                      // over,
-		rect(113, 21, 2, TANK_Y0 - 21, feed);           // down into the electrolyte tank
-		rect(133, TANK_Y0 + TANK_H, 2, STACK_Y - 6 - TANK_Y0 - TANK_H, COL_LYE);   // the tank's feed into the header
-		rect(STACK_X + STACK_W, 100, O2_SEP_X - STACK_X - STACK_W, 2, COL_GAS_O2);  // header -> oxygen separator
-		rect(O2_SEP_X + O2_SEP_W, 111, H2_SEP_X - O2_SEP_X - O2_SEP_W, 2, COL_GAS_H2); // -> hydrogen separator
-		rect(189, 32, 2, O2_SEP_Y - 3 - 32, COL_GAS_O2);                            // oxygen up,
-		rect(189, 32, 48, 2, COL_GAS_O2);                                           // into its tank
-		rect(216, 38, 2, H2_SEP_Y - 3 - 38, COL_GAS_H2);                            // hydrogen up,
-		rect(216, 38, 21, 2, COL_GAS_H2);                                           // into its tank
-		rect(STACK_X + STACK_W, 129, H2_SEP_X - STACK_X - STACK_W, 2, COL_LYE);    // the lye's return
-	}
-
-	/** The electrolyte in its tank, the cells glowing and bubbling, the separators' levels, the oxygen valve's puff. */
+	/** The electrolyte in its tank, the cells glowing, the separators' levels, the oxygen separator's puff. */
 	void drawMachine(float partialTicks)
 	{
 		boolean on = running();
@@ -175,7 +155,7 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 		// the separators' level gauges: the electrolyte at half height, stirred by the gas while it runs
 		for(int[] s : new int[][]{{O2_SEP_X, O2_SEP_Y, O2_SEP_W, O2_SEP_H}, {H2_SEP_X, H2_SEP_Y, H2_SEP_W, H2_SEP_H}})
 		{
-			int gx = s[0] + s[2], gy = s[1] + 10, gh = s[3] - 16;
+			int gx = s[0] + s[2] - 2, gy = s[1] + 10, gh = s[3] - 18;
 			int level = gh / 2 + (on ? Math.round((float)Math.sin((ticks + partialTicks) * 0.3 + s[0]) * 1.5F) : 0);
 			rect(gx, gy + gh - level, 1, level, COL_LYE);
 		}
@@ -186,21 +166,12 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 			for(int x = STACK_X; x < STACK_X + STACK_W; x++)
 				if((x - STACK_X) % 4 != 0)
 					rect(x, STACK_Y + 2, 1, STACK_H - 4, a << 24 | (COL_GLOW & 0xffffff));
-			// bubbles rising in the cells
-			for(int k = 0; k < 24; k++)
-			{
-				int x = STACK_X + 1 + (k * 11) % (STACK_W - 2);
-				if((x - STACK_X) % 4 == 0)
-					x++;
-				int y = STACK_Y + STACK_H - 3 - Math.floorMod(ticks * 2 + k * 7, STACK_H - 6);
-				rect(x, y, 1, 1, COL_BUBBLE);
-			}
 		}
 		// the oxygen's relief valve venting: a puff over it
 		if(container.venting > 0)
 		{
 			float f = 1 - container.venting / (float)TileElectrolyzer.VENT_TICKS;
-			int cx = O2_SEP_X + 5, top = O2_SEP_Y - 13;
+			int cx = O2_SEP_X + O2_SEP_W / 2, top = O2_SEP_Y - 14;
 			for(int k = 0; k < 6; k++)
 			{
 				int x = cx - 3 + (k * 5) % 8 + Math.round(f * (k % 3 - 1) * 4);
@@ -233,12 +204,12 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 		}
 		if(over(mx, my, O2_X, TANK_Y, 20, 51) && container.venting > 0)
 			tip.add("§e" + I18n.format(K + "venting"));
-		if(over(mx, my, RECT_X, RECT_Y - 22, RECT_W, RECT_H + 22))
+		if(over(mx, my, RECT_X, RECT_Y - 4, RECT_W, RECT_H + 4))
 		{
 			tip.add(I18n.format(K + "rectifier"));
 			tip.add("§7" + I18n.format(K + "rectifier_info"));
 		}
-		if(over(mx, my, STACK_X - 5, STACK_Y - 7, STACK_W + 10, STACK_H + 7))
+		if(over(mx, my, STACK_X - 4, STACK_Y - 7, STACK_W + 8, STACK_H + 7))
 		{
 			tip.add(I18n.format(K + "stack"));
 			tip.add("§7" + I18n.format(K + "cycle", TileElectrolyzer.WATER_PER_CYCLE, TileElectrolyzer.H2_PER_CYCLE, TileElectrolyzer.O2_PER_CYCLE,
@@ -246,7 +217,7 @@ public class GuiElectrolyzer extends GuiIEContainerBase
 			if(container.progress > 0)
 				tip.add("§7" + I18n.format(K + "progress", Math.round(100F * container.progress / TileElectrolyzer.CYCLE_TICKS)));
 		}
-		if(over(mx, my, TANK_X, TANK_Y0, TANK_W, TANK_H))
+		if(over(mx, my, TANK_X, TANK_Y0 - 7, TANK_W, TANK_H + 7))
 		{
 			tip.add(I18n.format(K + "electrolyte"));
 			tip.add("§7" + I18n.format(K + "electrolyte_info"));
