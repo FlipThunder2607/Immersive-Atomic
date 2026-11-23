@@ -92,7 +92,9 @@ public class ManualEntries
 		items(p, "in_workbench4", INAssembly.itemModules);
 		items(p, "in_workbench5", INAssembly.blueprintGroup());
 		entry("in_workbench", MACHINES, p);
-		add("in_assembly_station", MACHINES, text("in_assembly_station0"), text("in_assembly_station1"));
+		add("in_assembly_station", MACHINES,
+				new ManualPageMultiblock(manual, "in_assembly_station0", immersivenuclear.common.multiblock.MultiblockFuelLine.ALL[immersivenuclear.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind()]),
+				text("in_assembly_station1"), text("in_assembly_station2"), text("in_assembly_station3"), text("in_assembly_station4"), text("in_assembly_station5"));
 		add("in_acheson", MACHINES, text("in_acheson0"));
 		add("in_sulfuric_acid_unit", MACHINES,
 				new ManualPageMultiblock(manual, "in_sulfuric_acid_unit0", MultiblockSulfuricAcidUnit.instance),

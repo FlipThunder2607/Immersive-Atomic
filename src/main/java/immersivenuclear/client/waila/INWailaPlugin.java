@@ -48,6 +48,18 @@ public class INWailaPlugin implements IWailaPlugin
 						? new ItemStack(INContent.itemComputerMachines[((immersivenuclear.common.block.BlockComputerMachine)block).structure.index]) : ItemStack.EMPTY;
 			}
 		}, immersivenuclear.common.block.BlockComputerMachine.class);
+		// the fuel line family: the station shows as itself (the line 3 machines have no icon yet)
+		registrar.registerStackProvider(new IWailaDataProvider()
+		{
+			@Override
+			public ItemStack getWailaStack(IWailaDataAccessor accessor, IWailaConfigHandler config)
+			{
+				Block block = accessor.getWorld().getBlockState(accessor.getPosition()).getBlock();
+				return block instanceof immersivenuclear.common.block.BlockFuelLine
+						&& ((immersivenuclear.common.block.BlockFuelLine)block).kind() == immersivenuclear.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind()
+						? new ItemStack(INContent.itemAssemblyStation) : ItemStack.EMPTY;
+			}
+		}, immersivenuclear.common.block.BlockFuelLine.class);
 	}
 
 	static void machine(IWailaRegistrar registrar, Class<? extends Block> block, java.util.function.Supplier<Item> item)

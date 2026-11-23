@@ -132,7 +132,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		}
 	};
 	final FluidTank h2 = tank(H2_CAPACITY), o2 = tank(O2_CAPACITY);
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
 	int state = STATE_IDLE;
@@ -183,35 +183,6 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		return f != null && "steam".equals(f.getFluid().getName());
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	// ---------- the part ----------
 

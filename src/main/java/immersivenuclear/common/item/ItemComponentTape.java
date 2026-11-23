@@ -28,9 +28,16 @@ public class ItemComponentTape extends Item
 		setRegistryName(ImmersiveNuclear.MODID, "component_tape");
 		setTranslationKey(ImmersiveNuclear.MODID + ".component_tape");
 		setCreativeTab(INContent.TAB);
-		setMaxStackSize(1);
+		setMaxStackSize(16);
 		addPropertyOverride(new ResourceLocation(ImmersiveNuclear.MODID, "component"),
 				(stack, world, entity) -> count(stack) > 0 ? (component(stack) + 1) / 16F : 0F);
+	}
+
+	/** Empty tapes stack up to 16, loaded ones one per slot (the user, 22/11/2026). */
+	@Override
+	public int getItemStackLimit(ItemStack stack)
+	{
+		return count(stack) > 0 ? 1 : 16;
 	}
 
 	/** The component's index into INAssembly.COMPONENTS, or -1 when the tape is empty. */

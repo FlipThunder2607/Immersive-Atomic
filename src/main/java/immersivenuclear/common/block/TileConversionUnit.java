@@ -124,7 +124,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 	};
 	final FluidTank h2 = inputTank(H2_CAPACITY, INContent.fluidHydrogen), hf = inputTank(HF_CAPACITY, INContent.fluidHydrofluoricAcid);
 	final FluidTank uf6 = outputTank(UF6_CAPACITY), effluent = outputTank(EFFLUENT_CAPACITY);
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
 	/** The hexafluoride frozen in the cold traps (mB), not yet in the tank; while draining it thaws into the tank. As in the real plant, the traps work by batches while the rest runs on. */
@@ -258,35 +258,6 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 		return t;
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	// ---------- the part ----------
 

@@ -32,6 +32,8 @@ public class GuiINWorkbench extends GuiIEContainerBase
 	static final int[] PAPER = {13, 31, 56, 56};
 	/** The page buttons at the mat's right end: x, y (up), y (down), w, h. */
 	static final int PAGE_X = 209, PAGE_UP_Y = 35, PAGE_DOWN_Y = 56, PAGE_W = 7, PAGE_H = 16;
+	/** The tape's keys at the right of its two slots (22/11/2026): load over unload: x, y, w, h. */
+	static final int[][] TAPE_KEYS = {{119, 2, 8, 9}, {119, 12, 8, 9}};
 
 	final ContainerINWorkbench container;
 	int page;
@@ -98,6 +100,13 @@ public class GuiINWorkbench extends GuiIEContainerBase
 	{
 		if(page >= pages())
 			page = 0;
+		for(int k = 0; k < 2; k++)
+			if(button == 0 && in(mx, my, TAPE_KEYS[k][0], TAPE_KEYS[k][1], TAPE_KEYS[k][2], TAPE_KEYS[k][3]))
+			{
+				mc.playerController.sendEnchantPacket(container.windowId, k == 0 ? ContainerINWorkbench.KEY_LOAD : ContainerINWorkbench.KEY_UNLOAD);
+				mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1F));
+				return;
+			}
 		int c = choiceAt(mx, my);
 		if(c >= 0 && button == 0 && (canMake(recipes().get(c)) || container.selected == c))
 		{
@@ -223,6 +232,10 @@ public class GuiINWorkbench extends GuiIEContainerBase
 				tip.add("§8" + I18n.format(container.selected == c ? "gui.immersivenuclear.in_workbench.clear" : "gui.immersivenuclear.in_workbench.choose"));
 			drawHoveringText(tip, mx, my, fontRenderer);
 		}
+		else if(in(mx, my, TAPE_KEYS[0][0], TAPE_KEYS[0][1], TAPE_KEYS[0][2], TAPE_KEYS[0][3]))
+			drawHoveringText(java.util.Arrays.asList(I18n.format("gui.immersivenuclear.in_workbench.load"), "§7" + I18n.format("gui.immersivenuclear.in_workbench.tapes_blueprint")), mx, my, fontRenderer);
+		else if(in(mx, my, TAPE_KEYS[1][0], TAPE_KEYS[1][1], TAPE_KEYS[1][2], TAPE_KEYS[1][3]))
+			drawHoveringText(java.util.Arrays.asList(I18n.format("gui.immersivenuclear.in_workbench.unload"), "§7" + I18n.format("gui.immersivenuclear.in_workbench.tapes_blueprint")), mx, my, fontRenderer);
 		else if(in(mx, my, PAGE_X, PAGE_UP_Y, PAGE_W, PAGE_DOWN_Y + PAGE_H - PAGE_UP_Y) && pages() > 1)
 			drawHoveringText(java.util.Collections.singletonList(I18n.format("gui.immersivenuclear.in_workbench.page", page + 1, pages())), mx, my, fontRenderer);
 	}

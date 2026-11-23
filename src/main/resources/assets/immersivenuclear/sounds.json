@@ -679,5 +679,29 @@
     "sounds": [
       "immersivenuclear:deconversion_filters_stop"
     ]
+  },
+  "assembly_station_jig_in": {
+    "category": "block",
+    "sounds": [
+      "immersivenuclear:assembly_station/jig_in"
+    ]
+  },
+  "assembly_station_jig_out": {
+    "category": "block",
+    "sounds": [
+      "immersivenuclear:assembly_station/jig_out"
+    ]
+  },
+  "assembly_station_blueprint_in": {
+    "category": "block",
+    "sounds": [
+      "immersivenuclear:assembly_station/blueprint_in"
+    ]
+  },
+  "assembly_station_blueprint_out": {
+    "category": "block",
+    "sounds": [
+      "immersivenuclear:assembly_station/blueprint_out"
+    ]
   }
 }

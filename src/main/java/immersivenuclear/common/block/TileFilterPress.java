@@ -170,7 +170,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Pump progress on the batch in the pressure tank, 0..PRESSURIZE_TICKS (full = pressurised). */
 	int pumpTicks;
 	int phase = PHASE_OPEN, phaseTicks;
@@ -205,35 +205,6 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		solution.setCanFill(false);
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** The filter input port: puts each usable filter in a free filter slot; gives nothing back. */
 	class FilterPort implements IItemHandler

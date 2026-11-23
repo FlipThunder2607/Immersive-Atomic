@@ -34,7 +34,7 @@ public class ItemINBlueprint extends Item
 	}
 
 	/** What only the Modular Assembly Station makes with this blueprint (its recipes come with the station). */
-	List<ItemStack> stationItems()
+	public List<ItemStack> stationItems()
 	{
 		List<ItemStack> l = new java.util.ArrayList<>();
 		Item[] parts = INContent.itemComputerParts;
@@ -85,6 +85,11 @@ public class ItemINBlueprint extends Item
 			tooltip.add("§7 " + (r.output.getCount() > 1 ? r.output.getCount() + "x " : "") + r.output.getDisplayName());
 		for(ItemStack s : station)
 			tooltip.add("§7 " + s.getDisplayName() + (bench ? " §7(" + I18n.format("desc.immersivenuclear.blueprint.station_short") + ")" : ""));
+		if("component_tapes".equals(family))
+		{
+			tooltip.add("§7 " + I18n.format("desc.immersivenuclear.blueprint.tapes_loaded"));
+			tooltip.add("§7 " + I18n.format("desc.immersivenuclear.blueprint.tapes_bench"));
+		}
 		if(recipes.isEmpty())
 			tooltip.add("§e" + I18n.format("desc.immersivenuclear.blueprint.later"));
 	}

@@ -197,7 +197,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	int phase = PHASE_FILL, phaseTicks;
 	int state = STATE_IDLE;
 	/** The material of the batch in the tank (MAT_*). */
@@ -233,35 +233,6 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		effluent.setCanDrain(true);
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** An item port: the agent port only takes the agent in, the concentrate port only gives the concentrate out. */
 	class ItemPort implements IItemHandler

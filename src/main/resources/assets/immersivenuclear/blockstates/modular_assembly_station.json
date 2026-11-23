@@ -1,0 +1,340 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#aluminum_tank_wall": "immersivenuclear:blocks/aluminum_tank_wall",
+      "#bancada_folha_molde": "immersivenuclear:blocks/computers/bancada_folha_molde",
+      "#base_handwheel": "immersivenuclear:blocks/base_handwheel",
+      "#cabecalho_verde": "immersivenuclear:blocks/computers/cabecalho_verde",
+      "#cabo_energia": "immersivenuclear:blocks/computers/cabo_energia",
+      "#calha_perfurada": "immersivenuclear:blocks/computers/calha_perfurada",
+      "#carretel": "immersivenuclear:blocks/computers/carretel",
+      "#common_lamp_blue": "immersivenuclear:blocks/common_lamp_blue",
+      "#common_lamp_green": "immersivenuclear:blocks/common_lamp_green",
+      "#common_lamp_orange": "immersivenuclear:blocks/common_lamp_orange",
+      "#common_lamp_red": "immersivenuclear:blocks/common_lamp_red",
+      "#common_plaque": "immersivenuclear:blocks/common_plaque",
+      "#common_radiation": "immersivenuclear:blocks/common_radiation",
+      "#faixa_amarela": "immersivenuclear:blocks/computers/faixa_amarela",
+      "#gaveta_modulo": "immersivenuclear:blocks/gaveta_modulo",
+      "#grelha_ventilacao": "immersivenuclear:blocks/computers/grelha_ventilacao",
+      "#kiln_coil_glow": "immersivenuclear:blocks/kiln_coil_glow",
+      "#metal_decoration0_generator": "immersiveengineering:blocks/metal_decoration0_generator",
+      "#metal_decoration0_heavy_engineering": "immersiveengineering:blocks/metal_decoration0_heavy_engineering",
+      "#metal_decoration0_light_engineering": "immersiveengineering:blocks/metal_decoration0_light_engineering",
+      "#metal_decoration1_steel_scaffolding_noctm": "immersiveengineering:blocks/metal_decoration1_steel_scaffolding_noctm",
+      "#metal_device0_barrel_up_in": "immersiveengineering:blocks/metal_device0_barrel_up_in",
+      "#metal_device0_barrel_up_out": "immersiveengineering:blocks/metal_device0_barrel_up_out",
+      "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
+      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+      "#moldura_grafite": "immersivenuclear:blocks/computers/moldura_grafite",
+      "#mostrador_carga": "immersivenuclear:blocks/computers/mostrador_carga",
+      "#painel_chaves": "immersivenuclear:blocks/computers/painel_chaves",
+      "#painel_cinza": "immersivenuclear:blocks/computers/painel_cinza",
+      "#painel_cinza_porta": "immersivenuclear:blocks/computers/painel_cinza_porta",
+      "#painel_lampadas": "immersivenuclear:blocks/computers/painel_lampadas",
+      "#paint_red": "immersivenuclear:blocks/paint_red",
+      "#placa_in": "immersivenuclear:blocks/computers/placa_in",
+      "#precipitation_tank_wall_dark": "immersivenuclear:blocks/precipitation_tank_wall_dark",
+      "#redstone_conector": "immersivenuclear:blocks/redstone_conector",
+      "#sheetmetal_aluminum": "immersiveengineering:blocks/sheetmetal_aluminum",
+      "#sheetmetal_copper": "immersiveengineering:blocks/sheetmetal_copper",
+      "#sheetmetal_lead": "immersiveengineering:blocks/sheetmetal_lead",
+      "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "#tank_top": "immersivenuclear:blocks/tank_top",
+      "#tomada_dados": "immersivenuclear:blocks/computers/tomada_dados",
+      "#topo_aco": "immersivenuclear:blocks/computers/topo_aco",
+      "#treated_wood_horizontal": "immersiveengineering:blocks/treated_wood_horizontal",
+      "#visor_vidro": "immersivenuclear:blocks/computers/visor_vidro",
+      "#window_glass": "immersivenuclear:blocks/window_glass",
+      "particle": "immersiveengineering:blocks/storage_steel"
+    }
+  },
+  "variants": {
+    "facing=east,master=false,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 90
+    },
+    "facing=east,master=false,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 90
+    },
+    "facing=north,master=false,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 0
+    },
+    "facing=north,master=false,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 0
+    },
+    "facing=south,master=false,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 180
+    },
+    "facing=south,master=false,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 180
+    },
+    "facing=west,master=false,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 270
+    },
+    "facing=west,master=false,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=false": {
+      "model": "immersivenuclear:obj/modular_assembly_station.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=true": {
+      "model": "immersivenuclear:obj/modular_assembly_station_mirrored.obj",
+      "y": 270
+    },
+    "inventory": [
+      {
+        "model": "immersivenuclear:obj/modular_assembly_station.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.0467,
+              -0.0345,
+              -0.0757
+            ],
+            "scale": 0.1292,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.0487,
+              -0.0491,
+              0.0008
+            ],
+            "scale": 0.0936
+          },
+          "fixed": {
+            "translation": [
+              0.0793,
+              -0.0799,
+              -0.0013
+            ],
+            "scale": 0.1525,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.0297,
+              -0.0408,
+              -0.0336
+            ],
+            "scale": 0.0821,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.0297,
+              -0.0408,
+              -0.0336
+            ],
+            "scale": 0.0821,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.0338,
+              -0.0491,
+              0.035
+            ],
+            "scale": 0.0936,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.0338,
+              -0.0491,
+              -0.035
+            ],
+            "scale": 0.0936,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preview": [
+      {
+        "model": "immersivenuclear:obj/modular_assembly_station.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.0,
+              -0.1184,
+              -0.0683
+            ],
+            "scale": 0.1022,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.0,
+              -0.0991,
+              -0.0
+            ],
+            "scale": 0.0741
+          },
+          "fixed": {
+            "translation": [
+              -0.0,
+              -0.1614,
+              0.0
+            ],
+            "scale": 0.1207,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.0,
+              -0.0225,
+              -0.084
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.0,
+              -0.0225,
+              -0.084
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.0,
+              -0.0991,
+              -0.0
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.0,
+              -0.0991,
+              -0.0
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

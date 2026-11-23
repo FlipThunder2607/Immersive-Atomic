@@ -83,6 +83,8 @@ public class INContent
 	public static BlockHFKiln blockHFKiln;
 	public static BlockDeconversionUnit blockDeconversionUnit;
 	public static immersivenuclear.common.block.BlockElectrolyzer blockElectrolyzer;
+	/** The fuel line machines (line 3), one block each, in FuelLineStructure.ALL order. */
+	public static immersivenuclear.common.block.BlockFuelLine[] blockFuelLine;
 	public static immersivenuclear.common.block.BlockConversionUnit blockConversionUnit;
 	public static immersivenuclear.common.block.BlockEnrichmentUnit blockEnrichmentUnit;
 	public static immersivenuclear.common.block.BlockEnrichmentUnit4 blockEnrichmentUnit4;
@@ -218,6 +220,8 @@ public class INContent
 	public static Item itemElectrolyzer;
 	/** The same for the Conversion Unit. */
 	public static Item itemConversionUnit;
+	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
+	public static Item itemAssemblyStation;
 	public static Item itemEnrichmentUnit;
 	public static Item itemEnrichmentUnit4;
 	public static Item itemEnrichmentUnit6;
@@ -443,6 +447,8 @@ public class INContent
 		event.getRegistry().register(itemEnrichmentUnit6);
 		itemDeconversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveNuclear.MODID, "deconversion_unit").setTranslationKey(ImmersiveNuclear.MODID + ".deconversion_unit");
 		event.getRegistry().register(itemDeconversionUnit);
+		itemAssemblyStation = new ItemMachineIcon().setRegistryName(ImmersiveNuclear.MODID, "modular_assembly_station").setTranslationKey(ImmersiveNuclear.MODID + ".modular_assembly_station");
+		event.getRegistry().register(itemAssemblyStation);
 		// The order of registration is the order of JEI's list (and of the creative tab, displayAllRelevantItems): by KIND,
 		// as IE's (the user, 14/11/2026): engineering blocks, ores, metal blocks, building blocks, ingots, plates, crystals and
 		// dusts, process materials (supplies, concentrates, residues, slags, precipitates), electrodes and parts, computers
@@ -599,6 +605,14 @@ public class INContent
 		blockElectrolyzer = new immersivenuclear.common.block.BlockElectrolyzer();
 		event.getRegistry().register(blockElectrolyzer);
 		GameRegistry.registerTileEntity(immersivenuclear.common.block.TileElectrolyzer.class, new ResourceLocation(ImmersiveNuclear.MODID, "electrolyzer"));
+		blockFuelLine = new immersivenuclear.common.block.BlockFuelLine[immersivenuclear.common.multiblock.FuelLineStructure.ALL.length];
+		for(int i = 0; i < blockFuelLine.length; i++)
+		{
+			blockFuelLine[i] = new immersivenuclear.common.block.BlockFuelLine(i);
+			event.getRegistry().register(blockFuelLine[i]);
+		}
+		GameRegistry.registerTileEntity(immersivenuclear.common.block.TileFuelLine.class, new ResourceLocation(ImmersiveNuclear.MODID, "fuel_line"));
+		GameRegistry.registerTileEntity(immersivenuclear.common.block.TileAssemblyStation.class, new ResourceLocation(ImmersiveNuclear.MODID, "assembly_station"));
 		blockConversionUnit = new immersivenuclear.common.block.BlockConversionUnit();
 		event.getRegistry().register(blockConversionUnit);
 		GameRegistry.registerTileEntity(immersivenuclear.common.block.TileConversionUnit.class, new ResourceLocation(ImmersiveNuclear.MODID, "conversion_unit"));
@@ -696,6 +710,8 @@ public class INContent
 		MultiblockHandler.registerMultiblock(MultiblockHFKiln.instance);
 		MultiblockHandler.registerMultiblock(MultiblockDeconversionUnit.instance);
 		MultiblockHandler.registerMultiblock(immersivenuclear.common.multiblock.MultiblockElectrolyzer.instance);
+		for(immersivenuclear.common.multiblock.MultiblockFuelLine m : immersivenuclear.common.multiblock.MultiblockFuelLine.ALL)
+			MultiblockHandler.registerMultiblock(m);
 		MultiblockHandler.registerMultiblock(immersivenuclear.common.multiblock.MultiblockConversionUnit.instance);
 		// The biggest assembly first: each fits inside the next, and the hammer forms the first structure that matches
 		MultiblockHandler.registerMultiblock(immersivenuclear.common.multiblock.MultiblockEnrichmentUnit6.instance);

@@ -151,7 +151,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	int phase = PHASE_LOAD, phaseTicks;
 	int state = STATE_IDLE;
 	/** What happened this tick, for the state. */
@@ -193,35 +193,6 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		condensate.setCanDrain(true);
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** An item port: the feed only takes the wet concentrate in, the discharge only gives the yellowcake out. */
 	class ItemPort implements IItemHandler

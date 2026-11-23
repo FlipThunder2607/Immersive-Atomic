@@ -124,7 +124,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
 	int state = STATE_IDLE;
@@ -186,35 +186,6 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid().getName().equals(fluid.getName()));
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** The oxide port gives the oxide out (nothing goes in). */
 	final IItemHandler oxidePort = new IItemHandler()

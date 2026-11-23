@@ -194,7 +194,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	{
 		solvent.setCanDrain(false);
 	}
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	final ItemStackHandler inventory = new ItemStackHandler(SLOTS)
 	{
 		@Override
@@ -321,35 +321,6 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return t;
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	public ItemStack getOriginalStack()
 	{

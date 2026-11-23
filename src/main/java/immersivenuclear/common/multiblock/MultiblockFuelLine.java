@@ -1,0 +1,300 @@
+package immersivenuclear.common.multiblock;
+
+import static immersivenuclear.common.multiblock.FuelLineStructure.*;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import blusunrize.immersiveengineering.api.Lib;
+import blusunrize.immersiveengineering.api.MultiblockHandler;
+import blusunrize.immersiveengineering.api.MultiblockHandler.IMultiblock;
+import blusunrize.immersiveengineering.api.crafting.IngredientStack;
+import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsAll;
+import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsIE;
+import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
+import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
+import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
+import immersivenuclear.common.INContent;
+import immersivenuclear.common.block.TileFuelLine;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+/** Hammer formation of the fuel line machines (see {@link FuelLineStructure}); one instance per machine. */
+public class MultiblockFuelLine implements IMultiblock
+{
+	public static final MultiblockFuelLine RECONVERSION = new MultiblockFuelLine(FuelLineStructure.RECONVERSION, "IN:ReconversionUnit");
+	public static final MultiblockFuelLine PELLET_PRESS = new MultiblockFuelLine(FuelLineStructure.PELLET_PRESS, "IN:PelletPress");
+	public static final MultiblockFuelLine SINTERING = new MultiblockFuelLine(FuelLineStructure.SINTERING, "IN:SinteringFurnace");
+	public static final MultiblockFuelLine ASSEMBLY_STATION = new MultiblockFuelLine(FuelLineStructure.ASSEMBLY_STATION, "IN:ModularAssemblyStation");
+	public static final MultiblockFuelLine[] ALL = {RECONVERSION, PELLET_PRESS, SINTERING, ASSEMBLY_STATION};
+
+	public final FuelLineStructure structure;
+	final String uniqueName;
+
+	MultiblockFuelLine(FuelLineStructure structure, String uniqueName)
+	{
+		this.structure = structure;
+		this.uniqueName = uniqueName;
+	}
+
+	/** The formed block of this machine. */
+	public Block block()
+	{
+		return INContent.blockFuelLine[structure.kind()];
+	}
+
+	/** The block (as an item) that a structure code stands for. Empty for air. */
+	public static ItemStack stackFor(char c)
+	{
+		switch(c)
+		{
+			case 's': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
+			case 'f': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_FENCE.getMeta());
+			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
+			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
+			case 'l': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.LIGHT_ENGINEERING.getMeta());
+			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
+			case 'r': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RADIATOR.getMeta());
+			case 'b': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'm': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.LEAD.getMeta());
+			case 'A': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.ALUMINUM.getMeta());
+			case 'C': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.COPPER.getMeta());
+			case 'L': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.LEAD.getMeta());
+			case 'S': return new ItemStack(IEContent.blockStorage, 1, BlockTypes_MetalsIE.STEEL.getMeta());
+			case 'g': return new ItemStack(IEContent.blockStorageSlabs, 1, BlockTypes_MetalsIE.STEEL.getMeta());
+			case 'F': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FURNACE_HEATER.getMeta());
+			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
+			case 'v': return new ItemStack(IEContent.blockConveyor, 1, 0);
+			case 'P': return new ItemStack(INContent.blockEngineering[0]);
+			case 'K': return new ItemStack(INContent.blockEngineering[2]);
+			case 'Y': return new ItemStack(INContent.blockLeadedGlass);
+			default: return ItemStack.EMPTY;
+		}
+	}
+
+	/** The block state a structure code stands for, or null for air. */
+	public static IBlockState stateFor(char c)
+	{
+		ItemStack stack = stackFor(c);
+		if(stack.isEmpty())
+			return null;
+		return Block.getBlockFromItem(stack.getItem()).getStateFromMeta(stack.getMetadata());
+	}
+
+	/** Clockwise quarter turns from the reference orientation (facing NORTH). */
+	public static int turns(EnumFacing facing)
+	{
+		return (facing.getHorizontalIndex() + 2) & 3;
+	}
+
+	public static BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz)
+	{
+		int[] w = rotate(dx, dz, turns(facing), mirror);
+		return trigger.add(w[0], dy, w[1]);
+	}
+
+	@Override
+	public String getUniqueName()
+	{
+		return uniqueName;
+	}
+
+	@Override
+	public boolean isBlockTrigger(IBlockState state)
+	{
+		return state.getBlock() == IEContent.blockMetalDecoration0 && state.getBlock().getMetaFromState(state) == BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta();
+	}
+
+	@Override
+	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
+	{
+		if(side.getAxis() == EnumFacing.Axis.Y)
+			side = player.getHorizontalFacing().getOpposite();
+		EnumFacing facing = side.rotateY();
+		// the trigger stands on a corner: every turn and both mirrors are tried
+		boolean mirror = false, ok = false;
+		for(int turn = 0; turn < 4 && !ok; turn++, facing = facing.rotateY())
+			for(int m = 0; m < 2 && !ok; m++)
+			{
+				mirror = m == 1;
+				ok = structureCheck(world, pos, facing, mirror);
+			}
+		if(!ok)
+			return false;
+		facing = facing.rotateYCCW();
+		if(world.isRemote)
+			return true;
+
+		ItemStack hammer = player.getHeldItemMainhand().getItem().getToolClasses(player.getHeldItemMainhand()).contains(Lib.TOOL_HAMMER) ? player.getHeldItemMainhand() : player.getHeldItemOffhand();
+		if(MultiblockHandler.fireMultiblockFormationEventPost(player, this, pos, hammer).isCanceled())
+			return false;
+
+		Block formedBlock = block();
+		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+				{
+					if(!structure.isPart(dx, dy, dz))
+						continue;
+					BlockPos partPos = toWorld(pos, facing, mirror, dx, dy, dz);
+					// keep the replaced block exactly (slab half, conveyor direction) to put it back on disassembly
+					IBlockState original = world.getBlockState(partPos);
+					TileEntity originalTile = world.getTileEntity(partPos);
+					NBTTagCompound originalNbt = originalTile != null ? originalTile.writeToNBT(new NBTTagCompound()) : null;
+					world.removeTileEntity(partPos);
+					IBlockState formed = formedBlock.getDefaultState();
+					world.setBlockState(partPos, formed);
+					TileEntity te = world.getTileEntity(partPos);
+					if(te instanceof TileFuelLine)
+					{
+						TileFuelLine part = (TileFuelLine)te;
+						part.setKind(structure.kind());
+						part.setPart(dx, dy, dz, facing, mirror);
+						part.setOriginal(original, originalNbt);
+						world.notifyBlockUpdate(partPos, formed, formed, 3);
+					}
+				}
+		return true;
+	}
+
+	boolean structureCheck(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
+	{
+		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+				{
+					char c = structure.get(dx, dy, dz);
+					if(c == '.')
+						continue;
+					IBlockState expected = stateFor(c);
+					IBlockState actual = world.getBlockState(toWorld(trigger, facing, mirror, dx, dy, dz));
+					if(actual.getBlock() != expected.getBlock())
+						return false;
+					// the conveyor is taken in any direction; slabs as they are (either half)
+					if(c != 'v' && actual.getBlock().getMetaFromState(actual) != expected.getBlock().getMetaFromState(expected))
+						return false;
+				}
+		return true;
+	}
+
+	/** Puts the original blocks back, except at {@code broken}; only parts still formed are restored. */
+	public void disassemble(World world, BlockPos trigger, EnumFacing facing, boolean mirror, BlockPos broken)
+	{
+		Block formedBlock = block();
+		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+				{
+					if(!structure.isPart(dx, dy, dz))
+						continue;
+					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
+					if(partPos.equals(broken) || world.getBlockState(partPos).getBlock() != formedBlock)
+						continue;
+					TileEntity te = world.getTileEntity(partPos);
+					IBlockState original = te instanceof TileFuelLine ? ((TileFuelLine)te).getOriginalState() : null;
+					NBTTagCompound originalNbt = te instanceof TileFuelLine ? ((TileFuelLine)te).getOriginalNbt() : null;
+					if(original == null)
+						original = stateFor(structure.get(dx, dy, dz));
+					world.setBlockState(partPos, original);
+					if(originalNbt != null)
+					{
+						TileEntity restored = world.getTileEntity(partPos);
+						if(restored != null)
+						{
+							NBTTagCompound nbt = originalNbt.copy();
+							nbt.setInteger("x", partPos.getX());
+							nbt.setInteger("y", partPos.getY());
+							nbt.setInteger("z", partPos.getZ());
+							restored.readFromNBT(nbt);
+							restored.markDirty();
+							world.notifyBlockUpdate(partPos, original, original, 3);
+						}
+					}
+				}
+	}
+
+	ItemStack[][][] manualStructure;
+
+	/** structure[h][l][w]: h = layer from the bottom, l = row (dz), w = column (dx). */
+	@Override
+	public ItemStack[][][] getStructureManual()
+	{
+		if(manualStructure == null)
+		{
+			manualStructure = new ItemStack[structure.maxDy - MIN_DY + 1][MAX_DZ - MIN_DZ + 1][MAX_DX - MIN_DX + 1];
+			for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+				for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+					for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = stackFor(structure.get(dx, dy, dz));
+		}
+		return manualStructure;
+	}
+
+	@Override
+	public IBlockState getBlockstateFromStack(int index, ItemStack stack)
+	{
+		if(!stack.isEmpty() && stack.getItem() instanceof ItemBlock)
+			return ((ItemBlock)stack.getItem()).getBlock().getStateFromMeta(stack.getItemDamage());
+		return null;
+	}
+
+	IngredientStack[] materials;
+
+	@Override
+	public IngredientStack[] getTotalMaterials()
+	{
+		if(materials == null)
+		{
+			Map<Character, Integer> counts = new LinkedHashMap<>();
+			for(char c : "sPRHlGrKbAmCLSgFpvfY".toCharArray())
+				counts.put(c, structure.count(c));
+			counts.values().removeIf(v -> v <= 0);
+			materials = new IngredientStack[counts.size()];
+			int i = 0;
+			for(Map.Entry<Character, Integer> e : counts.entrySet())
+			{
+				ItemStack s = stackFor(e.getKey()).copy();
+				s.setCount(e.getValue());
+				materials[i++] = new IngredientStack(s);
+			}
+		}
+		return materials;
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public boolean overwriteBlockRender(ItemStack stack, int iterator)
+	{
+		return false;
+	}
+
+	@Override
+	public float getManualScale()
+	{
+		return 10;
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public boolean canRenderFormedStructure()
+	{
+		return false;
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void renderFormedStructure()
+	{
+	}
+}

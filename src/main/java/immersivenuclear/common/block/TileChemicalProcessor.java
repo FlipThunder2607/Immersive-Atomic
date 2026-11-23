@@ -180,7 +180,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	int state = STATE_IDLE;
 	/** The batch: its step, the ticks in it, the liquid in the reactor (mB), the recycled liquor it takes (mB). */
 	int phase = PHASE_IDLE, phaseTicks, reactor, batchRecycled;
@@ -208,35 +208,6 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		slurry.setCanFill(false);
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** An item port: inserts into one slot of the master, never gives items back. */
 	static class SlotPort implements IItemHandler

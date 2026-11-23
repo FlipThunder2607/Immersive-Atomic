@@ -168,7 +168,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	int phase = PHASE_FILL, phaseTicks;
 	/** The collect's tick count: -1 with the platform down, up to TRAY_OUT (plates up and clean, waiting for the vat). */
 	int collect = -1;
@@ -214,35 +214,6 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		depleted.setCanDrain(true);
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** The deposit port: only gives the deposit out. */
 	class DepositPort implements IItemHandler

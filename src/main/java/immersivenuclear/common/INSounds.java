@@ -113,7 +113,9 @@ public final class INSounds
 			soundConversionReactorStart, soundConversionReactorLoop, soundConversionReactorStop, soundConversionFluorinatorStart,
 			soundConversionFluorinatorLoop, soundConversionFluorinatorStop, soundConversionCellsStart, soundConversionCellsLoop,
 			soundConversionCellsStop, soundConversionColdTrapStart, soundConversionColdTrapLoop, soundConversionColdTrapStop, soundConversionColdTrapDrain,
-			soundConversionScrubberStart, soundConversionScrubberLoop, soundConversionScrubberStop;
+			soundConversionScrubberStart, soundConversionScrubberLoop, soundConversionScrubberStop,
+			/** The Modular Assembly Station: the jig in and out of its drive (a floppy disk), the blueprint on and off the reader (paper). */
+			soundStationJigIn, soundStationJigOut, soundStationBlueprintIn, soundStationBlueprintOut;
 	/** The Deconversion Unit: the rotary kiln, the electric furnace, the hydrolysis reactor, the candle filters (the kiln's
 	 * motor and gears use the HF Kiln's drive). */
 	public static SoundEvent soundDeconvKilnStart, soundDeconvKilnLoop, soundDeconvKilnStop, soundDeconvFurnaceStart, soundDeconvFurnaceLoop,
@@ -192,6 +194,10 @@ public final class INSounds
 		soundElectrolyzerFeedLoop = sound(event, "electrolyzer_feed_loop");
 		soundElectrolyzerFeedStop = sound(event, "electrolyzer_feed_stop");
 		soundElectrolyzerVent = sound(event, "electrolyzer_vent");
+		soundStationJigIn = sound(event, "assembly_station_jig_in");
+		soundStationJigOut = sound(event, "assembly_station_jig_out");
+		soundStationBlueprintIn = sound(event, "assembly_station_blueprint_in");
+		soundStationBlueprintOut = sound(event, "assembly_station_blueprint_out");
 		soundDeconvKilnStart = sound(event, "deconversion_kiln_start");
 		soundDeconvKilnLoop = sound(event, "deconversion_kiln_loop");
 		soundDeconvKilnStop = sound(event, "deconversion_kiln_stop");

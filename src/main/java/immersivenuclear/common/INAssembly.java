@@ -110,7 +110,12 @@ public final class INAssembly
 
 	static void parts(RegistryEvent.Register<Item> event)
 	{
-		itemModules = each(event, "assembly_module_", MODULES, 16);
+		itemModules = new Item[MODULES.length];
+		for(int i = 0; i < MODULES.length; i++)
+		{
+			itemModules[i] = new immersivenuclear.common.item.ItemStationModule("assembly_module_" + MODULES[i]);
+			event.getRegistry().register(itemModules[i]);
+		}
 		itemJigs = each(event, "assembly_jig_", JIGS, 1);
 	}
 

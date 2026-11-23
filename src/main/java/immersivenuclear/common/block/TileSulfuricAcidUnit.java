@@ -153,7 +153,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			markDirty();
 		}
 	};
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
 	/** The current cycle's size: 1 for a sulfur dust, 9 for a block of sulfur. */
@@ -226,35 +226,6 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		return 0;
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(ENERGY_CAPACITY, ENERGY_CAPACITY, 0);
-		}
-
-		@Override
-		public int receiveEnergy(int maxReceive, boolean simulate)
-		{
-			int got = super.receiveEnergy(maxReceive, simulate);
-			if(got > 0 && !simulate)
-				markDirty();
-			return got;
-		}
-
-		void set(int value)
-		{
-			energy = Math.max(0, Math.min(capacity, value));
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-	}
 
 	/** The sulfur port: takes sulfur into its slot, never gives anything out. */
 	final IItemHandler sulfurPort = new IItemHandler()

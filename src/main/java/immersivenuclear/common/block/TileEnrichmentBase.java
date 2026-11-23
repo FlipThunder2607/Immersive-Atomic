@@ -153,7 +153,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 		}
 	};
 	final FluidTank product = output(PRODUCT_CAPACITY), tails = output(TAILS_CAPACITY);
-	final Energy energy = new Energy();
+	final MachineEnergy energy = new MachineEnergy(this, energyCapacity());
 	int progress, spin;
 	int state = STATE_IDLE;
 	boolean redstoneInverted;
@@ -179,26 +179,6 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 		return t;
 	}
 
-	class Energy extends EnergyStorage
-	{
-		Energy()
-		{
-			super(energyCapacity(), energyCapacity(), 0);
-		}
-
-		boolean use(int amount)
-		{
-			if(energy < amount)
-				return false;
-			energy -= amount;
-			return true;
-		}
-
-		void set(int value)
-		{
-			energy = Math.min(capacity, value);
-		}
-	}
 
 	final LoopSound cascade = new LoopSound(() -> INSounds.soundEnrichmentCascade[banks() / 2 - 1][0], () -> INSounds.soundEnrichmentCascade[banks() / 2 - 1][1], () -> INSounds.soundEnrichmentCascade[banks() / 2 - 1][2], 78);
 	final LoopSound converters = new LoopSound(() -> INSounds.soundEnrichmentConverter[0], () -> INSounds.soundEnrichmentConverter[1], () -> INSounds.soundEnrichmentConverter[2], 78);

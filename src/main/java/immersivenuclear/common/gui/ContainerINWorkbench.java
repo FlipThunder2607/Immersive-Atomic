@@ -19,11 +19,13 @@ public class ContainerINWorkbench extends Container
 {
 	public static final int WIDTH = 272, HEIGHT = 206;
 	public static final int INV_X = 56, INV_Y = 122;
-	public static final int BLUEPRINT_X = 33, BLUEPRINT_Y = 40, TAPE_X = 77, TAPE_Y = 4, MAT_X = 84, MAT_Y = 82, MAT_STEP = 21;
+	public static final int BLUEPRINT_X = 33, BLUEPRINT_Y = 40, TAPE_X = 77, TAPE_Y = 4, LOOSE_X = 99, MAT_X = 84, MAT_Y = 82, MAT_STEP = 21;
 	public static final int PRODUCT_X = 234, PRODUCT_Y = 42;
 	/** The choices on the mat: 6 x 2 per page, items at CHOICE_X + i * 21, CHOICE_Y + j * 21. */
 	public static final int CHOICE_X = 84, CHOICE_Y = 35, CHOICE_STEP = 21, CHOICE_COLS = 6, CHOICE_ROWS = 2, PER_PAGE = CHOICE_COLS * CHOICE_ROWS;
-	public static final int BENCH_SLOTS = TileINWorkbench.SLOTS + 1;     // the tile's eight and the product
+	public static final int BENCH_SLOTS = TileINWorkbench.SLOTS + 1;
+	/** The tape's keys (enchantItem ids): load the loose components into the tape, unload them out of it. */
+	public static final int KEY_LOAD = 1000, KEY_UNLOAD = 1001;     // the tile's eight and the product
 
 	public final TileINWorkbench tile;
 	final InventoryBasic result = new InventoryBasic("product", false, 1);
@@ -43,6 +45,7 @@ public class ContainerINWorkbench extends Container
 		addSlotToContainer(new SlotItemHandler(tile.inventory, TileINWorkbench.SLOT_TAPE, TAPE_X, TAPE_Y));
 		for(int i = 0; i < TileINWorkbench.MATERIALS; i++)
 			addSlotToContainer(new SlotItemHandler(tile.inventory, TileINWorkbench.SLOT_MATERIALS + i, MAT_X + i * MAT_STEP, MAT_Y));
+		addSlotToContainer(new SlotItemHandler(tile.inventory, TileINWorkbench.SLOT_LOOSE, LOOSE_X, TAPE_Y));
 		addSlotToContainer(new Slot(result, 0, PRODUCT_X, PRODUCT_Y)
 		{
 			@Override
@@ -138,6 +141,15 @@ public class ContainerINWorkbench extends Container
 	@Override
 	public boolean enchantItem(EntityPlayer player, int id)
 	{
+		if(id == KEY_LOAD || id == KEY_UNLOAD)
+		{
+			if(id == KEY_LOAD)
+				tile.loadTape();
+			else
+				tile.unloadTape();
+			tile.markDirty();
+			return true;
+		}
 		if(id < 0 || id >= tile.recipes().size())
 			return false;
 		tile.selected = tile.selected == id ? -1 : id;

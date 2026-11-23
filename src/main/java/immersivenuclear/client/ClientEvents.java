@@ -69,9 +69,10 @@ public class ClientEvents
 		ModelLoader.setCustomModelResourceLocation(INContent.itemEnrichmentUnit4, 0, new ModelResourceLocation(INContent.itemEnrichmentUnit4.getRegistryName(), "inventory"));
 		ModelLoader.setCustomModelResourceLocation(INContent.itemEnrichmentUnit6, 0, new ModelResourceLocation(INContent.itemEnrichmentUnit6.getRegistryName(), "inventory"));
 		ModelLoader.setCustomModelResourceLocation(INContent.itemDeconversionUnit, 0, new ModelResourceLocation(INContent.itemDeconversionUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(INContent.itemAssemblyStation, 0, new ModelResourceLocation(INContent.itemAssemblyStation.getRegistryName(), "inventory"));
 		// The formed machines' whole models, for FormedPreview
 		java.util.List<Item> previews = new java.util.ArrayList<>(java.util.Arrays.asList(INContent.itemChemicalProcessor, INContent.itemFilterPress, INContent.itemChemicalSeparator, INContent.itemMetalExtractor, INContent.itemPrecipitationUnit,
-				INContent.itemIndustrialDryer, INContent.itemSulfuricAcidUnit, INContent.itemHFKiln, INContent.itemElectrolyzer, INContent.itemConversionUnit, INContent.itemEnrichmentUnit, INContent.itemEnrichmentUnit4, INContent.itemEnrichmentUnit6, INContent.itemDeconversionUnit));
+				INContent.itemIndustrialDryer, INContent.itemSulfuricAcidUnit, INContent.itemHFKiln, INContent.itemElectrolyzer, INContent.itemConversionUnit, INContent.itemEnrichmentUnit, INContent.itemEnrichmentUnit4, INContent.itemEnrichmentUnit6, INContent.itemDeconversionUnit, INContent.itemAssemblyStation));
 		previews.addAll(java.util.Arrays.asList(INContent.itemComputerMachines));
 		for(Item item : previews)
 			net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(item, new ModelResourceLocation(item.getRegistryName(), "preview"));
@@ -128,6 +129,8 @@ public class ClientEvents
 		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileHFKiln.class, new RenderHFKiln());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileDeconversionUnit.class, new RenderDeconversionUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileElectrolyzer.class, new RenderElectrolyzer());
+		// what the Modular Assembly Station holds: the jig, its deposits, the modules in their places
+		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileAssemblyStation.class, new RenderAssemblyStation());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileSulfuricAcidUnit.class, new RenderSulfuricAcidUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileConversionUnit.class, new RenderConversionUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersivenuclear.common.block.TileEnrichmentUnit.class, new RenderEnrichmentUnit());
@@ -144,6 +147,7 @@ public class ClientEvents
 		RenderFilterPress.bake();
 		RenderMetalExtractor.bake();
 		RenderPrecipitationUnit.bake();
+		RenderAssemblyStation.bake();
 		RenderHFKiln.bake();
 		RenderHFKiln.GLOW.bake();
 		RenderFilterPress.GLOW.bake();
@@ -164,6 +168,7 @@ public class ClientEvents
 		java.util.List<Block> sliced = new java.util.ArrayList<>(java.util.Arrays.asList(INContent.blockChemicalProcessor, INContent.blockFilterPress, INContent.blockChemicalSeparator,
 				INContent.blockMetalExtractor, INContent.blockPrecipitationUnit, INContent.blockIndustrialDryer, INContent.blockSulfuricAcidUnit, INContent.blockHFKiln, INContent.blockElectrolyzer, INContent.blockConversionUnit, INContent.blockEnrichmentUnit, INContent.blockEnrichmentUnit4, INContent.blockEnrichmentUnit6, INContent.blockDeconversionUnit));
 		sliced.addAll(java.util.Arrays.asList(INContent.blockComputerMachines));
+		sliced.addAll(java.util.Arrays.asList(INContent.blockFuelLine));
 		for(Block b : sliced)
 			for(Map.Entry<IBlockState, ModelResourceLocation> e : event.getModelManager().getBlockModelShapes().getBlockStateMapper().getVariants(b).entrySet())
 			{

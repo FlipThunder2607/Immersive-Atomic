@@ -36,6 +36,7 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new PrecipitationUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new IndustrialDryerCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new INWorkbenchCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new AssemblyStationCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new SulfuricAcidUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new HFKilnCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -100,6 +101,10 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipes(Collections.singletonList(new IndustrialDryerRecipe()), IndustrialDryerCategory.UID);
 		registry.addRecipes(INWorkbenchCategory.recipes(), INWorkbenchCategory.UID);
 		registry.addRecipeCatalyst(new ItemStack(immersivenuclear.common.INAssembly.itemINWorkbench), INWorkbenchCategory.UID);
+		// the Modular Assembly Station: every item it makes, with blueprint, jig and modules
+		registry.addRecipes(AssemblyStationCategory.recipes(), AssemblyStationCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(INContent.itemAssemblyStation), AssemblyStationCategory.UID);
+		registry.addIngredientInfo(new ItemStack(INContent.itemAssemblyStation), VanillaTypes.ITEM, "jei.immersivenuclear.assembly_station.info");
 		ItemStack dryer = new ItemStack(INContent.itemIndustrialDryer);
 		registry.addRecipeCatalyst(dryer, IndustrialDryerCategory.UID);
 		// Clicking the drying chamber of the interface shows the recipe

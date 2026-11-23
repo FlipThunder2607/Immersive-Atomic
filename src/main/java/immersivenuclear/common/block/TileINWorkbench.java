@@ -18,7 +18,9 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class TileINWorkbench extends TileEntity implements ITickable
 {
-	public static final int SLOT_BLUEPRINT = 0, SLOT_TAPE = 1, SLOT_MATERIALS = 2, MATERIALS = INWorkbenchRecipe.MAX_INPUTS, SLOTS = 2 + MATERIALS;
+	public static final int SLOT_BLUEPRINT = 0, SLOT_TAPE = 1, SLOT_MATERIALS = 2, MATERIALS = INWorkbenchRecipe.MAX_INPUTS,
+			/** The loose components beside the tape (loaded into it, or unloaded out of it, by the keys over them). */
+			SLOT_LOOSE = 2 + MATERIALS, SLOTS = 3 + MATERIALS;
 	public static final int LOAD_TICKS = 5;
 
 	public final ItemStackHandler inventory = new ItemStackHandler(SLOTS)
@@ -36,6 +38,8 @@ public class TileINWorkbench extends TileEntity implements ITickable
 				return isBenchBlueprint(stack);
 			if(slot == SLOT_TAPE)
 				return stack.getItem() == INAssembly.itemComponentTape;
+			if(slot == SLOT_LOOSE)
+				return componentIndex(stack.getItem()) >= 0;
 			return true;
 		}
 
@@ -104,37 +108,81 @@ public class TileINWorkbench extends TileEntity implements ITickable
 		return -1;
 	}
 
+	/**
+	 * The tape's keys (22/11/2026, the user: the automatic loading was buggy): LOAD puts the components of the loose slot into the
+	 * tape (one kind per tape, up to 128); UNLOAD takes them out of the tape into the loose slot (up to a stack).
+	 */
+	/** The keys work only with the Component Tapes blueprint on the board (the user, 22/11/2026). */
+	public boolean tapesBlueprint()
+	{
+		ItemStack b = inventory.getStackInSlot(SLOT_BLUEPRINT);
+		return b.getItem() instanceof immersivenuclear.common.item.ItemINBlueprint && "component_tapes".equals(((immersivenuclear.common.item.ItemINBlueprint)b.getItem()).family);
+	}
+
+	public void loadTape()
+	{
+		if(!tapesBlueprint())
+			return;
+		ItemStack tape = inventory.getStackInSlot(SLOT_TAPE), loose = inventory.getStackInSlot(SLOT_LOOSE);
+		int c = loose.isEmpty() ? -1 : componentIndex(loose.getItem());
+		if(tape.isEmpty() || c < 0)
+			return;
+		int kind = ItemComponentTape.component(tape), count = ItemComponentTape.count(tape);
+		if(kind >= 0 && kind != c || count >= ItemComponentTape.CAPACITY)
+			return;
+		int move = Math.min(loose.getCount(), ItemComponentTape.CAPACITY - count);
+		ItemStack rest = loose.copy();
+		rest.shrink(move);
+		inventory.setStackInSlot(SLOT_LOOSE, rest.isEmpty() ? ItemStack.EMPTY : rest);
+		inventory.setStackInSlot(SLOT_TAPE, ItemComponentTape.of(INAssembly.itemComponentTape, c, count + move));
+	}
+
+	public void unloadTape()
+	{
+		if(!tapesBlueprint())
+			return;
+		ItemStack tape = inventory.getStackInSlot(SLOT_TAPE), loose = inventory.getStackInSlot(SLOT_LOOSE);
+		int kind = tape.isEmpty() ? -1 : ItemComponentTape.component(tape), count = ItemComponentTape.count(tape);
+		if(kind < 0 || count <= 0)
+			return;
+		Item part = INAssembly.itemComponents[kind];
+		if(!loose.isEmpty() && loose.getItem() != part)
+			return;
+		int room = (loose.isEmpty() ? part.getItemStackLimit(new ItemStack(part)) : loose.getMaxStackSize() - loose.getCount());
+		int move = Math.min(room, count);
+		if(move <= 0)
+			return;
+		inventory.setStackInSlot(SLOT_LOOSE, new ItemStack(part, (loose.isEmpty() ? 0 : loose.getCount()) + move));
+		inventory.setStackInSlot(SLOT_TAPE, ItemComponentTape.of(INAssembly.itemComponentTape, kind, count - move));
+	}
+
+	Item lastBlueprint;
+	boolean primed;
+
+	/** The blueprint on the drafting board makes the paper sound going on or off (the station's, the user, 22/11/2026). */
 	@Override
 	public void update()
 	{
-		if(world.isRemote || ++ticks % LOAD_TICKS != 0 || selected >= 0)
+		if(world.isRemote)
 			return;
-		ItemStack tape = inventory.getStackInSlot(SLOT_TAPE);
-		if(tape.isEmpty())
-			return;
-		int kind = ItemComponentTape.component(tape), count = ItemComponentTape.count(tape);
-		if(count >= ItemComponentTape.CAPACITY)
-			return;
-		for(int s = SLOT_MATERIALS; s < SLOT_MATERIALS + MATERIALS; s++)
-		{
-			ItemStack st = inventory.getStackInSlot(s);
-			int c = st.isEmpty() ? -1 : componentIndex(st.getItem());
-			if(c < 0 || kind >= 0 && c != kind)
-				continue;
-			int move = Math.min(st.getCount(), ItemComponentTape.CAPACITY - count);
-			ItemStack rest = st.copy();
-			rest.shrink(move);
-			inventory.setStackInSlot(s, rest.isEmpty() ? ItemStack.EMPTY : rest);
-			inventory.setStackInSlot(SLOT_TAPE, ItemComponentTape.of(INAssembly.itemComponentTape, c, count + move));
-			return;
-		}
+		ItemStack bp = inventory.getStackInSlot(SLOT_BLUEPRINT);
+		Item now = bp.isEmpty() ? null : bp.getItem();
+		if(primed && now != lastBlueprint)
+			world.playSound(null, pos, now != null ? immersivenuclear.common.INSounds.soundStationBlueprintIn : immersivenuclear.common.INSounds.soundStationBlueprintOut,
+					net.minecraft.util.SoundCategory.BLOCKS, 1F, 1F);
+		lastBlueprint = now;
+		primed = true;
 	}
 
 	@Override
 	public void readFromNBT(NBTTagCompound nbt)
 	{
 		super.readFromNBT(nbt);
-		inventory.deserializeNBT(nbt.getCompoundTag("inventory"));
+		// item by item: a bench saved before the loose components' slot (8 slots) must not shrink the inventory
+		ItemStackHandler saved = new ItemStackHandler();
+		saved.deserializeNBT(nbt.getCompoundTag("inventory"));
+		for(int i = 0; i < SLOTS; i++)
+			inventory.setStackInSlot(i, i < saved.getSlots() ? saved.getStackInSlot(i) : ItemStack.EMPTY);
 		selected = nbt.hasKey("selected") ? nbt.getInteger("selected") : -1;
 	}
 
