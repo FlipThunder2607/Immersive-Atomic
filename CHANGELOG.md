@@ -10,7 +10,23 @@ the release title always carry the same version.
 
 ## [Unreleased]
 
+### Added
+- **Castor plant**, the crop behind the plant oils: three blocks tall, crossed sprites, five stages (seedling, young, adult,
+  green pods, ripe pods). Seeds sometimes drop from tall grass; right-clicking the ripe pods picks them and sets the plant back
+  to adult; left unpicked, the pods burst and scatter seeds. Bone meal works up to adult.
+- Castor items: Castor Seeds, Castor Pods, Dried Castor Pods and Castor Cake (a fertiliser, used like bone meal).
+- Castor recipes: pods dry in a furnace; IE's Crusher hulls the dried pods into seeds; IE's Squeezer presses the seeds into
+  castor oil and castor cake (extra recipes; IE's own are untouched).
+- New fluids for the power plant and its oils: chlorine, liquid sodium, castor oil, hydraulic oil, lubricating oil,
+  insulating oil, phosphoric acid, cresol, tricresyl phosphate, superheated steam, distilled water, warm water and
+  compressed air.
+- Fuel pellets show their enrichment grade in the icon, like the enriched uranium dioxide.
+
 ### Changed
+- New icons for the green and sintered fuel pellets (one squat pellet, as the real ones) and for the enriched uranium
+  dioxide (the standard dust in the grade's colour).
+- Sulfuric Acid Unit structure: the absorption tower is now all iron sheetmetal and the converter has a row of slabs on
+  top (177 blocks).
 - **Electrolyzer remade** as a 5x9x5 multiblock (147 blocks): the long battery of two HV-capacitor cell stacks with the
   electrolyte channel between them and the electrolyte tank over them, the rectifier and the control cabinet at the back,
   the gas separators along the back. Water in at the rectifier's end, oxygen and hydrogen out at the other end; energy only

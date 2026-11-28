@@ -2,5 +2,25 @@
   "parent": "item/generated",
   "textures": {
     "layer0": "immersivenuclear:items/sintered_fuel_pellet"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "immersivenuclear:grade": 0.3
+      },
+      "model": "immersivenuclear:item/sintered_fuel_pellet_5"
+    },
+    {
+      "predicate": {
+        "immersivenuclear:grade": 0.6
+      },
+      "model": "immersivenuclear:item/sintered_fuel_pellet_20"
+    },
+    {
+      "predicate": {
+        "immersivenuclear:grade": 0.9
+      },
+      "model": "immersivenuclear:item/sintered_fuel_pellet_90"
+    }
+  ]
 }

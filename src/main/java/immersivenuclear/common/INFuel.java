@@ -39,8 +39,8 @@ public final class INFuel
 	static void items(RegistryEvent.Register<Item> event)
 	{
 		itemEnrichedUraniumDioxide = graded(event, "enriched_uranium_dioxide", true);
-		itemGreenPellet = graded(event, "green_fuel_pellet", false);
-		itemSinteredPellet = graded(event, "sintered_fuel_pellet", false);
+		itemGreenPellet = graded(event, "green_fuel_pellet", true);
+		itemSinteredPellet = graded(event, "sintered_fuel_pellet", true);
 		itemZircaloyTube = INContent.item(event, "zircaloy_tube");
 		itemFuelRod = graded(event, "fuel_rod", false);
 		itemFuelElement = graded(event, "fuel_element", false);

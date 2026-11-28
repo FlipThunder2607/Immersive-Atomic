@@ -1,7 +1,8 @@
 package immersivenuclear.common.multiblock;
 
 /**
- * Sulfuric Acid Unit, block by block: 5 wide x 9 long x 8 high, 174 blocks (the octagonal model, 14/11/2026). On a
+ * Sulfuric Acid Unit, block by block: 5 wide x 9 long x 8 high, 177 blocks (the octagonal model, 14/11/2026; the absorption tower and the converter
+ * rebuilt by the user, read 28/11/2026). On a
  * scaffolding and steel sheetmetal floor, the contact process from the north end to the south end: the blower
  * (a steel block under a generator) and the instrument cabinet (heavy engineering, the redstone engineering at its
  * foot), the sulfur burner (blast bricks) beside the sulfur melter (iron and copper sheetmetal under a barrel, the
@@ -33,7 +34,8 @@ public final class SulfuricAcidUnitStructure
 	 * f steel fence, K blast brick, B metal barrel, p fluid pipe, Q chemical engineering (the acid-proof casing), T steel
 	 * block, . air (not checked).
 	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the north end.
-	 * Read from the dev world build, x200..204, y4..11, z457..465 (14/11/2026, the octagonal model's build).
+	 * Read from the dev world build, x200..204, y4..11, z457..465 (14/11/2026, the octagonal model's build); updated from
+	 * the build in the world "Saa S", x380..384, y4..11, z1246..1254 (28/11/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -64,8 +66,8 @@ public final class SulfuricAcidUnitStructure
 					"II...",
 					"III..",
 					"IQI..",
-					"BQBB.",
-					"BBBB."},
+					"IQIB.",
+					"IIIB."},
 			{ // y 7
 					"...pH",
 					"....H",
@@ -83,18 +85,18 @@ public final class SulfuricAcidUnitStructure
 					"...p.",
 					"...p.",
 					"IIIp.",
-					"IIIp.",
-					"BQBp.",
-					"BBBp."},
+					"IQIp.",
+					"IQIp.",
+					"IIIp."},
 			{ // y 9
 					".....",
 					".....",
 					".....",
 					".....",
 					".....",
-					".....",
 					"iii..",
-					"IQI..",
+					"iii..",
+					"III..",
 					"IIIp."},
 			{ // y 10
 					".....",

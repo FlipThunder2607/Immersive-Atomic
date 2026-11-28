@@ -1,0 +1,138 @@
+newmtl aluminum_tank_wall
+map_Kd #aluminum_tank_wall
+
+newmtl bancada_folha_molde
+map_Kd #bancada_folha_molde
+
+newmtl base_handwheel
+map_Kd #base_handwheel
+
+newmtl cabecalho_verde
+map_Kd #cabecalho_verde
+
+newmtl cabo_energia
+map_Kd #cabo_energia
+
+newmtl calha_perfurada
+map_Kd #calha_perfurada
+
+newmtl carretel
+map_Kd #carretel
+
+newmtl common_lamp_blue
+map_Kd #common_lamp_blue
+
+newmtl common_lamp_green
+map_Kd #common_lamp_green
+
+newmtl common_lamp_orange
+map_Kd #common_lamp_orange
+
+newmtl common_lamp_red
+map_Kd #common_lamp_red
+
+newmtl common_plaque
+map_Kd #common_plaque
+
+newmtl common_radiation
+map_Kd #common_radiation
+
+newmtl faixa_amarela
+map_Kd #faixa_amarela
+
+newmtl gaveta_modulo
+map_Kd #gaveta_modulo
+
+newmtl grelha_ventilacao
+map_Kd #grelha_ventilacao
+
+newmtl kiln_coil_glow
+map_Kd #kiln_coil_glow
+
+newmtl metal_decoration0_generator
+map_Kd #metal_decoration0_generator
+
+newmtl metal_decoration0_heavy_engineering
+map_Kd #metal_decoration0_heavy_engineering
+
+newmtl metal_decoration0_light_engineering
+map_Kd #metal_decoration0_light_engineering
+
+newmtl metal_decoration1_steel_scaffolding_noctm
+map_Kd #metal_decoration1_steel_scaffolding_noctm
+
+newmtl metal_device0_barrel_up_in
+map_Kd #metal_device0_barrel_up_in
+
+newmtl metal_device0_barrel_up_out
+map_Kd #metal_device0_barrel_up_out
+
+newmtl metal_device1_fluid_pipe
+map_Kd #metal_device1_fluid_pipe
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl moldura_grafite
+map_Kd #moldura_grafite
+
+newmtl mostrador_carga
+map_Kd #mostrador_carga
+
+newmtl painel_chaves
+map_Kd #painel_chaves
+
+newmtl painel_cinza
+map_Kd #painel_cinza
+
+newmtl painel_cinza_porta
+map_Kd #painel_cinza_porta
+
+newmtl painel_lampadas
+map_Kd #painel_lampadas
+
+newmtl paint_red
+map_Kd #paint_red
+
+newmtl placa_in
+map_Kd #placa_in
+
+newmtl precipitation_tank_wall_dark
+map_Kd #precipitation_tank_wall_dark
+
+newmtl redstone_conector
+map_Kd #redstone_conector
+
+newmtl sheetmetal_aluminum
+map_Kd #sheetmetal_aluminum
+
+newmtl sheetmetal_copper
+map_Kd #sheetmetal_copper
+
+newmtl sheetmetal_lead
+map_Kd #sheetmetal_lead
+
+newmtl sheetmetal_steel
+map_Kd #sheetmetal_steel
+
+newmtl storage_steel
+map_Kd #storage_steel
+
+newmtl tank_top
+map_Kd #tank_top
+
+newmtl tomada_dados
+map_Kd #tomada_dados
+
+newmtl topo_aco
+map_Kd #topo_aco
+
+newmtl treated_wood_horizontal
+map_Kd #treated_wood_horizontal
+
+newmtl visor_vidro
+map_Kd #visor_vidro
+
+newmtl window_glass
+map_Kd #window_glass
+

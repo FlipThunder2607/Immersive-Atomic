@@ -84,6 +84,8 @@ public class ClientEvents
 				INContent.itemLeadedGlass, INContent.itemRemoteManipulator, INContent.itemPrecisionBearing, INContent.itemFluorite, INContent.itemFluoriteDust, INContent.itemGypsum, INContent.itemUraniumDioxide, INContent.itemGreenSalt, INContent.itemFluorinationAsh, INContent.itemDepletedUraniumOxide, INContent.itemDepletedUraniumIngot, INContent.itemPlaster, INContent.itemPlasterTile, INContent.itemPlasterBricks, INContent.itemPlasterSlab, INContent.itemPlasterStairs,
 				INContent.itemFluoriteOre})
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+		for(Item item : immersivenuclear.common.INCrops.items())
+			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		for(Item item : immersivenuclear.common.INRawMaterials.modelItems())
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		for(Item item : INContent.itemEngineering)

@@ -10,13 +10,13 @@ public class SulfuricAcidUnitStructureTest
 		// Counts read from the dev world build (x200..204, y4..11, z457..465, 14/11/2026, the octagonal model's build)
 		expect(count('s'), 16, "steel scaffolding");
 		expect(count('S'), 25, "steel sheetmetal");
-		expect(count('I'), 51, "iron sheetmetal");
+		expect(count('I'), 61, "iron sheetmetal");
 		expect(count('a'), 2, "aluminium sheetmetal");
 		expect(count('c'), 1, "copper sheetmetal");
 		expect(count('b'), 0, "steel sheetmetal slabs");
-		expect(count('i'), 3, "iron sheetmetal slabs");
+		expect(count('i'), 6, "iron sheetmetal slabs");
 		expect(count('K'), 8, "blast bricks");
-		expect(count('B'), 17, "metal barrels");
+		expect(count('B'), 7, "metal barrels");
 		expect(count('p'), 27, "fluid pipes");
 		expect(count('l'), 3, "light engineering");
 		expect(count('Q'), 9, "chemical engineering");
@@ -26,7 +26,7 @@ public class SulfuricAcidUnitStructureTest
 		expect(count('r'), 0, "radiators");
 		expect(count('f'), 4, "steel fences");
 		expect(count('T'), 1, "steel blocks");
-		expect(totalParts(), 174, "total parts");
+		expect(totalParts(), 177, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'I', "master is the boiler's front block");

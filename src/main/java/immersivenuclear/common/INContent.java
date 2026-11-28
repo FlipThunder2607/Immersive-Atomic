@@ -147,6 +147,7 @@ public class INContent
 							new Item[]{INAssembly.itemSilicon, INAssembly.itemSilica, itemQuicklime, itemGypsum, itemYellowcake, itemUraniumDioxide, itemGreenSalt, itemDepletedUraniumOxide}),
 					cat(new Item[]{itemReagent, itemPrecipitatingAgent, itemFilter, itemWetConcentrate, itemConcentrateDrum, itemResidue,
 							itemNeutralizedResidue, itemCake, itemMixedDeposit, itemFluorinationAsh}, INRawMaterials.precipitateItems()),
+					INCrops.items(),
 					INFuel.items(),
 					INAssembly.blueprintGroup(),
 					cat(new Item[]{itemElectrodeSteel, itemElectrodeLeadSilver, itemElectrodeElectrum, itemRemoteManipulator, itemPrecisionBearing},
@@ -358,6 +359,10 @@ public class INContent
 		Fluid[] raw = INRawMaterials.fluids();
 		fluids = java.util.Arrays.copyOf(fluids, fluids.length + raw.length);
 		System.arraycopy(raw, 0, fluids, fluids.length - raw.length, raw.length);
+		// the plant's planned fluids (new materials, plant oils, power plant): registered for their textures, nothing makes them yet
+		Fluid[] plant = INPlantFluids.fluids();
+		fluids = java.util.Arrays.copyOf(fluids, fluids.length + plant.length);
+		System.arraycopy(plant, 0, fluids, fluids.length - plant.length, plant.length);
 	}
 
 	/** A building block of the finished agglomerate: heavy like the raw one and IE's concrete (provisional values). */
@@ -518,6 +523,8 @@ public class INContent
 		itemMixedDeposit = item(event, "mixed_metal_deposit");
 		itemFluorinationAsh = item(event, "fluorination_ash");
 		INRawMaterials.precipitates(event);
+		// 8a2. The castor: seeds and pods (the plant oils' crop)
+		INCrops.items(event);
 		// 8b. The fuel line's items (powder, pellets, tube, rod, element, the tube mold, the control rod)
 		INFuel.items(event);
 		// 8c. Molds and blueprints: the wafer mold, the sepia blueprints
@@ -575,6 +582,7 @@ public class INContent
 	@SubscribeEvent
 	public static void registerBlocks(RegistryEvent.Register<Block> event)
 	{
+		INCrops.blocks(event);                                  // the castor plant (27/11)
 		blockChemicalProcessor = new BlockChemicalProcessor();
 		event.getRegistry().register(blockChemicalProcessor);
 		GameRegistry.registerTileEntity(TileChemicalProcessor.class, new ResourceLocation(ImmersiveNuclear.MODID, "chemical_processor"));
@@ -700,6 +708,7 @@ public class INContent
 
 	public static void init()
 	{
+		INCrops.grassSeeds();
 		MultiblockHandler.registerMultiblock(MultiblockChemicalProcessor.instance);
 		MultiblockHandler.registerMultiblock(MultiblockFilterPress.instance);
 		MultiblockHandler.registerMultiblock(MultiblockChemicalSeparator.instance);
@@ -721,6 +730,7 @@ public class INContent
 			MultiblockHandler.registerMultiblock(m);
 		INRecipes.fluorite();
 		INRawMaterials.recipes();
+		INCrops.recipes();
 		INAssembly.recipes();
 		INRecipes.mixerRecipes();
 		INRecipes.cokeOvenRecipes();

@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.1-dev.41"
+version = "0.2.1-dev.48"
 group = "immersivenuclear"
 archivesBaseName = "immersivenuclear"
 
