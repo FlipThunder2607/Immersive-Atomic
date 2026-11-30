@@ -1,13 +1,17 @@
 [
-{
-  "modid": "immersivenuclear",
-  "name": "Immersive Nuclear",
-  "description": "An Immersive Engineering addon that brings the nuclear fuel cycle to life: process uranium through chemical multiblock machines, enrich it, run reactors and manage heat, power and waste, all in the Immersive style.",
-  "version": "${version}",
-  "mcversion": "${mcversion}",
-  "url": "",
-  "authorList": ["FlipThunder2607"],
-  "credits": "BluSunrize and the Immersive Engineering team. Some item icons and block textures are copies or remixes of Immersive Engineering textures, used under the addon clause of its license. The deck plate texture (common_rough_steel) is Immersive Intelligence's, slightly modified, used with its open license.",
-  "dependencies": ["immersiveengineering"]
-}
+  {
+    "modid": "immersivenuclear",
+    "name": "Immersive Nuclear",
+    "description": "An Immersive Engineering addon that brings the nuclear fuel cycle to life: process uranium through chemical multiblock machines, enrich it, run reactors and manage heat, power and waste, all in the Immersive style.\n\nOfficial downloads (only these):\n  CurseForge: curseforge.com/minecraft/mc-mods/immersive-nuclear\n  Modrinth: modrinth.com/mod/immersive-nuclear\n  GitHub: github.com/FlipThunder2607/Immersive-Nuclear\nWiki: flipthunder2607.github.io/Immersive-Nuclear-wiki\nDiscord: (link to come)\n\nAll rights reserved, with explicit permissions (see the LICENSE on GitHub): modpacks and servers are welcome, reuploads are not. If you got this file anywhere else, it may have been changed.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://flipthunder2607.github.io/Immersive-Nuclear-wiki/",
+    "authorList": [
+      "FlipThunder2607"
+    ],
+    "credits": "Immersive Engineering by BluSunrize and the Immersive Engineering team, the mod this addon is built on (github.com/BluSunrize/ImmersiveEngineering). Some item icons and block textures are copies or remixes of Immersive Engineering textures, used under the addon clause of its license. The deck plate texture (common_rough_steel) is Immersive Intelligence's, slightly modified, used with its open license.",
+    "dependencies": [
+      "immersiveengineering"
+    ]
+  }
 ]

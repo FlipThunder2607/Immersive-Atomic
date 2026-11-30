@@ -4,7 +4,7 @@
 ![Forge](https://img.shields.io/badge/Forge-14.23.5-e04e14)
 ![Immersive Engineering](https://img.shields.io/badge/Immersive%20Engineering-0.12--98-f5a623)
 ![Status](https://img.shields.io/badge/status-alpha-orange)
-![License](https://img.shields.io/badge/license-GPL--3.0-blue)
+![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey)
 
 An Immersive Engineering addon that brings the nuclear fuel cycle to life: process uranium through chemical multiblock machines, enrich it, run reactors and manage heat, power and waste, all in the Immersive style.
 
@@ -150,9 +150,11 @@ Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUT
 
 ## License
 
-Immersive Nuclear is licensed under the [GNU General Public License v3.0](LICENSE).
+Immersive Nuclear is under its own [license](LICENSE), based on Blu's License of Common Sense (Immersive Engineering's): all rights reserved, with explicit permissions. You may read the code, contribute, use the mod in modpacks and servers and make addons; you may not repost or sell it, or reuse its code or art without permission. Versions up to 0.2.0 were released under the GPL-3.0 and remain under it.
+
+**Official downloads:** GitHub, [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-nuclear) and [Modrinth](https://modrinth.com/mod/immersive-nuclear) only. Copies on other sites are not ours and may have been changed.
 
 ## Credits
 
 - [Immersive Engineering](https://github.com/BluSunrize/ImmersiveEngineering) by BluSunrize and contributors. This addon builds on its API and references its textures at runtime.
-- Some item icons and block textures (such as the furnace heater faces of the Industrial Dryer) are copies or remixes of Immersive Engineering textures. They are not covered by this mod's GPL-3.0: they stay under [Immersive Engineering's license](https://github.com/BluSunrize/ImmersiveEngineering/blob/master/LICENSE) and are used under its clause for addons.
+- Some item icons and block textures (such as the furnace heater faces of the Industrial Dryer) are copies or remixes of Immersive Engineering textures. They are not covered by this mod's license: they stay under [Immersive Engineering's license](https://github.com/BluSunrize/ImmersiveEngineering/blob/master/LICENSE) and are used under its clause for addons.

@@ -63,4 +63,4 @@ Fix filter wear not saving on world reload
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [GPL-3.0](LICENSE), the same license as the project.
+By contributing, you agree that your contributions are licensed to this project under its [license](LICENSE): you keep the copyright of what you contribute, and the project's owner may use, modify and distribute it as part of the project.

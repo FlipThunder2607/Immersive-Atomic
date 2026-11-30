@@ -23,6 +23,9 @@ the release title always carry the same version.
 - Fuel pellets show their enrichment grade in the icon, like the enriched uranium dioxide.
 
 ### Changed
+- **License:** from this version on, Immersive Nuclear is under its own license, based on Blu's License of Common
+  Sense (Immersive Engineering's): all rights reserved, with explicit permissions (modpacks, servers, addons, contributions).
+  Versions up to 0.2.0 remain under the GPL-3.0.
 - New icons for the green and sintered fuel pellets (one squat pellet, as the real ones) and for the enriched uranium
   dioxide (the standard dust in the grade's colour).
 - Sulfuric Acid Unit structure: the absorption tower is now all iron sheetmetal and the converter has a row of slabs on
