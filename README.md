@@ -152,7 +152,7 @@ Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUT
 
 Immersive Nuclear is under its own [license](LICENSE), based on Blu's License of Common Sense (Immersive Engineering's): all rights reserved, with explicit permissions. You may read the code, contribute, use the mod in modpacks and servers and make addons; you may not repost or sell it, or reuse its code or art without permission. Versions up to 0.2.0 were released under the GPL-3.0 and remain under it.
 
-**Official downloads:** GitHub, [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-nuclear) and [Modrinth](https://modrinth.com/mod/immersive-nuclear) only. Copies on other sites are not ours and may have been changed.
+**Official downloads:** GitHub, [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-nuclear-mod) and [Modrinth](https://modrinth.com/mod/immersive-nuclear) only. Copies on other sites are not ours and may have been changed.
 
 ## Credits
 
