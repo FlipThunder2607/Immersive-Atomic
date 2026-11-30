@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.png" alt="Immersive Nuclear" width="160"></p>
+
 # Immersive Nuclear
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.12.2-62b47a)
