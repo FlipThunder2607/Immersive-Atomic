@@ -1,0 +1,22 @@
+{
+    "type": "forge:ore_shaped",
+    "pattern": [
+        "R R",
+        " C ",
+        "RFR"
+    ],
+    "key": {
+        "R": {
+            "type": "forge:ore_dict",
+            "ore": "stickSteel"
+        },
+        "C": {"item": "immersiveengineering:material", "data": 9},
+        "F": {
+            "type": "forge:ore_dict",
+            "ore": "fabricHemp"
+        }
+    },
+    "result": {
+        "item": "immersiveatomic:remote_manipulator"
+    }
+}

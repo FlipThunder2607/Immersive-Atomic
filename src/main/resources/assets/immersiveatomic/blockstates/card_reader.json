@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "immersiveatomic:card_reader"
+  },
+  "facing=east": {
+   "model": "immersiveatomic:card_reader",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "immersiveatomic:card_reader",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "immersiveatomic:card_reader",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,707 @@
+{
+  "chemical_processor_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_processor_start"
+    ]
+  },
+  "chemical_processor_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_processor_loop"
+    ]
+  },
+  "chemical_processor_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_processor_stop"
+    ]
+  },
+  "filter_press_close": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:filter_press_close"
+    ]
+  },
+  "filter_press_release": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:filter_press_release"
+    ]
+  },
+  "filter_press_filter_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:filter_press_filter_loop",
+        "stream": false
+      }
+    ]
+  },
+  "filter_press_open": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:filter_press_open"
+    ]
+  },
+  "chemical_separator_mixer_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_separator_mixer_start"
+    ]
+  },
+  "chemical_separator_mixer_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:chemical_separator_mixer_loop",
+        "stream": false
+      }
+    ]
+  },
+  "chemical_separator_mixer_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_separator_mixer_stop"
+    ]
+  },
+  "pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:pump_start"
+    ]
+  },
+  "pump_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:pump_loop",
+        "stream": false
+      }
+    ]
+  },
+  "pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:pump_stop"
+    ]
+  },
+  "metal_extractor_plates_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_plates_start"
+    ]
+  },
+  "metal_extractor_plates_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:metal_extractor_plates_loop",
+        "stream": false
+      }
+    ]
+  },
+  "metal_extractor_plates_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_plates_stop"
+    ]
+  },
+  "metal_extractor_platform_up": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_platform_up"
+    ]
+  },
+  "metal_extractor_platform_down": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_platform_down"
+    ]
+  },
+  "metal_extractor_tray_in": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_tray_in"
+    ]
+  },
+  "metal_extractor_tray_out": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_tray_out"
+    ]
+  },
+  "metal_extractor_cleaner_down": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_cleaner_down"
+    ]
+  },
+  "metal_extractor_cleaner_up": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_cleaner_up"
+    ]
+  },
+  "precipitation_screw_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_screw_start"
+    ]
+  },
+  "precipitation_screw_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_screw_loop"
+    ]
+  },
+  "precipitation_screw_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_screw_stop"
+    ]
+  },
+  "industrial_dryer_load": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_load"
+    ]
+  },
+  "industrial_dryer_heat_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_heat_start"
+    ]
+  },
+  "industrial_dryer_heat_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:industrial_dryer_heat_loop",
+        "stream": false
+      }
+    ]
+  },
+  "industrial_dryer_heat_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_heat_stop"
+    ]
+  },
+  "industrial_dryer_dry_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_dry_start"
+    ]
+  },
+  "industrial_dryer_dry_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:industrial_dryer_dry_loop",
+        "stream": false
+      }
+    ]
+  },
+  "industrial_dryer_dry_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_dry_stop"
+    ]
+  },
+  "industrial_dryer_discharge": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_discharge"
+    ]
+  },
+  "industrial_dryer_fill_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_fill_start"
+    ]
+  },
+  "industrial_dryer_fill_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:industrial_dryer_fill_loop",
+        "stream": false
+      }
+    ]
+  },
+  "industrial_dryer_fill_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:industrial_dryer_fill_stop"
+    ]
+  },
+  "sulfuric_acid_unit_burner_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_burner_start"
+    ]
+  },
+  "sulfuric_acid_unit_burner_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_burner_loop"
+    ]
+  },
+  "sulfuric_acid_unit_burner_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_burner_stop"
+    ]
+  },
+  "sulfuric_acid_unit_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_pump_start"
+    ]
+  },
+  "sulfuric_acid_unit_pump_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_pump_loop"
+    ]
+  },
+  "sulfuric_acid_unit_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_pump_stop"
+    ]
+  },
+  "sulfuric_acid_unit_vent_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_vent_start"
+    ]
+  },
+  "sulfuric_acid_unit_vent_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_vent_loop"
+    ]
+  },
+  "sulfuric_acid_unit_vent_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:sulfuric_acid_unit_vent_stop"
+    ]
+  },
+  "hf_kiln_drive_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_drive_start"
+    ]
+  },
+  "hf_kiln_drive_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_drive_loop"
+    ]
+  },
+  "hf_kiln_drive_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_drive_stop"
+    ]
+  },
+  "hf_kiln_heater_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_heater_start"
+    ]
+  },
+  "hf_kiln_heater_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_heater_loop"
+    ]
+  },
+  "hf_kiln_heater_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_heater_stop"
+    ]
+  },
+  "hf_kiln_drum_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_drum_start"
+    ]
+  },
+  "hf_kiln_drum_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_drum_loop"
+    ]
+  },
+  "hf_kiln_drum_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hf_kiln_drum_stop"
+    ]
+  },
+  "electrolyzer_cells_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_cells_start"
+    ]
+  },
+  "electrolyzer_cells_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_cells_loop"
+    ]
+  },
+  "electrolyzer_cells_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_cells_stop"
+    ]
+  },
+  "electrolyzer_rectifier_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_rectifier_start"
+    ]
+  },
+  "electrolyzer_rectifier_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_rectifier_loop"
+    ]
+  },
+  "electrolyzer_rectifier_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_rectifier_stop"
+    ]
+  },
+  "electrolyzer_feed_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_feed_start"
+    ]
+  },
+  "electrolyzer_feed_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_feed_loop"
+    ]
+  },
+  "electrolyzer_feed_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_feed_stop"
+    ]
+  },
+  "electrolyzer_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_pump_start"
+    ]
+  },
+  "electrolyzer_pump_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_pump_loop"
+    ]
+  },
+  "electrolyzer_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_pump_stop"
+    ]
+  },
+  "electrolyzer_vent": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:electrolyzer_vent"
+    ]
+  },
+  "conversion_reactor_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_reactor_start"
+    ]
+  },
+  "conversion_reactor_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_reactor_loop"
+    ]
+  },
+  "conversion_reactor_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_reactor_stop"
+    ]
+  },
+  "conversion_fluorinator_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_fluorinator_start"
+    ]
+  },
+  "conversion_fluorinator_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_fluorinator_loop"
+    ]
+  },
+  "conversion_fluorinator_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_fluorinator_stop"
+    ]
+  },
+  "conversion_cells_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_cells_start"
+    ]
+  },
+  "conversion_cells_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_cells_loop"
+    ]
+  },
+  "conversion_cells_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_cells_stop"
+    ]
+  },
+  "conversion_coldtrap_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_coldtrap_start"
+    ]
+  },
+  "conversion_coldtrap_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_coldtrap_loop"
+    ]
+  },
+  "conversion_coldtrap_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_coldtrap_stop"
+    ]
+  },
+  "conversion_scrubber_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_scrubber_start"
+    ]
+  },
+  "conversion_scrubber_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_scrubber_loop"
+    ]
+  },
+  "conversion_scrubber_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_scrubber_stop"
+    ]
+  },
+  "conversion_coldtrap_drain": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:conversion_coldtrap_drain"
+    ]
+  },
+  "enrichment_cascade_2_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_2_start"
+    ]
+  },
+  "enrichment_cascade_2_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_2_loop"
+    ]
+  },
+  "enrichment_cascade_2_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_2_stop"
+    ]
+  },
+  "enrichment_cascade_4_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_4_start"
+    ]
+  },
+  "enrichment_cascade_4_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_4_loop"
+    ]
+  },
+  "enrichment_cascade_4_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_4_stop"
+    ]
+  },
+  "enrichment_cascade_6_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_6_start"
+    ]
+  },
+  "enrichment_cascade_6_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_6_loop"
+    ]
+  },
+  "enrichment_cascade_6_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_cascade_6_stop"
+    ]
+  },
+  "enrichment_converter_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_converter_start"
+    ]
+  },
+  "enrichment_converter_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_converter_loop"
+    ]
+  },
+  "enrichment_converter_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_converter_stop"
+    ]
+  },
+  "enrichment_compressor_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_compressor_start"
+    ]
+  },
+  "enrichment_compressor_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_compressor_loop"
+    ]
+  },
+  "enrichment_compressor_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:enrichment_compressor_stop"
+    ]
+  },
+  "deconversion_kiln_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_kiln_start"
+    ]
+  },
+  "deconversion_kiln_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_kiln_loop"
+    ]
+  },
+  "deconversion_kiln_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_kiln_stop"
+    ]
+  },
+  "deconversion_furnace_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_furnace_start"
+    ]
+  },
+  "deconversion_furnace_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_furnace_loop"
+    ]
+  },
+  "deconversion_furnace_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_furnace_stop"
+    ]
+  },
+  "deconversion_reactor_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_reactor_start"
+    ]
+  },
+  "deconversion_reactor_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_reactor_loop"
+    ]
+  },
+  "deconversion_reactor_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_reactor_stop"
+    ]
+  },
+  "deconversion_filters_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_filters_start"
+    ]
+  },
+  "deconversion_filters_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_filters_loop"
+    ]
+  },
+  "deconversion_filters_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_filters_stop"
+    ]
+  },
+  "assembly_station_jig_in": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:assembly_station/jig_in"
+    ]
+  },
+  "assembly_station_jig_out": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:assembly_station/jig_out"
+    ]
+  },
+  "assembly_station_blueprint_in": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:assembly_station/blueprint_in"
+    ]
+  },
+  "assembly_station_blueprint_out": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:assembly_station/blueprint_out"
+    ]
+  }
+}

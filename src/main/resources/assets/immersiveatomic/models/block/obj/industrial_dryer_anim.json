@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "#arc_furnace_active": "immersiveatomic:blocks/computers/arc_furnace_active",
+    "#base_actuator": "immersiveatomic:blocks/base_actuator",
+    "#base_brass": "immersiveatomic:blocks/base_brass",
+    "#base_handrail": "immersiveatomic:blocks/base_handrail",
+    "#base_handwheel": "immersiveatomic:blocks/base_handwheel",
+    "#base_hatch": "immersiveatomic:blocks/base_hatch",
+    "#base_plate_in": "immersiveatomic:blocks/base_plate_in",
+    "#base_vent_cap": "immersiveatomic:blocks/base_vent_cap",
+    "#concentrate_drum_side": "immersiveatomic:blocks/concentrate_drum_side",
+    "#concentrate_drum_top": "immersiveatomic:blocks/concentrate_drum_top",
+    "#conveyor_off": "immersiveengineering:blocks/conveyor_off",
+    "#furnace_heater": "immersiveatomic:blocks/furnace_heater",
+    "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+    "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
+    "#metal_device1_thermoelectric_gen_bottom": "immersiveengineering:blocks/metal_device1_thermoelectric_gen_bottom",
+    "#metal_multiblock_arc_furnace": "immersiveengineering:blocks/metal_multiblock_arc_furnace",
+    "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
+    "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+    "#precipitation_tank_wall": "immersiveatomic:blocks/precipitation_tank_wall",
+    "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+    "#storage_steel": "immersiveengineering:blocks/storage_steel",
+    "#wooden_device_windmill_advanced": "immersiveengineering:blocks/wooden_device_windmill_advanced",
+    "particle": "immersiveengineering:blocks/storage_steel"
+  },
+  "parts": {
+    "belt": 0.0,
+    "drum": 0.0,
+    "heaters": 0.0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "immersiveatomic:agglomerate_bricks"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:agglomerate_brick_stairs",
+    "count": 4
+  }
+}

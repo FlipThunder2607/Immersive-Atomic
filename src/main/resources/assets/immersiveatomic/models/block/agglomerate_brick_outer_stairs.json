@@ -1,0 +1,8 @@
+{
+  "parent": "block/outer_stairs",
+  "textures": {
+    "bottom": "immersiveatomic:blocks/agglomerate_bricks",
+    "top": "immersiveatomic:blocks/agglomerate_bricks",
+    "side": "immersiveatomic:blocks/agglomerate_bricks"
+  }
+}

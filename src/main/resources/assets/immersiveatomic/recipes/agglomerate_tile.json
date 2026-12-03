@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "immersiveatomic:agglomerate_block"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:agglomerate_tile",
+    "count": 4
+  }
+}

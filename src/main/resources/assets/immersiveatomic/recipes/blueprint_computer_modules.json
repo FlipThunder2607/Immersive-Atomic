@@ -1,0 +1,32 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "ABC",
+    "DDD",
+    "PPP"
+  ],
+  "key": {
+    "A": {
+      "type": "forge:ore_dict",
+      "ore": "electronTube"
+    },
+    "B": {
+      "type": "forge:ore_dict",
+      "ore": "wireCopper"
+    },
+    "C": {
+      "type": "forge:ore_dict",
+      "ore": "electronTube"
+    },
+    "D": {
+      "type": "forge:ore_dict",
+      "ore": "dyeBrown"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:blueprint_computer_modules"
+  }
+}

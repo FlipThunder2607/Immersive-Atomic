@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "normal": {
+            "model": "immersiveatomic:radioactive_handling"
+        },
+        "inventory": {
+            "model": "immersiveatomic:radioactive_handling"
+        }
+    }
+}

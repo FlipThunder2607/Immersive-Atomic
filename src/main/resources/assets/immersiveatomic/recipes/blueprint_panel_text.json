@@ -1,0 +1,32 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "ABC",
+    "DDD",
+    "PPP"
+  ],
+  "key": {
+    "A": {
+      "type": "forge:ore_dict",
+      "ore": "dyeWhite"
+    },
+    "B": {
+      "type": "forge:ore_dict",
+      "ore": "paper"
+    },
+    "C": {
+      "type": "forge:ore_dict",
+      "ore": "dyeBlack"
+    },
+    "D": {
+      "type": "forge:ore_dict",
+      "ore": "dyeBrown"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:blueprint_panel_text"
+  }
+}

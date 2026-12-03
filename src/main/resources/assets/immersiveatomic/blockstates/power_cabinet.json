@@ -1,0 +1,305 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#cabo_energia": "immersiveatomic:blocks/computers/cabo_energia",
+      "#common_lamp_green": "immersiveatomic:blocks/common_lamp_green",
+      "#common_lamp_orange": "immersiveatomic:blocks/common_lamp_orange",
+      "#common_lamp_red": "immersiveatomic:blocks/common_lamp_red",
+      "#moldura_grafite": "immersiveatomic:blocks/computers/moldura_grafite",
+      "#painel_cinza": "immersiveatomic:blocks/computers/painel_cinza",
+      "#sheetmetal_aluminum": "immersiveengineering:blocks/sheetmetal_aluminum",
+      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "#tomada_lv": "immersiveatomic:blocks/computers/tomada_lv",
+      "#topo_aco": "immersiveatomic:blocks/computers/topo_aco",
+      "#traseira_aco": "immersiveatomic:blocks/computers/traseira_aco",
+      "particle": "immersiveengineering:blocks/storage_steel"
+    }
+  },
+  "variants": {
+    "facing=east,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 90
+    },
+    "facing=east,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 90
+    },
+    "facing=north,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 0
+    },
+    "facing=north,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 0
+    },
+    "facing=south,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 180
+    },
+    "facing=south,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 180
+    },
+    "facing=west,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 270
+    },
+    "facing=west,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/power_cabinet.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/power_cabinet_mirrored.obj",
+      "y": 270
+    },
+    "inventory": [
+      {
+        "model": "immersiveatomic:obj/power_cabinet_inventory.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              -0.0046,
+              -0.1698,
+              -0.0926
+            ],
+            "scale": 0.3754,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              0.0048,
+              -0.1402,
+              -0.0
+            ],
+            "scale": 0.2723
+          },
+          "fixed": {
+            "translation": [
+              -0.0078,
+              -0.2284,
+              -0.0
+            ],
+            "scale": 0.4434,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              0.003,
+              -0.029,
+              -0.1196
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              0.003,
+              -0.029,
+              -0.1196
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              0.0034,
+              -0.1402,
+              -0.0034
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              -0.0034,
+              -0.1402,
+              0.0034
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preview": [
+      {
+        "model": "immersiveatomic:obj/power_cabinet.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              -0.0046,
+              -0.1698,
+              -0.0926
+            ],
+            "scale": 0.3754,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              0.0048,
+              -0.1402,
+              -0.0
+            ],
+            "scale": 0.2723
+          },
+          "fixed": {
+            "translation": [
+              -0.0078,
+              -0.2284,
+              -0.0
+            ],
+            "scale": 0.4434,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              0.003,
+              -0.029,
+              -0.1196
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              0.003,
+              -0.029,
+              -0.1196
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              0.0034,
+              -0.1402,
+              -0.0034
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              -0.0034,
+              -0.1402,
+              0.0034
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

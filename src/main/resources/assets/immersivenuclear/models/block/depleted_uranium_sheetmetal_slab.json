@@ -1,8 +1,0 @@
-{
-  "parent": "block/half_slab",
-  "textures": {
-    "bottom": "immersivenuclear:blocks/depleted_uranium_sheetmetal",
-    "top": "immersivenuclear:blocks/depleted_uranium_sheetmetal",
-    "side": "immersivenuclear:blocks/depleted_uranium_sheetmetal"
-  }
-}

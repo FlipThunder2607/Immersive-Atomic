@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "normal": {
+            "model": "immersiveatomic:precision_engineering"
+        },
+        "inventory": {
+            "model": "immersiveatomic:precision_engineering"
+        }
+    }
+}

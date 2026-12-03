@@ -1,0 +1,10 @@
+{
+    "type": "forge:ore_shapeless",
+    "ingredients": [
+        { "item": "immersiveatomic:quicklime" },
+        { "item": "immersiveatomic:quicklime" },
+        { "type": "forge:ore_dict", "ore": "dustSaltpeter" },
+        { "type": "forge:ore_dict", "ore": "dustSaltpeter" }
+    ],
+    "result": { "item": "immersiveatomic:precipitating_agent", "count": 4 }
+}

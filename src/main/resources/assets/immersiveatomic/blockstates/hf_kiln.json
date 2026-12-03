@@ -1,0 +1,440 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#aluminum_tank_wall": "immersiveatomic:blocks/aluminum_tank_wall",
+      "#furnace_heater": "immersiveatomic:blocks/furnace_heater",
+      "#kiln_tank_wall": "immersiveatomic:blocks/kiln_tank_wall",
+      "#metal_decoration0_coil_lv_side": "immersiveengineering:blocks/metal_decoration0_coil_lv_side",
+      "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+      "#metal_decoration2_steel_post": "immersiveengineering:blocks/metal_decoration2_steel_post",
+      "#metal_device0_barrel_side": "immersiveengineering:blocks/metal_device0_barrel_side",
+      "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
+      "#metal_multiblock_arc_furnace": "immersiveengineering:blocks/metal_multiblock_arc_furnace",
+      "#metal_multiblock_crusher": "immersiveengineering:blocks/metal_multiblock_crusher",
+      "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
+      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+      "#precipitation_tank_wall_dark": "immersiveatomic:blocks/precipitation_tank_wall_dark",
+      "#red_led": "immersiveatomic:blocks/red_led",
+      "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
+      "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+      "#steel_flor": "immersiveatomic:blocks/steel_flor",
+      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "particle": "immersiveengineering:blocks/storage_steel"
+    }
+  },
+  "variants": {
+    "active=false,facing=east,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 90
+    },
+    "active=false,facing=east,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 90
+    },
+    "active=false,facing=east,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 90
+    },
+    "active=false,facing=east,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 90
+    },
+    "active=false,facing=north,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 0
+    },
+    "active=false,facing=north,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 0
+    },
+    "active=false,facing=north,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 0
+    },
+    "active=false,facing=north,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 0
+    },
+    "active=false,facing=south,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 180
+    },
+    "active=false,facing=south,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 180
+    },
+    "active=false,facing=south,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 180
+    },
+    "active=false,facing=south,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 180
+    },
+    "active=false,facing=west,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 270
+    },
+    "active=false,facing=west,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 270
+    },
+    "active=false,facing=west,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 270
+    },
+    "active=false,facing=west,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 270
+    },
+    "active=true,facing=east,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 90,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=east,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 90,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=east,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 90,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=east,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 90,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=north,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 0,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=north,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 0,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=north,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 0,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=north,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 0,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=south,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 180,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=south,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 180,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=south,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 180,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=south,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 180,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=west,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 270,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=west,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 270,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=west,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/hf_kiln.obj",
+      "y": 270,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "active=true,facing=west,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/hf_kiln_mirrored.obj",
+      "y": 270,
+      "textures": {
+        "#furnace_heater": "immersiveatomic:blocks/furnace_heater_active",
+        "#metal_decoration0_coil_lv_side": "immersiveatomic:blocks/kiln_coil_glow"
+      }
+    },
+    "inventory": [
+      {
+        "model": "immersiveatomic:obj/hf_kiln_inventory.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.0723,
+              0.0089,
+              -0.0783
+            ],
+            "scale": 0.1022,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.0741,
+              -0.0228,
+              -0.0
+            ],
+            "scale": 0.0741
+          },
+          "fixed": {
+            "translation": [
+              0.1207,
+              -0.0371,
+              0.0
+            ],
+            "scale": 0.1207,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.046,
+              -0.0496,
+              -0.0074
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.046,
+              -0.0496,
+              -0.0074
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.0524,
+              -0.0228,
+              0.0524
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.0524,
+              -0.0228,
+              -0.0524
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preview": [
+      {
+        "model": "immersiveatomic:obj/hf_kiln_item.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.0723,
+              0.0089,
+              -0.0783
+            ],
+            "scale": 0.1022,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.0741,
+              -0.0228,
+              -0.0
+            ],
+            "scale": 0.0741
+          },
+          "fixed": {
+            "translation": [
+              0.1207,
+              -0.0371,
+              0.0
+            ],
+            "scale": 0.1207,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.046,
+              -0.0496,
+              -0.0074
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.046,
+              -0.0496,
+              -0.0074
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.0524,
+              -0.0228,
+              0.0524
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.0524,
+              -0.0228,
+              -0.0524
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

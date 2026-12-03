@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersiveatomic:zircaloy_block"
+    }
+  ],
+  "result": {
+    "item": "immersiveatomic:zircaloy_ingot",
+    "count": 9
+  }
+}

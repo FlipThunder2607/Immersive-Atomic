@@ -1,0 +1,24 @@
+{
+    "type": "forge:ore_shapeless",
+    "ingredients": [
+        {
+            "item": "immersiveatomic:electrode_lead_silver",
+            "data": 0
+        },
+        {
+            "type": "forge:ore_dict",
+            "ore": "plateElectrum"
+        },
+        {
+            "type": "forge:ore_dict",
+            "ore": "plateElectrum"
+        },
+        {
+            "type": "forge:ore_dict",
+            "ore": "plateElectrum"
+        }
+    ],
+    "result": {
+        "item": "immersiveatomic:electrode_electrum"
+    }
+}

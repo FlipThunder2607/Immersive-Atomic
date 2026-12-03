@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "immersiveatomic:stainless_steel_sheetmetal"
+    }
+  }
+}

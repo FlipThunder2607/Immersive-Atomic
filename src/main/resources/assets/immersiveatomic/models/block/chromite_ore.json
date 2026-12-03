@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "immersiveatomic:blocks/chromite_ore"
+  }
+}

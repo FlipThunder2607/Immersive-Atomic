@@ -1,0 +1,371 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "down": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/bed"
+   }
+  },
+  {
+   "when": {
+    "down": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/frame"
+   }
+  },
+  {
+   "when": {
+    "up": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/up"
+   }
+  },
+  {
+   "when": {
+    "down": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/down"
+   }
+  },
+  {
+   "when": {
+    "base": "down"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/base_down"
+   }
+  },
+  {
+   "when": {
+    "base": "up"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/base_up"
+   }
+  },
+  {
+   "when": {
+    "nw": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/post_nw"
+   }
+  },
+  {
+   "when": {
+    "nw": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/corner_nw"
+   }
+  },
+  {
+   "when": {
+    "ne": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/post_ne"
+   }
+  },
+  {
+   "when": {
+    "ne": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/corner_ne"
+   }
+  },
+  {
+   "when": {
+    "sw": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/post_sw"
+   }
+  },
+  {
+   "when": {
+    "sw": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/corner_sw"
+   }
+  },
+  {
+   "when": {
+    "se": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/post_se"
+   }
+  },
+  {
+   "when": {
+    "se": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/corner_se"
+   }
+  },
+  {
+   "when": {
+    "north": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/armbed_north"
+   }
+  },
+  {
+   "when": {
+    "north": "true",
+    "nw": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_north_nw"
+   }
+  },
+  {
+   "when": {
+    "north": "true",
+    "ne": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_north_ne"
+   }
+  },
+  {
+   "when": {
+    "north": "false",
+    "up": "false",
+    "down": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/closed_north"
+   }
+  },
+  {
+   "when": {
+    "north": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_north"
+   }
+  },
+  {
+   "when": {
+    "north": "false",
+    "up": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_north"
+   }
+  },
+  {
+   "when": {
+    "base": "north"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/base_side"
+   }
+  },
+  {
+   "when": {
+    "east": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/armbed_east"
+   }
+  },
+  {
+   "when": {
+    "east": "true",
+    "ne": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_east_ne"
+   }
+  },
+  {
+   "when": {
+    "east": "true",
+    "se": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_east_se"
+   }
+  },
+  {
+   "when": {
+    "east": "false",
+    "up": "false",
+    "down": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/closed_east"
+   }
+  },
+  {
+   "when": {
+    "east": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_east"
+   }
+  },
+  {
+   "when": {
+    "east": "false",
+    "up": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_east"
+   }
+  },
+  {
+   "when": {
+    "base": "east"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/base_side",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/armbed_south"
+   }
+  },
+  {
+   "when": {
+    "south": "true",
+    "sw": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_south_sw"
+   }
+  },
+  {
+   "when": {
+    "south": "true",
+    "se": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_south_se"
+   }
+  },
+  {
+   "when": {
+    "south": "false",
+    "up": "false",
+    "down": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/closed_south"
+   }
+  },
+  {
+   "when": {
+    "south": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_south"
+   }
+  },
+  {
+   "when": {
+    "south": "false",
+    "up": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_south"
+   }
+  },
+  {
+   "when": {
+    "base": "south"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/base_side",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/armbed_west"
+   }
+  },
+  {
+   "when": {
+    "west": "true",
+    "nw": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_west_nw"
+   }
+  },
+  {
+   "when": {
+    "west": "true",
+    "sw": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/rail_west_sw"
+   }
+  },
+  {
+   "when": {
+    "west": "false",
+    "up": "false",
+    "down": "false"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/closed_west"
+   }
+  },
+  {
+   "when": {
+    "west": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_west"
+   }
+  },
+  {
+   "when": {
+    "west": "false",
+    "up": "false",
+    "down": "true"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/panel_west"
+   }
+  },
+  {
+   "when": {
+    "base": "west"
+   },
+   "apply": {
+    "model": "immersiveatomic:conduit/base_side",
+    "y": 270
+   }
+  }
+ ]
+}

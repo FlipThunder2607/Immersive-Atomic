@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersiveatomic:zirconium_nuclear_block"
+    }
+  ],
+  "result": {
+    "item": "immersiveatomic:zirconium_nuclear_ingot",
+    "count": 9
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "immersiveatomic:items/component_tape"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.0625
+      },
+      "model": "immersiveatomic:item/component_tape_resistor"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.125
+      },
+      "model": "immersiveatomic:item/component_tape_capacitor"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.1875
+      },
+      "model": "immersiveatomic:item/component_tape_ferrite_core"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.25
+      },
+      "model": "immersiveatomic:item/component_tape_inductor"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.3125
+      },
+      "model": "immersiveatomic:item/component_tape_diode"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.375
+      },
+      "model": "immersiveatomic:item/component_tape_transistor"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.4375
+      },
+      "model": "immersiveatomic:item/component_tape_integrated_circuit"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.5
+      },
+      "model": "immersiveatomic:item/component_tape_crystal_oscillator"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.5625
+      },
+      "model": "immersiveatomic:item/component_tape_relay"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:component": 0.625
+      },
+      "model": "immersiveatomic:item/component_tape_nixie_tube"
+    }
+  ]
+}

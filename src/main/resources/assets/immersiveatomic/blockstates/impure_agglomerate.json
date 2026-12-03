@@ -1,0 +1,6 @@
+{
+    "variants": {
+        "normal": { "model": "immersiveatomic:impure_agglomerate" },
+        "inventory": { "model": "immersiveatomic:impure_agglomerate" }
+    }
+}

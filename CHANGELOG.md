@@ -23,8 +23,9 @@ the release title always carry the same version.
 - Fuel pellets show their enrichment grade in the icon, like the enriched uranium dioxide.
 
 ### Changed
-- **Renamed to Immersive Atomic** (formerly Immersive Nuclear), with a new logo: the trefoil as the nucleus of an
-  atom. Only the displayed name changes; the mod id stays `immersivenuclear`, so worlds and configs keep working.
+- **New name, Immersive Atomic, and a new logo**: the trefoil as the nucleus of an atom. The mod id is now
+  `immersiveatomic`: worlds from 0.2.0 and earlier are not compatible.
+- The Engineer's Manual categories have no prefix any more (Nuclear resources, Support machines, Ore purification...).
 - **License:** from this version on, Immersive Atomic is under its own license, based on Blu's License of Common
   Sense (Immersive Engineering's): all rights reserved, with explicit permissions (modpacks, servers, addons, contributions).
   Versions up to 0.2.0 remain under the GPL-3.0.
@@ -62,7 +63,7 @@ that and for the computers already exist and are marked *Work in progress*.
   (yellowcake, hydrogen and hydrofluoric acid into uranium hexafluoride), Enrichment Unit with 2, 4 or 6 centrifuge banks
   (low, medium and high grade) and Deconversion Unit (the depleted tails into oxide and hydrofluoric acid; the oxide into a
   depleted uranium ingot in IE's Arc Furnace).
-- **Engineer's Manual by stage:** Immersive Nuclear's pages are split into categories as the mod's stages (Resources,
+- **Engineer's Manual by stage:** Immersive Atomic's pages are split into categories as the mod's stages (Resources,
   General machines, Ore purification, Uranium enrichment, Fuel fabrication, Reactor, Power generation, Control and
   automation); each opens with its related items, picture and text. Long texts continue on the next page.
 - **Work in progress** line in the tooltip of the items that do nothing yet: the computers' blocks, the station's
@@ -189,7 +190,7 @@ The hydrofluoric acid of line 2, made in the mod from its own fluorite; machines
 - **Fluorite ore** in the Overworld's stone (layers 10 to 60, veins of about 8 blocks), breaking into 1-2 Fluorite
   (more with Fortune); IE's Crusher grinds the ore into 3 Fluorite Dust (a crystal into 1); a furnace smelts the ore
   into Fluorite. Also a new vein of IE's Excavator (fluorite with galena and quartz). Shared ore dictionary names
-  (`oreFluorite`, `gemFluorite`, `dustFluorite`), so other mods' fluorite works too. `config/immersivenuclear.cfg`
+  (`oreFluorite`, `gemFluorite`, `dustFluorite`), so other mods' fluorite works too. `config/immersiveatomic.cfg`
   turns the generation or the Excavator vein off, or changes the veins.
 - **Hydrofluoric Acid Kiln** (5×7×3, 84 blocks): a rotary kiln. Each 10 s cycle takes 1 Fluorite Dust and 500 mB of
   Sulfuric Acid and gives 500 mB of Hydrofluoric Acid and 1 Gypsum, drawing 64 IF/t (provisional numbers). Its copper
@@ -243,5 +244,5 @@ multiblocks.
 - Animated interfaces, sounds, glowing parts, JEI pages and Engineer's Manual entries for every machine. Energy, time
   and amounts are provisional.
 
-[Unreleased]: https://github.com/FlipThunder2607/Immersive-Nuclear/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/FlipThunder2607/Immersive-Nuclear/releases/tag/v0.1.0
+[Unreleased]: https://github.com/FlipThunder2607/Immersive-Atomic/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/FlipThunder2607/Immersive-Atomic/releases/tag/v0.1.0

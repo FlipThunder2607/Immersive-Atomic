@@ -1,8 +1,0 @@
-{
-  "parent": "block/inner_stairs",
-  "textures": {
-    "bottom": "immersivenuclear:blocks/agglomerate_bricks",
-    "top": "immersivenuclear:blocks/agglomerate_bricks",
-    "side": "immersivenuclear:blocks/agglomerate_bricks"
-  }
-}

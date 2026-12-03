@@ -1,0 +1,26 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "immersiveatomic:items/sintered_fuel_pellet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "immersiveatomic:grade": 0.3
+      },
+      "model": "immersiveatomic:item/sintered_fuel_pellet_5"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:grade": 0.6
+      },
+      "model": "immersiveatomic:item/sintered_fuel_pellet_20"
+    },
+    {
+      "predicate": {
+        "immersiveatomic:grade": 0.9
+      },
+      "model": "immersiveatomic:item/sintered_fuel_pellet_90"
+    }
+  ]
+}

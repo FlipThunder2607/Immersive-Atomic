@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "immersiveatomic:borated_steel_sheetmetal"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:borated_steel_sheetmetal_slab",
+    "count": 6,
+    "data": 0
+  }
+}

@@ -1,0 +1,28 @@
+{
+    "type": "forge:ore_shaped",
+    "pattern": [
+        "IRI",
+        "TET",
+        "IRI"
+    ],
+    "key": {
+        "I": {
+            "type": "forge:ore_dict",
+            "ore": "ingotSteel"
+        },
+        "R": {
+            "item": "immersiveatomic:relay_module"
+        },
+        "T": {
+            "type": "forge:ore_dict",
+            "ore": "electronTube"
+        },
+        "E": {
+            "item": "immersiveatomic:electronic_module"
+        }
+    },
+    "result": {
+        "item": "immersiveatomic:control_engineering",
+        "count": 2
+    }
+}

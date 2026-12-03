@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "variant=default": {
+      "model": "immersiveatomic:borated_steel_sheetmetal"
+    }
+  }
+}

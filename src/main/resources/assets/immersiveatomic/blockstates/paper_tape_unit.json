@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "immersiveatomic:paper_tape_unit"
+  },
+  "facing=east": {
+   "model": "immersiveatomic:paper_tape_unit",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "immersiveatomic:paper_tape_unit",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "immersiveatomic:paper_tape_unit",
+   "y": 270
+  }
+ }
+}

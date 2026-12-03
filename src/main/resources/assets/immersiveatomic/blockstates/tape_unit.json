@@ -1,0 +1,311 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#cabecalho_verde": "immersiveatomic:blocks/computers/cabecalho_verde",
+      "#cabo_dados": "immersiveatomic:blocks/computers/cabo_dados",
+      "#cabo_energia": "immersiveatomic:blocks/computers/cabo_energia",
+      "#carretel": "immersiveatomic:blocks/computers/carretel",
+      "#common_lamp_green": "immersiveatomic:blocks/common_lamp_green",
+      "#common_lamp_orange": "immersiveatomic:blocks/common_lamp_orange",
+      "#common_lamp_red": "immersiveatomic:blocks/common_lamp_red",
+      "#faixa_amarela": "immersiveatomic:blocks/computers/faixa_amarela",
+      "#fita_marrom": "immersiveatomic:blocks/computers/fita_marrom",
+      "#moldura_grafite": "immersiveatomic:blocks/computers/moldura_grafite",
+      "#painel_cinza": "immersiveatomic:blocks/computers/painel_cinza",
+      "#sheetmetal_aluminum": "immersiveengineering:blocks/sheetmetal_aluminum",
+      "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "#topo_aco": "immersiveatomic:blocks/computers/topo_aco",
+      "#traseira_aco": "immersiveatomic:blocks/computers/traseira_aco",
+      "#vidro_cinza": "immersiveatomic:blocks/computers/vidro_cinza",
+      "particle": "immersiveengineering:blocks/storage_steel"
+    }
+  },
+  "variants": {
+    "facing=east,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 90
+    },
+    "facing=east,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 90
+    },
+    "facing=north,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 0
+    },
+    "facing=north,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 0
+    },
+    "facing=south,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 180
+    },
+    "facing=south,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 180
+    },
+    "facing=west,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 270
+    },
+    "facing=west,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/tape_unit.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/tape_unit_mirrored.obj",
+      "y": 270
+    },
+    "inventory": [
+      {
+        "model": "immersiveatomic:obj/tape_unit_inventory.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.1325,
+              0.0781,
+              0.0482
+            ],
+            "scale": 0.1912,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.1307,
+              0.1307,
+              -0.1361
+            ],
+            "scale": 0.2723
+          },
+          "fixed": {
+            "translation": [
+              0.2128,
+              0.2128,
+              0.2217
+            ],
+            "scale": 0.4434,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.1655,
+              0.0329,
+              0.1098
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.1655,
+              0.0329,
+              0.1098
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.1887,
+              0.1307,
+              -0.0039
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.1887,
+              0.1307,
+              0.0039
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preview": [
+      {
+        "model": "immersiveatomic:obj/tape_unit.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.1325,
+              0.0781,
+              0.0482
+            ],
+            "scale": 0.1912,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.1307,
+              0.1307,
+              -0.1361
+            ],
+            "scale": 0.2723
+          },
+          "fixed": {
+            "translation": [
+              0.2128,
+              0.2128,
+              0.2217
+            ],
+            "scale": 0.4434,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.1655,
+              0.0329,
+              0.1098
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.1655,
+              0.0329,
+              0.1098
+            ],
+            "scale": 0.2388,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.1887,
+              0.1307,
+              -0.0039
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.1887,
+              0.1307,
+              0.0039
+            ],
+            "scale": 0.2723,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

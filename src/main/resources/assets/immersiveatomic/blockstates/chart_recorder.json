@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "immersiveatomic:chart_recorder"
+  },
+  "facing=east": {
+   "model": "immersiveatomic:chart_recorder",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "immersiveatomic:chart_recorder",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "immersiveatomic:chart_recorder",
+   "y": 270
+  }
+ }
+}

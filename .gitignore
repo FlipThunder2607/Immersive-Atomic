@@ -30,4 +30,4 @@ ferramentas/
 build-local.ps1
 
 # JDK
-src/main/java/immersivenuclear/openJdk-27
+src/main/java/immersiveatomic/openJdk-27

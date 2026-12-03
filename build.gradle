@@ -9,9 +9,9 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.1-dev.52"
-group = "immersivenuclear"
-archivesBaseName = "immersivenuclear"
+version = "0.2.1-dev.53"
+group = "immersiveatomic"
+archivesBaseName = "immersiveatomic"
 
 sourceCompatibility = targetCompatibility = '1.8'
 compileJava {
@@ -28,7 +28,7 @@ minecraft {
     runDir = "run"
     mappings = "stable_39"
     replace "@VERSION@", project.version
-    replaceIn "ImmersiveNuclear.java"
+    replaceIn "ImmersiveAtomic.java"
 }
 
 repositories {
@@ -66,94 +66,94 @@ processResources {
 }
 
 task chemicalProcessorStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.ChemicalProcessorStructureTest'
+    main = 'immersiveatomic.common.multiblock.ChemicalProcessorStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn chemicalProcessorStructureTest
 
 task filterPressStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.FilterPressStructureTest'
+    main = 'immersiveatomic.common.multiblock.FilterPressStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn filterPressStructureTest
 
 task chemicalSeparatorStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.ChemicalSeparatorStructureTest'
+    main = 'immersiveatomic.common.multiblock.ChemicalSeparatorStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn chemicalSeparatorStructureTest
 
 task metalExtractorStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.MetalExtractorStructureTest'
+    main = 'immersiveatomic.common.multiblock.MetalExtractorStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn metalExtractorStructureTest
 
 task precipitationUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.PrecipitationUnitStructureTest'
+    main = 'immersiveatomic.common.multiblock.PrecipitationUnitStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn precipitationUnitStructureTest
 
 task industrialDryerStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.IndustrialDryerStructureTest'
+    main = 'immersiveatomic.common.multiblock.IndustrialDryerStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn industrialDryerStructureTest
 
 task sulfuricAcidUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.SulfuricAcidUnitStructureTest'
+    main = 'immersiveatomic.common.multiblock.SulfuricAcidUnitStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn sulfuricAcidUnitStructureTest
 
 task hfKilnStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.HFKilnStructureTest'
+    main = 'immersiveatomic.common.multiblock.HFKilnStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn hfKilnStructureTest
 
 task deconversionUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.DeconversionUnitStructureTest'
+    main = 'immersiveatomic.common.multiblock.DeconversionUnitStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn deconversionUnitStructureTest
 
 task electrolyzerStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.ElectrolyzerStructureTest'
+    main = 'immersiveatomic.common.multiblock.ElectrolyzerStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn electrolyzerStructureTest
 
 task computerStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.ComputerStructureTest'
+    main = 'immersiveatomic.common.multiblock.ComputerStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn computerStructureTest
 
 task conduitRulesTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.wire.ConduitRulesTest'
+    main = 'immersiveatomic.common.wire.ConduitRulesTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn conduitRulesTest
 
 task conversionUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.ConversionUnitStructureTest'
+    main = 'immersiveatomic.common.multiblock.ConversionUnitStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn conversionUnitStructureTest
 task enrichmentUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.EnrichmentUnitStructureTest'
+    main = 'immersiveatomic.common.multiblock.EnrichmentUnitStructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn enrichmentUnitStructureTest
 task enrichmentUnit4StructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.EnrichmentUnit4StructureTest'
+    main = 'immersiveatomic.common.multiblock.EnrichmentUnit4StructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn enrichmentUnit4StructureTest
 task enrichmentUnit6StructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersivenuclear.common.multiblock.EnrichmentUnit6StructureTest'
+    main = 'immersiveatomic.common.multiblock.EnrichmentUnit6StructureTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn enrichmentUnit6StructureTest

@@ -1,0 +1,8 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "immersiveatomic:blocks/zirconium_nuclear_sheetmetal",
+    "top": "immersiveatomic:blocks/zirconium_nuclear_sheetmetal",
+    "side": "immersiveatomic:blocks/zirconium_nuclear_sheetmetal"
+  }
+}

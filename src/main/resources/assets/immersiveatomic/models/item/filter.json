@@ -1,0 +1,8 @@
+{
+    "parent": "item/generated",
+    "textures": { "layer0": "immersiveatomic:items/filter" },
+    "overrides": [
+        { "predicate": { "immersiveatomic:wear": 0.34 }, "model": "immersiveatomic:item/filter_used" },
+        { "predicate": { "immersiveatomic:wear": 1.0 }, "model": "immersiveatomic:item/filter_spent" }
+    ]
+}

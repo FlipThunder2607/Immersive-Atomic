@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "immersiveatomic:blocks/data_coil_top",
+    "side": "immersiveatomic:blocks/data_coil_side"
+  }
+}

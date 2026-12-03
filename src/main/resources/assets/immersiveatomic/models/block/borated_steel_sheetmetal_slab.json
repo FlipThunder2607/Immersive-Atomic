@@ -1,0 +1,8 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "immersiveatomic:blocks/borated_steel_sheetmetal",
+    "top": "immersiveatomic:blocks/borated_steel_sheetmetal",
+    "side": "immersiveatomic:blocks/borated_steel_sheetmetal"
+  }
+}

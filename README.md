@@ -2,8 +2,6 @@
 
 # Immersive Atomic
 
-*Formerly Immersive Nuclear.*
-
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.12.2-62b47a)
 ![Forge](https://img.shields.io/badge/Forge-14.23.5-e04e14)
 ![Immersive Engineering](https://img.shields.io/badge/Immersive%20Engineering-0.12--98-f5a623)
@@ -16,7 +14,7 @@ An Immersive Engineering addon that brings the nuclear fuel cycle to life: proce
 >
 > **Releases:** [0.2.0](../../releases/tag/v0.2.0) completes **line 2** (yellowcake to enriched uranium hexafluoride); [0.1.0](../../releases/tag/v0.1.0) completed **line 1** (uranium powder to yellowcake). Fuel fabrication is next.
 
-**Wiki:** [flipthunder2607.github.io/Immersive-Nuclear-wiki](https://flipthunder2607.github.io/Immersive-Nuclear-wiki/). Every machine, item and fluid, the production lines as interactive flow charts and the plans for enrichment and fuel fabrication (in Portuguese for now).
+**Wiki:** [flipthunder2607.github.io/Immersive-Atomic-wiki](https://flipthunder2607.github.io/Immersive-Atomic-wiki/). Every machine, item and fluid, the production lines as interactive flow charts and the plans for enrichment and fuel fabrication (in Portuguese for now).
 
 ---
 
@@ -33,7 +31,7 @@ Design goals:
 
 ## Current content
 
-Release 0.2.0 has the whole of lines 1 and 2 (see [Production line](#production-line)), the supplies line's ores, metals and alloys, and the IN Workbench. Items marked *Work in progress* in their tooltip have no use yet.
+Release 0.2.0 has the whole of lines 1 and 2 (see [Production line](#production-line)), the supplies line's ores, metals and alloys, and the Instrumentation Workbench. Items marked *Work in progress* in their tooltip have no use yet.
 
 ### Machines
 
@@ -137,12 +135,12 @@ Download the JAR of the latest pre-release from [Releases](../../releases) (curr
 You need a **JDK 8**. Newer JDKs do not work with ForgeGradle 2.
 
 ```sh
-git clone https://github.com/FlipThunder2607/Immersive-Nuclear.git
-cd Immersive-Nuclear
+git clone https://github.com/FlipThunder2607/Immersive-Atomic.git
+cd Immersive-Atomic
 ./gradlew build        # Windows: gradlew.bat build
 ```
 
-The JAR is written to `build/libs/immersivenuclear-1.12.2-<version>.jar`.
+The JAR is written to `build/libs/immersiveatomic-1.12.2-<version>.jar`.
 
 - The first build downloads Gradle, Forge, the Minecraft mappings and the dependencies, so it takes a while.
 - `build` also runs the multiblock structure tests.
@@ -156,7 +154,7 @@ Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUT
 
 Immersive Atomic is under its own [license](LICENSE), based on Blu's License of Common Sense (Immersive Engineering's): all rights reserved, with explicit permissions. You may read the code, contribute, use the mod in modpacks and servers and make addons; you may not repost or sell it, or reuse its code or art without permission. Versions up to 0.2.0 were released under the GPL-3.0 and remain under it.
 
-**Official downloads:** GitHub, [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-nuclear-mod) and [Modrinth](https://modrinth.com/mod/immersive-nuclear) only. Copies on other sites are not ours and may have been changed.
+**Official downloads:** GitHub, [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-atomic) and [Modrinth](https://modrinth.com/mod/immersive-atomic) only. Copies on other sites are not ours and may have been changed.
 
 ## Credits
 

@@ -1,0 +1,11 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "ingredients": [
+        { "item": "immersiveatomic:wet_mineral_residue" },
+        { "item": "immersiveatomic:wet_mineral_residue" },
+        { "item": "immersiveatomic:wet_mineral_residue" },
+        { "item": "immersiveatomic:wet_mineral_residue" },
+        { "item": "immersiveatomic:quicklime" }
+    ],
+    "result": { "item": "immersiveatomic:neutralized_residue", "count": 4 }
+}
