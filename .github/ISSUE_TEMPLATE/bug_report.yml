@@ -8,7 +8,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Immersive Nuclear version
+      label: Immersive Atomic version
       placeholder: 0.1.6
     validations:
       required: true

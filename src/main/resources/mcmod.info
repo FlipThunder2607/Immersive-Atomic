@@ -1,11 +1,12 @@
 [
   {
     "modid": "immersivenuclear",
-    "name": "Immersive Nuclear",
-    "description": "An Immersive Engineering addon that brings the nuclear fuel cycle to life: process uranium through chemical multiblock machines, enrich it, run reactors and manage heat, power and waste, all in the Immersive style.\n\nOfficial downloads (only these):\n  CurseForge: curseforge.com/minecraft/mc-mods/immersive-nuclear-mod\n  Modrinth: modrinth.com/mod/immersive-nuclear\n  GitHub: github.com/FlipThunder2607/Immersive-Nuclear\nWiki: flipthunder2607.github.io/Immersive-Nuclear-wiki\nDiscord: (link to come)\n\nAll rights reserved, with explicit permissions (see the LICENSE on GitHub): modpacks and servers are welcome, reuploads are not. If you got this file anywhere else, it may have been changed.",
+    "name": "Immersive Atomic",
+    "description": "Formerly Immersive Nuclear. An Immersive Engineering addon that brings the nuclear fuel cycle to life: process uranium through chemical multiblock machines, enrich it, run reactors and manage heat, power and waste, all in the Immersive style.\n\nOfficial downloads (only these):\n  CurseForge: curseforge.com/minecraft/mc-mods/immersive-nuclear-mod\n  Modrinth: modrinth.com/mod/immersive-nuclear\n  GitHub: github.com/FlipThunder2607/Immersive-Nuclear\nWiki: flipthunder2607.github.io/Immersive-Nuclear-wiki\n\nAll rights reserved, with explicit permissions (see the LICENSE on GitHub): modpacks and servers are welcome, reuploads are not. If you got this file anywhere else, it may have been changed.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "url": "https://flipthunder2607.github.io/Immersive-Nuclear-wiki/",
+    "logoFile": "assets/immersivenuclear/logo.png",
     "authorList": [
       "FlipThunder2607"
     ],

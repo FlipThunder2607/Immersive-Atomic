@@ -88,7 +88,7 @@ public class HFKilnCategory implements IRecipeCategory<HFKilnCategory.Recipe>
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

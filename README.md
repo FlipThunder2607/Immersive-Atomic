@@ -1,6 +1,8 @@
-<p align="center"><img src="docs/images/logo.png" alt="Immersive Nuclear" width="160"></p>
+<p align="center"><img src="docs/images/logo.png" alt="Immersive Atomic" width="160"></p>
 
-# Immersive Nuclear
+# Immersive Atomic
+
+*Formerly Immersive Nuclear.*
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.12.2-62b47a)
 ![Forge](https://img.shields.io/badge/Forge-14.23.5-e04e14)
@@ -20,7 +22,7 @@ An Immersive Engineering addon that brings the nuclear fuel cycle to life: proce
 
 ## About
 
-Immersive Nuclear follows the real nuclear fuel cycle, step by step, with big multiblock machines built in the world and formed with the Engineer's Hammer, just like Immersive Engineering's own.
+Immersive Atomic follows the real nuclear fuel cycle, step by step, with big multiblock machines built in the world and formed with the Engineer's Hammer, just like Immersive Engineering's own.
 
 Design goals:
 
@@ -127,8 +129,8 @@ enriches it, and treats the tails:
 Download the JAR of the latest pre-release from [Releases](../../releases) (currently 0.2.0, lines 1 and 2).
 
 1. Install Minecraft Forge for 1.12.2.
-2. Put Immersive Engineering and the Immersive Nuclear JAR in the `mods` folder.
-3. Start the game. The machines appear in the *Immersive Nuclear* creative tab, and their structures are described on their JEI pages.
+2. Put Immersive Engineering and the Immersive Atomic JAR in the `mods` folder.
+3. Start the game. The machines appear in the *Immersive Atomic* creative tab, and their structures are described on their JEI pages.
 
 ## Building from source
 
@@ -152,7 +154,7 @@ Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUT
 
 ## License
 
-Immersive Nuclear is under its own [license](LICENSE), based on Blu's License of Common Sense (Immersive Engineering's): all rights reserved, with explicit permissions. You may read the code, contribute, use the mod in modpacks and servers and make addons; you may not repost or sell it, or reuse its code or art without permission. Versions up to 0.2.0 were released under the GPL-3.0 and remain under it.
+Immersive Atomic is under its own [license](LICENSE), based on Blu's License of Common Sense (Immersive Engineering's): all rights reserved, with explicit permissions. You may read the code, contribute, use the mod in modpacks and servers and make addons; you may not repost or sell it, or reuse its code or art without permission. Versions up to 0.2.0 were released under the GPL-3.0 and remain under it.
 
 **Official downloads:** GitHub, [CurseForge](https://www.curseforge.com/minecraft/mc-mods/immersive-nuclear-mod) and [Modrinth](https://modrinth.com/mod/immersive-nuclear) only. Copies on other sites are not ours and may have been changed.
 

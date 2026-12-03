@@ -137,7 +137,7 @@ public class AssemblyStationCategory implements IRecipeCategory<AssemblyStationC
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

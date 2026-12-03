@@ -89,7 +89,7 @@ public class DeconversionUnitCategory implements IRecipeCategory<DeconversionUni
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

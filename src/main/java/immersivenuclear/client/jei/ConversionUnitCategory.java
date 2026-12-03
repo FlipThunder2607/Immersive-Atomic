@@ -85,7 +85,7 @@ public class ConversionUnitCategory implements IRecipeCategory<ConversionUnitCat
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

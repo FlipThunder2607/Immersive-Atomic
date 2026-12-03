@@ -75,7 +75,7 @@ public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

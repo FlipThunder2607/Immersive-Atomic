@@ -65,7 +65,7 @@ public class PrecipitationUnitCategory implements IRecipeCategory<PrecipitationU
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

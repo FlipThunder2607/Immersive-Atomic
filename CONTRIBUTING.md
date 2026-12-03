@@ -1,4 +1,4 @@
-# Contributing to Immersive Nuclear
+# Contributing to Immersive Atomic
 
 Thanks for your interest in the project! Issues and pull requests can be written in English or Portuguese.
 
@@ -6,7 +6,7 @@ Thanks for your interest in the project! Issues and pull requests can be written
 
 Open an issue using the **Bug report** template and include:
 
-- Immersive Nuclear, Immersive Engineering and Forge versions
+- Immersive Atomic, Immersive Engineering and Forge versions
 - what you did, what you expected and what happened
 - the crash report or `latest.log` (as a file or a [gist](https://gist.github.com/)) if the game crashed
 - a screenshot if it is a visual problem

@@ -93,7 +93,7 @@ public class MetalExtractorCategory implements IRecipeCategory<MetalExtractorRec
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

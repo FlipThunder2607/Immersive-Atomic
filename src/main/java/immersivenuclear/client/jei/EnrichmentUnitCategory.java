@@ -93,7 +93,7 @@ public class EnrichmentUnitCategory implements IRecipeCategory<EnrichmentUnitCat
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

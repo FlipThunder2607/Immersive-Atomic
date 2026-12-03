@@ -81,7 +81,7 @@ public class ChemicalSeparatorCategory implements IRecipeCategory<ChemicalSepara
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

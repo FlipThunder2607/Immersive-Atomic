@@ -69,7 +69,7 @@ public class IndustrialDryerCategory implements IRecipeCategory<IndustrialDryerR
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override

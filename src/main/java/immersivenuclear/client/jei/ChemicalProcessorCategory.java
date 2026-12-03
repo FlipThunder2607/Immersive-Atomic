@@ -67,7 +67,7 @@ public class ChemicalProcessorCategory implements IRecipeCategory<ChemicalProces
 	@Override
 	public String getModName()
 	{
-		return "Immersive Nuclear";
+		return "Immersive Atomic";
 	}
 
 	@Override
