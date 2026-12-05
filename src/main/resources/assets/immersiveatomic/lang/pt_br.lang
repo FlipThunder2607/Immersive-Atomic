@@ -1089,3 +1089,9 @@ item.immersiveatomic.castor_seeds.name=Semente de Mamona
 item.immersiveatomic.castor_pods.name=Cachos de Mamona
 item.immersiveatomic.castor_pods_dried.name=Cachos de Mamona Secos
 item.immersiveatomic.castor_cake.name=Torta de Mamona
+
+chat.immersiveatomic.welcome.thanks=Obrigado por instalar o Immersive Atomic!
+chat.immersiveatomic.welcome.alpha=Esta é uma versão pré-alfa: máquinas, receitas e números ainda podem mudar entre versões, e algumas coisas estão incompletas. Faça backup dos seus mundos.
+chat.immersiveatomic.welcome.links=Roadmap e guia: %s  |  Achou um bug? %s
+chat.immersiveatomic.welcome.wiki=[Wiki]
+chat.immersiveatomic.welcome.issues=[Reportar]

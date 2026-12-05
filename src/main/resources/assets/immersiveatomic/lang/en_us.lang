@@ -1089,3 +1089,9 @@ item.immersiveatomic.castor_seeds.name=Castor Seeds
 item.immersiveatomic.castor_pods.name=Castor Pods
 item.immersiveatomic.castor_pods_dried.name=Dried Castor Pods
 item.immersiveatomic.castor_cake.name=Castor Cake
+
+chat.immersiveatomic.welcome.thanks=Thanks for installing Immersive Atomic!
+chat.immersiveatomic.welcome.alpha=This is a pre-alpha: machines, recipes and numbers can still change between versions, and some things are unfinished. Back up your worlds.
+chat.immersiveatomic.welcome.links=Roadmap and guide: %s  |  Found a bug? %s
+chat.immersiveatomic.welcome.wiki=[Wiki]
+chat.immersiveatomic.welcome.issues=[Report it]

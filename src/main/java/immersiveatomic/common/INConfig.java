@@ -39,6 +39,9 @@ public class INConfig
 	@Config.Comment("Zircon, borax, cassiterite and chromite as mineral veins of IE's Excavator (applies after a restart)")
 	public static boolean line3ExcavatorVeins = true;
 
+	@Config.Comment("Show the pre-alpha note in chat (thanks, wiki/roadmap and issue tracker links) the first time you join a world after starting the game")
+	public static boolean welcomeMessage = true;
+
 	public static class Surface
 	{
 		@Config.Comment("Generate this ore")
