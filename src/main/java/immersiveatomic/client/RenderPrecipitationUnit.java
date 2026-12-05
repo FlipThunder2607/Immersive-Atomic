@@ -87,7 +87,9 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 		boolean mirrored = te.isMirrored();
 		float angle = te.rotorAngle + te.rotorSpeed * TilePrecipitationUnit.ROTOR_DEGREES_PER_TICK * partialTicks;
 		// Ease towards the synced level so it rises and falls smoothly
-		te.shownLevel += (te.clientMixer / (float)TilePrecipitationUnit.BATCH_SOLUTION - te.shownLevel) * 0.1F;
+		float now = te.getWorld().getTotalWorldTime() + partialTicks;
+		te.shownLevel = LevelEasing.step(te.shownLevel, te.clientMixer / (float)TilePrecipitationUnit.BATCH_SOLUTION, te.shownAt, now);
+		te.shownAt = now;
 		float level = Math.min(1, te.shownLevel);
 
 		GlStateManager.pushMatrix();

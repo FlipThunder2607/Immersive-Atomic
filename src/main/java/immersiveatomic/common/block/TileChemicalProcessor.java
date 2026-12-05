@@ -198,7 +198,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public int clientReactor, clientPhase, clientMix, clientMaterial;
 	public boolean clientFilling, clientDraining, clientRunning;
 	/** Smoothed level the renderer draws, 0..1 of the reactor. */
-	public float shownLevel;
+	public float shownLevel, shownAt;
 	/** IE convention: a redstone signal stops the machine; hammering the redstone port inverts that. */
 	boolean redstoneInverted;
 

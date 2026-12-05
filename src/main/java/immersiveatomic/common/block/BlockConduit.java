@@ -8,6 +8,7 @@ import immersiveatomic.common.wire.ConduitLinks;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockFaceShape;
@@ -28,6 +29,9 @@ import net.minecraft.world.ChunkCache;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraftforge.common.property.ExtendedBlockState;
+import net.minecraftforge.common.property.IExtendedBlockState;
+import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -91,7 +95,8 @@ public class BlockConduit extends Block
 	@Override
 	protected BlockStateContainer createBlockState()
 	{
-		return new BlockStateContainer(this, NORTH, EAST, SOUTH, WEST, UP, DOWN, NW, NE, SW, SE, BASE);
+		// The wires ride in the extended state, for the baked model (ConduitWires); the listed properties are unchanged
+		return new ExtendedBlockState(this, new IProperty<?>[]{NORTH, EAST, SOUTH, WEST, UP, DOWN, NW, NE, SW, SE, BASE}, new IUnlistedProperty<?>[]{ConduitWires.PROPERTY});
 	}
 
 	@Override
@@ -229,6 +234,15 @@ public class BlockConduit extends Block
 				.withProperty(NW, wide(world, pos, EnumFacing.NORTH, EnumFacing.WEST)).withProperty(NE, wide(world, pos, EnumFacing.NORTH, EnumFacing.EAST))
 				.withProperty(SW, wide(world, pos, EnumFacing.SOUTH, EnumFacing.WEST)).withProperty(SE, wide(world, pos, EnumFacing.SOUTH, EnumFacing.EAST))
 				.withProperty(BASE, base);
+	}
+
+	/** The wires laid here, for the model that bakes them into the chunk with the tray. */
+	@Override
+	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
+	{
+		TileEntity tile = tileAt(world, pos);
+		ConduitWires wires = tile instanceof TileConduit ? ((TileConduit)tile).getWireKey() : ConduitWires.NONE;
+		return state instanceof IExtendedBlockState ? ((IExtendedBlockState)state).withProperty(ConduitWires.PROPERTY, wires) : state;
 	}
 
 	/** Whether the four conduits round that corner of the block are all joined, so the tray runs across it. A vertical duct stays closed. */

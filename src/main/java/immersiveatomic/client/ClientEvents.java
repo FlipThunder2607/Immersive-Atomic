@@ -116,8 +116,7 @@ public class ClientEvents
 		// New, used and spent looks come from the "wear" property (models/item/filter.json)
 		INContent.itemFilter.addWearProperty();
 		ModelLoader.setCustomModelResourceLocation(INContent.itemFilter, 0, new ModelResourceLocation(INContent.itemFilter.getRegistryName(), "inventory"));
-		// The wires in the conduits
-		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileConduit.class, new RenderConduit());
+		// The wires in the conduits are baked into the chunk with the tray (ConduitBakedModel, wrapped in onModelBake)
 		// Liquid behind the tank windows
 		ClientRegistry.bindTileEntitySpecialRenderer(TileChemicalProcessor.class, new RenderChemicalProcessor());
 		// Moving plates and actuators of the filter press
@@ -166,6 +165,14 @@ public class ClientEvents
 		RenderConversionUnit.COILS.bake();
 		RenderEnrichmentUnit.bake();
 		RenderIndustrialDryer.bake();
+		// The conduits: the tray of each state with its wires baked in
+		ConduitBakedModel.clearCache();
+		for(ModelResourceLocation location : new java.util.HashSet<>(event.getModelManager().getBlockModelShapes().getBlockStateMapper().getVariants(INContent.blockConduit).values()))
+		{
+			IBakedModel tray = event.getModelRegistry().getObject(location);
+			if(tray != null && !(tray instanceof ConduitBakedModel))
+				event.getModelRegistry().putObject(location, new ConduitBakedModel(tray));
+		}
 		// Every part of a formed machine draws its own slice of the machine's model
 		java.util.List<Block> sliced = new java.util.ArrayList<>(java.util.Arrays.asList(INContent.blockChemicalProcessor, INContent.blockFilterPress, INContent.blockChemicalSeparator,
 				INContent.blockMetalExtractor, INContent.blockPrecipitationUnit, INContent.blockIndustrialDryer, INContent.blockSulfuricAcidUnit, INContent.blockHFKiln, INContent.blockElectrolyzer, INContent.blockConversionUnit, INContent.blockEnrichmentUnit, INContent.blockEnrichmentUnit4, INContent.blockEnrichmentUnit6, INContent.blockDeconversionUnit));

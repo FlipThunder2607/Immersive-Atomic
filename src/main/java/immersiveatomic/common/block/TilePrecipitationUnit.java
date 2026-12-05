@@ -214,7 +214,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	public int clientPhase = PHASE_FILL, clientPhaseTicks, clientMixer, clientMaterial;
 	public boolean clientRunning;
 	/** The agitator: its turn in degrees and its speed (0 stopped .. 1 full), easing up and down; the level shown, easing. */
-	public float rotorAngle, rotorSpeed, shownLevel;
+	public float rotorAngle, rotorSpeed, shownLevel, shownAt;
 	/** Full speed: 90 rpm. */
 	public static final float ROTOR_DEGREES_PER_TICK = 27;
 	/** The agitator turns from its motor on the tank's lid (the generator); the screw sounds from its ramp. */

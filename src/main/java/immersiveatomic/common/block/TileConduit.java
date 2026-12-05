@@ -34,10 +34,21 @@ public class TileConduit extends TileEntity
 	/** One bit per side (EnumFacing.getIndex()), set when that side is cut. */
 	private int cut;
 	private final List<Wire> wires = new ArrayList<>();
+	/**
+	 * The wires as the model's key (ConduitWires). Made on the game thread whenever the wires change, because the chunk
+	 * builder threads read it while the list may be changing.
+	 */
+	private volatile ConduitWires wireKey = ConduitWires.NONE;
 
 	public List<Wire> getWires()
 	{
 		return Collections.unmodifiableList(wires);
+	}
+
+	/** The wires for the baked model: equal wiring gives an equal key. */
+	public ConduitWires getWireKey()
+	{
+		return wireKey;
 	}
 
 	/** Whether there is room for one more wire of that kind. */
@@ -97,6 +108,7 @@ public class TileConduit extends TileEntity
 
 	private void changed()
 	{
+		wireKey = ConduitWires.of(wires);
 		markDirty();
 		IBlockState state = world.getBlockState(pos);
 		world.notifyBlockUpdate(pos, state, state, 3);
@@ -126,6 +138,7 @@ public class TileConduit extends TileEntity
 		int[] old = nbt.getIntArray("wires");
 		for(int i = 0; i + 4 < old.length; i += 5)
 			wires.add(new Wire(old[i], old[i + 1], old[i + 2], old[i + 2], EnumFacing.byIndex(old[i + 3]), EnumFacing.byIndex(old[i + 4])));
+		wireKey = ConduitWires.of(wires);
 	}
 
 	@Override

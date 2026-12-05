@@ -162,6 +162,84 @@
       "custom": {
         "fluid": "fluorosilicic_acid"
       }
+    },
+    "castor_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "castor_oil"
+      }
+    },
+    "chlorine": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "chlorine"
+      }
+    },
+    "compressed_air": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "compressed_air"
+      }
+    },
+    "cresol": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "cresol"
+      }
+    },
+    "distilled_water": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "distilled_water"
+      }
+    },
+    "hydraulic_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "hydraulic_oil"
+      }
+    },
+    "insulating_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "insulating_oil"
+      }
+    },
+    "liquid_sodium": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "liquid_sodium"
+      }
+    },
+    "lubricating_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "lubricating_oil"
+      }
+    },
+    "phosphoric_acid": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "phosphoric_acid"
+      }
+    },
+    "superheated_steam": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "superheated_steam"
+      }
+    },
+    "tricresyl_phosphate": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "tricresyl_phosphate"
+      }
+    },
+    "warm_water": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "warm_water"
+      }
     }
   }
 }
