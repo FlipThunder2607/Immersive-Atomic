@@ -23,7 +23,8 @@ public class WorldGenFluorite implements IWorldGenerator
 		if(!c.generate || world.provider.getDimension() != 0 || c.veinsPerChunk <= 0 || c.maxY <= c.minY)
 			return;
 		WorldGenMinable vein = new WorldGenMinable(INContent.blockFluoriteOre.getDefaultState(), c.veinSize, BlockMatcher.forBlock(Blocks.STONE));
+		// WorldGenMinable adds the +8 to the populated area itself (like vanilla's decorator), so the origin is the chunk corner
 		for(int i = 0; i < c.veinsPerChunk; i++)
-			vein.generate(world, random, new BlockPos(chunkX * 16 + 8 + random.nextInt(16), c.minY + random.nextInt(c.maxY - c.minY), chunkZ * 16 + 8 + random.nextInt(16)));
+			vein.generate(world, random, new BlockPos(chunkX * 16 + random.nextInt(16), c.minY + random.nextInt(c.maxY - c.minY), chunkZ * 16 + random.nextInt(16)));
 	}
 }

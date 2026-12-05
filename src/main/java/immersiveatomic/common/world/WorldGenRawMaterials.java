@@ -30,7 +30,10 @@ public class WorldGenRawMaterials implements IWorldGenerator
 	{
 		if(world.provider.getDimension() != 0)
 			return;
-		int x0 = chunkX * 16 + 8, z0 = chunkZ * 16 + 8;
+		// x0/z0: the populated area (chunk corner + 8), for the surface patches; the veins pass the chunk corner (cx/cz)
+		// because WorldGenMinable adds that +8 itself, like vanilla's decorator. Adding it twice spilled veins into
+		// unloaded neighbours (cascading worldgen).
+		int cx = chunkX * 16, cz = chunkZ * 16, x0 = cx + 8, z0 = cz + 8;
 		Biome biome = world.getBiome(new BlockPos(x0 + 8, 64, z0 + 8));
 		INConfig.Ore granite = INConfig.zirconGranite;
 		if(granite.generate && granite.maxY > granite.minY)
@@ -38,17 +41,17 @@ public class WorldGenRawMaterials implements IWorldGenerator
 			WorldGenMinable vein = new WorldGenMinable(INRawMaterials.zirconOreGranite.getDefaultState(), granite.veinSize,
 					s -> s != null && s.getBlock() == Blocks.STONE && s.getValue(BlockStone.VARIANT) == BlockStone.EnumType.GRANITE);
 			for(int i = 0; i < granite.veinsPerChunk; i++)
-				vein.generate(world, random, new BlockPos(x0 + random.nextInt(16), granite.minY + random.nextInt(granite.maxY - granite.minY), z0 + random.nextInt(16)));
+				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), granite.minY + random.nextInt(granite.maxY - granite.minY), cz + random.nextInt(16)));
 		}
-		stone(world, random, x0, z0, INConfig.tin, INRawMaterials.tinOre);
-		stone(world, random, x0, z0, INConfig.chromite, INRawMaterials.chromiteOre);
+		stone(world, random, cx, cz, INConfig.tin, INRawMaterials.tinOre);
+		stone(world, random, cx, cz, INConfig.chromite, INRawMaterials.chromiteOre);
 		INConfig.Ore mesa = INConfig.boraxMesa;
 		if(mesa.generate && mesa.maxY > mesa.minY && BiomeDictionary.hasType(biome, BiomeDictionary.Type.MESA))
 		{
 			WorldGenMinable vein = new WorldGenMinable(INRawMaterials.boraxOreTerracotta.getDefaultState(), mesa.veinSize,
 					s -> s != null && (s.getBlock() == Blocks.HARDENED_CLAY || s.getBlock() == Blocks.STAINED_HARDENED_CLAY));
 			for(int i = 0; i < mesa.veinsPerChunk; i++)
-				vein.generate(world, random, new BlockPos(x0 + random.nextInt(16), mesa.minY + random.nextInt(mesa.maxY - mesa.minY), z0 + random.nextInt(16)));
+				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), mesa.minY + random.nextInt(mesa.maxY - mesa.minY), cz + random.nextInt(16)));
 		}
 		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH))
 			surface(world, random, x0, z0, INConfig.zirconBeach, INRawMaterials.zirconOreSand);
@@ -58,13 +61,13 @@ public class WorldGenRawMaterials implements IWorldGenerator
 	}
 
 	/** Ordinary veins in the stone (tin, chromite), as IE's metal ores. */
-	static void stone(World world, Random random, int x0, int z0, INConfig.Ore c, Block ore)
+	static void stone(World world, Random random, int cx, int cz, INConfig.Ore c, Block ore)
 	{
 		if(!c.generate || c.maxY <= c.minY)
 			return;
 		WorldGenMinable vein = new WorldGenMinable(ore.getDefaultState(), c.veinSize);
 		for(int i = 0; i < c.veinsPerChunk; i++)
-			vein.generate(world, random, new BlockPos(x0 + random.nextInt(16), c.minY + random.nextInt(c.maxY - c.minY), z0 + random.nextInt(16)));
+			vein.generate(world, random, new BlockPos(cx + random.nextInt(16), c.minY + random.nextInt(c.maxY - c.minY), cz + random.nextInt(16)));
 	}
 
 	/** A small patch of ore in the sand just under the surface (1 to 3 blocks down), now and then. */
