@@ -24,6 +24,7 @@ public class FormedPreview
 		Minecraft mc = Minecraft.getMinecraft();
 		// The whole model: these screens turn it, and the icon's model only keeps the faces its one angle shows
 		IBakedModel model = mc.getRenderItem().getItemModelMesher().getModelManager().getModel(new net.minecraft.client.renderer.block.model.ModelResourceLocation(item.getItem().getRegistryName(), "preview"));
+		model = unwrap(model);
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(0, 0, width);
 		GlStateManager.rotate(90, 0, 1, 0);
@@ -34,5 +35,31 @@ public class FormedPreview
 		mc.getRenderItem().renderItem(item, model);
 		RenderHelper.disableStandardItemLighting();
 		GlStateManager.popMatrix();
+	}
+
+	/**
+	 * The model under any wrapper that draws nothing out of the world. Chisel's CTM wraps every model that uses a connected
+	 * texture (the IE radiator in the electrolyzer and the conversion unit), and its wrapper gives no faces without a block
+	 * and a render layer, so those two machines were invisible in the manual (dev.59). The wrapped model draws as usual.
+	 */
+	private static IBakedModel unwrap(IBakedModel model)
+	{
+		for(int depth = 0; depth < 4 && model != null && model.getQuads(null, null, 0).isEmpty(); depth++)
+		{
+			IBakedModel inner = null;
+			try
+			{
+				java.lang.reflect.Method getParent = model.getClass().getMethod("getParent");
+				if(IBakedModel.class.isAssignableFrom(getParent.getReturnType()))
+					inner = (IBakedModel)getParent.invoke(model);
+			}
+			catch(ReflectiveOperationException | RuntimeException ignored)
+			{
+			}
+			if(inner == null || inner == model)
+				break;
+			model = inner;
+		}
+		return model;
 	}
 }

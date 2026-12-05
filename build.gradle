@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.1-dev.53"
+version = "0.2.1-dev.60"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -48,8 +48,10 @@ dependencies {
 
 jar {
     archiveName = "${baseName}-1.12.2-${version}.jar"
-    // the tools' source for the icons; the game reads the _inventory and _preview models (their .mtl files stay)
-    exclude { it.path.endsWith('_item.obj') && !it.path.endsWith('precipitation_unit_item.obj') }
+    // _item.obj is the tools' source for the icons and stays out, unless a blockstate uses it (the 'preview' variant
+    // for IE's manual and the projector): leaving those out left five machines without a model in the manual
+    def usedByBlockstates = fileTree('src/main/resources/assets/immersiveatomic/blockstates').files.collect { it.getText('UTF-8') }.join(' ')
+    exclude { it.path.endsWith('_item.obj') && !usedByBlockstates.contains('obj/' + it.name) }
 }
 
 processResources {
@@ -63,6 +65,34 @@ processResources {
     from(sourceSets.main.resources.srcDirs) {
         exclude 'mcmod.info'
     }
+    // Shrinks the OBJ models in the jar: Blockbench writes 4 vertices and 4 UVs per face, never shared, so a box
+    // repeats each corner 3 times. Shared positions and UVs are written once and the faces point at them. Same
+    // geometry, about a third of the lines for the game to parse at start-up. The source files stay as exported.
+    doLast {
+        fileTree(destinationDir).matching { include '**/*.obj' }.each { File f -> compactObj(f) }
+    }
+}
+
+static void compactObj(File f) {
+    def lines = f.readLines('UTF-8')
+    def head = [], body = [], kinds = ['v', 'vt', 'vn']
+    def unique = kinds.collectEntries { [(it): new LinkedHashMap<String, Integer>()] }
+    def remap = kinds.collectEntries { [(it): new ArrayList<Integer>()] }
+    lines.each { String line ->
+        def key = line.split(' ', 2)[0]
+        if (key in kinds) {
+            def u = unique[key]
+            if (!u.containsKey(line)) u[line] = u.size() + 1
+            remap[key] << u[line]
+        } else if (key == 'f') {
+            body << 'f ' + line.substring(2).trim().split(/\s+/).collect { String c ->
+                def p = c.split('/', -1)
+                (0..<p.length).collect { int i -> p[i] ? remap[kinds[i]][(p[i] as int) - 1].toString() : '' }.join('/')
+            }.join(' ')
+        } else if (body.isEmpty() && (line.startsWith('#') || line.startsWith('mtllib'))) head << line
+        else body << line
+    }
+    f.withWriter('UTF-8') { w -> (head + kinds.collectMany { unique[it].keySet() as List } + body).each { w << it << '\n' } }
 }
 
 task chemicalProcessorStructureTest(type: JavaExec, dependsOn: testClasses) {

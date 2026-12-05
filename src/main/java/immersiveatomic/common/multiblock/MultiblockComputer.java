@@ -275,6 +275,6 @@ public class MultiblockComputer implements IMultiblock
 	@SideOnly(Side.CLIENT)
 	public void renderFormedStructure()
 	{
-		immersiveatomic.client.FormedPreview.render(new ItemStack(INContent.itemComputerMachines[structure.index]), structure.masterDx, structure.masterDy, structure.masterDz, structure.maxDz + 1);
+		immersiveatomic.client.FormedPreview.render(new ItemStack(INContent.itemComputerMachines[structure.index]), structure.masterDx, structure.masterDy, structure.masterDz, structure.maxDx + 1);
 	}
 }
