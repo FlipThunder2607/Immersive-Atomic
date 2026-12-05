@@ -72,7 +72,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
-/** The registry names used up to 0.1.0, mapped to the current ones so existing worlds keep their items (split from INContent, 15/11/2026). */
+/** Old registry names mapped to the current ones so existing worlds keep their content: the Portuguese names used up to
+ * 0.1.0 and the immersivenuclear mod id used up to 0.2.0 (split from INContent, 15/11/2026). */
 @Mod.EventBusSubscriber(modid = ImmersiveAtomic.MODID)
 public final class INRemap
 {
@@ -95,25 +96,70 @@ public final class INRemap
 		RENAMED.put("aglomerado_impuro", "impure_agglomerate");
 	}
 
+	/** The mod id before the rename to Immersive Atomic (03/12/2026): worlds saved with it keep their blocks, items and machines. */
+	public static final String LEGACY_MODID = "immersivenuclear";
+
+	/** The current name for an old registry name, or null when it is not one of ours. */
+	static ResourceLocation current(ResourceLocation key)
+	{
+		String path = key.getPath();
+		if(key.getNamespace().equals(LEGACY_MODID))
+			return new ResourceLocation(ImmersiveAtomic.MODID, RENAMED.getOrDefault(path, path));
+		if(key.getNamespace().equals(ImmersiveAtomic.MODID) && RENAMED.containsKey(path))
+			return new ResourceLocation(ImmersiveAtomic.MODID, RENAMED.get(path));
+		return null;
+	}
+
+	static <T extends net.minecraftforge.registries.IForgeRegistryEntry<T>> void remap(RegistryEvent.MissingMappings<T> event,
+			net.minecraftforge.registries.IForgeRegistry<T> registry)
+	{
+		for(RegistryEvent.MissingMappings.Mapping<T> m : event.getAllMappings())
+		{
+			ResourceLocation name = current(m.key);
+			if(name != null && registry.containsKey(name))
+				m.remap(registry.getValue(name));
+		}
+	}
+
 	@SubscribeEvent
 	public static void remapItems(RegistryEvent.MissingMappings<Item> event)
 	{
-		for(RegistryEvent.MissingMappings.Mapping<Item> m : event.getAllMappings())
-		{
-			String name = m.key.getNamespace().equals(ImmersiveAtomic.MODID) ? RENAMED.get(m.key.getPath()) : null;
-			if(name != null)
-				m.remap(ForgeRegistries.ITEMS.getValue(new ResourceLocation(ImmersiveAtomic.MODID, name)));
-		}
+		remap(event, ForgeRegistries.ITEMS);
 	}
 
 	@SubscribeEvent
 	public static void remapBlocks(RegistryEvent.MissingMappings<Block> event)
 	{
-		for(RegistryEvent.MissingMappings.Mapping<Block> m : event.getAllMappings())
+		remap(event, ForgeRegistries.BLOCKS);
+	}
+
+	@SubscribeEvent
+	public static void remapSounds(RegistryEvent.MissingMappings<SoundEvent> event)
+	{
+		remap(event, ForgeRegistries.SOUND_EVENTS);
+	}
+
+	/** Machines (tile entities) are saved by id, which registry remapping does not cover: chunks saved before the
+	 * rename get their ids fixed as they load. Called from preInit. */
+	public static void registerTileFixer()
+	{
+		net.minecraftforge.common.util.ModFixs fixes = net.minecraftforge.fml.common.FMLCommonHandler.instance().getDataFixer().init(ImmersiveAtomic.MODID, 1);
+		fixes.registerFix(net.minecraft.util.datafix.FixTypes.BLOCK_ENTITY, new net.minecraft.util.datafix.IFixableData()
 		{
-			String name = m.key.getNamespace().equals(ImmersiveAtomic.MODID) ? RENAMED.get(m.key.getPath()) : null;
-			if(name != null)
-				m.remap(ForgeRegistries.BLOCKS.getValue(new ResourceLocation(ImmersiveAtomic.MODID, name)));
-		}
+			@Override
+			public int getFixVersion()
+			{
+				return 1;
+			}
+
+			@Override
+			public net.minecraft.nbt.NBTTagCompound fixTagCompound(net.minecraft.nbt.NBTTagCompound tag)
+			{
+				ResourceLocation name = tag.hasKey("id", 8) ? current(new ResourceLocation(tag.getString("id"))) : null;
+				if(name != null)
+					tag.setString("id", name.toString());
+				return tag;
+			}
+		});
 	}
 }

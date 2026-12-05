@@ -32,6 +32,7 @@ public class ImmersiveAtomic
 	public void preInit(FMLPreInitializationEvent event)
 	{
 		INContent.preInit();
+		immersiveatomic.common.INRemap.registerTileFixer();
 	}
 
 	@Mod.EventHandler
