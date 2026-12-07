@@ -10,9 +10,6 @@ map_Kd #base_vent_cap
 newmtl electrolyzer_cell_stack
 map_Kd #electrolyzer_cell_stack
 
-newmtl metal_decoration0_generator
-map_Kd #metal_decoration0_generator
-
 newmtl metal_decoration0_radiator_ctm
 map_Kd #metal_decoration0_radiator_ctm
 
@@ -39,6 +36,9 @@ map_Kd #precipitation_tank_wall
 
 newmtl precipitation_tank_wall_dark
 map_Kd #precipitation_tank_wall_dark
+
+newmtl quadro_eletrico
+map_Kd #quadro_eletrico
 
 newmtl red_led
 map_Kd #red_led

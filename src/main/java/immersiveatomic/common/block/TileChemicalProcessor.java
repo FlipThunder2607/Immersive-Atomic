@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
@@ -86,13 +88,24 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public static final int BATCH_WATER = 8000, BATCH_SOLIDS = 16;
 	/** Most of a batch that can be recycled liquor, and the reagent that saves with all of it (provisional). */
 	public static final int MAX_RECYCLED = BATCH_WATER / 2, REAGENT_SAVED = BATCH_SOLIDS / 4;
-	public static final int FILL_PER_TICK = 100, DRAIN_PER_TICK = 100, REACT_TICKS = 640;
-	public static final int REACT_ENERGY = 40, PUMP_ENERGY = 16;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_REACT_ENERGY = 40, BASE_PUMP_ENERGY = 16, BASE_REACT_TICKS = 640, BASE_ENERGY_CAPACITY = 16000;
+	public static int REACT_ENERGY = BASE_REACT_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, REACT_TICKS = BASE_REACT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		REACT_ENERGY = MachineSettings.energy(BASE_REACT_ENERGY, energy);
+		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
+		REACT_TICKS = MachineSettings.time(BASE_REACT_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
+	}
+
+	public static final int FILL_PER_TICK = 100, DRAIN_PER_TICK = 100;
 	/** Fill, react and drain, for JEI. */
-	public static final int BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
+	public static int BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
 	public static final int PHASE_IDLE = 0, PHASE_FILL = 1, PHASE_REACT = 2, PHASE_DRAIN = 3;
 	public static final int TANK_CAPACITY = 12000;
-	public static final int ENERGY_CAPACITY = 16000;
 	/** Pushed per tick from the slurry port into whatever is on its face (pipe, tank). */
 	public static final int SLURRY_PUSH_PER_TICK = 100;
 

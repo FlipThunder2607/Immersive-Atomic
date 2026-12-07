@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -41,7 +43,17 @@ import net.minecraftforge.items.ItemStackHandler;
 public abstract class TileEnrichmentBase extends TileEntity implements MachinePartTile, ITickable, IHammerInteraction, ISoundTile
 {
 	public static final int FEED_CAPACITY = 16000, PRODUCT_CAPACITY = 8000, TAILS_CAPACITY = 16000, PUSH_PER_TICK = 200;
-	public static final int PRODUCT_PER_CYCLE = 100, CYCLE_TICKS = 200, SPIN_UP_TICKS = 80;
+	public static final int PRODUCT_PER_CYCLE = 100, SPIN_UP_TICKS = 80;
+	/** Base cycle time; the config scales it and the energy (configure, called by MachineSettings). */
+	static final int BASE_CYCLE_TICKS = 200;
+	public static int CYCLE_TICKS = BASE_CYCLE_TICKS;
+	private static double energyModifier = 1;
+
+	public static void configure(double energy, double time)
+	{
+		energyModifier = energy;
+		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
+	}
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Each tank's container slots: in (full or empty container) and out. */
 	public static final int SLOT_FEED_IN = 0, SLOT_FEED_OUT = 1, SLOT_PRODUCT_IN = 2, SLOT_PRODUCT_OUT = 3, SLOT_TAILS_IN = 4, SLOT_TAILS_OUT = 5, SLOTS = 6;
@@ -83,7 +95,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 
 	public static int energyFor(int banks)
 	{
-		return banks == 2 ? 1024 : banks == 4 ? 2048 : 4096;
+		return MachineSettings.energy(banks == 2 ? 1024 : banks == 4 ? 2048 : 4096, energyModifier);
 	}
 
 	public static Fluid productFor(int banks)

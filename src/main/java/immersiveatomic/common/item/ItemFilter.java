@@ -23,7 +23,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ItemFilter extends Item
 {
 	/** Batches a filter lasts (provisional balance). */
-	public static final int LIFE = 64;
+	/** Batches a cloth lasts (config machines.filtration_unit.filterLife, read when the item is made). */
+	public static final int LIFE = immersiveatomic.common.INConfig.machines.filterPress.filterLife;
 
 	public ItemFilter()
 	{

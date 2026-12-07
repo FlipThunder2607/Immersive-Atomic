@@ -3,6 +3,7 @@ package immersiveatomic.common;
 import blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe;
 import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
 import immersiveatomic.common.item.ItemGraded;
+import immersiveatomic.common.item.ItemPowderDrum;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.RegistryEvent;
@@ -23,6 +24,8 @@ public final class INFuel
 
 	public static Item itemEnrichedUraniumDioxide, itemGreenPellet, itemSinteredPellet, itemFuelRod, itemFuelElement;
 	public static Item itemZircaloyTube, itemMoldTube, itemHafniumControlRod;
+	/** The powder drum: empty, and full (16 powder of one grade). */
+	public static Item itemPowderDrum, itemEnrichedPowderDrum;
 
 	private INFuel()
 	{
@@ -39,6 +42,9 @@ public final class INFuel
 	static void items(RegistryEvent.Register<Item> event)
 	{
 		itemEnrichedUraniumDioxide = graded(event, "enriched_uranium_dioxide", true);
+		itemPowderDrum = INContent.item(event, "powder_drum").setMaxStackSize(16);
+		itemEnrichedPowderDrum = new ItemPowderDrum("enriched_powder_drum").setMaxStackSize(16);
+		event.getRegistry().register(itemEnrichedPowderDrum);
 		itemGreenPellet = graded(event, "green_fuel_pellet", true);
 		itemSinteredPellet = graded(event, "sintered_fuel_pellet", true);
 		itemZircaloyTube = INContent.item(event, "zircaloy_tube");
@@ -50,7 +56,7 @@ public final class INFuel
 
 	public static Item[] items()
 	{
-		return new Item[]{itemEnrichedUraniumDioxide, itemGreenPellet, itemSinteredPellet, itemZircaloyTube, itemFuelRod, itemFuelElement,
+		return new Item[]{itemEnrichedUraniumDioxide, itemPowderDrum, itemEnrichedPowderDrum, itemGreenPellet, itemSinteredPellet, itemZircaloyTube, itemFuelRod, itemFuelElement,
 				itemMoldTube, itemHafniumControlRod};
 	}
 

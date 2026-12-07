@@ -1,0 +1,27 @@
+newmtl reconversion_03_base_vent_cap
+map_Kd #reconversion_03_base_vent_cap
+
+newmtl reconversion_09_sheetmetal_copper
+map_Kd #reconversion_09_sheetmetal_copper
+
+newmtl reconversion_10_kiln_coil_glow
+map_Kd #reconversion_10_kiln_coil_glow
+
+newmtl reconversion_55_niquel_chapa
+map_Kd #reconversion_55_niquel_chapa
+
+newmtl reconversion_58_cabine_detalhes
+map_Kd #reconversion_58_cabine_detalhes
+
+newmtl reconversion_gauge_lit
+map_Kd #reconversion_gauge_lit
+
+newmtl reconversion_led_amber
+map_Kd #reconversion_led_amber
+
+newmtl reconversion_led_green
+map_Kd #reconversion_led_green
+
+newmtl reconversion_led_red
+map_Kd #reconversion_led_red
+

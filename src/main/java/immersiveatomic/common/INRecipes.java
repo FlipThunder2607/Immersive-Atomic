@@ -81,8 +81,6 @@ public final class INRecipes
 
 	// Fluorite: the Crusher gets more out of the ore than breaking it does (1-2 crystals), as IE's ores
 	public static final int FLUORITE_ORE_DUST = 3, FLUORITE_CRUSH_ENERGY = 4000;
-	public static final int FLUORITE_EXCAVATOR_WEIGHT = 15;
-	public static final float FLUORITE_EXCAVATOR_FAIL = .1F;
 
 	/**
 	 * Fluorite: ore dictionary names shared with other mods (Immersive Intelligence has fluorite too, so either mod's
@@ -101,8 +99,9 @@ public final class INRecipes
 		CrusherRecipe.addRecipe(new ItemStack(itemFluoriteDust), "gemFluorite", FLUORITE_CRUSH_ENERGY / 2);
 		GameRegistry.addSmelting(blockFluoriteOre, new ItemStack(itemFluorite), 0.2f);
 		GameRegistry.registerWorldGenerator(new immersiveatomic.common.world.WorldGenFluorite(), 0);
-		if(INConfig.fluoriteExcavatorVein)
-			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral("Fluorite", FLUORITE_EXCAVATOR_WEIGHT, FLUORITE_EXCAVATOR_FAIL,
+		INConfig.Excavator fluoriteVein = INConfig.ores.fluorite.excavator;
+		if(fluoriteVein.enabled)
+			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral("Fluorite", fluoriteVein.weight, (float)fluoriteVein.failChance,
 					new String[]{"oreFluorite", "oreLead", "gemQuartz"}, new float[]{.7F, .2F, .1F});
 	}
 

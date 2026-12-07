@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import immersiveatomic.common.AssemblyStationRecipe;
 import immersiveatomic.common.INAssembly;
@@ -50,7 +52,17 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 	public static final int[] SUPPLY_SLOTS = {2, 3, 4, 5, 6, 7, 43, 44, 45};
 	/** Where an assembly's materials come from: the supplies (no loose components) and the component tapes. */
 	public static final int[] MATERIALS = {2, 3, 4, 5, 6, 7, 43, 44, 45, 39, 40, 41, 42};
-	public static final int TANK_CAPACITY = 8000, ENERGY_CAPACITY = 32000;
+	public static final int TANK_CAPACITY = 8000;
+	static final int BASE_ENERGY_CAPACITY = 32000;
+	public static int ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	/** The config's energy and time modifiers (MachineSettings): energy per tick, assembly time, energy buffer. */
+	public static void configure(double energy, double time)
+	{
+		AssemblyStationRecipe.ENERGY_PER_TICK = MachineSettings.energy(AssemblyStationRecipe.BASE_ENERGY_PER_TICK, energy);
+		AssemblyStationRecipe.CYCLE_TICKS = MachineSettings.time(AssemblyStationRecipe.BASE_CYCLE_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 
 	public final ItemStackHandler inventory = new ItemStackHandler(SLOTS)
@@ -718,7 +730,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 		else
 		{
 			state = STATE_RUNNING;
-			int slice = AssemblyStationRecipe.CYCLE_TICKS / MODULES;
+			int slice = Math.max(1, AssemblyStationRecipe.CYCLE_TICKS / MODULES);
 			if(progress % slice == 0 && jig() >= 0)                  // each place's module acts in turn, with its sound
 				moduleSound(AssemblyStationRecipe.JIG_MODULES[jig()][Math.min(MODULES - 1, progress / slice)]);
 			if(++progress >= AssemblyStationRecipe.CYCLE_TICKS)

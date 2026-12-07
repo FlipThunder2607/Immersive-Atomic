@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -77,10 +79,24 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		return (TileMetalExtractor)master();
 	}
 
-	public static final int BATCH = 12000, DEPLETED_CAPACITY = 16000, ENERGY_CAPACITY = 32000;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_PREPARE_ENERGY = 64, BASE_RECOVER_ENERGY = 256, BASE_PUMP_ENERGY = 16, BASE_COLLECT_ENERGY = 32, BASE_PREPARE_TICKS = 100, BASE_RECOVER_TICKS = 1200, BASE_ENERGY_CAPACITY = 32000;
+	public static int PREPARE_ENERGY = BASE_PREPARE_ENERGY, RECOVER_ENERGY = BASE_RECOVER_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, COLLECT_ENERGY = BASE_COLLECT_ENERGY, PREPARE_TICKS = BASE_PREPARE_TICKS, RECOVER_TICKS = BASE_RECOVER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		PREPARE_ENERGY = MachineSettings.energy(BASE_PREPARE_ENERGY, energy);
+		RECOVER_ENERGY = MachineSettings.energy(BASE_RECOVER_ENERGY, energy);
+		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
+		COLLECT_ENERGY = MachineSettings.energy(BASE_COLLECT_ENERGY, energy);
+		PREPARE_TICKS = MachineSettings.time(BASE_PREPARE_TICKS, time);
+		RECOVER_TICKS = MachineSettings.time(BASE_RECOVER_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int BATCH = 12000, DEPLETED_CAPACITY = 16000;
 	// Provisional values
-	public static final int PREPARE_TICKS = 100, RECOVER_TICKS = 1200, LOWER_TICKS = 40;
-	public static final int PREPARE_ENERGY = 64, RECOVER_ENERGY = 256, PUMP_ENERGY = 16, COLLECT_ENERGY = 32;
+	public static final int LOWER_TICKS = 40;
 	/** The pump drains 1000 mB a second; one deposit per 2000 mB of effluent with steel plates. */
 	public static final int DRAIN_PER_TICK = 50, PUSH_PER_TICK = 100, DEPOSITS_PER_BATCH = BATCH / 2000;
 	/**

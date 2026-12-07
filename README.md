@@ -108,7 +108,7 @@ enriches it, and treats the tails:
 | **Line 2**: supplies (sulfuric acid, hydrofluoric acid, hydrogen), conversion, enrichment and deconversion | Released in 0.2.0 |
 | **Lines 1 and 2 rework**: new models, conversion in three modules, modular enrichment cascade | Planned |
 | **Hazards**: contamination (radiological, chemical, particulate, physical), protective equipment, shielding, dosimetry, decontamination | Planned |
-| **Fuel fabrication**: items in the game, machines designed | In development |
+| **Line 3, fuel fabrication**: the Reconversion Unit works; pellet press, sintering furnace and fuel assembly next | In development |
 | **Reactors**, with an analog control and automation system (see [`TODO_List_automation.md`](TODO_List_automation.md)) | Planned |
 | **Spent fuel and waste management** | Planned |
 | **Balancing pass** (energy, time and quantities are placeholders) | Planned |

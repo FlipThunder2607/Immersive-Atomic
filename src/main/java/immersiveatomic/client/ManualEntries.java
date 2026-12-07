@@ -178,6 +178,9 @@ public class ManualEntries
 		p.add(text("in_fuel_items0"));
 		items(p, "in_fuel_items1", INFuel.items());
 		entry("in_fuel_items", FUEL, p);
+		add("in_reconversion_unit", FUEL,
+				new ManualPageMultiblock(manual, "in_reconversion_unit0", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.RECONVERSION.kind()]),
+				text("in_reconversion_unit1"), text("in_reconversion_unit2"), text("in_reconversion_unit3"));
 		add("in_fuel_dev", FUEL, text("in_fuel_dev0"), text("in_fuel_dev1"));
 	}
 

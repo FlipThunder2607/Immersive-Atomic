@@ -22,8 +22,8 @@ map_Kd #metal_device0_barrel_side
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
 
-newmtl metal_multiblock_arc_furnace
-map_Kd #metal_multiblock_arc_furnace
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
@@ -33,6 +33,9 @@ map_Kd #metal_multiblock_refinery
 
 newmtl precipitation_tank_wall
 map_Kd #precipitation_tank_wall
+
+newmtl quadro_eletrico
+map_Kd #quadro_eletrico
 
 newmtl redstone_conector
 map_Kd #redstone_conector

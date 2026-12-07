@@ -14,24 +14,19 @@ import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * Interface of the Deconversion Unit, in the interface standard (01/11), 330 x 239: the depleted hexafluoride and steam
- * columns at the left, the reactor on the feed hood, the rotary kiln through the electric furnace, the oxide's box
- * against the right panel, the candle filters and the condenser, the HF column at the right; IE's inventory panel
- * centred under it. The tanks, energy, the cycle's progress, state and redstone mode go to the client as window
- * properties (all below 32767). The hammer on the redstone port inverts the mode (no button).
+ * Interface of the Deconversion Unit, v8 (05/12/2026), 176 x 173: the UF6 and steam tanks, the arrow, the HF tank, the waste
+ * (oxide) slot and the energy bar, as IP's high-pressure refinery; IE's inventory panel straight under it. No container
+ * slots: a line-2 machine with dangerous fluids takes them by pipe only (the tile keeps its 7 slots in the save, so old
+ * worlds load; anything left in the hidden ones drops when the machine is broken). The tanks, energy, the cycle's
+ * progress, state and redstone mode go to the client as window properties (all below 32767). The hammer on the redstone
+ * port inverts the mode (no button).
  */
 public class ContainerDeconversionUnit extends Container
 {
-	public static final int WIDTH = 330, HEIGHT = 239, INV_X = 77, INV_Y = 157;
-	/** Slot positions (top-left of the 16x16 item), shared with the GUI; in TileDeconversionUnit's slot order. */
+	public static final int WIDTH = 176, HEIGHT = 176, INV_X = 8, INV_Y = 94;   // our own graphite inventory (05/12)
+	/** The machine's slots in the interface (top-left of the 16x16 item): only the waste, TileDeconversionUnit.SLOT_OXIDE. */
 	public static final int[][] SLOT_XY = {
-			{247, 119}, // oxide, in its box against the right panel
-			{10, 39},   // depleted hexafluoride container, over its tank
-			{10, 119},  // the emptied container, under it
-			{40, 39},   // steam container, over its tank
-			{40, 119},  // the emptied container, under it
-			{282, 39},  // empty container for hydrofluoric acid, over its tank
-			{282, 119}, // filled with hydrofluoric acid, under it
+			{123, 35},  // oxide: the waste
 	};
 
 	final TileDeconversionUnit tile;
@@ -47,7 +42,7 @@ public class ContainerDeconversionUnit extends Container
 	{
 		this.tile = tile;
 		for(int i = 0; i < SLOT_XY.length; i++)
-			addSlotToContainer(new SlotItemHandler(tile.getInventory(), i, SLOT_XY[i][0], SLOT_XY[i][1]));
+			addSlotToContainer(new SlotItemHandler(tile.getInventory(), TileDeconversionUnit.SLOT_OXIDE, SLOT_XY[i][0], SLOT_XY[i][1]));
 		for(int i = 0; i < 3; i++)
 			for(int j = 0; j < 9; j++)
 				addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, INV_X + j * 18, INV_Y + i * 18));

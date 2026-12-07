@@ -31,7 +31,9 @@ public class AssemblyStationRecipe
 			{0, 3, 7, 1, 8}};   // turbine: arm, machining, optical inspection, welder, non-destructive inspection
 	/** Module index -> its family: 0 handling (orange), 1 heat (red), 2 forming and machining (blue), 3 inspection (green). */
 	public static final int[] MODULE_FAMILY = {0, 1, 2, 2, 0, 0, 1, 3, 3};
-	public static final int CYCLE_TICKS = 100, ENERGY_PER_TICK = 64;
+	/** Base numbers; the config scales them through TileAssemblyStation.configure (MachineSettings). */
+	public static final int BASE_CYCLE_TICKS = 100, BASE_ENERGY_PER_TICK = 64;
+	public static int CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_PER_TICK = BASE_ENERGY_PER_TICK;
 
 	public final Item blueprint;
 	/** Empty for an item without a recipe yet. */

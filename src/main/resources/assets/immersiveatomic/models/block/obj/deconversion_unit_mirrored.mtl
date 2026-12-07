@@ -16,6 +16,9 @@ map_Kd #metal_multiblock_arc_furnace
 newmtl metal_multiblock_crusher
 map_Kd #metal_multiblock_crusher
 
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
+
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
 
@@ -28,6 +31,9 @@ map_Kd #precipitation_tank_wall
 newmtl precipitation_tank_wall_dark
 map_Kd #precipitation_tank_wall_dark
 
+newmtl quadro_eletrico
+map_Kd #quadro_eletrico
+
 newmtl red_led
 map_Kd #red_led
 
@@ -36,9 +42,6 @@ map_Kd #redstone_conector
 
 newmtl sheetmetal_copper
 map_Kd #sheetmetal_copper
-
-newmtl sheetmetal_iron
-map_Kd #sheetmetal_iron
 
 newmtl sheetmetal_steel
 map_Kd #sheetmetal_steel

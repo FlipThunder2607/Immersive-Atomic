@@ -12,6 +12,9 @@ import javax.vecmath.Matrix4f;
 import org.apache.commons.lang3.tuple.Pair;
 
 import immersiveatomic.common.block.MachinePartBlock;
+import immersiveatomic.common.block.BlockFuelLine;
+import net.minecraft.util.BlockRenderLayer;
+import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
@@ -58,6 +61,24 @@ public class SlicedMachineModel implements IBakedModel
 		if(offset == null)
 			return Collections.emptyList();
 		long key = offset.toLong() * 7 + (side == null ? 6 : side.ordinal());
+		if(block instanceof BlockFuelLine && ((BlockFuelLine)block).kind() == 0)
+		{
+			BlockRenderLayer layer = MinecraftForgeClient.getRenderLayer();
+			int pass = layer == null ? 0 : layer == BlockRenderLayer.TRANSLUCENT ? 2 : 1;
+			return slices.computeIfAbsent(key * 3 + pass, k -> {
+				List<BakedQuad> all = slice(offset, side);
+				if(pass == 0) return all;
+				List<BakedQuad> filtered = new ArrayList<>();
+				for(BakedQuad quad : all)
+				{
+					// Only the enclosure glass is translucent. Sorting the entire machine
+					// in that pass lets nested tank shells overwrite their outer surfaces.
+					boolean glass = quad.getSprite().getIconName().endsWith("_metal_decoration1_steel_scaffolding_open");
+					if(glass == (pass == 2)) filtered.add(quad);
+				}
+				return filtered;
+			});
+		}
 		return slices.computeIfAbsent(key, k -> slice(offset, side));
 	}
 

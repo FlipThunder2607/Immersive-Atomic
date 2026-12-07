@@ -98,7 +98,8 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	@Override
 	public TileEntity createTileEntity(World world, IBlockState state)
 	{
-		return kind == FuelLineStructure.ASSEMBLY_STATION.kind() ? new TileAssemblyStation() : new TileFuelLine(kind);
+		return kind == FuelLineStructure.ASSEMBLY_STATION.kind() ? new TileAssemblyStation()
+				: kind == FuelLineStructure.RECONVERSION.kind() ? new TileReconversionUnit() : new TileFuelLine(kind);
 	}
 
 	@Override
@@ -111,6 +112,12 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 			if(te instanceof TileAssemblyStation)
 			{
 				TileAssemblyStation master = ((TileAssemblyStation)te).getMaster();
+				if(master != null)
+					master.dropContents();
+			}
+			if(te instanceof TileReconversionUnit)
+			{
+				TileReconversionUnit master = ((TileReconversionUnit)te).getMaster();
 				if(master != null)
 					master.dropContents();
 			}
@@ -136,7 +143,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 			spawnAsEntity(world, pos, ((TileFuelLine)te).getOriginalStack());
 	}
 
-	/** The station opens its interface (the master's); the others have none yet. The hammer goes to the tile (the redstone port). */
+	/** The station and the Reconversion Unit open their interface (the master's); the others have none yet. The hammer goes to the tile (the redstone port). */
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
 	{
@@ -148,15 +155,16 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 				((blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction)te).hammerUseSide(side, player, hitX, hitY, hitZ);
 			return true;
 		}
-		if(player.isSneaking() || !(te instanceof TileAssemblyStation))
+		if(player.isSneaking() || !(te instanceof TileAssemblyStation || te instanceof TileReconversionUnit))
 			return false;
-		TileAssemblyStation master = ((TileAssemblyStation)te).getMaster();
+		TileMachinePart master = ((TileMachinePart)te).master();
 		if(master == null)
 			return false;
 		if(!world.isRemote)
 		{
 			BlockPos m = master.getPos();
-			player.openGui(immersiveatomic.ImmersiveAtomic.instance, immersiveatomic.common.INGuiHandler.ASSEMBLY_STATION, world, m.getX(), m.getY(), m.getZ());
+			player.openGui(immersiveatomic.ImmersiveAtomic.instance, te instanceof TileAssemblyStation ? immersiveatomic.common.INGuiHandler.ASSEMBLY_STATION
+					: immersiveatomic.common.INGuiHandler.RECONVERSION_UNIT, world, m.getX(), m.getY(), m.getZ());
 		}
 		return true;
 	}
@@ -246,5 +254,11 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	public BlockRenderLayer getRenderLayer()
 	{
 		return BlockRenderLayer.CUTOUT;
+	}
+
+	@Override
+	public boolean canRenderInLayer(IBlockState state, BlockRenderLayer layer)
+	{
+		return layer == BlockRenderLayer.CUTOUT || (kind == 0 && layer == BlockRenderLayer.TRANSLUCENT);
 	}
 }

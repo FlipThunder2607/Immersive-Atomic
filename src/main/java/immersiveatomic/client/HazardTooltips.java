@@ -49,6 +49,7 @@ public class HazardTooltips
 			items.put(i, new String[]{TRACE});
 		// the fuel line: the enriched powder is radioactive and toxic; pellets, rods and elements radioactive (sealed in the rod: no dust)
 		items.put(immersiveatomic.common.INFuel.itemEnrichedUraniumDioxide, new String[]{RAD, TOXIC});
+		items.put(immersiveatomic.common.INFuel.itemEnrichedPowderDrum, new String[]{RAD, TOXIC});
 		for(Item i : new Item[]{immersiveatomic.common.INFuel.itemGreenPellet, immersiveatomic.common.INFuel.itemSinteredPellet,
 				immersiveatomic.common.INFuel.itemFuelRod, immersiveatomic.common.INFuel.itemFuelElement})
 			items.put(i, new String[]{RAD});

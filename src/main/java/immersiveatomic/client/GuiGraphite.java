@@ -55,6 +55,25 @@ public final class GuiGraphite
 		blit(x + w - 6, y + h - 6, 154, 6, 6, 6);
 	}
 
+	/** The atomic theme's sheet (ferramentas/gui_atomico.py, 05/12/2026): same layout as graphite.png. */
+	public static final String ATOMIC = ImmersiveAtomic.MODID + ":textures/gui/atomic.png";
+
+	/** Our mid-grey frame over IE's tank (20 x 51) / slot (20 x 20) frame at x, y (screen); IE's inside stays. Binds
+	 * the graphite sheet. (05/12: the atomic theme was tried and dropped; its sheet stays for reference.) */
+	public static void tankRing(int x, int y)
+	{
+		GlStateManager.color(1, 1, 1, 1);
+		ClientUtils.bindTexture(SHEET);
+		blit(x, y, 208, 0, 20, 51);
+	}
+
+	public static void slotRing(int x, int y)
+	{
+		GlStateManager.color(1, 1, 1, 1);
+		ClientUtils.bindTexture(SHEET);
+		blit(x, y, 232, 0, 20, 20);
+	}
+
 	/** An IE well (2 px light frame, dark inside) of any size, 9-sliced; the sheet must be bound. */
 	public static void well(int x, int y, int w, int h)
 	{

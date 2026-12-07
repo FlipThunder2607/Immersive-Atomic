@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.1-dev.61"
+version = "0.2.1-dev.97"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -187,3 +187,13 @@ task enrichmentUnit6StructureTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn enrichmentUnit6StructureTest
+task fuelLineStructureTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.FuelLineStructureTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn fuelLineStructureTest
+task drumCycleTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.DrumCycleTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn drumCycleTest

@@ -39,6 +39,7 @@ public class ImmersiveAtomic
 	public void init(FMLInitializationEvent event)
 	{
 		INContent.init();
+		immersiveatomic.common.MachineSettings.init();     // after the registries: it loads the machines' classes
 		NetworkRegistry.INSTANCE.registerGuiHandler(this, new INGuiHandler());
 	}
 

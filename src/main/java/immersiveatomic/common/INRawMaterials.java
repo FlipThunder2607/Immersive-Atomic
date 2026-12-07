@@ -267,16 +267,14 @@ public final class INRawMaterials
 				itemZirconiumPrecipitate, itemHafniumPrecipitate, itemBoricAcid, itemBoronCarbide,
 				itemTinOre, itemTinDust, itemChromiteOre, itemChromiteDust, Metal.TIN.ingot, Metal.FERROCHROME.ingot, Metal.STAINLESS_STEEL.ingot,
 				Metal.BORATED_STEEL.ingot, Metal.ZIRCALOY.ingot,
-				INFuel.itemEnrichedUraniumDioxide, INFuel.itemGreenPellet, INFuel.itemSinteredPellet, INFuel.itemZircaloyTube, INFuel.itemFuelRod,
+				INFuel.itemEnrichedUraniumDioxide, INFuel.itemPowderDrum, INFuel.itemEnrichedPowderDrum, INFuel.itemGreenPellet, INFuel.itemSinteredPellet, INFuel.itemZircaloyTube, INFuel.itemFuelRod,
 				INFuel.itemFuelElement, INFuel.itemMoldTube, INFuel.itemHafniumControlRod};
 	}
 
 	// provisional amounts (balancing later)
 	public static final int ORE_DUST = 2, CRUSH_ENERGY = 4000, ARC_TICKS = 100, ARC_ENERGY = 512, PRESS_ENERGY = 2400;
-	public static final int ZIRCON_EXCAVATOR_WEIGHT = 12, BORAX_EXCAVATOR_WEIGHT = 12, CASSITERITE_EXCAVATOR_WEIGHT = 15, CHROMITE_EXCAVATOR_WEIGHT = 8;
 	/** Arc Furnace alloys: steel ingots per batch (stainless, borated: + 1 ferro-alloy), nuclear zirconium per Zircaloy batch. */
 	public static final int STEEL_PER_ALLOY = 3, ALLOY_OUT = 4, ZIRCONIUM_PER_ZIRCALOY = 6, ZIRCALOY_OUT = 8;
-	public static final float EXCAVATOR_FAIL = .1F;
 
 	/**
 	 * Recipes for other mods' ores, added only when some mod has them (in postInit, once every mod has registered its ore
@@ -353,19 +351,19 @@ public final class INRawMaterials
 		ArcFurnaceRecipe.addRecipe(new ItemStack(itemBoronCarbide), "dustBoricAcid", ItemStack.EMPTY, ARC_TICKS, ARC_ENERGY, "dustCoke");
 		// the Overworld and IE's Excavator
 		GameRegistry.registerWorldGenerator(new immersiveatomic.common.world.WorldGenRawMaterials(), 0);
-		if(INConfig.line3ExcavatorVeins)
-		{
-			// zircon with the heavy minerals it is mined with (iron oxides) and quartz; borax with the gypsum of the same dry lakes
-			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral("Zircon", ZIRCON_EXCAVATOR_WEIGHT, EXCAVATOR_FAIL,
-					new String[]{"oreZircon", "oreIron", "gemQuartz"}, new float[]{.65F, .25F, .1F});
-			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral("Borax", BORAX_EXCAVATOR_WEIGHT, EXCAVATOR_FAIL,
-					new String[]{"oreBorax", "dustGypsum"}, new float[]{.8F, .2F});
-			// cassiterite with the quartz and iron of its granite veins; chromite with the iron and nickel of the deep rocks
-			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral("Cassiterite", CASSITERITE_EXCAVATOR_WEIGHT, EXCAVATOR_FAIL,
-					new String[]{"oreTin", "oreIron", "gemQuartz"}, new float[]{.7F, .2F, .1F});
-			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral("Chromite", CHROMITE_EXCAVATOR_WEIGHT, EXCAVATOR_FAIL,
-					new String[]{"oreChromite", "oreIron", "oreNickel"}, new float[]{.6F, .25F, .15F});
-		}
+		// zircon with the heavy minerals it is mined with (iron oxides) and quartz; borax with the gypsum of the same dry lakes;
+		// cassiterite with the quartz and iron of its granite veins; chromite with the iron and nickel of the deep rocks
+		excavatorVein("Zircon", INConfig.ores.zircon.excavator, new String[]{"oreZircon", "oreIron", "gemQuartz"}, new float[]{.65F, .25F, .1F});
+		excavatorVein("Borax", INConfig.ores.borax.excavator, new String[]{"oreBorax", "dustGypsum"}, new float[]{.8F, .2F});
+		excavatorVein("Cassiterite", INConfig.ores.tin.excavator, new String[]{"oreTin", "oreIron", "gemQuartz"}, new float[]{.7F, .2F, .1F});
+		excavatorVein("Chromite", INConfig.ores.chromite.excavator, new String[]{"oreChromite", "oreIron", "oreNickel"}, new float[]{.6F, .25F, .15F});
 		INFuel.recipes();
+	}
+
+	/** A mineral vein for IE's Excavator, if the config (ores.<mineral>.excavator) keeps it. */
+	private static void excavatorVein(String name, INConfig.Excavator c, String[] ores, float[] chances)
+	{
+		if(c.enabled)
+			blusunrize.immersiveengineering.api.tool.ExcavatorHandler.addMineral(name, c.weight, (float)c.failChance, ores, chances);
 	}
 }

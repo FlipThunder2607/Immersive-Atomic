@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -78,10 +80,21 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	}
 
 	// Provisional values
-	public static final int WATER_PER_CYCLE = 500, ACID_PER_CYCLE = 500, STEAM_PER_CYCLE = 250, CYCLE_TICKS = 100, ENERGY_PER_TICK = 32;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_ENERGY_PER_TICK = 32, BASE_CYCLE_TICKS = 100, BASE_ENERGY_CAPACITY = 16000;
+	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
+		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int WATER_PER_CYCLE = 500, ACID_PER_CYCLE = 500, STEAM_PER_CYCLE = 250;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static final int IDLE_PER_TICK = 1;
-	public static final int WATER_CAPACITY = 8000, ACID_CAPACITY = 8000, STEAM_CAPACITY = 4000, ENERGY_CAPACITY = 16000, PUSH_PER_TICK = 100;
+	public static final int WATER_CAPACITY = 8000, ACID_CAPACITY = 8000, STEAM_CAPACITY = 4000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Each tank has its container slots under it: in (empty or full container) and out. */
 	public static final int SLOT_SULFUR = 0, SLOT_ACID_IN = 1, SLOT_ACID_OUT = 2, SLOT_WATER_IN = 3, SLOT_WATER_OUT = 4, SLOT_STEAM_IN = 5,

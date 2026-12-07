@@ -57,7 +57,8 @@ public final class INCrops
 	/** A rare drop of tall grass, like wheat seeds (wheat weighs 10). */
 	static void grassSeeds()
 	{
-		MinecraftForge.addGrassSeed(new ItemStack(itemSeeds), 2);
+		if(INConfig.crops.castor.grassSeedWeight > 0)
+			MinecraftForge.addGrassSeed(new ItemStack(itemSeeds), INConfig.crops.castor.grassSeedWeight);
 	}
 
 	static Item plain(String name)

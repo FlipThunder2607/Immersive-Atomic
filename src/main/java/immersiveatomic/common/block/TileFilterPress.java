@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
@@ -84,12 +86,25 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	}
 
 	// Gameplay values (provisional), the step lengths follow the length of each step's sound
-	public static final int PRESSURIZE_TICKS = 100, CLOSE_TICKS = 60, RELEASE_TICKS = 40, FILTER_TICKS = 200, OPEN_TICKS = 120;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 16, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
+	public static int PUMP_ENERGY = BASE_PUMP_ENERGY, ACTUATOR_ENERGY = BASE_ACTUATOR_ENERGY, FILTER_ENERGY = BASE_FILTER_ENERGY, PRESSURIZE_TICKS = BASE_PRESSURIZE_TICKS, FILTER_TICKS = BASE_FILTER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
+		ACTUATOR_ENERGY = MachineSettings.energy(BASE_ACTUATOR_ENERGY, energy);
+		FILTER_ENERGY = MachineSettings.energy(BASE_FILTER_ENERGY, energy);
+		PRESSURIZE_TICKS = MachineSettings.time(BASE_PRESSURIZE_TICKS, time);
+		FILTER_TICKS = MachineSettings.time(BASE_FILTER_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int CLOSE_TICKS = 60, RELEASE_TICKS = 40, OPEN_TICKS = 120;
 	/** During the opening: the plates are apart after this many ticks, the solids fall from then on. */
 	public static final int OPEN_MOVE_TICKS = 60;
 	public static final int BATCH = 1000, SOLUTION_PER_BATCH = 800, RESIDUE_PER_BATCH = 1;
-	public static final int TANK_CAPACITY = 12000, ENERGY_CAPACITY = 32000;
-	public static final int PUMP_ENERGY = 32, ACTUATOR_ENERGY = 16, FILTER_ENERGY = 8;
+	public static final int TANK_CAPACITY = 12000;
 	public static final int FILTERS = 28;
 	public static final int SOLUTION_PUSH_PER_TICK = 100;
 

@@ -13,13 +13,13 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.fml.common.IWorldGenerator;
 
-/** Fluorite ore veins in the Overworld's stone, sizes and heights from the config (INConfig.fluorite). */
+/** Fluorite ore veins in the Overworld's stone, sizes and heights from the config (INConfig.ores.fluorite.stone). */
 public class WorldGenFluorite implements IWorldGenerator
 {
 	@Override
 	public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator generator, IChunkProvider provider)
 	{
-		INConfig.Ore c = INConfig.fluorite;
+		INConfig.Ore c = INConfig.ores.fluorite.stone;
 		if(!c.generate || world.provider.getDimension() != 0 || c.veinsPerChunk <= 0 || c.maxY <= c.minY)
 			return;
 		WorldGenMinable vein = new WorldGenMinable(INContent.blockFluoriteOre.getDefaultState(), c.veinSize, BlockMatcher.forBlock(Blocks.STONE));

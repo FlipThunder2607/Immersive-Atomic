@@ -37,7 +37,6 @@ public class BlockCastorPlant extends BlockBush implements IGrowable
 	public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 4);
 	public static final PropertyInteger PART = PropertyInteger.create("part", 0, 2);
 	/** Chance per random tick of the bottom block: to grow a stage, and for ripe pods to burst. */
-	static final float GROW = 0.2f, BURST = 0.05f;
 
 	public BlockCastorPlant()
 	{
@@ -130,11 +129,11 @@ public class BlockCastorPlant extends BlockBush implements IGrowable
 		int stage = state.getValue(STAGE);
 		if(stage == 4)
 		{
-			if(rand.nextFloat() < BURST)
+			if(rand.nextFloat() < immersiveatomic.common.INConfig.crops.castor.burstChance)
 				burst(world, pos, rand);
 			return;
 		}
-		if(world.getLightFromNeighbors(pos.up()) >= 9 && rand.nextFloat() < GROW && roomAbove(world, pos, stage + 1))
+		if(world.getLightFromNeighbors(pos.up()) >= 9 && rand.nextFloat() < immersiveatomic.common.INConfig.crops.castor.growthChance && roomAbove(world, pos, stage + 1))
 			setStage(world, pos, stage + 1);
 	}
 

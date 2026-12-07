@@ -8,6 +8,7 @@ import immersiveatomic.client.GuiChemicalProcessor;
 import immersiveatomic.client.GuiChemicalSeparator;
 import immersiveatomic.client.GuiFilterPress;
 import immersiveatomic.client.GuiIndustrialDryer;
+import immersiveatomic.client.GuiStandard;
 import immersiveatomic.client.GuiSulfuricAcidUnit;
 import immersiveatomic.client.GuiMetalExtractor;
 import immersiveatomic.client.GuiPrecipitationUnit;
@@ -40,6 +41,7 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new SulfuricAcidUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new HFKilnCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ConversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ElectrolyzerCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -120,8 +122,7 @@ public class INJeiPlugin implements IModPlugin
 		ItemStack acidUnit = new ItemStack(INContent.itemSulfuricAcidUnit);
 		registry.addRecipeCatalyst(acidUnit, SulfuricAcidUnitCategory.UID);
 		// Clicking the converter of the interface shows the recipes
-		registry.addRecipeClickArea(GuiSulfuricAcidUnit.class, GuiSulfuricAcidUnit.CONV_X, GuiSulfuricAcidUnit.CONV_Y, GuiSulfuricAcidUnit.CONV_W,
-				GuiSulfuricAcidUnit.CONV_H, SulfuricAcidUnitCategory.UID);
+		registry.addRecipeClickArea(GuiSulfuricAcidUnit.class, GuiSulfuricAcidUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, SulfuricAcidUnitCategory.UID);
 		registry.addIngredientInfo(acidUnit, VanillaTypes.ITEM, "jei.immersiveatomic.sulfuric_acid_unit.info");
 		registry.addIngredientInfo(new FluidStack(INContent.fluidSteam, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.steam.info");
 		registry.addRecipes(java.util.Arrays.asList(new EnrichmentUnitCategory.Recipe(2), new EnrichmentUnitCategory.Recipe(4), new EnrichmentUnitCategory.Recipe(6)), EnrichmentUnitCategory.UID);
@@ -142,22 +143,27 @@ public class INJeiPlugin implements IModPlugin
 		ItemStack kiln = new ItemStack(INContent.itemHFKiln);
 		registry.addRecipeCatalyst(kiln, HFKilnCategory.UID);
 		// Clicking the drum of the interface shows the recipe
-		registry.addRecipeClickArea(immersiveatomic.client.GuiHFKiln.class, immersiveatomic.client.GuiHFKiln.DRUM_X, immersiveatomic.client.GuiHFKiln.DRUM_Y, immersiveatomic.client.GuiHFKiln.DRUM_W, immersiveatomic.client.GuiHFKiln.DRUM_H, HFKilnCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiHFKiln.class, immersiveatomic.client.GuiHFKiln.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, HFKilnCategory.UID);
 		registry.addIngredientInfo(kiln, VanillaTypes.ITEM, "jei.immersiveatomic.hf_kiln.info");
+		registry.addRecipes(ReconversionUnitCategory.recipes(registry.getJeiHelpers().getGuiHelper()), ReconversionUnitCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(INContent.itemReconversionUnit), ReconversionUnitCategory.UID);
+		// Clicking the progress bar on the screen shows the recipes
+		registry.addRecipeClickArea(immersiveatomic.client.GuiReconversionUnit.class, immersiveatomic.client.GuiReconversionUnit.SX + 4,
+				immersiveatomic.client.GuiReconversionUnit.SY + immersiveatomic.client.GuiReconversionUnit.BAR_Y, immersiveatomic.client.GuiReconversionUnit.BAR_W, 6, ReconversionUnitCategory.UID);
+		registry.addIngredientInfo(new ItemStack(INContent.itemReconversionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.reconversion_unit.info");
 		registry.addRecipes(Collections.singletonList(new DeconversionUnitCategory.Recipe()), DeconversionUnitCategory.UID);
 		ItemStack deconversion = new ItemStack(INContent.itemDeconversionUnit);
 		registry.addRecipeCatalyst(deconversion, DeconversionUnitCategory.UID);
 		// Clicking the kiln of the interface shows the recipe
-		registry.addRecipeClickArea(immersiveatomic.client.GuiDeconversionUnit.class, immersiveatomic.client.GuiDeconversionUnit.DRUM_X, immersiveatomic.client.GuiDeconversionUnit.DRUM_Y,
-				immersiveatomic.client.GuiDeconversionUnit.DRUM_W, immersiveatomic.client.GuiDeconversionUnit.DRUM_H, DeconversionUnitCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiDeconversionUnit.class, immersiveatomic.client.GuiDeconversionUnit.ARROW_X, immersiveatomic.client.GuiDeconversionUnit.ARROW_Y,
+				immersiveatomic.client.GuiDeconversionUnit.ARROW_W, immersiveatomic.client.GuiDeconversionUnit.ARROW_H, DeconversionUnitCategory.UID);
 		registry.addIngredientInfo(deconversion, VanillaTypes.ITEM, "jei.immersiveatomic.deconversion_unit.info");
 		registry.addIngredientInfo(new FluidStack(INContent.fluidHydrofluoricAcid, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.hydrofluoric_acid.info");
 		registry.addRecipes(ElectrolyzerCategory.recipes(), ElectrolyzerCategory.UID);
 		ItemStack electrolyzer = new ItemStack(INContent.itemElectrolyzer);
 		registry.addRecipeCatalyst(electrolyzer, ElectrolyzerCategory.UID);
 		// Clicking the cell stacks of the interface shows the recipes
-		registry.addRecipeClickArea(immersiveatomic.client.GuiElectrolyzer.class, immersiveatomic.client.GuiElectrolyzer.STACK_X, immersiveatomic.client.GuiElectrolyzer.STACK_Y,
-				immersiveatomic.client.GuiElectrolyzer.STACK_W, immersiveatomic.client.GuiElectrolyzer.STACK_H, ElectrolyzerCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiElectrolyzer.class, immersiveatomic.client.GuiElectrolyzer.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, ElectrolyzerCategory.UID);
 		for(Item item : new Item[]{INContent.itemFluoriteOre, INContent.itemFluorite, INContent.itemFluoriteDust, INContent.itemGypsum, INContent.itemPlaster,
 				INContent.itemUraniumDioxide, INContent.itemGreenSalt, INContent.itemFluorinationAsh, INContent.itemDepletedUraniumOxide, INContent.itemDepletedUraniumIngot})
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");

@@ -1,0 +1,120 @@
+newmtl metal_device0_fluid_pump_side_none
+map_Kd #metal_device0_fluid_pump_side_none
+
+newmtl metal_device0_fluid_pump_top
+map_Kd #metal_device0_fluid_pump_top
+
+newmtl reconversion_00_storage_steel
+map_Kd #reconversion_00_storage_steel
+
+newmtl reconversion_01_sheetmetal_steel
+map_Kd #reconversion_01_sheetmetal_steel
+
+newmtl reconversion_03_base_vent_cap
+map_Kd #reconversion_03_base_vent_cap
+
+newmtl reconversion_06_precipitation_tank_wall_dark
+map_Kd #reconversion_06_precipitation_tank_wall_dark
+
+newmtl reconversion_08_metal_device1_fluid_pipe
+map_Kd #reconversion_08_metal_device1_fluid_pipe
+
+newmtl reconversion_09_sheetmetal_copper
+map_Kd #reconversion_09_sheetmetal_copper
+
+newmtl reconversion_12_entrada_fluido
+map_Kd #reconversion_12_entrada_fluido
+
+newmtl reconversion_13_redstone_conector
+map_Kd #reconversion_13_redstone_conector
+
+newmtl reconversion_16_metal_decoration0_radiator
+map_Kd #reconversion_16_metal_decoration0_radiator
+
+newmtl reconversion_17_metal_multiblock_refinery
+map_Kd #reconversion_17_metal_multiblock_refinery
+
+newmtl reconversion_18_metal_multiblock_mixer
+map_Kd #reconversion_18_metal_multiblock_mixer
+
+newmtl reconversion_19_metal_multiblock_arc_furnace
+map_Kd #reconversion_19_metal_multiblock_arc_furnace
+
+newmtl reconversion_22_moldura_grafite
+map_Kd #reconversion_22_moldura_grafite
+
+newmtl reconversion_24_metal_decoration1_steel_scaffolding_open
+map_Kd #reconversion_24_metal_decoration1_steel_scaffolding_open
+
+newmtl reconversion_25_visor_vidro
+map_Kd #reconversion_25_visor_vidro
+
+newmtl reconversion_26_metal_decoration2_steel_post
+map_Kd #reconversion_26_metal_decoration2_steel_post
+
+newmtl reconversion_27_steel_flor
+map_Kd #reconversion_27_steel_flor
+
+newmtl reconversion_28_tomada_lv
+map_Kd #reconversion_28_tomada_lv
+
+newmtl reconversion_30_tubo_faixa_uf6
+map_Kd #reconversion_30_tubo_faixa_uf6
+
+newmtl reconversion_31_tubo_faixa_vapor
+map_Kd #reconversion_31_tubo_faixa_vapor
+
+newmtl reconversion_32_tubo_faixa_gas
+map_Kd #reconversion_32_tubo_faixa_gas
+
+newmtl reconversion_35_led_apagado
+map_Kd #reconversion_35_led_apagado
+
+newmtl reconversion_43_manometro
+map_Kd #reconversion_43_manometro
+
+newmtl reconversion_44_grelha_ventilacao_aco
+map_Kd #reconversion_44_grelha_ventilacao_aco
+
+newmtl reconversion_45_metal_decoration0_generator
+map_Kd #reconversion_45_metal_decoration0_generator
+
+newmtl reconversion_46_niquel_tank_wall
+map_Kd #reconversion_46_niquel_tank_wall
+
+newmtl reconversion_47_niquel_tank_window_reconversao
+map_Kd #reconversion_47_niquel_tank_window_reconversao
+
+newmtl reconversion_50_console_linha3
+map_Kd #reconversion_50_console_linha3
+
+newmtl reconversion_51_painel_status
+map_Kd #reconversion_51_painel_status
+
+newmtl reconversion_53_base_chapas
+map_Kd #reconversion_53_base_chapas
+
+newmtl reconversion_54_balanca_envase
+map_Kd #reconversion_54_balanca_envase
+
+newmtl reconversion_55_niquel_chapa
+map_Kd #reconversion_55_niquel_chapa
+
+newmtl reconversion_56_connector_transformer
+map_Kd #reconversion_56_connector_transformer
+
+newmtl reconversion_57_marcas_portas
+map_Kd #reconversion_57_marcas_portas
+
+newmtl reconversion_58_cabine_detalhes
+map_Kd #reconversion_58_cabine_detalhes
+
+newmtl reconversion_59_niquel_tank_window_silo
+map_Kd #reconversion_59_niquel_tank_window_silo
+
+newmtl reconversion_61_cabine_base_lateral
+map_Kd #reconversion_61_cabine_base_lateral
+
+newmtl reconversion_66_coil_off
+map_Kd #reconversion_66_coil_off
+

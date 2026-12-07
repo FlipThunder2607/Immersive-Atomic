@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -119,9 +121,21 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		return -1;
 	}
 	/** Room for a whole batch's effluent and some more, like the Metal Extractor's depleted effluent tank. */
-	public static final int EFFLUENT_CAPACITY = 16000, ENERGY_CAPACITY = 16000;
-	public static final int PRECIPITATE_TICKS = 1200, DEWATER_TICKS = 600, PUSH_PER_TICK = 100;
-	public static final int PRECIPITATE_ENERGY = 48, DEWATER_ENERGY = 32;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_PRECIPITATE_ENERGY = 48, BASE_DEWATER_ENERGY = 32, BASE_PRECIPITATE_TICKS = 1200, BASE_DEWATER_TICKS = 600, BASE_ENERGY_CAPACITY = 16000;
+	public static int PRECIPITATE_ENERGY = BASE_PRECIPITATE_ENERGY, DEWATER_ENERGY = BASE_DEWATER_ENERGY, PRECIPITATE_TICKS = BASE_PRECIPITATE_TICKS, DEWATER_TICKS = BASE_DEWATER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		PRECIPITATE_ENERGY = MachineSettings.energy(BASE_PRECIPITATE_ENERGY, energy);
+		DEWATER_ENERGY = MachineSettings.energy(BASE_DEWATER_ENERGY, energy);
+		PRECIPITATE_TICKS = MachineSettings.time(BASE_PRECIPITATE_TICKS, time);
+		DEWATER_TICKS = MachineSettings.time(BASE_DEWATER_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int EFFLUENT_CAPACITY = 16000;
+	public static final int PUSH_PER_TICK = 100;
 	/** Pipes and buckets fill in spurts: the filling counts as running this long after the level last rose. */
 	static final int FILL_GRACE = 20;
 	public static final int PHASE_FILL = 0, PHASE_PRECIPITATE = 1, PHASE_DEWATER = 2;

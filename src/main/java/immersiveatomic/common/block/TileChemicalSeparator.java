@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -79,7 +81,19 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return (TileChemicalSeparator)master();
 	}
 
-	public static final int TANK_CAPACITY = 12000, SETTLER_CAPACITY = 16000, ENERGY_CAPACITY = 32000;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_MIXER_ENERGY = 32, BASE_PUMP_ENERGY = 16, BASE_SETTLE_TICKS = 1200, BASE_ENERGY_CAPACITY = 32000;
+	public static int MIXER_ENERGY = BASE_MIXER_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, SETTLE_TICKS = BASE_SETTLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		MIXER_ENERGY = MachineSettings.energy(BASE_MIXER_ENERGY, energy);
+		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
+		SETTLE_TICKS = MachineSettings.time(BASE_SETTLE_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int TANK_CAPACITY = 12000, SETTLER_CAPACITY = 16000;
 	/** One batch of each settler (provisional): A takes 10000 crude + 6000 solvent, B 6000 loaded solvent + 5000 stripping. */
 	public static final int A_AQUEOUS = 10000, A_SOLVENT = 6000, B_SOLVENT = 6000, B_AQUEOUS = 5000;
 	/**
@@ -92,8 +106,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	public static final int SOLVENT_LOSS = 500;
 	/** Mixer feed per tick, in the batch's proportions (A fills in 400 ticks, B in 250). */
 	public static final int A_AQUEOUS_RATE = 25, A_SOLVENT_RATE = 15, B_SOLVENT_RATE = 24, B_AQUEOUS_RATE = 20;
-	public static final int SETTLE_TICKS = 1200, DRAIN_PER_TICK = 100, PUSH_PER_TICK = 100;
-	public static final int MIXER_ENERGY = 32, PUMP_ENERGY = 16;
+	public static final int DRAIN_PER_TICK = 100, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int PHASE_FILL = 0, PHASE_SETTLE = 1, PHASE_DRAIN = 2;
 	/** Bucket slots: a full container in and the empty one back for each input tank, an empty one in and the full one out for each output tank. */

@@ -11,6 +11,14 @@ the release title always carry the same version.
 ## [Unreleased]
 
 ### Added
+- **Reconversion Unit**, the first working machine of the fuel line: a 4x9x4 multiblock (113 blocks) that turns enriched
+  hexafluoride, steam and hydrogen into enriched uranium dioxide powder and hydrofluoric acid. The reactors fill a silo and the
+  cabin empties it, as loose powder or in drums, each with its own start/pause key. With the Robotic Arm and Feeder modules the
+  cabin opens, fills, labels and closes each drum in view; lubricating oil makes the modules last twice as long. Live status
+  LEDs, gauges, hot coils and reactor windows, its own sounds, interface, JEI page and manual entry.
+- **Powder drums**: the empty drum (steel plates and a lead plate) and the drum with up to 16 enriched powder of one grade.
+- **Config by topic**: ores (one section per mineral), machines (one per machine: energy and time modifiers, filter, electrode
+  and module life) and crops. The server's machine settings are sent to the players.
 - **Castor plant**, the crop behind the plant oils: three blocks tall, crossed sprites, five stages (seedling, young, adult,
   green pods, ripe pods). Seeds sometimes drop from tall grass; right-clicking the ripe pods picks them and sets the plant back
   to adult; left unpicked, the pods burst and scatter seeds. Bone meal works up to adult.
@@ -23,6 +31,9 @@ the release title always carry the same version.
 - Fuel pellets show their enrichment grade in the icon, like the enriched uranium dioxide.
 
 ### Changed
+- **New interfaces and JEI pages** for the Deconversion Unit, Electrolyzer, Sulfuric Acid Unit and Hydrofluoric Acid Kiln: one
+  graphite panel with the tanks, slots and energy. These machines now take fluids only by pipe.
+- Upright tanks in those four machines are now square with a chamfered top, and their start and stop sounds lost the click.
 - **New name, Immersive Atomic, and a new logo**: the trefoil as the nucleus of an atom. The mod id is now
   `immersiveatomic`: worlds from 0.2.0 and earlier are not compatible.
 - The Engineer's Manual categories have no prefix any more (Nuclear resources, Support machines, Ore purification...).

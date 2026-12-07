@@ -14,6 +14,7 @@ import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsAll;
 import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsIE;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
+import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileFuelLine;
@@ -71,10 +72,14 @@ public class MultiblockFuelLine implements IMultiblock
 			case 'A': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.ALUMINUM.getMeta());
 			case 'C': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.COPPER.getMeta());
 			case 'L': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.LEAD.getMeta());
+			case 'N': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.NICKEL.getMeta());
+			case 'T': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'c': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.COIL_LV.getMeta());
 			case 'S': return new ItemStack(IEContent.blockStorage, 1, BlockTypes_MetalsIE.STEEL.getMeta());
 			case 'g': return new ItemStack(IEContent.blockStorageSlabs, 1, BlockTypes_MetalsIE.STEEL.getMeta());
 			case 'F': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FURNACE_HEATER.getMeta());
 			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
+			case 'u': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.FLUID_PUMP.getMeta());
 			case 'v': return new ItemStack(IEContent.blockConveyor, 1, 0);
 			case 'P': return new ItemStack(INContent.blockEngineering[0]);
 			case 'K': return new ItemStack(INContent.blockEngineering[2]);
@@ -142,7 +147,7 @@ public class MultiblockFuelLine implements IMultiblock
 
 		Block formedBlock = block();
 		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
-			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+			for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
 				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
 				{
 					if(!structure.isPart(dx, dy, dz))
@@ -171,7 +176,7 @@ public class MultiblockFuelLine implements IMultiblock
 	boolean structureCheck(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
 	{
 		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
-			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+			for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
 				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
 				{
 					char c = structure.get(dx, dy, dz);
@@ -193,12 +198,18 @@ public class MultiblockFuelLine implements IMultiblock
 	{
 		Block formedBlock = block();
 		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
-			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+			for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
 				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
 				{
 					if(!structure.isPart(dx, dy, dz))
 						continue;
 					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
+					if(structure.get(dx, dy, dz) == 'u' && partPos.getX() == broken.getX() && partPos.getZ() == broken.getZ() && Math.abs(partPos.getY() - broken.getY()) == 1
+							&& structure.get(dx, dy + broken.getY() - partPos.getY(), dz) == 'u')
+					{
+						world.setBlockToAir(partPos);          // the pump's other half goes with the broken one, which drops the pump
+						continue;
+					}
 					if(partPos.equals(broken) || world.getBlockState(partPos).getBlock() != formedBlock)
 						continue;
 					TileEntity te = world.getTileEntity(partPos);
@@ -232,9 +243,9 @@ public class MultiblockFuelLine implements IMultiblock
 	{
 		if(manualStructure == null)
 		{
-			manualStructure = new ItemStack[structure.maxDy - MIN_DY + 1][MAX_DZ - MIN_DZ + 1][MAX_DX - MIN_DX + 1];
+			manualStructure = new ItemStack[structure.maxDy - MIN_DY + 1][structure.maxDz - MIN_DZ + 1][MAX_DX - MIN_DX + 1];
 			for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
-				for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
 					for(int dx = MIN_DX; dx <= MAX_DX; dx++)
 						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = stackFor(structure.get(dx, dy, dz));
 		}
@@ -257,8 +268,8 @@ public class MultiblockFuelLine implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "sPRHlGrKbAmCLSgFpvfY".toCharArray())
-				counts.put(c, structure.count(c));
+			for(char c : "sPRHlGrcKbAmCLNTSgFpuvfY".toCharArray())
+				counts.put(c, c == 'u' ? structure.count(c) / 2 : structure.count(c));          // one pump fills two blocks
 			counts.values().removeIf(v -> v <= 0);
 			materials = new IngredientStack[counts.size()];
 			int i = 0;

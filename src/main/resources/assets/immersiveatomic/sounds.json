@@ -703,5 +703,143 @@
     "sounds": [
       "immersiveatomic:assembly_station/blueprint_out"
     ]
+  },
+  "reconversion_hydrolysis_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_hydrolysis_start"
+    ]
+  },
+  "reconversion_hydrolysis_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:reconversion_hydrolysis_loop",
+        "stream": false
+      }
+    ]
+  },
+  "reconversion_hydrolysis_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_hydrolysis_stop"
+    ]
+  },
+  "reconversion_reduction_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_reduction_start"
+    ]
+  },
+  "reconversion_reduction_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:reconversion_reduction_loop",
+        "stream": false
+      }
+    ]
+  },
+  "reconversion_reduction_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_reduction_stop"
+    ]
+  },
+  "reconversion_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_pump_start"
+    ]
+  },
+  "reconversion_pump_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:reconversion_pump_loop",
+        "stream": false
+      }
+    ]
+  },
+  "reconversion_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_pump_stop"
+    ]
+  },
+  "reconversion_cabin_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_start"
+    ]
+  },
+  "reconversion_cabin_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:reconversion_cabin_loop",
+        "stream": false
+      }
+    ]
+  },
+  "reconversion_cabin_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_stop"
+    ]
+  },
+  "reconversion_cabin_door": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_door"
+    ]
+  },
+  "reconversion_cabin_lift": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_lift"
+    ]
+  },
+  "reconversion_cabin_clamps": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_clamps"
+    ]
+  },
+  "reconversion_cabin_screw": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_screw"
+    ]
+  },
+  "reconversion_cabin_servo": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_servo"
+    ]
+  },
+  "reconversion_cabin_label": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_label"
+    ]
+  },
+  "reconversion_cabin_vacuum": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_vacuum"
+    ]
+  },
+  "reconversion_cabin_pour": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_pour"
+    ]
+  },
+  "reconversion_cabin_pour_short": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reconversion_cabin_pour_short"
+    ]
   }
 }

@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -73,10 +75,21 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	}
 
 	// Provisional values
-	public static final int ACID_PER_CYCLE = 500, HF_PER_CYCLE = 500, GYPSUM_PER_CYCLE = 1, CYCLE_TICKS = 200, ENERGY_PER_TICK = 64;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_ENERGY_PER_TICK = 64, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
+	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
+		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int ACID_PER_CYCLE = 500, HF_PER_CYCLE = 500, GYPSUM_PER_CYCLE = 1;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static final int IDLE_PER_TICK = 1;
-	public static final int ACID_CAPACITY = 8000, HF_CAPACITY = 8000, ENERGY_CAPACITY = 16000, PUSH_PER_TICK = 100;
+	public static final int ACID_CAPACITY = 8000, HF_CAPACITY = 8000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Fluorite in, gypsum out; each tank has its container slots under it: in (full or empty container) and out. */
 	public static final int SLOT_FLUORITE = 0, SLOT_GYPSUM = 1, SLOT_ACID_IN = 2, SLOT_ACID_OUT = 3, SLOT_HF_IN = 4, SLOT_HF_OUT = 5, SLOTS = 6;

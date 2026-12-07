@@ -21,16 +21,16 @@ import net.minecraftforge.items.SlotItemHandler;
  */
 public class ContainerHFKiln extends Container
 {
-	public static final int WIDTH = 292, HEIGHT = 239, INV_X = 66, INV_Y = 157;
-	/** Slot positions (top-left of the 16x16 item), shared with the GUI; in TileHFKiln's slot order. */
+	/** The interface standard (05/12/2026, GuiStandard): 176 x 176, our inventory at (8, 94). A line-2 machine: pipes
+	 * only; the item slots are the fluorite in and the gypsum out (the tile keeps its container slots in the save;
+	 * anything left in them drops when it is broken). */
+	public static final int WIDTH = 176, HEIGHT = 176, INV_X = 8, INV_Y = 94;
 	public static final int[][] SLOT_XY = {
-			{46, 39},   // fluorite, alone over the feed head (on the left panel's top row)
-			{205, 119}, // gypsum, alone, centred under the condenser
-			{10, 39},   // sulfuric acid container, over the acid tank
-			{10, 119},  // the emptied acid container, under it
-			{244, 39},  // empty container for hydrofluoric acid, over its tank
-			{244, 119}, // filled with hydrofluoric acid, under it
+			{17, 35},   // fluorite
+			{118, 35},  // gypsum
 	};
+	/** The tile's slot behind each SLOT_XY. */
+	public static final int[] SLOT_IDS = {TileHFKiln.SLOT_FLUORITE, TileHFKiln.SLOT_GYPSUM};
 	public static final int BUTTON_REDSTONE = 0;
 
 	final TileHFKiln tile;
@@ -45,7 +45,7 @@ public class ContainerHFKiln extends Container
 	{
 		this.tile = tile;
 		for(int i = 0; i < SLOT_XY.length; i++)
-			addSlotToContainer(new SlotItemHandler(tile.getInventory(), i, SLOT_XY[i][0], SLOT_XY[i][1]));
+			addSlotToContainer(new SlotItemHandler(tile.getInventory(), SLOT_IDS[i], SLOT_XY[i][0], SLOT_XY[i][1]));
 		for(int i = 0; i < 3; i++)
 			for(int j = 0; j < 9; j++)
 				addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, INV_X + j * 18, INV_Y + i * 18));

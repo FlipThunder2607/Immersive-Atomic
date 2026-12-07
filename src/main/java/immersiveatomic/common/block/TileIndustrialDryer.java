@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.MachineSettings;
+
 import immersiveatomic.common.INSounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
@@ -82,10 +84,24 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 
 	// Provisional values: one batch takes what the Precipitation Unit gives in one batch (24 wet concentrate, 90 s)
 	public static final int WET_PER_BATCH = 24, YELLOWCAKE_PER_BATCH = 16, CONDENSATE_PER_BATCH = 2000;
-	public static final int CONDENSATE_CAPACITY = 8000, ENERGY_CAPACITY = 16000, PUSH_PER_TICK = 100;
-	public static final int LOAD_TICKS = 80, HEAT_TICKS = 200, DRY_TICKS = 1200, DISCHARGE_TICKS = 320;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
+	static final int BASE_LOAD_ENERGY = 16, BASE_HEAT_ENERGY = 64, BASE_DRY_ENERGY = 48, BASE_DISCHARGE_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1200, BASE_ENERGY_CAPACITY = 16000;
+	public static int LOAD_ENERGY = BASE_LOAD_ENERGY, HEAT_ENERGY = BASE_HEAT_ENERGY, DRY_ENERGY = BASE_DRY_ENERGY, DISCHARGE_ENERGY = BASE_DISCHARGE_ENERGY, HEAT_TICKS = BASE_HEAT_TICKS, DRY_TICKS = BASE_DRY_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+
+	public static void configure(double energy, double time)
+	{
+		LOAD_ENERGY = MachineSettings.energy(BASE_LOAD_ENERGY, energy);
+		HEAT_ENERGY = MachineSettings.energy(BASE_HEAT_ENERGY, energy);
+		DRY_ENERGY = MachineSettings.energy(BASE_DRY_ENERGY, energy);
+		DISCHARGE_ENERGY = MachineSettings.energy(BASE_DISCHARGE_ENERGY, energy);
+		HEAT_TICKS = MachineSettings.time(BASE_HEAT_TICKS, time);
+		DRY_TICKS = MachineSettings.time(BASE_DRY_TICKS, time);
+		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+	}
+
+	public static final int CONDENSATE_CAPACITY = 8000, PUSH_PER_TICK = 100;
+	public static final int LOAD_TICKS = 80, DISCHARGE_TICKS = 320;
 	/** 76800 IF a batch: the heaters draw most while they heat up, then hold the temperature. */
-	public static final int LOAD_ENERGY = 16, HEAT_ENERGY = 64, DRY_ENERGY = 48, DISCHARGE_ENERGY = 16;
 	public static final int PHASE_LOAD = 0, PHASE_HEAT = 1, PHASE_DRY = 2, PHASE_DISCHARGE = 3;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int SLOT_WET = 0, SLOT_YELLOWCAKE = 1, SLOT_CONDENSATE_IN = 2, SLOT_CONDENSATE_OUT = 3;

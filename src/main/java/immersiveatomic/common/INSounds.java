@@ -225,12 +225,21 @@ public final class INSounds
 		soundConversionColdTrapDrain = sound(event, "conversion_coldtrap_drain");
 		for(int i = 0; i < 3; i++)
 			soundEnrichmentCascade[i] = soundSet(event, "enrichment_cascade_" + (i * 2 + 2));
+		for(int i = 0; i < RECONVERSION_LOOPS.length; i++)
+			soundReconversion[i] = soundSet(event, "reconversion_" + RECONVERSION_LOOPS[i]);
+		for(int i = 0; i < RECONVERSION_SHOTS.length; i++)
+			soundReconversionCabin[i] = sound(event, "reconversion_cabin_" + RECONVERSION_SHOTS[i]);
 		soundEnrichmentConverter = soundSet(event, "enrichment_converter");
 		soundEnrichmentCompressor = soundSet(event, "enrichment_compressor");
 		soundConversionScrubberStart = sound(event, "conversion_scrubber_start");
 		soundConversionScrubberLoop = sound(event, "conversion_scrubber_loop");
 		soundConversionScrubberStop = sound(event, "conversion_scrubber_stop");
 	}
+
+	/** The Reconversion Unit's loops (start, loop, stop), each from its own part, and the cabin's short sounds. */
+	static final String[] RECONVERSION_LOOPS = {"hydrolysis", "reduction", "pump", "cabin"}, RECONVERSION_SHOTS = {"door", "lift", "clamps", "screw", "servo", "label", "vacuum", "pour", "pour_short"};
+	public static final SoundEvent[][] soundReconversion = new SoundEvent[RECONVERSION_LOOPS.length][];
+	public static final SoundEvent[] soundReconversionCabin = new SoundEvent[RECONVERSION_SHOTS.length];
 
 	static net.minecraft.util.SoundEvent[] soundSet(RegistryEvent.Register<SoundEvent> event, String name)
 	{

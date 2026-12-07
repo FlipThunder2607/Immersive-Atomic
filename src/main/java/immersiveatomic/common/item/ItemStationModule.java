@@ -14,7 +14,8 @@ import net.minecraft.nbt.NBTTagCompound;
 public class ItemStationModule extends Item
 {
 	/** Assemblies a module lasts (provisional). */
-	public static final int LIFE = 100;
+	/** Assemblies a module lasts (config machines.modular_assembly_station.moduleLife). */
+	public static final int LIFE = immersiveatomic.common.INConfig.machines.assemblyStation.moduleLife;
 	static final String TAG_WEAR = "wear";
 
 	public ItemStationModule(String name)

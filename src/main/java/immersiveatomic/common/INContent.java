@@ -222,7 +222,7 @@ public class INContent
 	/** The same for the Conversion Unit. */
 	public static Item itemConversionUnit;
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
-	public static Item itemAssemblyStation;
+	public static Item itemAssemblyStation, itemReconversionUnit;
 	public static Item itemEnrichmentUnit;
 	public static Item itemEnrichmentUnit4;
 	public static Item itemEnrichmentUnit6;
@@ -454,6 +454,8 @@ public class INContent
 		event.getRegistry().register(itemDeconversionUnit);
 		itemAssemblyStation = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "modular_assembly_station").setTranslationKey(ImmersiveAtomic.MODID + ".modular_assembly_station");
 		event.getRegistry().register(itemAssemblyStation);
+		itemReconversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "reconversion_unit").setTranslationKey(ImmersiveAtomic.MODID + ".reconversion_unit");
+		event.getRegistry().register(itemReconversionUnit);
 		// The order of registration is the order of JEI's list (and of the creative tab, displayAllRelevantItems): by KIND,
 		// as IE's (the user, 14/11/2026): engineering blocks, ores, metal blocks, building blocks, ingots, plates, crystals and
 		// dusts, process materials (supplies, concentrates, residues, slags, precipitates), electrodes and parts, computers
@@ -530,9 +532,9 @@ public class INContent
 		// 8c. Molds and blueprints: the wafer mold, the sepia blueprints
 		INAssembly.blueprints(event);
 		// 9. Electrodes (life in batches, share of the deposit, share of the recovery's energy) and machine parts
-		itemElectrodeSteel = new ItemElectrode("electrode_steel", 1, 32, 1F, 1F, new float[]{1F, 1F, 1F});
-		itemElectrodeLeadSilver = new ItemElectrode("electrode_lead_silver", 2, 64, 7 / 6F, 0.9F, new float[]{0.78F, 0.82F, 0.95F});
-		itemElectrodeElectrum = new ItemElectrode("electrode_electrum", 3, 128, 8 / 6F, 0.75F, new float[]{1F, 0.86F, 0.5F});
+		itemElectrodeSteel = new ItemElectrode("electrode_steel", 1, electrodeLife(32), 1F, 1F, new float[]{1F, 1F, 1F});
+		itemElectrodeLeadSilver = new ItemElectrode("electrode_lead_silver", 2, electrodeLife(64), 7 / 6F, 0.9F, new float[]{0.78F, 0.82F, 0.95F});
+		itemElectrodeElectrum = new ItemElectrode("electrode_electrum", 3, electrodeLife(128), 8 / 6F, 0.75F, new float[]{1F, 0.86F, 0.5F});
 		event.getRegistry().register(itemElectrodeSteel);
 		event.getRegistry().register(itemElectrodeLeadSilver);
 		event.getRegistry().register(itemElectrodeElectrum);
@@ -621,6 +623,7 @@ public class INContent
 		}
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileFuelLine.class, new ResourceLocation(ImmersiveAtomic.MODID, "fuel_line"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAssemblyStation.class, new ResourceLocation(ImmersiveAtomic.MODID, "assembly_station"));
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReconversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reconversion_unit"));
 		blockConversionUnit = new immersiveatomic.common.block.BlockConversionUnit();
 		event.getRegistry().register(blockConversionUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileConversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "conversion_unit"));
@@ -735,5 +738,11 @@ public class INContent
 		INRecipes.mixerRecipes();
 		INRecipes.cokeOvenRecipes();
 		INRecipes.crusherRecipes();
+	}
+
+	/** An electrode's life in batches, scaled by machines.metal_extractor.electrodeLifeModifier. */
+	private static int electrodeLife(int base)
+	{
+		return Math.max(1, (int)Math.round(base * INConfig.machines.metalExtractor.electrodeLifeModifier));
 	}
 }

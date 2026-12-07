@@ -33,7 +33,7 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 /** Opened with the master's position; the client class is only touched on the client. */
 public class INGuiHandler implements IGuiHandler
 {
-	public static final int CHEMICAL_PROCESSOR = 0, FILTER_PRESS = 1, CHEMICAL_SEPARATOR = 2, METAL_EXTRACTOR = 3, PRECIPITATION_UNIT = 4, INDUSTRIAL_DRYER = 5, CONCENTRATE_DRUM = 6, SULFURIC_ACID_UNIT = 7, HF_KILN = 8, ELECTROLYZER = 9, CONVERSION_UNIT = 10, ENRICHMENT_UNIT = 11, DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14;
+	public static final int CHEMICAL_PROCESSOR = 0, FILTER_PRESS = 1, CHEMICAL_SEPARATOR = 2, METAL_EXTRACTOR = 3, PRECIPITATION_UNIT = 4, INDUSTRIAL_DRYER = 5, CONCENTRATE_DRUM = 6, SULFURIC_ACID_UNIT = 7, HF_KILN = 8, ELECTROLYZER = 9, CONVERSION_UNIT = 10, ENRICHMENT_UNIT = 11, DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14, RECONVERSION_UNIT = 15;
 
 	static TileChemicalProcessor master(World world, int x, int y, int z)
 	{
@@ -107,6 +107,12 @@ public class INGuiHandler implements IGuiHandler
 		return te instanceof immersiveatomic.common.block.TileElectrolyzer && ((immersiveatomic.common.block.TileElectrolyzer)te).isMaster() ? (immersiveatomic.common.block.TileElectrolyzer)te : null;
 	}
 
+	static immersiveatomic.common.block.TileReconversionUnit reconversion(World world, int x, int y, int z)
+	{
+		TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+		return te instanceof immersiveatomic.common.block.TileReconversionUnit && ((immersiveatomic.common.block.TileReconversionUnit)te).isMaster() ? (immersiveatomic.common.block.TileReconversionUnit)te : null;
+	}
+
 	static immersiveatomic.common.block.TileAssemblyStation station(World world, int x, int y, int z)
 	{
 		TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
@@ -123,6 +129,11 @@ public class INGuiHandler implements IGuiHandler
 	@Override
 	public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(id == RECONVERSION_UNIT)
+		{
+			immersiveatomic.common.block.TileReconversionUnit r = reconversion(world, x, y, z);
+			return r == null ? null : new immersiveatomic.common.gui.ContainerReconversionUnit(player.inventory, r);
+		}
 		if(id == ASSEMBLY_STATION)
 		{
 			immersiveatomic.common.block.TileAssemblyStation st = station(world, x, y, z);
@@ -201,6 +212,11 @@ public class INGuiHandler implements IGuiHandler
 	@Override
 	public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(id == RECONVERSION_UNIT)
+		{
+			immersiveatomic.common.block.TileReconversionUnit r = reconversion(world, x, y, z);
+			return r == null ? null : new immersiveatomic.client.GuiReconversionUnit(new immersiveatomic.common.gui.ContainerReconversionUnit(player.inventory, r));
+		}
 		if(id == ASSEMBLY_STATION)
 		{
 			immersiveatomic.common.block.TileAssemblyStation st = station(world, x, y, z);

@@ -2,7 +2,7 @@ package immersiveatomic.common.multiblock;
 
 /**
  * The fuel line machines (line 3), block by block: the Reconversion Unit, the Pellet Press and the Sintering Furnace. They
- * share one base (the user's BASE multiblock, 22/11/2026), 4 deep x 7 wide:
+ * share one base (the user's BASE multiblock, 22/11/2026), 4 deep x 7 wide (the Reconversion Unit grew to 9, 06/12/2026):
  * <ul>
  * <li>front row: steel scaffolding, with the display (control engineering) on top of its middle;</li>
  * <li>two rows of precision engineering in the middle; the BACK one's end blocks are the product ports: in at the left end,
@@ -23,7 +23,9 @@ public final class FuelLineStructure
 	public static final int PORT_NONE = 0, PORT_ITEM_IN = 1, PORT_ITEM_OUT = 2, PORT_FLUID = 3, PORT_ENERGY = 4, PORT_REDSTONE = 5,
 			PORT_DATA = 6, PORT_DISPLAY = 7,
 			/** The Modular Assembly Station's own: modules and jigs in, worn modules out, by-products out, fluid out. */
-			PORT_MODULE_IN = 8, PORT_WORN_OUT = 9, PORT_BYPRODUCT_OUT = 10, PORT_FLUID_OUT = 11;
+			PORT_MODULE_IN = 8, PORT_WORN_OUT = 9, PORT_BYPRODUCT_OUT = 10, PORT_FLUID_OUT = 11,
+			/** Modules both ways (the grey port): new ones in, worn ones out. */
+			PORT_MODULES = 12;
 
 	/** Ports shared by the three (the base): dx, dy, dz, port, face dx, face dz ({0, 0} = every side). */
 	static final int[][] PORTS = {
@@ -55,18 +57,40 @@ public final class FuelLineStructure
 	};
 
 	/**
+	 * The Reconversion Unit's ports (the user, 06/12/2026, from the model's hatches): at the left end the enriched hexafluoride
+	 * (under its autoclave) and, behind it, the empty powder drums; the powder or the full drums out at the right end; at the
+	 * back steam (dz 2), hydrogen (dz 3), lubricating oil (dz 5) and the modules, both ways (dz 7).
+	 * The hydrofluoric acid outlet is next to the product outlet on the right end.
+	 */
+	static final int[][] RECONVERSION_PORTS = {
+			{-2, 0, 0, PORT_FLUID, 0, -1},
+			{-1, 0, 0, PORT_ITEM_IN, 0, -1},
+			{-2, 0, 8, PORT_ITEM_OUT, 0, 1},
+			{-1, 0, 8, PORT_FLUID_OUT, 0, 1},
+			{0, 0, 2, PORT_FLUID, 1, 0},
+			{0, 0, 3, PORT_FLUID, 1, 0},
+			{0, 0, 5, PORT_FLUID, 1, 0},
+			{0, 0, 7, PORT_MODULES, 1, 0},
+			{0, 2, 0, PORT_ENERGY, 0, 0},
+			{0, 0, 0, PORT_REDSTONE, 0, 0},
+			{0, 1, 0, PORT_DATA, 1, 0},
+			{-3, 1, 3, PORT_DISPLAY, -1, 0},
+	};
+
+	/**
 	 * s steel scaffolding, P precision engineering, R redstone engineering (trigger), H heavy engineering, l light engineering,
-	 * G generator, K control engineering, b steel sheetmetal slab, A aluminium sheetmetal, C copper sheetmetal, L lead sheetmetal,
+	 * G generator, K control engineering, b steel sheetmetal slab, A aluminium sheetmetal, C copper sheetmetal, L lead sheetmetal, N nickel sheetmetal,
+	 * T steel sheetmetal, c LV coil,
 	 * m lead sheetmetal slab, S steel block, g steel block slab, Y leaded glass, F furnace heater, f steel fence, p fluid pipe,
-	 * v conveyor (any direction), r radiator, . air (not checked).
+	 * v conveyor (any direction), r radiator, u fluid pump (IE's, two high: one pump takes both), . air (not checked).
 	 * layers[dy][dz].charAt(dx + 3): layer 0 the bottom, row 0 the left (north) end, the first column the front (west).
 	 */
+	/** 4 x 9 (the user's longer build, 06/12/2026: the powder silo and the oil tank came in), "Saa S" x367..370 y4..7 z1246..1254. */
 	public static final FuelLineStructure RECONVERSION = new FuelLineStructure("reconversion_unit", new String[][]{
-			{"sPPR", "sPPs", "sPPH", "sPPH", "sPPH", "sPPs", "sPPs"},
-			{"bAAK", "bAAb", "bSSL", "KSSb", "bSSL", "bYlA", "bYlA"},
-			{".AAH", ".AA.", ".CHm", ".LL.", ".CHm", ".YlA", ".YlA"},
-			{"....", "....", ".LHp", ".LLp", ".LHp", "...A", "...A"},
-			{"....", "....", "....", "....", "....", "....", "...p"}});
+			{"sPPR", "sPPs", "sPPH", "sPPH", "sPPH", "sPPH", "sPPs", "sPPH", "sPPs"},
+			{"TNNK", "TNNG", ".SST", "KSS.", ".SST", ".TTT", ".TTu", ".YPN", ".YPT"},
+			{"TNNH", "TNN.", ".ccb", ".TT.", ".ccb", ".AAT", ".AAu", ".YPN", ".YPT"},
+			{"....", "....", ".NNp", ".TTp", ".NNp", ".AAp", ".AAp", ".bbN", ".bbT"}}, RECONVERSION_PORTS);
 
 	public static final FuelLineStructure PELLET_PRESS = new FuelLineStructure("pellet_press", new String[][]{
 			{"sPPR", "sPPs", "sPPH", "sPPH", "sPPH", "sPPs", "sPPs"},
@@ -96,7 +120,7 @@ public final class FuelLineStructure
 	/** In registration order: the index is the kind a part keeps in its NBT. */
 	public static final FuelLineStructure[] ALL = {RECONVERSION, PELLET_PRESS, SINTERING, ASSEMBLY_STATION};
 
-	public static final int MIN_DX = -3, MAX_DX = 0, MIN_DY = 0, MIN_DZ = 0, MAX_DZ = 6;
+	public static final int MIN_DX = -3, MAX_DX = 0, MIN_DY = 0, MIN_DZ = 0;
 	/** Master part: the back middle row's block over the base, in the middle (the same in the three). */
 	public static final int MASTER_DX = -2, MASTER_DY = 1, MASTER_DZ = 3;
 	public static final char TRIGGER = 'R';
@@ -105,7 +129,7 @@ public final class FuelLineStructure
 	public final String name;
 	final String[][] layers;
 	final int[][] ports;
-	public final int maxDy;
+	public final int maxDy, maxDz;
 
 	FuelLineStructure(String name, String[][] layers)
 	{
@@ -118,6 +142,7 @@ public final class FuelLineStructure
 		this.layers = layers;
 		this.ports = ports;
 		this.maxDy = MIN_DY + layers.length - 1;
+		this.maxDz = MIN_DZ + layers[0].length - 1;
 	}
 
 	public int kind()
@@ -130,7 +155,7 @@ public final class FuelLineStructure
 
 	public char get(int dx, int dy, int dz)
 	{
-		if(dx < MIN_DX || dx > MAX_DX || dy < MIN_DY || dy > maxDy || dz < MIN_DZ || dz > MAX_DZ)
+		if(dx < MIN_DX || dx > MAX_DX || dy < MIN_DY || dy > maxDy || dz < MIN_DZ || dz > maxDz)
 			return '.';
 		return layers[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX);
 	}

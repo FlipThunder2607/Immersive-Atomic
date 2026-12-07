@@ -1,8 +1,14 @@
 newmtl aluminum_tank_wall
 map_Kd #aluminum_tank_wall
 
+newmtl base_vent_cap
+map_Kd #base_vent_cap
+
 newmtl metal_decoration0_radiator_ctm
 map_Kd #metal_decoration0_radiator_ctm
+
+newmtl metal_decoration2_steel_post
+map_Kd #metal_decoration2_steel_post
 
 newmtl metal_device0_barrel_side
 map_Kd #metal_device0_barrel_side
@@ -16,6 +22,9 @@ map_Kd #metal_multiblock_arc_furnace
 newmtl metal_multiblock_crusher
 map_Kd #metal_multiblock_crusher
 
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
+
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
 
@@ -24,6 +33,9 @@ map_Kd #metal_multiblock_refinery
 
 newmtl precipitation_tank_wall_dark
 map_Kd #precipitation_tank_wall_dark
+
+newmtl quadro_eletrico
+map_Kd #quadro_eletrico
 
 newmtl red_led
 map_Kd #red_led

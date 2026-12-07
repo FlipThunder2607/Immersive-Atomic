@@ -35,7 +35,7 @@ public class WorldGenRawMaterials implements IWorldGenerator
 		// unloaded neighbours (cascading worldgen).
 		int cx = chunkX * 16, cz = chunkZ * 16, x0 = cx + 8, z0 = cz + 8;
 		Biome biome = world.getBiome(new BlockPos(x0 + 8, 64, z0 + 8));
-		INConfig.Ore granite = INConfig.zirconGranite;
+		INConfig.Ore granite = INConfig.ores.zircon.granite;
 		if(granite.generate && granite.maxY > granite.minY)
 		{
 			WorldGenMinable vein = new WorldGenMinable(INRawMaterials.zirconOreGranite.getDefaultState(), granite.veinSize,
@@ -43,9 +43,9 @@ public class WorldGenRawMaterials implements IWorldGenerator
 			for(int i = 0; i < granite.veinsPerChunk; i++)
 				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), granite.minY + random.nextInt(granite.maxY - granite.minY), cz + random.nextInt(16)));
 		}
-		stone(world, random, cx, cz, INConfig.tin, INRawMaterials.tinOre);
-		stone(world, random, cx, cz, INConfig.chromite, INRawMaterials.chromiteOre);
-		INConfig.Ore mesa = INConfig.boraxMesa;
+		stone(world, random, cx, cz, INConfig.ores.tin.stone, INRawMaterials.tinOre);
+		stone(world, random, cx, cz, INConfig.ores.chromite.stone, INRawMaterials.chromiteOre);
+		INConfig.Ore mesa = INConfig.ores.borax.mesa;
 		if(mesa.generate && mesa.maxY > mesa.minY && BiomeDictionary.hasType(biome, BiomeDictionary.Type.MESA))
 		{
 			WorldGenMinable vein = new WorldGenMinable(INRawMaterials.boraxOreTerracotta.getDefaultState(), mesa.veinSize,
@@ -54,10 +54,10 @@ public class WorldGenRawMaterials implements IWorldGenerator
 				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), mesa.minY + random.nextInt(mesa.maxY - mesa.minY), cz + random.nextInt(16)));
 		}
 		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH))
-			surface(world, random, x0, z0, INConfig.zirconBeach, INRawMaterials.zirconOreSand);
+			surface(world, random, x0, z0, INConfig.ores.zircon.beach, INRawMaterials.zirconOreSand);
 		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.SANDY) && !BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH)
 				&& !BiomeDictionary.hasType(biome, BiomeDictionary.Type.MESA))
-			surface(world, random, x0, z0, INConfig.boraxDesert, INRawMaterials.boraxOreSand);
+			surface(world, random, x0, z0, INConfig.ores.borax.desert, INRawMaterials.boraxOreSand);
 	}
 
 	/** Ordinary veins in the stone (tin, chromite), as IE's metal ores. */
