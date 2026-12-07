@@ -21,9 +21,20 @@ public class FuelLineStructureTest
 		expect(r.portAt(0, 0, 4), PORT_NONE, "old rear acid outlet disabled");
 		expect(r.portAt(0, 0, 5), PORT_FLUID, "oil port");
 		expect(r.portAt(0, 0, 7), PORT_MODULES, "module port");
+		expect(ACHESON.totalParts(), 193, "Acheson parts");
+		expect(ACHESON.count('l'), 4, "Acheson light engineering blocks");
+		expect(ACHESON.get(-3, -1, 0), 'l', "Acheson north-base light engineering west");
+		expect(ACHESON.get(-1, -1, 0), 'l', "Acheson north-base light engineering east");
+		expect(ACHESON.get(0, 3, 1), '.', "Acheson external power supply is not a formed part");
+		expect(ACHESON.maxDz, 8, "Acheson length");
+		expect(ACHESON.portAt(-3, -1, 0), PORT_ITEM_IN, "Acheson material inlet");
+		expect(ACHESON.portAt(-1, -1, 0), PORT_SUPPLY_IN, "Acheson supply inlet");
+		expect(ACHESON.portAt(-3, -1, 8), PORT_ITEM_OUT, "Acheson product outlet");
+		expect(ACHESON.portAt(-1, -1, 8), PORT_BYPRODUCT_OUT, "Acheson by-product outlet");
+		expect(ACHESON.portAt(0, -1, 7), PORT_FLUID, "Acheson acid inlet");
 		for(FuelLineStructure s : ALL)
 		{
-			if(s != r)
+			if(s != r && s != ACHESON)
 				expect(s.maxDz, 6, s.name + " length");
 			expect(s.get(0, 0, 0), TRIGGER, s.name + " trigger");
 			if(!s.isPart(MASTER_DX, MASTER_DY, MASTER_DZ) || s.portAt(MASTER_DX, MASTER_DY, MASTER_DZ) != PORT_NONE)
@@ -32,7 +43,7 @@ public class FuelLineStructureTest
 			{
 				expect(layer.length, s.maxDz + 1, s.name + " rows");
 				for(String row : layer)
-					expect(row.length(), 4, s.name + " row width");
+					expect(row.length(), MAX_DX - s.minDx + 1, s.name + " row width");
 			}
 			for(int[] p : s.ports)
 			{

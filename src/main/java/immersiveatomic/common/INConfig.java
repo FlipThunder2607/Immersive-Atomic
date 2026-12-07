@@ -218,6 +218,10 @@ public class INConfig
 		@Config.Comment("Reconversion Unit (line 3). Time: one batch")
 		public ReconversionUnit reconversionUnit = new ReconversionUnit();
 
+		@Config.Name("acheson_furnace")
+		@Config.Comment("Acheson Furnace. Time: one item (the heating is not affected)")
+		public Machine achesonFurnace = new Machine();
+
 		@Config.Name("modular_assembly_station")
 		@Config.Comment("Modular Assembly Station. Time: one assembly")
 		public AssemblyStation assemblyStation = new AssemblyStation();

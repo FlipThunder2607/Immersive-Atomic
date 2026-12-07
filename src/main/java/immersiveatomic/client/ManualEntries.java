@@ -95,7 +95,7 @@ public class ManualEntries
 		add("in_assembly_station", MACHINES,
 				new ManualPageMultiblock(manual, "in_assembly_station0", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind()]),
 				text("in_assembly_station1"), text("in_assembly_station2"), text("in_assembly_station3"), text("in_assembly_station4"), text("in_assembly_station5"));
-		add("in_acheson", MACHINES, text("in_acheson0"));
+		add("in_acheson", MACHINES, new ManualPageMultiblock(manual, "in_acheson0", immersiveatomic.common.multiblock.MultiblockFuelLine.ACHESON), text("in_acheson1"), text("in_acheson2"));
 		add("in_sulfuric_acid_unit", MACHINES,
 				new ManualPageMultiblock(manual, "in_sulfuric_acid_unit0", MultiblockSulfuricAcidUnit.instance),
 				text("in_sulfuric_acid_unit1"));

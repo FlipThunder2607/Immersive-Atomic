@@ -33,6 +33,15 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 /** Opened with the master's position; the client class is only touched on the client. */
 public class INGuiHandler implements IGuiHandler
 {
+	public static final int ACHESON_FURNACE = 16;
+
+	private static immersiveatomic.common.gui.ContainerAchesonFurnace acheson(EntityPlayer player, World world, int x, int y, int z)
+	{
+		TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+		if(te instanceof immersiveatomic.common.block.TileAchesonFurnace && ((immersiveatomic.common.block.TileAchesonFurnace)te).isMaster())
+			return new immersiveatomic.common.gui.ContainerAchesonFurnace(player.inventory, (immersiveatomic.common.block.TileAchesonFurnace)te);
+		return null;
+	}
 	public static final int CHEMICAL_PROCESSOR = 0, FILTER_PRESS = 1, CHEMICAL_SEPARATOR = 2, METAL_EXTRACTOR = 3, PRECIPITATION_UNIT = 4, INDUSTRIAL_DRYER = 5, CONCENTRATE_DRUM = 6, SULFURIC_ACID_UNIT = 7, HF_KILN = 8, ELECTROLYZER = 9, CONVERSION_UNIT = 10, ENRICHMENT_UNIT = 11, DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14, RECONVERSION_UNIT = 15;
 
 	static TileChemicalProcessor master(World world, int x, int y, int z)
@@ -129,6 +138,8 @@ public class INGuiHandler implements IGuiHandler
 	@Override
 	public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(id == ACHESON_FURNACE)
+			return acheson(player, world, x, y, z);
 		if(id == RECONVERSION_UNIT)
 		{
 			immersiveatomic.common.block.TileReconversionUnit r = reconversion(world, x, y, z);
@@ -212,6 +223,11 @@ public class INGuiHandler implements IGuiHandler
 	@Override
 	public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(id == ACHESON_FURNACE)
+		{
+			immersiveatomic.common.gui.ContainerAchesonFurnace container = acheson(player, world, x, y, z);
+			return container == null ? null : new immersiveatomic.client.GuiAchesonFurnace(container);
+		}
 		if(id == RECONVERSION_UNIT)
 		{
 			immersiveatomic.common.block.TileReconversionUnit r = reconversion(world, x, y, z);

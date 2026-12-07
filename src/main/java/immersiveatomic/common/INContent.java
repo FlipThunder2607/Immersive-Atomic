@@ -140,7 +140,7 @@ public class INContent
 					INRawMaterials.metalBlockItems(),
 					{itemAgglomerate, itemAgglomerateBlock, itemAgglomerateTile, itemAgglomerateBricks, itemAgglomerateStairs, itemAgglomerateSlab,
 							itemPlaster, itemPlasterTile, itemPlasterBricks, itemPlasterStairs, itemPlasterSlab},
-					cat(INRawMaterials.ingotItems(), new Item[]{INAssembly.itemFerriteIngot}),
+					cat(INRawMaterials.ingotItems(), new Item[]{itemNuclearGraphite, INAssembly.itemFerriteIngot}),
 					INRawMaterials.nuggetItems(),
 					cat(INRawMaterials.plateItems(), new Item[]{INAssembly.itemSiliconWafer}),
 					cat(new Item[]{itemFluorite, itemFluoriteDust}, INRawMaterials.dustItems(),
@@ -222,7 +222,7 @@ public class INContent
 	/** The same for the Conversion Unit. */
 	public static Item itemConversionUnit;
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
-	public static Item itemAssemblyStation, itemReconversionUnit;
+	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite;
 	public static Item itemEnrichmentUnit;
 	public static Item itemEnrichmentUnit4;
 	public static Item itemEnrichmentUnit6;
@@ -456,6 +456,9 @@ public class INContent
 		event.getRegistry().register(itemAssemblyStation);
 		itemReconversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "reconversion_unit").setTranslationKey(ImmersiveAtomic.MODID + ".reconversion_unit");
 		event.getRegistry().register(itemReconversionUnit);
+		itemAchesonFurnace = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "acheson_furnace").setTranslationKey(ImmersiveAtomic.MODID + ".acheson_furnace");
+		event.getRegistry().register(itemAchesonFurnace);
+		itemNuclearGraphite = item(event, "nuclear_graphite");
 		// The order of registration is the order of JEI's list (and of the creative tab, displayAllRelevantItems): by KIND,
 		// as IE's (the user, 14/11/2026): engineering blocks, ores, metal blocks, building blocks, ingots, plates, crystals and
 		// dusts, process materials (supplies, concentrates, residues, slags, precipitates), electrodes and parts, computers
@@ -624,6 +627,7 @@ public class INContent
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileFuelLine.class, new ResourceLocation(ImmersiveAtomic.MODID, "fuel_line"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAssemblyStation.class, new ResourceLocation(ImmersiveAtomic.MODID, "assembly_station"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReconversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reconversion_unit"));
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAchesonFurnace.class, new ResourceLocation(ImmersiveAtomic.MODID, "acheson_furnace"));
 		blockConversionUnit = new immersiveatomic.common.block.BlockConversionUnit();
 		event.getRegistry().register(blockConversionUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileConversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "conversion_unit"));

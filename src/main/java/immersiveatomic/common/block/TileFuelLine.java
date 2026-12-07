@@ -58,7 +58,7 @@ public class TileFuelLine extends TileMachinePart
 				@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return FuelLineStructure.rotate(dx, dz, turns, mirror); }
 				@Override public int turns(EnumFacing facing) { return MultiblockFuelLine.turns(facing); }
 				@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockFuelLine.toWorld(trigger, facing, mirror, dx, dy, dz); }
-				@Override public ItemStack stackFor(char c) { return MultiblockFuelLine.stackFor(c); }
+				@Override public ItemStack stackFor(char c) { return MultiblockFuelLine.stackFor(s, c); }
 				@Override public int[] master() { return new int[]{FuelLineStructure.MASTER_DX, FuelLineStructure.MASTER_DY, FuelLineStructure.MASTER_DZ}; }
 			};
 		}

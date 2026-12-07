@@ -1,0 +1,72 @@
+newmtl acheson_leito_grafite_quente
+map_Kd #acheson_leito_grafite_quente
+
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
+
+newmtl acheson_pipe_band_hf
+map_Kd #acheson_pipe_band_hf
+
+newmtl aluminum_tank_wall
+map_Kd #aluminum_tank_wall
+
+newmtl base_vent_cap
+map_Kd #base_vent_cap
+
+newmtl connector_transformer
+map_Kd #connector_transformer
+
+newmtl metal_decoration0_coil_lv_side
+map_Kd #metal_decoration0_coil_lv_side
+
+newmtl metal_decoration0_radiator_ctm
+map_Kd #metal_decoration0_radiator_ctm
+
+newmtl metal_device0_fluid_pump_side_none
+map_Kd #metal_device0_fluid_pump_side_none
+
+newmtl metal_device0_fluid_pump_top
+map_Kd #metal_device0_fluid_pump_top
+
+newmtl metal_device1_fluid_pipe
+map_Kd #metal_device1_fluid_pipe
+
+newmtl metal_multiblock_arc_furnace
+map_Kd #metal_multiblock_arc_furnace
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl precipitation_tank_wall_dark
+map_Kd #precipitation_tank_wall_dark
+
+newmtl quadro_eletrico
+map_Kd #quadro_eletrico
+
+newmtl red_led
+map_Kd #red_led
+
+newmtl redstone_conector
+map_Kd #redstone_conector
+
+newmtl sheetmetal_copper
+map_Kd #sheetmetal_copper
+
+newmtl sheetmetal_steel
+map_Kd #sheetmetal_steel
+
+newmtl steel_flor
+map_Kd #steel_flor
+
+newmtl stone_decoration_blastbrick
+map_Kd #stone_decoration_blastbrick
+
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
+
+newmtl storage_steel
+map_Kd #storage_steel
+

@@ -1,0 +1,318 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#acheson_leito_grafite_quente": "immersiveatomic:blocks/acheson_leito_grafite_quente",
+      "#acheson_marcas_portas": "immersiveatomic:blocks/acheson_marcas_portas",
+      "#acheson_pipe_band_hf": "immersiveatomic:blocks/acheson_pipe_band_hf",
+      "#aluminum_tank_wall": "immersiveatomic:blocks/aluminum_tank_wall",
+      "#base_vent_cap": "immersiveatomic:blocks/base_vent_cap",
+      "#connector_transformer": "immersiveengineering:blocks/connector_transformer",
+      "#metal_decoration0_coil_lv_side": "immersiveengineering:blocks/metal_decoration0_coil_lv_side",
+      "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+      "#metal_device0_fluid_pump_side_none": "immersiveengineering:blocks/metal_device0_fluid_pump_side_none",
+      "#metal_device0_fluid_pump_top": "immersiveengineering:blocks/metal_device0_fluid_pump_top",
+      "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
+      "#metal_multiblock_arc_furnace": "immersiveengineering:blocks/metal_multiblock_arc_furnace",
+      "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
+      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+      "#precipitation_tank_wall_dark": "immersiveatomic:blocks/precipitation_tank_wall_dark",
+      "#quadro_eletrico": "immersiveatomic:blocks/quadro_eletrico",
+      "#red_led": "immersiveatomic:blocks/red_led",
+      "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
+      "#sheetmetal_copper": "immersiveengineering:blocks/sheetmetal_copper",
+      "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+      "#steel_flor": "immersiveatomic:blocks/steel_flor",
+      "#stone_decoration_blastbrick": "immersiveengineering:blocks/stone_decoration_blastbrick",
+      "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
+      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "particle": "immersiveengineering:blocks/storage_steel"
+    }
+  },
+  "variants": {
+    "facing=east,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 90
+    },
+    "facing=east,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 90
+    },
+    "facing=east,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 90
+    },
+    "facing=north,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 0
+    },
+    "facing=north,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 0
+    },
+    "facing=north,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 0
+    },
+    "facing=south,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 180
+    },
+    "facing=south,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 180
+    },
+    "facing=south,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 180
+    },
+    "facing=west,master=false,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 270
+    },
+    "facing=west,master=false,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=false": {
+      "model": "immersiveatomic:obj/acheson_furnace.obj",
+      "y": 270
+    },
+    "facing=west,master=true,mirrored=true": {
+      "model": "immersiveatomic:obj/acheson_furnace_mirrored.obj",
+      "y": 270
+    },
+    "inventory": [
+      {
+        "model": "immersiveatomic:obj/acheson_furnace_item.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              -0.1064,
+              -0.0249,
+              -0.0553
+            ],
+            "scale": 0.1003,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.0364,
+              -0.0357,
+              -0.0727
+            ],
+            "scale": 0.0727
+          },
+          "fixed": {
+            "translation": [
+              0.0592,
+              -0.0582,
+              0.1185
+            ],
+            "scale": 0.1185,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.0677,
+              0.0137,
+              -0.0361
+            ],
+            "scale": 0.0638,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.0677,
+              0.0137,
+              -0.0361
+            ],
+            "scale": 0.0638,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.0771,
+              -0.0357,
+              -0.0257
+            ],
+            "scale": 0.0727,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.0771,
+              -0.0357,
+              0.0257
+            ],
+            "scale": 0.0727,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preview": [
+      {
+        "model": "immersiveatomic:obj/acheson_furnace.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              0.0,
+              -0.1184,
+              -0.0683
+            ],
+            "scale": 0.1022,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              -0.0,
+              -0.0991,
+              -0.0
+            ],
+            "scale": 0.0741
+          },
+          "fixed": {
+            "translation": [
+              -0.0,
+              -0.1614,
+              0.0
+            ],
+            "scale": 0.1207,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              -0.0,
+              -0.0225,
+              -0.084
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              -0.0,
+              -0.0225,
+              -0.084
+            ],
+            "scale": 0.065,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              -0.0,
+              -0.0991,
+              -0.0
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              0.0,
+              -0.0991,
+              -0.0
+            ],
+            "scale": 0.0741,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

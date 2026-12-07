@@ -41,6 +41,7 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new SulfuricAcidUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new HFKilnCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new AchesonFurnaceCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ConversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -158,6 +159,13 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeClickArea(immersiveatomic.client.GuiDeconversionUnit.class, immersiveatomic.client.GuiDeconversionUnit.ARROW_X, immersiveatomic.client.GuiDeconversionUnit.ARROW_Y,
 				immersiveatomic.client.GuiDeconversionUnit.ARROW_W, immersiveatomic.client.GuiDeconversionUnit.ARROW_H, DeconversionUnitCategory.UID);
 		registry.addIngredientInfo(deconversion, VanillaTypes.ITEM, "jei.immersiveatomic.deconversion_unit.info");
+		registry.addRecipes(java.util.Arrays.asList(
+				new AchesonFurnaceCategory.Recipe(immersiveatomic.common.block.TileAchesonFurnace.Recipe.GRAPHITE),
+				new AchesonFurnaceCategory.Recipe(immersiveatomic.common.block.TileAchesonFurnace.Recipe.CARBIDE)), AchesonFurnaceCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(INContent.itemAchesonFurnace), AchesonFurnaceCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiAchesonFurnace.class, immersiveatomic.client.GuiAchesonFurnace.ARROW_X,
+				immersiveatomic.client.GuiAchesonFurnace.ARROW_Y, immersiveatomic.client.GuiAchesonFurnace.ARROW_W,
+				immersiveatomic.client.GuiAchesonFurnace.ARROW_H, AchesonFurnaceCategory.UID);
 		registry.addIngredientInfo(new FluidStack(INContent.fluidHydrofluoricAcid, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.hydrofluoric_acid.info");
 		registry.addRecipes(ElectrolyzerCategory.recipes(), ElectrolyzerCategory.UID);
 		ItemStack electrolyzer = new ItemStack(INContent.itemElectrolyzer);
@@ -201,6 +209,7 @@ public class INJeiPlugin implements IModPlugin
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei.immersiveatomic.computer_part.info");
 		for(Item item : INContent.itemEngineering)
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		registry.addIngredientInfo(new ItemStack(INContent.itemNuclearGraphite), VanillaTypes.ITEM, "jei.immersiveatomic.nuclear_graphite.info");
 		registry.addIngredientInfo(new FluidStack(INContent.fluidSludge, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.neutralized_sludge.info");
 		registry.addIngredientInfo(new FluidStack(INContent.fluidCondensate, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.process_condensate.info");
 		for(Fluid fluid : INContent.fluids)

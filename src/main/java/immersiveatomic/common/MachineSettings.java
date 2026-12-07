@@ -39,7 +39,7 @@ import net.minecraftforge.fml.relauncher.Side;
 public final class MachineSettings
 {
 	/** One energy and one time modifier per machine, in this order. */
-	static final int MACHINES = 14;
+	static final int MACHINES = 15;
 
 	private static SimpleNetworkWrapper channel;
 
@@ -76,7 +76,8 @@ public final class MachineSettings
 				m.enrichmentUnit.energyModifier, m.enrichmentUnit.timeModifier,
 				m.deconversionUnit.energyModifier, m.deconversionUnit.timeModifier,
 				m.assemblyStation.energyModifier, m.assemblyStation.timeModifier,
-				m.reconversionUnit.energyModifier, m.reconversionUnit.timeModifier};
+				m.reconversionUnit.energyModifier, m.reconversionUnit.timeModifier,
+				m.achesonFurnace.energyModifier, m.achesonFurnace.timeModifier};
 	}
 
 	static void apply(double[] v)
@@ -95,6 +96,7 @@ public final class MachineSettings
 		TileDeconversionUnit.configure(v[22], v[23]);
 		TileAssemblyStation.configure(v[24], v[25]);
 		TileReconversionUnit.configure(v[26], v[27]);
+		immersiveatomic.common.block.TileAchesonFurnace.configure(v[28], v[29]);
 	}
 
 	/** Energy per tick scaled, at least 1 when the base uses any. */

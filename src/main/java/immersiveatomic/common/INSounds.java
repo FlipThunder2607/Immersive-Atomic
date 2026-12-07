@@ -225,6 +225,8 @@ public final class INSounds
 		soundConversionColdTrapDrain = sound(event, "conversion_coldtrap_drain");
 		for(int i = 0; i < 3; i++)
 			soundEnrichmentCascade[i] = soundSet(event, "enrichment_cascade_" + (i * 2 + 2));
+		for(int i = 0; i < ACHESON_LOOPS.length; i++)
+			soundAcheson[i] = soundSet(event, "acheson_" + ACHESON_LOOPS[i]);
 		for(int i = 0; i < RECONVERSION_LOOPS.length; i++)
 			soundReconversion[i] = soundSet(event, "reconversion_" + RECONVERSION_LOOPS[i]);
 		for(int i = 0; i < RECONVERSION_SHOTS.length; i++)
@@ -235,6 +237,10 @@ public final class INSounds
 		soundConversionScrubberLoop = sound(event, "conversion_scrubber_loop");
 		soundConversionScrubberStop = sound(event, "conversion_scrubber_stop");
 	}
+
+	/** The Acheson Furnace's loops (start, loop, stop); TileAchesonFurnace.SOUND_PARTS says where each plays. */
+	static final String[] ACHESON_LOOPS = {"transformer", "arc", "bed", "draught", "pump"};
+	public static final SoundEvent[][] soundAcheson = new SoundEvent[ACHESON_LOOPS.length][];
 
 	/** The Reconversion Unit's loops (start, loop, stop), each from its own part, and the cabin's short sounds. */
 	static final String[] RECONVERSION_LOOPS = {"hydrolysis", "reduction", "pump", "cabin"}, RECONVERSION_SHOTS = {"door", "lift", "clamps", "screw", "servo", "label", "vacuum", "pour", "pour_short"};

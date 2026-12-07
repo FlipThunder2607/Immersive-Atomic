@@ -57,7 +57,8 @@ public class INWailaPlugin implements IWailaPlugin
 				Block block = accessor.getWorld().getBlockState(accessor.getPosition()).getBlock();
 				int kind = block instanceof immersiveatomic.common.block.BlockFuelLine ? ((immersiveatomic.common.block.BlockFuelLine)block).kind() : -1;
 				return kind == immersiveatomic.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind() ? new ItemStack(INContent.itemAssemblyStation)
-						: kind == immersiveatomic.common.multiblock.FuelLineStructure.RECONVERSION.kind() ? new ItemStack(INContent.itemReconversionUnit) : ItemStack.EMPTY;
+						: kind == immersiveatomic.common.multiblock.FuelLineStructure.RECONVERSION.kind() ? new ItemStack(INContent.itemReconversionUnit)
+						: kind == immersiveatomic.common.multiblock.FuelLineStructure.ACHESON.kind() ? new ItemStack(INContent.itemAchesonFurnace) : ItemStack.EMPTY;
 			}
 		}, immersiveatomic.common.block.BlockFuelLine.class);
 	}

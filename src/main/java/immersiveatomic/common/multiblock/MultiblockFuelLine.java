@@ -38,7 +38,8 @@ public class MultiblockFuelLine implements IMultiblock
 	public static final MultiblockFuelLine PELLET_PRESS = new MultiblockFuelLine(FuelLineStructure.PELLET_PRESS, "IN:PelletPress");
 	public static final MultiblockFuelLine SINTERING = new MultiblockFuelLine(FuelLineStructure.SINTERING, "IN:SinteringFurnace");
 	public static final MultiblockFuelLine ASSEMBLY_STATION = new MultiblockFuelLine(FuelLineStructure.ASSEMBLY_STATION, "IN:ModularAssemblyStation");
-	public static final MultiblockFuelLine[] ALL = {RECONVERSION, PELLET_PRESS, SINTERING, ASSEMBLY_STATION};
+	public static final MultiblockFuelLine ACHESON = new MultiblockFuelLine(FuelLineStructure.ACHESON, "IN:AchesonFurnace");
+	public static final MultiblockFuelLine[] ALL = {RECONVERSION, PELLET_PRESS, SINTERING, ASSEMBLY_STATION, ACHESON};
 
 	public final FuelLineStructure structure;
 	final String uniqueName;
@@ -88,10 +89,32 @@ public class MultiblockFuelLine implements IMultiblock
 		}
 	}
 
+	public static ItemStack stackFor(FuelLineStructure structure, char code)
+	{
+		if(structure == FuelLineStructure.ACHESON)
+			switch(code)
+			{
+				case 'S': return stackFor('T');
+				case 'T': return stackFor('S');
+				case 'U': return stackFor('H');
+				case 'Q': return new ItemStack(INContent.blockEngineering[4]);
+				case 'L': return new ItemStack(IEContent.blockStoneDecoration, 1, 2);
+				case 'm': return new ItemStack(IEContent.blockStoneDecorationSlabs, 1, 2);
+				case 'K': return new ItemStack(IEContent.blockStoneDecoration, 1, 3);
+				default: break;
+			}
+		return stackFor(code);
+	}
+
 	/** The block state a structure code stands for, or null for air. */
 	public static IBlockState stateFor(char c)
 	{
-		ItemStack stack = stackFor(c);
+		return stateFor(null, c);
+	}
+
+	private static IBlockState stateFor(FuelLineStructure structure, char c)
+	{
+		ItemStack stack = stackFor(structure, c);
 		if(stack.isEmpty())
 			return null;
 		return Block.getBlockFromItem(stack.getItem()).getStateFromMeta(stack.getMetadata());
@@ -146,9 +169,9 @@ public class MultiblockFuelLine implements IMultiblock
 			return false;
 
 		Block formedBlock = block();
-		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+		for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
 			for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+				for(int dx = structure.minDx; dx <= MAX_DX; dx++)
 				{
 					if(!structure.isPart(dx, dy, dz))
 						continue;
@@ -175,14 +198,14 @@ public class MultiblockFuelLine implements IMultiblock
 
 	boolean structureCheck(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
 	{
-		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+		for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
 			for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+				for(int dx = structure.minDx; dx <= MAX_DX; dx++)
 				{
 					char c = structure.get(dx, dy, dz);
 					if(c == '.')
 						continue;
-					IBlockState expected = stateFor(c);
+					IBlockState expected = stateFor(structure, c);
 					IBlockState actual = world.getBlockState(toWorld(trigger, facing, mirror, dx, dy, dz));
 					if(actual.getBlock() != expected.getBlock())
 						return false;
@@ -197,9 +220,9 @@ public class MultiblockFuelLine implements IMultiblock
 	public void disassemble(World world, BlockPos trigger, EnumFacing facing, boolean mirror, BlockPos broken)
 	{
 		Block formedBlock = block();
-		for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+		for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
 			for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+				for(int dx = structure.minDx; dx <= MAX_DX; dx++)
 				{
 					if(!structure.isPart(dx, dy, dz))
 						continue;
@@ -216,7 +239,7 @@ public class MultiblockFuelLine implements IMultiblock
 					IBlockState original = te instanceof TileFuelLine ? ((TileFuelLine)te).getOriginalState() : null;
 					NBTTagCompound originalNbt = te instanceof TileFuelLine ? ((TileFuelLine)te).getOriginalNbt() : null;
 					if(original == null)
-						original = stateFor(structure.get(dx, dy, dz));
+						original = stateFor(structure, structure.get(dx, dy, dz));
 					world.setBlockState(partPos, original);
 					if(originalNbt != null)
 					{
@@ -243,11 +266,11 @@ public class MultiblockFuelLine implements IMultiblock
 	{
 		if(manualStructure == null)
 		{
-			manualStructure = new ItemStack[structure.maxDy - MIN_DY + 1][structure.maxDz - MIN_DZ + 1][MAX_DX - MIN_DX + 1];
-			for(int dy = MIN_DY; dy <= structure.maxDy; dy++)
+			manualStructure = new ItemStack[structure.maxDy - structure.minDy + 1][structure.maxDz - MIN_DZ + 1][MAX_DX - structure.minDx + 1];
+			for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
 				for(int dz = MIN_DZ; dz <= structure.maxDz; dz++)
-					for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = stackFor(structure.get(dx, dy, dz));
+					for(int dx = structure.minDx; dx <= MAX_DX; dx++)
+						manualStructure[dy - structure.minDy][dz - MIN_DZ][MAX_DX - dx] = stackFor(structure, structure.get(dx, dy, dz));
 		}
 		return manualStructure;
 	}
@@ -268,14 +291,14 @@ public class MultiblockFuelLine implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "sPRHlGrcKbAmCLNTSgFpuvfY".toCharArray())
+			for(char c : (structure == FuelLineStructure.ACHESON ? "sSlTRULGmKbpuQA" : "sPRHlGrcKbAmCLNTSgFpuvfY").toCharArray())
 				counts.put(c, c == 'u' ? structure.count(c) / 2 : structure.count(c));          // one pump fills two blocks
 			counts.values().removeIf(v -> v <= 0);
 			materials = new IngredientStack[counts.size()];
 			int i = 0;
 			for(Map.Entry<Character, Integer> e : counts.entrySet())
 			{
-				ItemStack s = stackFor(e.getKey()).copy();
+				ItemStack s = stackFor(structure, e.getKey()).copy();
 				s.setCount(e.getValue());
 				materials[i++] = new IngredientStack(s);
 			}

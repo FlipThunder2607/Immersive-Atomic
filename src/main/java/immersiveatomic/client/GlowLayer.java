@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
@@ -40,6 +41,7 @@ public class GlowLayer
 	final Map<String, String> emissive;
 	IBakedModel[] normal, mirrored;
 	boolean pullForward = true;
+	float strength = 1;
 
 	public GlowLayer(String machine, String[] parts, Map<String, String> emissive)
 	{
@@ -101,6 +103,14 @@ public class GlowLayer
 		renderLitBy(240 << 16 | 240, state, facing, isMirrored, x, y, z, lit);
 	}
 
+	/** Full bright at the given strength (0 to 1), for what heats up and cools down: the display lists keep their own colour, so the blending fades them. */
+	public void renderFaded(float strength, IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
+	{
+		this.strength = strength;
+		render(state, facing, isMirrored, x, y, z, lit);
+		this.strength = 1;
+	}
+
 	/** The same, in the given packed light instead of full bright: for what only reflects the world's light, such as a window's glass. */
 	public void renderLitBy(int packedLight, IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
 	{
@@ -116,7 +126,13 @@ public class GlowLayer
 		GlStateManager.disableLighting();
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, packedLight & 0xFFFF, packedLight >> 16 & 0xFFFF);
 		GlStateManager.enableBlend();
-		GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+		if(strength < 1)
+		{
+			GL14.glBlendColor(0, 0, 0, strength);
+			GlStateManager.blendFunc(GL11.GL_CONSTANT_ALPHA, GL11.GL_ONE_MINUS_CONSTANT_ALPHA);
+		}
+		else
+			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 		GlStateManager.enableAlpha();
 		GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
 		// drawn on the static model's own faces: pulled a hair towards the eye so it wins the depth test. Only a hair: the
@@ -134,6 +150,8 @@ public class GlowLayer
 				ModelLists.draw(state, model);
 		}
 		GlStateManager.disablePolygonOffset();
+		if(strength < 1)
+			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
 		GlStateManager.disableBlend();
 		RenderHelper.enableStandardItemLighting();
 		GlStateManager.popMatrix();

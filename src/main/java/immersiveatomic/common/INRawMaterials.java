@@ -297,6 +297,7 @@ public final class INRawMaterials
 		OreDictionary.registerOre("dustBorax", itemBoraxDust);
 		OreDictionary.registerOre("dustBoricAcid", itemBoricAcid);
 		OreDictionary.registerOre("dustBoronCarbide", itemBoronCarbide);
+		OreDictionary.registerOre("ingotNuclearGraphite", INContent.itemNuclearGraphite);
 		OreDictionary.registerOre("oreTin", tinOre);
 		OreDictionary.registerOre("oreChromite", chromiteOre);
 		OreDictionary.registerOre("dustTin", itemTinDust);
@@ -345,10 +346,9 @@ public final class INRawMaterials
 		}
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.BORATED_STEEL.ingot, ALLOY_OUT), new blusunrize.immersiveengineering.api.crafting.IngredientStack("ingotSteel", STEEL_PER_ALLOY),
 				ItemStack.EMPTY, ARC_TICKS * 2, ARC_ENERGY, "ingotFerroboron");
-		// Nuclear scale: the precipitates (from line 1's Precipitation Unit) reduced with coke; boric acid to boron carbide
+		// Nuclear scale: the precipitates (from line 1's Precipitation Unit) reduced with coke (boron carbide is the Acheson Furnace's)
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.ZIRCONIUM_NUCLEAR.ingot), new ItemStack(itemZirconiumPrecipitate), ItemStack.EMPTY, ARC_TICKS, ARC_ENERGY, "dustCoke");
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.HAFNIUM.ingot), new ItemStack(itemHafniumPrecipitate), ItemStack.EMPTY, ARC_TICKS, ARC_ENERGY, "dustCoke");
-		ArcFurnaceRecipe.addRecipe(new ItemStack(itemBoronCarbide), "dustBoricAcid", ItemStack.EMPTY, ARC_TICKS, ARC_ENERGY, "dustCoke");
 		// the Overworld and IE's Excavator
 		GameRegistry.registerWorldGenerator(new immersiveatomic.common.world.WorldGenRawMaterials(), 0);
 		// zircon with the heavy minerals it is mined with (iron oxides) and quartz; borax with the gypsum of the same dry lakes;

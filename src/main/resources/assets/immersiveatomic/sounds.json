@@ -841,5 +841,110 @@
     "sounds": [
       "immersiveatomic:reconversion_cabin_pour_short"
     ]
+  },
+  "acheson_transformer_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_transformer_start"
+    ]
+  },
+  "acheson_transformer_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:acheson_transformer_loop",
+        "stream": false
+      }
+    ]
+  },
+  "acheson_transformer_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_transformer_stop"
+    ]
+  },
+  "acheson_arc_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_arc_start"
+    ]
+  },
+  "acheson_arc_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:acheson_arc_loop",
+        "stream": false
+      }
+    ]
+  },
+  "acheson_arc_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_arc_stop"
+    ]
+  },
+  "acheson_bed_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_bed_start"
+    ]
+  },
+  "acheson_bed_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:acheson_bed_loop",
+        "stream": false
+      }
+    ]
+  },
+  "acheson_bed_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_bed_stop"
+    ]
+  },
+  "acheson_draught_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_draught_start"
+    ]
+  },
+  "acheson_draught_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:acheson_draught_loop",
+        "stream": false
+      }
+    ]
+  },
+  "acheson_draught_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_draught_stop"
+    ]
+  },
+  "acheson_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_pump_start"
+    ]
+  },
+  "acheson_pump_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:acheson_pump_loop",
+        "stream": false
+      }
+    ]
+  },
+  "acheson_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:acheson_pump_stop"
+    ]
   }
 }

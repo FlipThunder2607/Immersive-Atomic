@@ -61,6 +61,29 @@ public abstract class GuiStandard extends GuiIEContainerBase
 	/** IF per tick while it runs, for the energy tooltip. */
 	protected abstract int energyPerTick();
 
+	protected int slotY(int slot) { return SLOT_Y; }
+	protected int tankY() { return TANK_Y; }
+	protected int energyX() { return ENERGY_X; }
+	protected int energyY() { return ENERGY_Y; }
+	protected int energyHeight() { return ENERGY_H; }
+
+	/** IE's pieces and our rings round the slots (the tanks' rings come last). */
+	protected void drawFrames()
+	{
+		ClientUtils.bindTexture(IE);
+		GuiGraphite.ieTint();
+		for(int r = 0; r < 4; r++)
+			for(int c = 0; c < 9; c++)
+				drawTexturedModalRect(guiLeft + INV_X + c * 18, guiTop + INV_Y + (r < 3 ? r * 18 : 58), 37, 15, 16, 16);
+		for(int i = 0; i < slotX.length; i++)
+			drawTexturedModalRect(guiLeft + slotX[i], guiTop + slotY(i), IE_SLOT[0], IE_SLOT[1], IE_SLOT[2], IE_SLOT[3]);
+		for(int x : tankX)
+			drawTexturedModalRect(guiLeft + x, guiTop + tankY(), IE_TANK[0], IE_TANK[1], IE_TANK[2], IE_TANK[3]);
+		GuiGraphite.endTint();
+		for(int i = 0; i < slotX.length; i++)
+			GuiGraphite.slotRing(guiLeft + slotX[i], guiTop + slotY(i));
+	}
+
 	@Override
 	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mx, int my)
 	{
@@ -70,29 +93,19 @@ public abstract class GuiStandard extends GuiIEContainerBase
 		Gui.drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
 
 		// IE's pieces, a little darker: the inventory cells' inside (the cells are ours, in the sheet), slots, tanks
-		ClientUtils.bindTexture(IE);
-		GuiGraphite.ieTint();
-		for(int r = 0; r < 4; r++)
-			for(int c = 0; c < 9; c++)
-				drawTexturedModalRect(guiLeft + INV_X + c * 18, guiTop + INV_Y + (r < 3 ? r * 18 : 58), 37, 15, 16, 16);
-		for(int x : slotX)
-			drawTexturedModalRect(guiLeft + x, guiTop + SLOT_Y, IE_SLOT[0], IE_SLOT[1], IE_SLOT[2], IE_SLOT[3]);
-		for(int x : tankX)
-			drawTexturedModalRect(guiLeft + x, guiTop + TANK_Y, IE_TANK[0], IE_TANK[1], IE_TANK[2], IE_TANK[3]);
-		GuiGraphite.endTint();
-		for(int x : slotX)
-			GuiGraphite.slotRing(guiLeft + x, guiTop + SLOT_Y);
+		drawFrames();
 		GlStateManager.color(1, 1, 1, 1);
 		FluidTank[] tanks = tanks();
 		for(int i = 0; i < tanks.length; i++)
-			ClientUtils.handleGuiTank(tanks[i], guiLeft + tankX[i] + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
+			ClientUtils.handleGuiTank(tanks[i], guiLeft + tankX[i] + 2, guiTop + tankY() + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
 		for(int x : tankX)                // our frames last: IE's gauge overlay is drawn over the frame and would hide them
-			GuiGraphite.tankRing(guiLeft + x, guiTop + TANK_Y);
+			GuiGraphite.tankRing(guiLeft + x, guiTop + tankY());
 		GlStateManager.color(1, 1, 1, 1);
 
-		int eh = (int)((ENERGY_H - 4) * (energy() / (float)Math.max(1, energyCapacity())));
+		int eh = (int)((energyHeight() - 4) * (energy() / (float)Math.max(1, energyCapacity())));
 		if(eh > 0)
-			ClientUtils.drawGradientRect(guiLeft + ENERGY_X + 2, guiTop + ENERGY_Y + ENERGY_H - 2 - eh, guiLeft + ENERGY_X + ENERGY_W - 2, guiTop + ENERGY_Y + ENERGY_H - 2, 0xffb51500, 0xff600b00);
+			ClientUtils.drawGradientRect(guiLeft + energyX() + 2, guiTop + energyY() + energyHeight() - 2 - eh,
+					guiLeft + energyX() + ENERGY_W - 2, guiTop + energyY() + energyHeight() - 2, 0xffb51500, 0xff600b00);
 		GlStateManager.color(1, 1, 1, 1);
 	}
 
@@ -108,11 +121,11 @@ public abstract class GuiStandard extends GuiIEContainerBase
 		ArrayList<String> tip = new ArrayList<>();
 		FluidTank[] tanks = tanks();
 		for(int i = 0; i < tanks.length; i++)       // only IE's basics: "Empty" or the fluid's name, and the amount
-			ClientUtils.handleGuiTank(tanks[i], guiLeft + tankX[i] + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, tip);
+			ClientUtils.handleGuiTank(tanks[i], guiLeft + tankX[i] + 2, guiTop + tankY() + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, tip);
 		for(int i = 0; i < slotX.length; i++)
-			if(over(mx, my, slotX[i] + 2, SLOT_Y + 2, 16, 16) && inventorySlots.getSlot(i).getStack().isEmpty())
+			if(over(mx, my, slotX[i] + 2, slotY(i) + 2, 16, 16) && inventorySlots.getSlot(i).getStack().isEmpty())
 				tip.add(I18n.format(key + slotTips[i]));
-		if(over(mx, my, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H))
+		if(over(mx, my, energyX(), energyY(), ENERGY_W, energyHeight()))
 		{
 			tip.add(energy() + "/" + energyCapacity() + " IF");
 			tip.add("§7" + I18n.format(key + "energy", energyPerTick()));

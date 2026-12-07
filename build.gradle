@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.1-dev.97"
+version = "0.2.1-dev.105"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -197,3 +197,9 @@ task drumCycleTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn drumCycleTest
+
+task achesonInventoryTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.block.AchesonInventoryTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn achesonInventoryTest

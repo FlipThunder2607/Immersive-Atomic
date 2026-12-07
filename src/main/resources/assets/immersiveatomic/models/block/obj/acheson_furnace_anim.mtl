@@ -1,0 +1,15 @@
+newmtl acheson_leito_grafite_quente
+map_Kd #acheson_leito_grafite_quente
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl red_led
+map_Kd #red_led
+
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
+

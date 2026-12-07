@@ -11,6 +11,12 @@ the release title always carry the same version.
 ## [Unreleased]
 
 ### Added
+- **Acheson Furnace**, the electric graphitization furnace: a 5x9 multiblock, 6 high (193 blocks), that makes nuclear graphite
+  (IE's HOP graphite, coke dust and hydrofluoric acid, with slag left over) and boron carbide (boric acid and coke dust). It
+  takes two of IE's graphite electrodes, which wear while the current flows. The bed heats up first, then all twelve material
+  slots work at once, one item at a time in each; the material spreads itself over them (or with a button).
+  The bed and the electrodes glow with the heat, fumes are drawn into the hood, sparks fly at the electrodes. Its own sounds, interface, JEI page, config section and manual entry.
+- **Nuclear Graphite**, for the reactor's moderator.
 - **Reconversion Unit**, the first working machine of the fuel line: a 4x9x4 multiblock (113 blocks) that turns enriched
   hexafluoride, steam and hydrogen into enriched uranium dioxide powder and hydrofluoric acid. The reactors fill a silo and the
   cabin empties it, as loose powder or in drums, each with its own start/pause key. With the Robotic Arm and Feeder modules the
@@ -31,6 +37,7 @@ the release title always carry the same version.
 - Fuel pellets show their enrichment grade in the icon, like the enriched uranium dioxide.
 
 ### Changed
+- Boron carbide is now made in the Acheson Furnace; the extra recipe in IE's Arc Furnace is gone.
 - **New interfaces and JEI pages** for the Deconversion Unit, Electrolyzer, Sulfuric Acid Unit and Hydrofluoric Acid Kiln: one
   graphite panel with the tanks, slots and energy. These machines now take fluids only by pipe.
 - Upright tanks in those four machines are now square with a chamfered top, and their start and stop sounds lost the click.
