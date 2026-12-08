@@ -49,7 +49,6 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 	static final String[] ARM = {"arm", "link_1", "link_2", "wrist", "cable_0", "cable_1", "cable_2", "cable_3", "piston", "rod", "pinion"},
 			FEEDER = {"leaf_a", "leaf_b", "lift", "carriage", "finger_a", "finger_b", "chain_low", "chain_up", "chain_end"},
 			DRUM = {"drum", "clamp_0", "clamp_1", "clamp_2", "clamp_3", "lid"};
-	static final String[] LABELS = {"", "_5", "_20", "_90"};
 	private static final String POWDER_TEXTURE = ImmersiveAtomic.MODID + ":blocks/reconversion_powder_";
 	private static final String[] LED_PANELS = {"hidrolise", "reducao", "silo", "cabine"};
 	private static final String[] LED_SIGNALS = {"verde", "ambar", "vermelho"};
@@ -94,6 +93,9 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 	static final double[][] DUST = {{-5.06, .72}, {-5.08, .58}, {-5.11, .45}, {-5.14, .66}, {-5.17, .52}, {-5.22, .74}, {-5.25, .6}, {-5.28, .42}, {-5.32, .68}, {-5.37, .5}};
 	/** The silo's window: the powder behind it, empty and full (model height). */
 	static final double SILO_LOW = 3.33, SILO_HIGH = 5.86;
+	/** The drum's band (ferramentas/tambor_cabine.py), a tenth of a pixel over its steel: the corners round it, its height. */
+	static final double[][] BAND = new double[8][];
+	static final double BAND_LOW = 4.1 * ReconversionPose.PX, BAND_HIGH = 9.4 * ReconversionPose.PX;
 
 	static final Map<String, IBakedModel> PARTS = new HashMap<>(), PARTS_MIRRORED = new HashMap<>();
 	static final double[][] SPACE = {ReconversionPose.toBlock(false), ReconversionPose.toBlock(true)};
@@ -105,6 +107,9 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 
 	static
 	{
+		double h = 4.767 * ReconversionPose.PX, k = 2.625 * ReconversionPose.PX;
+		double[][] corners = {{-k, -h}, {k, -h}, {h, -k}, {h, k}, {k, h}, {-k, h}, {-h, k}, {-h, -k}};
+		System.arraycopy(corners, 0, BAND, 0, 8);
 		for(Map.Entry<String, double[]> e : new ReconversionPose().set(ReconversionPose.REST, .25).at.entrySet())
 			HOME.put(e.getKey(), new double[][]{ReconversionPose.inverse(ReconversionPose.mul(SPACE[0], e.getValue())), ReconversionPose.inverse(ReconversionPose.mul(SPACE[1], e.getValue()))});
 	}
@@ -261,13 +266,23 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 					double w = i % 3 == 0 ? .042 : .021;
 					powder(b, drumPowder, DUST[i][0] - w, 3.478, DUST[i][1] - .021, DUST[i][0] + w, 3.49, DUST[i][1] + .021);
 				}
-		// the label: the drum's own icon has it (items are on the blocks' sheet), first in the arm's hand, then on the drum
-		double px = ReconversionPose.PX;
-		TextureAtlasSprite icon = sheet.getAtlasSprite(ImmersiveAtomic.MODID + ":items/enriched_powder_drum" + LABELS[te.drumGrade]);
+		// the sign in the arm's hand, then the grade's band with its four signs on the drum, as on the drum's block
+		TextureAtlasSprite sign = sheet.getAtlasSprite(ImmersiveAtomic.MODID + ":blocks/powder_drum_sign_" + te.drumGrade);
 		if(drum && (s > 13.45 || s <= 5.5 && cabin.fill > 0))
-			label(b, icon, pose.drum, 6, 10, new double[][]{{2.07 * px, 8 * px, -5.06 * px}, {-2.07 * px, 8 * px, -5.06 * px}, {-2.07 * px, 5 * px, -5.06 * px}, {2.07 * px, 5 * px, -5.06 * px}});
+		{
+			TextureAtlasSprite band = sheet.getAtlasSprite(ImmersiveAtomic.MODID + ":blocks/powder_drum_band_" + te.drumGrade);
+			for(int i = 0; i < 8; i++)
+			{
+				double[] from = BAND[i], to = BAND[i + 1 & 7];
+				label(b, i % 2 == 0 ? sign : band, pose.drum, i % 2 == 0 ? 6.2 : 3.54, 6.4, i % 4 == 0 ? .8F : i % 4 == 2 ? .6F : .7F,
+						new double[][]{{to[0], BAND_HIGH, to[1]}, {from[0], BAND_HIGH, from[1]}, {from[0], BAND_LOW, from[1]}, {to[0], BAND_LOW, to[1]}});
+			}
+		}
 		else if(drum && s > 11.65 && (te.shownModules & 1) != 0)
-			label(b, icon, pose.hand, 5, 10, new double[][]{{2.5 * px, -.304, 1.5 * px}, {-2.5 * px, -.304, 1.5 * px}, {-2.5 * px, -.304, -1.5 * px}, {2.5 * px, -.304, -1.5 * px}});
+		{
+			double half = 2.4 * ReconversionPose.PX;
+			label(b, sign, pose.hand, 6, 6, 1, new double[][]{{half, -.304, half}, {-half, -.304, half}, {-half, -.304, -half}, {half, -.304, -half}});
+		}
 		t.draw();
 
 		GlStateManager.enableBlend();
@@ -400,14 +415,14 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 			b.pos(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).tex(i == 0 || i == 3 ? u0 : u1, i < 2 ? v0 : v1).color(shade, shade, shade, 1F).endVertex();
 	}
 
-	/** Columns u0..u1, rows 7..10 of the icon on four corners (the label's top left, top right, bottom right, bottom left) of a piece. */
-	static void label(BufferBuilder b, TextureAtlasSprite t, double[] m, int u0, int u1, double[][] corners)
+	/** The middle of a sprite (u, v: half its width and height in texels) on four corners (top left, top right, bottom right, bottom left) of a piece. */
+	static void label(BufferBuilder b, TextureAtlasSprite t, double[] m, double u, double v, float shade, double[][] corners)
 	{
 		for(int i = 0; i < 4; i++)
 		{
 			double[] c = corners[i];
 			b.pos(m[0] * c[0] + m[1] * c[1] + m[2] * c[2] + m[3], m[4] * c[0] + m[5] * c[1] + m[6] * c[2] + m[7], m[8] * c[0] + m[9] * c[1] + m[10] * c[2] + m[11])
-					.tex(t.getInterpolatedU(i == 0 || i == 3 ? u0 : u1), t.getInterpolatedV(i < 2 ? 7 : 10)).color(1F, 1F, 1F, 1F).endVertex();
+					.tex(t.getInterpolatedU(i == 0 || i == 3 ? 8 - u : 8 + u), t.getInterpolatedV(i < 2 ? 8 - v : 8 + v)).color(shade, shade, shade, 1F).endVertex();
 		}
 	}
 

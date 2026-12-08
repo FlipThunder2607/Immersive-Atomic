@@ -1,7 +1,110 @@
 {
-  "variants": {
-    "normal": {
-      "model": "immersiveatomic:concentrate_drum"
+  "forge_marker": 1,
+  "defaults": {
+    "model": "immersiveatomic:obj/concentrate_drum.obj",
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#side": "immersiveatomic:blocks/concentrate_drum_metal",
+      "#top": "immersiveatomic:blocks/concentrate_drum_lid",
+      "#clamp": "immersiveatomic:blocks/concentrate_drum_clamp",
+      "particle": "immersiveatomic:blocks/concentrate_drum_metal",
+      "#band": "immersiveatomic:blocks/concentrate_drum_band_yellow",
+      "#sign": "immersiveatomic:blocks/concentrate_drum_sign_yellow"
     }
+  },
+  "variants": {
+    "normal": [
+      {}
+    ],
+    "inventory": [
+      {
+        "transform": {
+          "gui": {
+            "translation": [
+              0,
+              -0.01,
+              0
+            ],
+            "scale": 0.68,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              0,
+              0.1875,
+              0
+            ],
+            "scale": 0.25
+          },
+          "fixed": {
+            "scale": 0.5
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              0,
+              0.156,
+              0
+            ],
+            "scale": 0.375,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "scale": 0.4,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              0,
+              0.156,
+              0
+            ],
+            "scale": 0.375,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "scale": 0.4,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          }
+        }
+      }
+    ]
   }
 }

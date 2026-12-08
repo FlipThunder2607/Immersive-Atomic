@@ -101,8 +101,16 @@ public class ClientEvents
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		for(Item item : immersiveatomic.common.INCrops.items())
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+		// The filled powder drum: one 3D model, the label by its grade
+		Item drum = immersiveatomic.common.INFuel.itemEnrichedPowderDrum;
+		ModelResourceLocation[] drums = new ModelResourceLocation[4];
+		for(int grade = 0; grade < drums.length; grade++)
+			drums[grade] = new ModelResourceLocation(drum.getRegistryName(), "inventory_" + grade);
+		net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(drum, drums);
+		ModelLoader.setCustomMeshDefinition(drum, stack -> drums[immersiveatomic.common.item.ItemGraded.grade(stack)]);
 		for(Item item : immersiveatomic.common.INRawMaterials.modelItems())
-			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+			if(item != drum)
+				ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		for(Item item : INContent.itemEngineering)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		for(Item item : INContent.itemComputerParts)

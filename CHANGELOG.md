@@ -3,12 +3,16 @@
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is 0 the mod is in alpha and every
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is 0 the mod is in development and every
 release is a GitHub pre-release; a release marks a milestone (a whole production line), a new milestone bumps the minor
 number and fixes between milestones bump the patch number. The tag, the JAR and
 the release title always carry the same version.
 
 ## [Unreleased]
+
+## [0.2.1] - 2026-12-08
+
+The first version named Immersive Atomic: rebuilt machines, the Acheson Furnace and the first machine of the fuel line.
 
 ### Added
 - **Acheson Furnace**, the electric graphitization furnace: a 5x9 multiblock, 6 high (193 blocks), that makes nuclear graphite
@@ -22,7 +26,8 @@ the release title always carry the same version.
   cabin empties it, as loose powder or in drums, each with its own start/pause key. With the Robotic Arm and Feeder modules the
   cabin opens, fills, labels and closes each drum in view; lubricating oil makes the modules last twice as long. Live status
   LEDs, gauges, hot coils and reactor windows, its own sounds, interface, JEI page and manual entry.
-- **Powder drums**: the empty drum (steel plates and a lead plate) and the drum with up to 16 enriched powder of one grade.
+- **Powder drums**: the empty drum (steel plates and a lead plate) and the drum with up to 16 enriched powder of one grade. Both
+  can be placed in the world, with the radiation sign and a band in the grade's colour; broken, a drum keeps its powder.
 - **Config by topic**: ores (one section per mineral), machines (one per machine: energy and time modifiers, filter, electrode
   and module life) and crops. The server's machine settings are sent to the players.
 - **Castor plant**, the crop behind the plant oils: three blocks tall, crossed sprites, five stages (seedling, young, adult,
@@ -57,7 +62,10 @@ the release title always carry the same version.
   graphite panel with the tanks, slots and energy. These machines now take fluids only by pipe.
 - Upright tanks in those four machines are now square with a chamfered top, and their start and stop sounds lost the click.
 - **New name, Immersive Atomic, and a new logo**: the trefoil as the nucleus of an atom. The mod id is now
-  `immersiveatomic`: worlds from 0.2.0 and earlier are not compatible.
+  `immersiveatomic`; worlds from 0.2.0 open with their blocks and items converted. Back them up first: the machines with a new
+  structure have to be rebuilt.
+- The computers and the Modular Assembly Station, which are not finished, are left out of the releases: they cannot be formed or crafted and are not in
+  the creative tab, JEI or the manual. Those already in a world stay.
 - The Engineer's Manual categories have no prefix any more (Nuclear resources, Support machines, Ore purification...).
 - **License:** from this version on, Immersive Atomic is under its own license, based on Blu's License of Common
   Sense (Immersive Engineering's): all rights reserved, with explicit permissions (modpacks, servers, addons, contributions).
@@ -75,12 +83,17 @@ the release title always carry the same version.
   Workbench.
 - **Interfaces:** one motor size for every machine; every pipe bend has its fitting and parallel pipes keep a gap; the
   pipes no longer show the fluid flowing in them. The Sulfuric Acid Unit's blower redrawn (pedestal, motor, turbine).
+- New icons for the Zircaloy tube, fuel rod, fuel element and hafnium control rod; a banner in the mod list and
+  the data cable coil on the creative tab.
+- **Concentrate Drum**: a new model, matte dark steel with the radiation sign on its yellow band.
 - Machine models updated: Sulfuric Acid Unit, Hydrofluoric Acid Kiln and Deconversion Unit.
 
 ### Fixed
 - Glowing parts (cells, lamps, LEDs, gauges, coils) no longer flicker up close nor show through what covers them from afar:
   each glowing copy now sits a hair off its face.
 - The Instrumentation Workbench's legs showed their texture turned the wrong way.
+- Immersive Petroleum's projector shows the machines by name.
+- The Reconversion Unit and the Acheson Furnace can be seen formed in the Engineer's Manual and the projector.
 
 ## [0.2.0] - 2026-11-16
 

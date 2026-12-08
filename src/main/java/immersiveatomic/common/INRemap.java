@@ -94,6 +94,8 @@ public final class INRemap
 		RENAMED.put("agente_precipitante", "precipitating_agent");
 		RENAMED.put("concentrado_umido_uranio", "wet_uranium_concentrate");
 		RENAMED.put("aglomerado_impuro", "impure_agglomerate");
+		// the creative tab's icon in test builds of 0.2.1: without this their worlds open with a missing item warning
+		RENAMED.put("atomic_symbol", "data_coil");
 	}
 
 	/** The mod id before the rename to Immersive Atomic (03/12/2026): worlds saved with it keep their blocks, items and machines. */

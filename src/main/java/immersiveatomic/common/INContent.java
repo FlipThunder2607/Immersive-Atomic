@@ -124,7 +124,7 @@ public class INContent
 		@Override
 		public ItemStack createIcon()
 		{
-			return new ItemStack(itemChemicalProcessor);
+			return new ItemStack(itemDataCoil);
 		}
 
 		@Override
@@ -181,7 +181,7 @@ public class INContent
 			// Anything else of ours in this tab
 			start = list.size();
 			for(Item i : net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS)
-				if(!done.contains(i) && i.getCreativeTab() == this)
+				if(!done.contains(i) && i.getCreativeTab() == this && !INRelease.hidden(i))
 					i.getSubItems(this, list);
 		}
 
@@ -189,7 +189,7 @@ public class INContent
 		{
 			int start = list.size();
 			for(Item i : items)
-				if(i != null && done.add(i))
+				if(i != null && done.add(i) && !INRelease.hidden(i))
 					i.getSubItems(this, list);
 		}
 
@@ -668,6 +668,7 @@ public class INContent
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileComputerMachine.class, new ResourceLocation(ImmersiveAtomic.MODID, "mainframe"));
 		blockConcentrateDrum = new BlockConcentrateDrum();
 		event.getRegistry().register(blockConcentrateDrum);
+		INFuel.blocks(event);
 		GameRegistry.registerTileEntity(TileConcentrateDrum.class, new ResourceLocation(ImmersiveAtomic.MODID, "concentrate_drum"));
 		// Heavy like IE's concrete (provisional values)
 		blockAgglomerate = new Block(Material.ROCK).setHardness(3f).setResistance(60f).setRegistryName(ImmersiveAtomic.MODID, "impure_agglomerate")
@@ -715,6 +716,7 @@ public class INContent
 
 	public static void init()
 	{
+		INRelease.clearTabs();
 		INCrops.grassSeeds();
 		MultiblockHandler.registerMultiblock(MultiblockChemicalProcessor.instance);
 		MultiblockHandler.registerMultiblock(MultiblockFilterPress.instance);
@@ -727,14 +729,16 @@ public class INContent
 		MultiblockHandler.registerMultiblock(MultiblockDeconversionUnit.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockElectrolyzer.instance);
 		for(immersiveatomic.common.multiblock.MultiblockFuelLine m : immersiveatomic.common.multiblock.MultiblockFuelLine.ALL)
-			MultiblockHandler.registerMultiblock(m);
+			if(INRelease.forms(m.structure))
+				MultiblockHandler.registerMultiblock(m);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockConversionUnit.instance);
 		// The biggest assembly first: each fits inside the next, and the hammer forms the first structure that matches
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit6.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance);
 		for(immersiveatomic.common.multiblock.MultiblockComputer m : immersiveatomic.common.multiblock.MultiblockComputer.ALL)
-			MultiblockHandler.registerMultiblock(m);
+			if(INRelease.PREVIEW)
+				MultiblockHandler.registerMultiblock(m);
 		INRecipes.fluorite();
 		INRawMaterials.recipes();
 		INCrops.recipes();

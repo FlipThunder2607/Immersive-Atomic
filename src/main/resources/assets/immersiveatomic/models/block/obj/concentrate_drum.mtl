@@ -1,0 +1,14 @@
+newmtl side
+map_Kd #side
+
+newmtl top
+map_Kd #top
+
+newmtl clamp
+map_Kd #clamp
+
+newmtl band
+map_Kd #band
+
+newmtl sign
+map_Kd #sign

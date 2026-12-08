@@ -37,7 +37,8 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new PrecipitationUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new IndustrialDryerCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new INWorkbenchCategory(registry.getJeiHelpers().getGuiHelper()));
-		registry.addRecipeCategories(new AssemblyStationCategory(registry.getJeiHelpers().getGuiHelper()));
+		if(immersiveatomic.common.INRelease.PREVIEW)
+			registry.addRecipeCategories(new AssemblyStationCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new SulfuricAcidUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new HFKilnCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -61,6 +62,9 @@ public class INJeiPlugin implements IModPlugin
 	@Override
 	public void register(IModRegistry registry)
 	{
+		// JEI lists every registered item, in a creative tab or not
+		for(Item item : immersiveatomic.common.INRelease.hiddenItems())
+			registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(item));
 		registry.addRecipes(java.util.Arrays.asList(new ChemicalProcessorRecipe(false), new ChemicalProcessorRecipe(true),
 				new ChemicalProcessorRecipe(false, true), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_ZIRCONIUM),
 				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_BORON),
@@ -105,9 +109,12 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipes(INWorkbenchCategory.recipes(), INWorkbenchCategory.UID);
 		registry.addRecipeCatalyst(new ItemStack(immersiveatomic.common.INAssembly.itemINWorkbench), INWorkbenchCategory.UID);
 		// the Modular Assembly Station: every item it makes, with blueprint, jig and modules
-		registry.addRecipes(AssemblyStationCategory.recipes(), AssemblyStationCategory.UID);
-		registry.addRecipeCatalyst(new ItemStack(INContent.itemAssemblyStation), AssemblyStationCategory.UID);
-		registry.addIngredientInfo(new ItemStack(INContent.itemAssemblyStation), VanillaTypes.ITEM, "jei.immersiveatomic.assembly_station.info");
+		if(immersiveatomic.common.INRelease.PREVIEW)
+		{
+			registry.addRecipes(AssemblyStationCategory.recipes(), AssemblyStationCategory.UID);
+			registry.addRecipeCatalyst(new ItemStack(INContent.itemAssemblyStation), AssemblyStationCategory.UID);
+			registry.addIngredientInfo(new ItemStack(INContent.itemAssemblyStation), VanillaTypes.ITEM, "jei.immersiveatomic.assembly_station.info");
+		}
 		ItemStack dryer = new ItemStack(INContent.itemIndustrialDryer);
 		registry.addRecipeCatalyst(dryer, IndustrialDryerCategory.UID);
 		// Clicking the drying chamber of the interface shows the recipe

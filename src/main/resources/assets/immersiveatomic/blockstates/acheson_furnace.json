@@ -208,7 +208,7 @@
     ],
     "preview": [
       {
-        "model": "immersiveatomic:obj/acheson_furnace.obj",
+        "model": "immersiveatomic:obj/acheson_furnace_item.obj",
         "transform": {
           "gui": {
             "translation": [

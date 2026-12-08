@@ -323,12 +323,15 @@ public class MultiblockFuelLine implements IMultiblock
 	@SideOnly(Side.CLIENT)
 	public boolean canRenderFormedStructure()
 	{
-		return false;
+		return structure == FuelLineStructure.RECONVERSION || structure == FuelLineStructure.ACHESON;
 	}
 
+	/** The formed machine in IE's manual and the projector's preview, as our 3D item model. */
 	@Override
 	@SideOnly(Side.CLIENT)
 	public void renderFormedStructure()
 	{
+		ItemStack item = new ItemStack(structure == FuelLineStructure.ACHESON ? INContent.itemAchesonFurnace : INContent.itemReconversionUnit);
+		immersiveatomic.client.FormedPreview.render(item, MASTER_DX - structure.minDx, MASTER_DY - structure.minDy, MASTER_DZ - MIN_DZ, MAX_DX - structure.minDx + 1);
 	}
 }

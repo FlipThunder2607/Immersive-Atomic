@@ -46,7 +46,12 @@
     "#reconversion_led_amber": "immersiveatomic:blocks/reconversion_led_amber",
     "#reconversion_led_green": "immersiveatomic:blocks/reconversion_led_green",
     "#reconversion_led_red": "immersiveatomic:blocks/reconversion_led_red",
-    "particle": "immersiveengineering:blocks/storage_steel"
+    "particle": "immersiveengineering:blocks/storage_steel",
+    "#powder_drum_side": "immersiveatomic:blocks/powder_drum_side",
+    "#powder_drum_top": "immersiveatomic:blocks/powder_drum_top",
+    "#powder_drum_clamp": "immersiveatomic:blocks/powder_drum_clamp",
+    "#powder_drum_band_empty": "immersiveatomic:blocks/powder_drum_band_empty",
+    "#powder_drum_sign_empty": "immersiveatomic:blocks/powder_drum_sign_empty"
   },
   "parts": {
     "arm": 0.0,

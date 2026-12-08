@@ -230,7 +230,7 @@
     ],
     "preview": [
       {
-        "model": "immersiveatomic:obj/reconversion_unit.obj",
+        "model": "immersiveatomic:obj/reconversion_unit_item.obj",
         "transform": {
           "gui": {
             "translation": [

@@ -5,14 +5,14 @@
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.12.2-62b47a)
 ![Forge](https://img.shields.io/badge/Forge-14.23.5-e04e14)
 ![Immersive Engineering](https://img.shields.io/badge/Immersive%20Engineering-0.12--98-f5a623)
-![Status](https://img.shields.io/badge/status-alpha-orange)
+![Status](https://img.shields.io/badge/status-beta-yellow)
 ![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey)
 
 An Immersive Engineering addon that brings the nuclear fuel cycle to life: process uranium through chemical multiblock machines, enrich it, run reactors and manage heat, power and waste, all in the Immersive style.
 
-> **Early alpha.** The mod is under active development. Machines, recipes, numbers and registry names may still change between versions. Do not use it in worlds you care about yet.
+> **Beta.** The mod is under active development. Machines, recipes, numbers and registry names may still change between versions. Do not use it in worlds you care about yet.
 >
-> **Releases:** [0.2.0](../../releases/tag/v0.2.0) completes **line 2** (yellowcake to enriched uranium hexafluoride); [0.1.0](../../releases/tag/v0.1.0) completed **line 1** (uranium powder to yellowcake). Fuel fabrication is next.
+> **Releases:** [0.2.1](../../releases/tag/v0.2.1) has the new name, rebuilt machines, the Acheson Furnace and the Reconversion Unit; [0.2.0](../../releases/tag/v0.2.0) completes **line 2** (yellowcake to enriched uranium hexafluoride); [0.1.0](../../releases/tag/v0.1.0) completed **line 1** (uranium powder to yellowcake). Fuel fabrication is next.
 
 **Wiki:** [flipthunder2607.github.io/Immersive-Atomic-wiki](https://flipthunder2607.github.io/Immersive-Atomic-wiki/). Every machine, item and fluid, the production lines as interactive flow charts and the plans for enrichment and fuel fabrication (in Portuguese for now).
 
@@ -31,7 +31,7 @@ Design goals:
 
 ## Current content
 
-Release 0.2.0 has the whole of lines 1 and 2 (see [Production line](#production-line)), the supplies line's ores, metals and alloys, and the Instrumentation Workbench. Items marked *Work in progress* in their tooltip have no use yet.
+Release 0.2.1 has the whole of lines 1 and 2 (see [Production line](#production-line)), the Reconversion Unit, the Acheson Furnace, the supplies line's ores, metals and alloys, and the Instrumentation Workbench. Items marked *Work in progress* in their tooltip have no use yet.
 
 ### Machines
 
@@ -125,7 +125,7 @@ enriches it, and treats the tails:
 
 ## Installation
 
-Download the JAR of the latest pre-release from [Releases](../../releases) (currently 0.2.0, lines 1 and 2).
+Download the JAR of the latest pre-release from [Releases](../../releases) (currently 0.2.1).
 
 1. Install Minecraft Forge for 1.12.2.
 2. Put Immersive Engineering and the Immersive Atomic JAR in the `mods` folder.

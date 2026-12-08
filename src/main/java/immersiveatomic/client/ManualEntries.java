@@ -8,6 +8,7 @@ import blusunrize.lib.manual.ManualPages;
 import immersiveatomic.common.INAssembly;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.INFuel;
+import immersiveatomic.common.INRelease;
 import immersiveatomic.common.INRawMaterials;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
 import immersiveatomic.common.multiblock.MultiblockChemicalSeparator;
@@ -54,7 +55,8 @@ public class ManualEntries
 		fuel();
 		reactor();
 		power();
-		control();
+		if(INRelease.PREVIEW)
+			control();
 	}
 
 	// ---------- Resources: what every line uses and fits none ----------
@@ -92,7 +94,8 @@ public class ManualEntries
 		items(p, "in_workbench4", INAssembly.itemModules);
 		items(p, "in_workbench5", INAssembly.blueprintGroup());
 		entry("in_workbench", MACHINES, p);
-		add("in_assembly_station", MACHINES,
+		if(INRelease.PREVIEW)
+			add("in_assembly_station", MACHINES,
 				new ManualPageMultiblock(manual, "in_assembly_station0", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind()]),
 				text("in_assembly_station1"), text("in_assembly_station2"), text("in_assembly_station3"), text("in_assembly_station4"), text("in_assembly_station5"));
 		add("in_acheson", MACHINES, new ManualPageMultiblock(manual, "in_acheson0", immersiveatomic.common.multiblock.MultiblockFuelLine.ACHESON), text("in_acheson1"), text("in_acheson2"));
@@ -280,7 +283,7 @@ public class ManualEntries
 	{
 		List<ItemStack> stacks = new ArrayList<>();
 		for(Item i : items)
-			if(i != null)
+			if(i != null && !INRelease.hidden(i))
 				stacks.add(new ItemStack(i));
 		items(pages, key, stacks);
 	}

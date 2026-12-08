@@ -25,3 +25,17 @@ map_Kd #reconversion_led_green
 newmtl reconversion_led_red
 map_Kd #reconversion_led_red
 
+newmtl powder_drum_side
+map_Kd #powder_drum_side
+
+newmtl powder_drum_top
+map_Kd #powder_drum_top
+
+newmtl powder_drum_clamp
+map_Kd #powder_drum_clamp
+
+newmtl powder_drum_band_empty
+map_Kd #powder_drum_band_empty
+
+newmtl powder_drum_sign_empty
+map_Kd #powder_drum_sign_empty
