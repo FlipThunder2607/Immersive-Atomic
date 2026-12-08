@@ -24,6 +24,7 @@
       "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
       "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
       "#steel_flor": "immersiveatomic:blocks/steel_flor",
+      "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
       "#storage_steel": "immersiveengineering:blocks/storage_steel",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
@@ -159,13 +160,13 @@
     },
     "inventory": [
       {
-        "model": "immersiveatomic:obj/electrolyzer_inventory.obj",
+        "model": "immersiveatomic:obj/electrolyzer_item.obj",
         "transform": {
           "gui": {
             "translation": [
               0.0,
-              -0.1184,
-              -0.0683
+              -0.1208,
+              -0.0698
             ],
             "scale": 0.1022,
             "rotation": [
@@ -182,7 +183,7 @@
           "ground": {
             "translation": [
               -0.0,
-              -0.0991,
+              -0.1011,
               -0.0
             ],
             "scale": 0.0741
@@ -190,7 +191,7 @@
           "fixed": {
             "translation": [
               -0.0,
-              -0.1614,
+              -0.1648,
               0.0
             ],
             "scale": 0.1207,
@@ -203,8 +204,8 @@
           "thirdperson_righthand": {
             "translation": [
               -0.0,
-              -0.0225,
-              -0.084
+              -0.023,
+              -0.0857
             ],
             "scale": 0.065,
             "rotation": [
@@ -221,8 +222,8 @@
           "thirdperson_lefthand": {
             "translation": [
               -0.0,
-              -0.0225,
-              -0.084
+              -0.023,
+              -0.0857
             ],
             "scale": 0.065,
             "rotation": [
@@ -239,7 +240,7 @@
           "firstperson_righthand": {
             "translation": [
               -0.0,
-              -0.0991,
+              -0.1011,
               -0.0
             ],
             "scale": 0.0741,
@@ -252,7 +253,7 @@
           "firstperson_lefthand": {
             "translation": [
               0.0,
-              -0.0991,
+              -0.1011,
               -0.0
             ],
             "scale": 0.0741,

@@ -113,10 +113,7 @@ public class GuiDeconversionUnit extends GuiIEContainerBase
 			if(over(mx, my, xy[i][0], xy[i][1], 16, 16) && container.getSlot(i).getStack().isEmpty())
 				tip.add(I18n.format(K + slotTips[i]));
 		if(over(mx, my, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H))
-		{
 			tip.add(container.energy + "/" + TileDeconversionUnit.ENERGY_CAPACITY + " IF");
-			tip.add("§7" + I18n.format(K + "energy", TileDeconversionUnit.ENERGY_PER_TICK));
-		}
 		if(!tip.isEmpty())
 		{
 			// Long lines wrap, and the tooltip stays on the screen

@@ -7,8 +7,17 @@ map_Kd #burner_flame
 newmtl burner_sight_glass
 map_Kd #burner_sight_glass
 
+newmtl converter_bed_lit
+map_Kd #converter_bed_lit
+
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl red_led
+map_Kd #red_led
 
 newmtl sheetmetal_copper
 map_Kd #sheetmetal_copper

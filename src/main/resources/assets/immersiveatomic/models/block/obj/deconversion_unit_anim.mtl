@@ -10,6 +10,9 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
+newmtl reconversion_24_metal_decoration1_steel_scaffolding_open
+map_Kd #reconversion_24_metal_decoration1_steel_scaffolding_open
+
 newmtl red_led
 map_Kd #red_led
 

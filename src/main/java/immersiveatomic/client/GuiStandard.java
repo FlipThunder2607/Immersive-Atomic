@@ -58,9 +58,6 @@ public abstract class GuiStandard extends GuiIEContainerBase
 
 	protected abstract int energyCapacity();
 
-	/** IF per tick while it runs, for the energy tooltip. */
-	protected abstract int energyPerTick();
-
 	protected int slotY(int slot) { return SLOT_Y; }
 	protected int tankY() { return TANK_Y; }
 	protected int energyX() { return ENERGY_X; }
@@ -126,10 +123,7 @@ public abstract class GuiStandard extends GuiIEContainerBase
 			if(over(mx, my, slotX[i] + 2, slotY(i) + 2, 16, 16) && inventorySlots.getSlot(i).getStack().isEmpty())
 				tip.add(I18n.format(key + slotTips[i]));
 		if(over(mx, my, energyX(), energyY(), ENERGY_W, energyHeight()))
-		{
 			tip.add(energy() + "/" + energyCapacity() + " IF");
-			tip.add("§7" + I18n.format(key + "energy", energyPerTick()));
-		}
 		if(!tip.isEmpty())
 		{
 			GuiUtils.drawHoveringText(tip, mx, my, width, height, GuiGraphite.TOOLTIP_WIDTH, fontRenderer);

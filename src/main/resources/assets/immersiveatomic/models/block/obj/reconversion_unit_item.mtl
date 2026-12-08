@@ -115,6 +115,9 @@ map_Kd #reconversion_59_niquel_tank_window_silo
 newmtl reconversion_61_cabine_base_lateral
 map_Kd #reconversion_61_cabine_base_lateral
 
-newmtl reconversion_66_coil_off
-map_Kd #reconversion_66_coil_off
+newmtl reconversion_62_stone_decoration_coke
+map_Kd #reconversion_62_stone_decoration_coke
+
+newmtl reconversion_67_coil_off
+map_Kd #reconversion_67_coil_off
 

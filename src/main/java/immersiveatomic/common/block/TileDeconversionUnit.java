@@ -144,7 +144,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	boolean redstoneInverted;
 	/** Where each sound plays (template offsets): the kiln (the master, in the furnace), the furnace's heating, the
 	 * kiln's motor and gearbox (the base under them), the hydrolysis reactor, the candle filters. */
-	static final int[] HEATER_PART = {-3, 0, 1}, DRIVE_PART = {-2, -1, -3}, REACTOR_PART = {-3, 3, -4}, FILTER_PART = {-1, 1, -2};
+	static final int[] HEATER_PART = {-2, 0, 1}, DRIVE_PART = {-1, -1, -3}, REACTOR_PART = {-2, 3, -4}, FILTER_PART = {0, 1, -2};
 	/** The loops come in as their starts end; the drive keeps the HF Kiln's sound (motor and gears). */
 	final LoopSound kilnSound = new LoopSound(() -> INSounds.soundDeconvKilnStart, () -> INSounds.soundDeconvKilnLoop, () -> INSounds.soundDeconvKilnStop, 40);
 	final LoopSound drive = new LoopSound(() -> INSounds.soundKilnDriveStart, () -> INSounds.soundKilnDriveLoop, () -> INSounds.soundKilnDriveStop, 60);
@@ -159,6 +159,11 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 
 	/** Running, as last sent to the clients (server), or as received (client). */
 	boolean sentRunning, clientRunning, sentPowered, clientPowered;
+
+	/** The hydrofluoric acid's level in its window, in 1/LEVELS of the tank: as last sent / as received, and as drawn (0..1, easing). */
+	static final int LEVELS = 32;
+	int sentLevel, clientLevel;
+	public float shownLevel, lastLevel;
 
 	public TileDeconversionUnit()
 	{
@@ -302,6 +307,8 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 				drumSpeed += ((on ? 1 : 0) - drumSpeed) * 0.04F;
 				drumAngle = (drumAngle + drumSpeed * DRUM_DEGREES_PER_TICK) % 360;
 				kilnSound.update(this, on);
+				lastLevel = shownLevel;
+				shownLevel += (clientLevel / (float)LEVELS - shownLevel) * 0.1F;
 			}
 			else if(isPart(HEATER_PART))
 				heater.update(this, on);
@@ -355,13 +362,26 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	void sync()
 	{
 		boolean on = state == STATE_RUNNING, powered = energy.getEnergyStored() > 0;
-		if(on != sentRunning || powered != sentPowered)
+		if(on != sentRunning || powered != sentPowered || levelChanged())
 		{
 			sentRunning = on;
 			sentPowered = powered;
+			sentLevel = level();
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
+	}
+
+	/** Any hf at all shows at least one step. */
+	int level()
+	{
+		return (hf.getFluidAmount() * LEVELS + HF_CAPACITY - 1) / HF_CAPACITY;
+	}
+
+	/** A new level goes to the clients at most twice a second: a pipe at work changes it all the time. */
+	boolean levelChanged()
+	{
+		return world.getTotalWorldTime() % 10 == 0 && level() != sentLevel;
 	}
 
 	/** Whether the machine has power, as the client knows it (the red LED and the manometers' light). */
@@ -605,6 +625,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		{
 			nbt.setBoolean("running", state == STATE_RUNNING);
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
+			nbt.setByte("level", (byte)level());
 		}
 	}
 
@@ -613,6 +634,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		readPart(nbt);
 		clientRunning = nbt.getBoolean("running");
 		clientPowered = nbt.getBoolean("powered");
+		clientLevel = nbt.getByte("level");
 	}
 
 	@Override
@@ -676,6 +698,6 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-5, -1, -5), pos.add(6, 6, 6)) : super.getRenderBoundingBox();
+		return isMaster() ? new AxisAlignedBB(pos.add(-5, -1, -5), pos.add(6, 7, 6)) : super.getRenderBoundingBox();
 	}
 }

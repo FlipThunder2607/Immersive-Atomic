@@ -39,10 +39,4 @@ public class GuiSulfuricAcidUnit extends GuiStandard
 	{
 		return TileSulfuricAcidUnit.ENERGY_CAPACITY;
 	}
-
-	@Override
-	protected int energyPerTick()
-	{
-		return TileSulfuricAcidUnit.ENERGY_PER_TICK;
-	}
 }

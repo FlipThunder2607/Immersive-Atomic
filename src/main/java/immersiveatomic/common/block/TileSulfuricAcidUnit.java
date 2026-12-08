@@ -180,11 +180,11 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	static final int[] BURNER_PART = {-3, 0, 1}, PUMP_PART = {-1, 0, 7}, DRUM_PART = {-3, 2, 3};
 	/**
 	 * Where the effects come out, in template blocks from the trigger block's corner (as the model draws them): the
-	 * steam out of the relief valve's vent on the steam drum (model x 8.7, y 9.1, z 5.9), the faint plume out of the
-	 * absorption tower's stack, just over its top (model x 1.3, y 15.9, z 5.9). Template x = (model z - 3) / 2 - 4,
+	 * steam out of the relief valve's chimney on the steam drum (model x 8.79, y 9.5, z 5.9), the faint plume out of the
+	 * absorption tower's stack, just over its top (model x 1.3, y 15.66, z 5.9). Template x = (model z - 3) / 2 - 4,
 	 * y = model y / 2 - 1, z = (17 - model x) / 2.
 	 */
-	static final double[] RELIEF_AT = {-2.55, 3.6, 4.15}, STACK_AT = {-2.55, 7.0, 7.85};
+	static final double[] RELIEF_AT = {-2.55, 3.8, 4.1}, STACK_AT = {-2.55, 6.9, 7.85};
 	/** The loops come in as their starts end (burner 2.5 s, pump 1 s). */
 	final LoopSound burner = new LoopSound(() -> INSounds.soundAcidBurnerStart, () -> INSounds.soundAcidBurnerLoop, () -> INSounds.soundAcidBurnerStop, 50);
 	final LoopSound pump = new LoopSound(() -> INSounds.soundAcidPumpStart, () -> INSounds.soundAcidPumpLoop, () -> INSounds.soundAcidPumpStop, 20);
@@ -196,6 +196,13 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	boolean sentPowered, clientPowered;
 	/** The steam tank is full while it runs, so the relief valve vents: as last sent / as received. */
 	boolean sentVenting, clientVenting;
+
+	/** The acid's level in its window, in 1/LEVELS of the tank: as last sent / as received, and as drawn (0..1, easing). */
+	static final int LEVELS = 32;
+	int sentLevel, clientLevel;
+	public float shownLevel, lastLevel;
+	/** Client, master: ticks into the catalyst beds' light cycle; 0 while it stands. */
+	public int bedTicks;
 
 	public TileSulfuricAcidUnit()
 	{
@@ -337,7 +344,12 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		if(world.isRemote)
 		{
 			if(isMaster())
+			{
 				effects();
+				bedTicks = clientRunning ? bedTicks % CYCLE_TICKS + 1 : 0;
+				lastLevel = shownLevel;
+				shownLevel += (clientLevel / (float)LEVELS - shownLevel) * 0.1F;
+			}
 			if(isPart(BURNER_PART))
 				burner.update(this, burnerLit());
 			else if(isPart(PUMP_PART))
@@ -390,14 +402,27 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	void sync()
 	{
 		boolean running = state == STATE_RUNNING, venting = isVenting(), powered = energy.getEnergyStored() > 0;
-		if(running != sentRunning || venting != sentVenting || powered != sentPowered)
+		if(running != sentRunning || venting != sentVenting || powered != sentPowered || levelChanged())
 		{
 			sentRunning = running;
 			sentVenting = venting;
 			sentPowered = powered;
+			sentLevel = level();
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
+	}
+
+	/** Any acid at all shows at least one step. */
+	int level()
+	{
+		return (acid.getFluidAmount() * LEVELS + ACID_CAPACITY - 1) / ACID_CAPACITY;
+	}
+
+	/** A new level goes to the clients at most twice a second: a pipe at work changes it all the time. */
+	boolean levelChanged()
+	{
+		return world.getTotalWorldTime() % 10 == 0 && level() != sentLevel;
 	}
 
 	/** Running with no room for a cycle's steam: the relief valve vents it. */
@@ -693,6 +718,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			nbt.setBoolean("running", state == STATE_RUNNING);
 			nbt.setBoolean("venting", isVenting());
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
+			nbt.setByte("level", (byte)level());
 		}
 	}
 
@@ -702,6 +728,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		clientRunning = nbt.getBoolean("running");
 		clientVenting = nbt.getBoolean("venting");
 		clientPowered = nbt.getBoolean("powered");
+		clientLevel = nbt.getByte("level");
 	}
 
 	@Override

@@ -1,15 +1,14 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Sulfuric Acid Unit, block by block: 5 wide x 9 long x 8 high, 177 blocks (the octagonal model, 14/11/2026; the absorption tower and the converter
- * rebuilt by the user, read 28/11/2026). On a
+ * Sulfuric Acid Unit, block by block: 5 wide x 9 long x 8 high, 187 blocks (the new front, 07/12/2026). On a
  * scaffolding and steel sheetmetal floor, the contact process from the north end to the south end: the blower
  * (a steel block under a generator) and the instrument cabinet (heavy engineering, the redstone engineering at its
- * foot), the sulfur burner (blast bricks) beside the sulfur melter (iron and copper sheetmetal under a barrel, the
+ * foot), the sulfur burner (reinforced blast bricks) beside the sulfur melter (iron and copper sheetmetal under a barrel, the
  * bucket elevator of steel fences behind it), the waste heat boiler (iron sheetmetal) under its steam drum (barrels),
- * the acid cooler (aluminium sheetmetal), the converter (iron sheetmetal round a chemical engineering core, iron slabs
- * on top) and the absorption tower (iron sheetmetal and barrels round the same core, the stack above) with the pump
- * tank (barrels) beside it. Fluid pipes run along the back and over the top.
+ * the acid cooler (aluminium sheetmetal on scaffolding), the converter (steel sheetmetal round a chemical engineering core)
+ * and the absorption tower (iron sheetmetal round the same core, the stack above) with the pump tank (iron sheetmetal, its
+ * motor on top) beside it.
  *
  * Offsets are relative to the trigger (redstone engineering block, at the cabinet's foot on the back, one block above
  * the floor; hit with the hammer), in the reference orientation (facing NORTH): the front is WEST, so the player stands
@@ -31,11 +30,12 @@ public final class SulfuricAcidUnitStructure
 	/**
 	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, a aluminium sheetmetal, c copper sheetmetal, i iron
 	 * sheetmetal slab (lower), H heavy engineering, l light engineering, R redstone engineering (trigger), G generator,
-	 * f steel fence, K blast brick, B metal barrel, p fluid pipe, Q chemical engineering (the acid-proof casing), T steel
+	 * e aluminium sheetmetal slab (lower),
+	 * f steel fence, K reinforced blast brick, k its slab (lower), B metal barrel, p fluid pipe, Q chemical engineering (the acid-proof casing), T steel
 	 * block, . air (not checked).
 	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the north end.
 	 * Read from the dev world build, x200..204, y4..11, z457..465 (14/11/2026, the octagonal model's build); updated from
-	 * the build in the world "Saa S", x380..384, y4..11, z1246..1254 (28/11/2026).
+	 * the build in the world "Saa S", x380..384, y4..11, z1246..1254 (28/11 and 07/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -50,54 +50,54 @@ public final class SulfuricAcidUnitStructure
 					"sSQSl"},
 			{ // y 5
 					".T.pR",
-					"KK..H",
-					"KKpIf",
-					"II.pp",
-					"II.ap",
-					"IIIap",
-					"IQI.p",
-					"IQIBp",
-					"IIIBp"},
+					"KKKpH",
+					"KKKIf",
+					"IIppp",
+					"IIpss",
+					"SSSss",
+					"SQSss",
+					"IQIII",
+					"IIIII"},
 			{ // y 6
-					".G.pH",
-					"KK..H",
-					"KKpcf",
+					".G..H",
+					"KKK.H",
+					"KKKcf",
 					"II...",
-					"II...",
-					"III..",
-					"IQI..",
-					"IQIB.",
-					"IIIB."},
+					"II.aa",
+					"SSSaa",
+					"SQSaa",
+					"IQIII",
+					"IIIII"},
 			{ // y 7
-					"...pH",
 					"....H",
-					".ppBf",
+					"kkk.H",
+					"kkkIf",
 					".B...",
-					".B...",
-					"III..",
-					"IQI..",
-					"IQI..",
-					"III.."},
+					".B.ee",
+					"SSSee",
+					"SQSee",
+					"IQIli",
+					"IIIii"},
 			{ // y 8
-					"...p.",
-					"...p.",
-					"...pf",
-					"...p.",
-					"...p.",
-					"IIIp.",
-					"IQIp.",
-					"IQIp.",
-					"IIIp."},
+					".....",
+					".....",
+					"...Bf",
+					".....",
+					".....",
+					"SSS..",
+					"SQS..",
+					"IQIG.",
+					"III.."},
 			{ // y 9
 					".....",
 					".....",
 					".....",
 					".....",
 					".....",
-					"iii..",
-					"iii..",
+					".....",
+					".....",
 					"III..",
-					"IIIp."},
+					"III.."},
 			{ // y 10
 					".....",
 					".....",
@@ -107,7 +107,7 @@ public final class SulfuricAcidUnitStructure
 					".....",
 					".....",
 					"III..",
-					"IIIp."},
+					"III.."},
 			{ // y 11
 					".....",
 					".....",
@@ -117,7 +117,7 @@ public final class SulfuricAcidUnitStructure
 					".....",
 					".....",
 					".p...",
-					".p..."},
+					"....."},
 	};
 
 	public static final char TRIGGER = 'R';

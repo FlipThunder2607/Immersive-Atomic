@@ -19,13 +19,22 @@
       "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
       "#precipitation_tank_wall": "immersiveatomic:blocks/precipitation_tank_wall",
       "#precipitation_tank_wall_dark": "immersiveatomic:blocks/precipitation_tank_wall_dark",
+      "#precipitation_tank_window_side_bottom": "immersiveatomic:blocks/precipitation_tank_window_side_bottom",
+      "#precipitation_tank_window_side_top": "immersiveatomic:blocks/precipitation_tank_window_side_top",
       "#quadro_eletrico": "immersiveatomic:blocks/quadro_eletrico",
+      "#reconversion_24_metal_decoration1_steel_scaffolding_open": "immersiveatomic:blocks/reconversion_24_metal_decoration1_steel_scaffolding_open",
       "#red_led": "immersiveatomic:blocks/red_led",
       "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
       "#sheetmetal_copper": "immersiveengineering:blocks/sheetmetal_copper",
       "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
       "#steel_flor": "immersiveatomic:blocks/steel_flor",
+      "#stone_decoration_blastbrick": "immersiveengineering:blocks/stone_decoration_blastbrick",
+      "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
       "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "#tubo_faixa_gas": "immersiveatomic:blocks/tubo_faixa_gas",
+      "#tubo_faixa_hf": "immersiveatomic:blocks/tubo_faixa_hf",
+      "#tubo_faixa_uf6": "immersiveatomic:blocks/tubo_faixa_uf6",
+      "#tubo_faixa_vapor": "immersiveatomic:blocks/tubo_faixa_vapor",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
   },
@@ -96,13 +105,13 @@
     },
     "inventory": [
       {
-        "model": "immersiveatomic:obj/deconversion_unit_inventory.obj",
+        "model": "immersiveatomic:obj/deconversion_unit_item.obj",
         "transform": {
           "gui": {
             "translation": [
-              0.0389,
-              -0.1563,
-              -0.1352
+              0.0,
+              -0.1848,
+              -0.1067
             ],
             "scale": 0.11,
             "rotation": [
@@ -118,16 +127,16 @@
           },
           "ground": {
             "translation": [
-              -0.04,
-              -0.1476,
+              -0.0,
+              -0.1552,
               -0.0
             ],
             "scale": 0.08
           },
           "fixed": {
             "translation": [
-              0.065,
-              -0.2399,
+              -0.0,
+              -0.2522,
               0.0
             ],
             "scale": 0.13,
@@ -139,9 +148,9 @@
           },
           "thirdperson_righthand": {
             "translation": [
-              -0.0247,
-              -0.0573,
-              -0.1183
+              -0.0,
+              -0.0351,
+              -0.1312
             ],
             "scale": 0.07,
             "rotation": [
@@ -157,9 +166,9 @@
           },
           "thirdperson_lefthand": {
             "translation": [
-              -0.0247,
-              -0.0573,
-              -0.1183
+              -0.0,
+              -0.0351,
+              -0.1312
             ],
             "scale": 0.07,
             "rotation": [
@@ -175,9 +184,9 @@
           },
           "firstperson_righthand": {
             "translation": [
-              -0.0283,
-              -0.1476,
-              0.0283
+              -0.0,
+              -0.1552,
+              -0.0
             ],
             "scale": 0.08,
             "post-rotation": [
@@ -188,9 +197,9 @@
           },
           "firstperson_lefthand": {
             "translation": [
-              0.0283,
-              -0.1476,
-              -0.0283
+              0.0,
+              -0.1552,
+              -0.0
             ],
             "scale": 0.08,
             "post-rotation": [

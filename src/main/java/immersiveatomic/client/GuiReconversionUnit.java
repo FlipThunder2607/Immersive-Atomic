@@ -298,10 +298,7 @@ public class GuiReconversionUnit extends GuiIEContainerBase
 				tip.add(I18n.format(K + (i == 0 ? "state." + container.state() : waiting() ? "no_powder_info" : container.cabinState() == TileReconversionUnit.STATE_RUNNING ? "recipe." + TileReconversionUnit.RECIPE_LOOSE : "state." + container.cabinState())));
 		}
 		if(over(mx, my, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H))
-		{
 			tip.add(container.energy() + "/" + TileReconversionUnit.ENERGY_CAPACITY + " IF");
-			tip.add("\u00a77" + I18n.format(K + "energy", TileReconversionUnit.ENERGY_PER_TICK, TileReconversionUnit.CABIN_ENERGY_PER_TICK));
-		}
 		if(!tip.isEmpty())
 		{
 			GuiUtils.drawHoveringText(tip, mx, my, width, height, GuiGraphite.TOOLTIP_WIDTH, fontRenderer);

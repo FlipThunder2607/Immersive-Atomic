@@ -13,6 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileDeconversionUnit;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,7 @@ import net.minecraftforge.client.model.IModel;
  * The moving and glowing parts of the Deconversion Unit (drawn by the master only), while it runs, spinning up and down
  * smoothly: the rotary kiln (its shell, riding rings and girth gear) round its axis; the pinion, meshed with the girth
  * gear (32 teeth on it, 8 on the pinion: four times the kiln's speed, the other way); the four support rollers under the
- * riding rings (turned by them, the other way). The heaters (the electric furnace's slots and the hydrolysis reactor's
+ * riding rings (turned by them, the other way). The heaters (the rods behind the electric furnace's window and the hydrolysis reactor's
  * bands) are cold and dark while it stands, hot while it runs, their glowing pixels full bright. The panel's LEDs: red
  * while it has power but does not run, green while it runs; the manometers glow faintly white while it has power.
  * They come from models/block/obj/deconversion_unit_anim (bb2obj.py, modelled at rest); the rest is the static model.
@@ -48,12 +49,17 @@ public class RenderDeconversionUnit extends TileEntitySpecialRenderer<TileDeconv
 	static final float[][] AXES = {
 			{0.25F, 1.5F, 1F},                  // the kiln: Blockbench Y 5, Z 6.5
 			{1.05F, 0.7975F, -4F},              // the pinion: Y 3.595, Z 8.1
-			{-0.225F, 0.6315F, -1.77F / 0.38F}, // the rollers: Y 3.263, Z 5.55 / 7.45 (the rings' radius over the rollers')
-			{0.725F, 0.6315F, -1.77F / 0.38F},
-			{-0.225F, 0.6315F, -1.77F / 0.38F},
-			{0.725F, 0.6315F, -1.77F / 0.38F},
+			{-0.225F, 0.6315F, -1.6F / 0.38F}, // the rollers: Y 3.263, Z 5.55 / 7.45 (the rings' radius over the rollers')
+			{0.725F, 0.6315F, -1.6F / 0.38F},
+			{-0.225F, 0.6315F, -1.6F / 0.38F},
+			{0.725F, 0.6315F, -1.6F / 0.38F},
 	};
 	static final float AXIS_Z = 0.5F;
+	/** The electric furnace's window glass (the Reconversion cabin's), blended over the drum and the rods behind it. */
+	static final GlowLayer GLASS = new GlowLayer("deconversion_unit", new String[]{"glass"}, ImmutableMap.of("#reconversion_24_metal_decoration1_steel_scaffolding_open",
+			"immersiveatomic:blocks/reconversion_24_metal_decoration1_steel_scaffolding_open")).ownPlane();
+	/** The acid tank's level: Blockbench X 0.6..1.36, Y 2.4..5.4, Z 2.72. */
+	static final LevelWindow LEVEL = new LevelWindow(-1.64F, 3.82F, 4.2F, 0.2F, 1.7F);
 	static IBakedModel[] parts = new IBakedModel[PARTS.length], partsMirrored = new IBakedModel[PARTS.length];
 	/** The heaters (group "glow"): cold, hot, and the emissive layer (only the glowing pixels). */
 	static IBakedModel heatOff, heatOffMirrored, heatOn, heatOnMirrored, heatShine, heatShineMirrored;
@@ -168,6 +174,8 @@ public class RenderDeconversionUnit extends TileEntitySpecialRenderer<TileDeconv
 		}
 		RenderHelper.enableStandardItemLighting();
 		GlStateManager.popMatrix();
+		LEVEL.render(INContent.fluidHydrofluoricAcid, te.lastLevel + (te.shownLevel - te.lastLevel) * partialTicks, light, te.getFacing(), mirrored, x, y, z);
+		GLASS.renderLitBy(light, te.getWorld().getBlockState(pos), te.getFacing(), mirrored, x, y, z, true);
 	}
 
 	@Override

@@ -225,7 +225,7 @@
     },
     "inventory": [
       {
-        "model": "immersiveatomic:obj/hf_kiln_inventory.obj",
+        "model": "immersiveatomic:obj/hf_kiln_item.obj",
         "transform": {
           "gui": {
             "translation": [

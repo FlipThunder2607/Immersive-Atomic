@@ -7,6 +7,12 @@ map_Kd #base_vent_cap
 newmtl burner_glow
 map_Kd #burner_glow
 
+newmtl converter_bed_off
+map_Kd #converter_bed_off
+
+newmtl converter_bed_window
+map_Kd #converter_bed_window
+
 newmtl crusher
 map_Kd #crusher
 
@@ -31,11 +37,32 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
+newmtl pipe_band_blue
+map_Kd #pipe_band_blue
+
+newmtl pipe_band_yellow
+map_Kd #pipe_band_yellow
+
 newmtl precipitation_tank_wall
 map_Kd #precipitation_tank_wall
 
+newmtl precipitation_tank_wall_dark
+map_Kd #precipitation_tank_wall_dark
+
+newmtl precipitation_tank_window_wide_bottom
+map_Kd #precipitation_tank_window_wide_bottom
+
+newmtl precipitation_tank_window_wide_mid
+map_Kd #precipitation_tank_window_wide_mid
+
+newmtl precipitation_tank_window_wide_top
+map_Kd #precipitation_tank_window_wide_top
+
 newmtl quadro_eletrico
 map_Kd #quadro_eletrico
+
+newmtl red_led
+map_Kd #red_led
 
 newmtl redstone_conector
 map_Kd #redstone_conector
@@ -52,6 +79,12 @@ map_Kd #steel_flor
 newmtl stone_decoration_blastbrick
 map_Kd #stone_decoration_blastbrick
 
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
+
 newmtl storage_steel
 map_Kd #storage_steel
+
+newmtl tubo_faixa_vapor
+map_Kd #tubo_faixa_vapor
 

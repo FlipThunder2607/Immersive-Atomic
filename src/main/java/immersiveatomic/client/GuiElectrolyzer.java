@@ -39,10 +39,4 @@ public class GuiElectrolyzer extends GuiStandard
 	{
 		return TileElectrolyzer.ENERGY_CAPACITY;
 	}
-
-	@Override
-	protected int energyPerTick()
-	{
-		return container.steam ? TileElectrolyzer.ENERGY_PER_TICK_STEAM : TileElectrolyzer.ENERGY_PER_TICK;
-	}
 }

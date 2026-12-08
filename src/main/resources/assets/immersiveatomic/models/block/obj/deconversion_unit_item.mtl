@@ -37,6 +37,12 @@ map_Kd #precipitation_tank_wall
 newmtl precipitation_tank_wall_dark
 map_Kd #precipitation_tank_wall_dark
 
+newmtl precipitation_tank_window_side_bottom
+map_Kd #precipitation_tank_window_side_bottom
+
+newmtl precipitation_tank_window_side_top
+map_Kd #precipitation_tank_window_side_top
+
 newmtl quadro_eletrico
 map_Kd #quadro_eletrico
 
@@ -55,6 +61,24 @@ map_Kd #sheetmetal_steel
 newmtl steel_flor
 map_Kd #steel_flor
 
+newmtl stone_decoration_blastbrick
+map_Kd #stone_decoration_blastbrick
+
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
+
 newmtl storage_steel
 map_Kd #storage_steel
+
+newmtl tubo_faixa_gas
+map_Kd #tubo_faixa_gas
+
+newmtl tubo_faixa_hf
+map_Kd #tubo_faixa_hf
+
+newmtl tubo_faixa_uf6
+map_Kd #tubo_faixa_uf6
+
+newmtl tubo_faixa_vapor
+map_Kd #tubo_faixa_vapor
 

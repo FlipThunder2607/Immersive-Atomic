@@ -57,6 +57,8 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
 	static final int BASE_ENERGY_PER_TICK = 256, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+	/** Its control systems while it waits: the panels go dark when the power runs out. */
+	public static final int IDLE_PER_TICK = 1;
 	/** Cold to hot; cooling takes COOLING times as long. */
 	public static final int ACID_CAPACITY = 8000, HEAT_TICKS = 160, COOLING = 3;
 	/** The electrodes' wear is written once every WEAR_STEP ticks of work; a gap in the power shorter than RUN_HOLD does not flicker the lights. */
@@ -587,10 +589,14 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 				markDirty();
 			}
 		}
-		else if(hold > 0)
-			hold--;
 		else
-			cool();
+		{
+			energy.use(IDLE_PER_TICK);
+			if(hold > 0)
+				hold--;
+			else
+				cool();
+		}
 		visual = (electrode(LEFT) ? VISUAL_LEFT : 0) | (electrode(RIGHT) ? VISUAL_RIGHT : 0) | (hold > 0 ? VISUAL_RUNNING : 0)
 				| (carbide ? VISUAL_CARBIDE : 0) | (energy.getEnergyStored() > 0 || hold > 0 ? VISUAL_POWERED : 0);
 		if(visual != lastVisual)
@@ -744,23 +750,18 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 
 	/** The heat bars' height in the interface, in pixels. */
 	public static final int BAR = 16;
-	public static final int GUI_VALUES = 5 + COKE;
+	public static final int GUI_VALUES = 4 + COKE;
 
-	/** Acid, energy, heat (pixels of the bar), IF per tick drawn; then each slot's progress in pixels, -1 when it has nothing under way (an item that had to stop keeps its bar); last, whether the material spreads itself. */
+	/** Acid, energy, heat (pixels of the bar); then each slot's progress in pixels, -1 when it has nothing under way (an item that had to stop keeps its bar); last, whether the material spreads itself. */
 	public int[] guiValues()
 	{
 		int[] v = new int[GUI_VALUES];
 		v[0] = acid.getFluidAmount();
 		v[1] = energy.getEnergyStored();
 		v[2] = BAR * heat / HEAT_TICKS;
-		v[4 + COKE] = autoSpread ? 1 : 0;
-		v[3] = heat < HEAT_TICKS ? ENERGY_PER_TICK : 0;
+		v[3 + COKE] = autoSpread ? 1 : 0;
 		for(int i = 0; i < COKE; i++)
-		{
-			v[4 + i] = active[i] || progress[i] > 0 ? BAR * progress[i] / CYCLE_TICKS : -1;
-			if(active[i] && heat >= HEAT_TICKS)
-				v[3] += ENERGY_PER_TICK;
-		}
+			v[3 + i] = active[i] || progress[i] > 0 ? BAR * progress[i] / CYCLE_TICKS : -1;
 		return v;
 	}
 

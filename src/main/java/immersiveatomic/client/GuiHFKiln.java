@@ -39,10 +39,4 @@ public class GuiHFKiln extends GuiStandard
 	{
 		return TileHFKiln.ENERGY_CAPACITY;
 	}
-
-	@Override
-	protected int energyPerTick()
-	{
-		return TileHFKiln.ENERGY_PER_TICK;
-	}
 }

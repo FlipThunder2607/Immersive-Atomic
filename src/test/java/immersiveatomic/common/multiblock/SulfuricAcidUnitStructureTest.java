@@ -7,26 +7,28 @@ public class SulfuricAcidUnitStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (x200..204, y4..11, z457..465, 14/11/2026, the octagonal model's build)
-		expect(count('s'), 16, "steel scaffolding");
-		expect(count('S'), 25, "steel sheetmetal");
-		expect(count('I'), 61, "iron sheetmetal");
-		expect(count('a'), 2, "aluminium sheetmetal");
+		// Counts read from the dev world build ("Saa S", x380..384, y4..11, z1246..1254, 07/12/2026)
+		expect(count('s'), 22, "steel scaffolding");
+		expect(count('S'), 45, "steel sheetmetal");
+		expect(count('I'), 50, "iron sheetmetal");
+		expect(count('a'), 6, "aluminium sheetmetal");
 		expect(count('c'), 1, "copper sheetmetal");
 		expect(count('b'), 0, "steel sheetmetal slabs");
-		expect(count('i'), 6, "iron sheetmetal slabs");
-		expect(count('K'), 8, "blast bricks");
-		expect(count('B'), 7, "metal barrels");
-		expect(count('p'), 27, "fluid pipes");
-		expect(count('l'), 3, "light engineering");
+		expect(count('i'), 3, "iron sheetmetal slabs");
+		expect(count('K'), 12, "blast bricks");
+		expect(count('B'), 3, "metal barrels");
+		expect(count('p'), 7, "fluid pipes");
+		expect(count('l'), 4, "light engineering");
 		expect(count('Q'), 9, "chemical engineering");
 		expect(count('H'), 5, "heavy engineering");
 		expect(count('R'), 1, "redstone engineering");
-		expect(count('G'), 1, "generators");
+		expect(count('G'), 2, "generators");
 		expect(count('r'), 0, "radiators");
 		expect(count('f'), 4, "steel fences");
 		expect(count('T'), 1, "steel blocks");
-		expect(totalParts(), 177, "total parts");
+		expect(count('e'), 6, "aluminium sheetmetal slabs");
+		expect(count('k'), 6, "reinforced blast brick slabs");
+		expect(totalParts(), 187, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'I', "master is the boiler's front block");
@@ -49,7 +51,7 @@ public class SulfuricAcidUnitStructureTest
 		expect(portAt(MASTER_DX, MASTER_DY, MASTER_DZ), PORT_NONE, "master is not a port");
 		// The sounds play from these parts (TileSulfuricAcidUnit.BURNER_PART, PUMP_PART, DRUM_PART)
 		expect(get(-3, 0, 1), 'K', "burner sound from the burner's brick");
-		expect(get(-1, 0, 7), 'B', "pump sound from the pump tank");
+		expect(get(-1, 0, 7), 'I', "pump sound from the pump tank");
 		expect(get(-3, 2, 3), 'B', "relief valve's hiss from the steam drum");
 		for(int[] p : PORTS)
 		{

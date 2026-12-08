@@ -38,6 +38,13 @@ the release title always carry the same version.
 
 ### Changed
 - Boron carbide is now made in the Acheson Furnace; the extra recipe in IE's Arc Furnace is gone.
+- **New models** for the Sulfuric Acid Unit, Hydrofluoric Acid Kiln, Electrolyzer and Deconversion Unit, with octagonal
+  vessels, coloured pipe bands and one kind of chimney, shared with the Reconversion Unit and the Acheson Furnace.
+- **Sulfuric Acid Unit**: new structure (5x9x8, 187 blocks, with reinforced blast bricks for the burner). The converter's
+  three catalyst beds light up one after another, the tower's window shows the acid level, and the panel has red and green LEDs.
+- **Deconversion Unit**: a smaller structure (5x9x7, 156 blocks). The electric furnace has a glass window with the kiln and the
+  glowing rods behind it, and the acid tank a level window. Both structures have to be rebuilt in existing worlds.
+- The Acheson Furnace draws 1 IF/t while it is stopped, and the energy tooltips are shorter.
 - **New interfaces and JEI pages** for the Deconversion Unit, Electrolyzer, Sulfuric Acid Unit and Hydrofluoric Acid Kiln: one
   graphite panel with the tanks, slots and energy. These machines now take fluids only by pipe.
 - Upright tanks in those four machines are now square with a chamfered top, and their start and stop sounds lost the click.
@@ -49,8 +56,6 @@ the release title always carry the same version.
   Versions up to 0.2.0 remain under the GPL-3.0.
 - New icons for the green and sintered fuel pellets (one squat pellet, as the real ones) and for the enriched uranium
   dioxide (the standard dust in the grade's colour).
-- Sulfuric Acid Unit structure: the absorption tower is now all iron sheetmetal and the converter has a row of slabs on
-  top (177 blocks).
 - **Electrolyzer remade** as a 5x9x5 multiblock (147 blocks): the long battery of two HV-capacitor cell stacks with the
   electrolyte channel between them and the electrolyte tank over them, the rectifier and the control cabinet at the back,
   the gas separators along the back. Water in at the rectifier's end, oxygen and hydrogen out at the other end; energy only

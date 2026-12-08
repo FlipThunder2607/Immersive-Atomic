@@ -55,7 +55,9 @@ public class MultiblockSulfuricAcidUnit implements IMultiblock
 			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
 			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
 			case 'r': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RADIATOR.getMeta());
-			case 'K': return new ItemStack(IEContent.blockStoneDecoration, 1, BlockTypes_StoneDecoration.BLASTBRICK.getMeta());
+			case 'K': return new ItemStack(IEContent.blockStoneDecoration, 1, BlockTypes_StoneDecoration.BLASTBRICK_REINFORCED.getMeta());
+			case 'k': return new ItemStack(IEContent.blockStoneDecorationSlabs, 1, BlockTypes_StoneDecoration.BLASTBRICK_REINFORCED.getMeta());
+			case 'e': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.ALUMINUM.getMeta());
 			case 'B': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.BARREL.getMeta());
 			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
 			case 'Q': return new ItemStack(INContent.blockEngineering[4]);
@@ -67,7 +69,7 @@ public class MultiblockSulfuricAcidUnit implements IMultiblock
 	/** Required slab half: 0 = lower, -1 = not a slab. Matches IE's TileEntityIESlab.slabType. */
 	static int slabTypeFor(char c)
 	{
-		return c == 'b' || c == 'i' ? 0 : -1;
+		return c == 'b' || c == 'i' || c == 'e' || c == 'k' ? 0 : -1;
 	}
 
 	/** The block state a structure code stands for, or null for air. */
@@ -262,7 +264,9 @@ public class MultiblockSulfuricAcidUnit implements IMultiblock
 			counts.put('b', count('b'));
 			counts.put('i', count('i'));
 			counts.put('f', count('f'));
+			counts.put('e', count('e'));
 			counts.put('K', count('K'));
+			counts.put('k', count('k'));
 			counts.put('B', count('B'));
 			counts.put('p', count('p'));
 			counts.put('l', count('l'));

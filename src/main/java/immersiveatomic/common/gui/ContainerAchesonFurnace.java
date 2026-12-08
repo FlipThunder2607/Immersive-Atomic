@@ -42,7 +42,7 @@ public class ContainerAchesonFurnace extends Container
 	private final int[] sent = new int[TileAchesonFurnace.GUI_VALUES];
 	public final FluidTank acid = new FluidTank(TileAchesonFurnace.ACID_CAPACITY);
 	/** See TileAchesonFurnace.guiValues. */
-	public int energy, heat, draw;
+	public int energy, heat;
 	public boolean autoSpread;
 	/** The keys (enchantItem ids): spread the material now, turn the automatic spreading on or off. */
 	public static final int SPREAD = 0, AUTO = 1;
@@ -82,8 +82,7 @@ public class ContainerAchesonFurnace extends Container
 		if(id == 0) acid.setFluid(value > 0 ? new FluidStack(INContent.fluidHydrofluoricAcid, value) : null);
 		else if(id == 1) energy = value & 0xffff;          // sent as a short
 		else if(id == 2) heat = value;
-		else if(id == 3) draw = value & 0xffff;
-		else if(id - 4 < progress.length) progress[id - 4] = value;
+		else if(id - 3 < progress.length) progress[id - 3] = value;
 		else autoSpread = value != 0;
 	}
 

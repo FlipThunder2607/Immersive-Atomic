@@ -116,5 +116,4 @@ public class GuiAchesonFurnace extends GuiStandard
 	@Override protected FluidTank[] tanks() { return new FluidTank[]{container.acid}; }
 	@Override protected int energy() { return container.energy; }
 	@Override protected int energyCapacity() { return TileAchesonFurnace.ENERGY_CAPACITY; }
-	@Override protected int energyPerTick() { return container.draw; }
 }

@@ -18,6 +18,7 @@
     "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
     "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
     "#steel_flor": "immersiveatomic:blocks/steel_flor",
+    "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
     "#storage_steel": "immersiveengineering:blocks/storage_steel",
     "particle": "immersiveengineering:blocks/storage_steel"
   },

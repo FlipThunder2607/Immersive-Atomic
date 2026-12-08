@@ -52,6 +52,9 @@ map_Kd #sheetmetal_steel
 newmtl steel_flor
 map_Kd #steel_flor
 
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
+
 newmtl storage_steel
 map_Kd #storage_steel
 
