@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/images/logo.png" alt="Immersive Atomic" width="160"></p>
+<p align="center"><img src="docs/images/banner.png" alt="Immersive Atomic" width="520"></p>
 
 # Immersive Atomic
 
