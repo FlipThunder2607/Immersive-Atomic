@@ -37,6 +37,12 @@ the release title always carry the same version.
 - Fuel pellets show their enrichment grade in the icon, like the enriched uranium dioxide.
 
 ### Changed
+- **Chemical Processing Unit rebuilt**: a new 4x4 structure, 6 high (82 blocks), formed with the hammer on the redstone engineering
+  block at the back, with a new model. The agitator turns and the batch rises, reacts and drains behind the reactor's window; LEDs,
+  gauges and a steaming stack. Units side by side, facing the same way, join and share the water and the recycled liquor, so
+  the pipes at the leftmost feed the whole row. The effluent has its own port, beside the water's. New interface and JEI
+  page; liquids only go in and out through the ports (no buckets). A new agitator sound; draining takes 8 s. It draws
+  1 IF/t while it waits. Units formed in older versions come apart by themselves: the blocks and the items are given back.
 - Boron carbide is now made in the Acheson Furnace; the extra recipe in IE's Arc Furnace is gone.
 - **New models** for the Sulfuric Acid Unit, Hydrofluoric Acid Kiln, Electrolyzer and Deconversion Unit, with octagonal
   vessels, coloured pipe bands and one kind of chimney, shared with the Reconversion Unit and the Acheson Furnace.
@@ -45,6 +51,8 @@ the release title always carry the same version.
 - **Deconversion Unit**: a smaller structure (5x9x7, 156 blocks). The electric furnace has a glass window with the kiln and the
   glowing rods behind it, and the acid tank a level window. Both structures have to be rebuilt in existing worlds.
 - The Acheson Furnace draws 1 IF/t while it is stopped, and the energy tooltips are shorter.
+- The level windows of the Sulfuric Acid and Deconversion Units show a hollow tank with the liquid in it; lit LEDs, gauges and
+  coils no longer stand out from their parts when seen from the side. The shared pump sound lost its click.
 - **New interfaces and JEI pages** for the Deconversion Unit, Electrolyzer, Sulfuric Acid Unit and Hydrofluoric Acid Kiln: one
   graphite panel with the tanks, slots and energy. These machines now take fluids only by pipe.
 - Upright tanks in those four machines are now square with a chamfered top, and their start and stop sounds lost the click.

@@ -6,17 +6,26 @@
       "ambient": false
     },
     "textures": {
+      "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+      "#metal_decoration2_steel_post": "immersiveengineering:blocks/metal_decoration2_steel_post",
       "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
-      "#metal_multiblock_assembler": "immersiveengineering:blocks/metal_multiblock_assembler",
-      "#metal_multiblock_diesel_generator": "immersiveengineering:blocks/metal_multiblock_diesel_generator",
+      "#metal_multiblock_crusher": "immersiveengineering:blocks/metal_multiblock_crusher",
+      "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
       "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
       "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
-      "#metal_multiblock_squeezer": "immersiveengineering:blocks/metal_multiblock_squeezer",
+      "#pipe_band_blue": "immersiveatomic:blocks/pipe_band_blue",
+      "#pipe_band_yellow": "immersiveatomic:blocks/pipe_band_yellow",
+      "#precipitation_tank_wall": "immersiveatomic:blocks/precipitation_tank_wall",
+      "#precipitation_tank_wall_dark": "immersiveatomic:blocks/precipitation_tank_wall_dark",
+      "#processing_tank_window": "immersiveatomic:blocks/processing_tank_window",
+      "#red_led": "immersiveatomic:blocks/red_led",
+      "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
       "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
+      "#steel_flor": "immersiveatomic:blocks/steel_flor",
+      "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
       "#storage_steel": "immersiveengineering:blocks/storage_steel",
-      "#tank_wall": "immersiveatomic:blocks/tank_wall",
-      "#tanque_visor_default_ampliada": "immersiveatomic:blocks/tanque_visor_default_ampliada",
-      "#tanque_visor_hazard_ampliada": "immersiveatomic:blocks/tanque_visor_hazard_ampliada",
+      "#tubo_faixa_gas": "immersiveatomic:blocks/tubo_faixa_gas",
+      "#tubo_faixa_vapor": "immersiveatomic:blocks/tubo_faixa_vapor",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
   },
@@ -87,7 +96,115 @@
     },
     "inventory": [
       {
-        "model": "immersiveatomic:obj/chemical_processor_inventory.obj",
+        "model": "immersiveatomic:obj/chemical_processor_item.obj",
+        "transform": {
+          "gui": {
+            "translation": [
+              -0.075,
+              -0.1053,
+              -0.0608
+            ],
+            "scale": 0.106,
+            "rotation": [
+              {
+                "x": 30
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          },
+          "ground": {
+            "translation": [
+              0.0399,
+              -0.0917,
+              0.04
+            ],
+            "scale": 0.0799,
+            "post-rotation": [
+              {
+                "y": 180
+              }
+            ]
+          },
+          "fixed": {
+            "translation": [
+              -0.0649,
+              -0.1489,
+              -0.0649
+            ],
+            "scale": 0.1298
+          },
+          "thirdperson_righthand": {
+            "translation": [
+              0.0494,
+              -0.0208,
+              -0.0775
+            ],
+            "scale": 0.0699,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "thirdperson_lefthand": {
+            "translation": [
+              0.0494,
+              -0.0208,
+              -0.0775
+            ],
+            "scale": 0.0699,
+            "rotation": [
+              {
+                "x": 75
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "firstperson_righthand": {
+            "translation": [
+              0.0565,
+              -0.0917,
+              0.0
+            ],
+            "scale": 0.0799,
+            "post-rotation": [
+              {
+                "y": 225
+              }
+            ]
+          },
+          "firstperson_lefthand": {
+            "translation": [
+              -0.0565,
+              -0.0917,
+              -0.0
+            ],
+            "scale": 0.0799,
+            "post-rotation": [
+              {
+                "y": 45
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "preview": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_item.obj",
         "transform": {
           "gui": {
             "translation": [
@@ -193,112 +310,100 @@
         }
       }
     ],
-    "preview": [
+    "end_left_north": [
       {
-        "model": "immersiveatomic:obj/chemical_processor.obj",
-        "transform": {
-          "gui": {
-            "translation": [
-              0.0027,
-              -0.0619,
-              -0.0378
-            ],
-            "scale": 0.1289,
-            "rotation": [
-              {
-                "x": 30
-              }
-            ],
-            "post-rotation": [
-              {
-                "y": 225
-              }
-            ]
-          },
-          "ground": {
-            "translation": [
-              -0.002,
-              -0.0449,
-              -0.0004
-            ],
-            "scale": 0.0799
-          },
-          "fixed": {
-            "translation": [
-              0.0032,
-              -0.073,
-              0.0006
-            ],
-            "scale": 0.1298,
-            "post-rotation": [
-              {
-                "y": 180
-              }
-            ]
-          },
-          "thirdperson_righthand": {
-            "translation": [
-              -0.0015,
-              -0.0111,
-              -0.0377
-            ],
-            "scale": 0.0699,
-            "rotation": [
-              {
-                "x": 75
-              }
-            ],
-            "post-rotation": [
-              {
-                "y": 45
-              }
-            ]
-          },
-          "thirdperson_lefthand": {
-            "translation": [
-              -0.0015,
-              -0.0111,
-              -0.0377
-            ],
-            "scale": 0.0699,
-            "rotation": [
-              {
-                "x": 75
-              }
-            ],
-            "post-rotation": [
-              {
-                "y": 45
-              }
-            ]
-          },
-          "firstperson_righthand": {
-            "translation": [
-              -0.0017,
-              -0.0449,
-              0.0011
-            ],
-            "scale": 0.0799,
-            "post-rotation": [
-              {
-                "y": 45
-              }
-            ]
-          },
-          "firstperson_lefthand": {
-            "translation": [
-              0.0017,
-              -0.0449,
-              -0.0011
-            ],
-            "scale": 0.0799,
-            "post-rotation": [
-              {
-                "y": 225
-              }
-            ]
-          }
-        }
+        "model": "immersiveatomic:obj/chemical_processor_end_left.obj",
+        "y": 0
+      }
+    ],
+    "end_left_north_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left_mirrored.obj",
+        "y": 0
+      }
+    ],
+    "end_left_east": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left.obj",
+        "y": 90
+      }
+    ],
+    "end_left_east_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left_mirrored.obj",
+        "y": 90
+      }
+    ],
+    "end_left_south": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left.obj",
+        "y": 180
+      }
+    ],
+    "end_left_south_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left_mirrored.obj",
+        "y": 180
+      }
+    ],
+    "end_left_west": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left.obj",
+        "y": 270
+      }
+    ],
+    "end_left_west_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_left_mirrored.obj",
+        "y": 270
+      }
+    ],
+    "end_right_north": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right.obj",
+        "y": 0
+      }
+    ],
+    "end_right_north_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right_mirrored.obj",
+        "y": 0
+      }
+    ],
+    "end_right_east": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right.obj",
+        "y": 90
+      }
+    ],
+    "end_right_east_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right_mirrored.obj",
+        "y": 90
+      }
+    ],
+    "end_right_south": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right.obj",
+        "y": 180
+      }
+    ],
+    "end_right_south_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right_mirrored.obj",
+        "y": 180
+      }
+    ],
+    "end_right_west": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right.obj",
+        "y": 270
+      }
+    ],
+    "end_right_west_mirrored": [
+      {
+        "model": "immersiveatomic:obj/chemical_processor_end_right_mirrored.obj",
+        "y": 270
       }
     ]
   }

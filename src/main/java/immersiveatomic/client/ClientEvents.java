@@ -84,6 +84,11 @@ public class ClientEvents
 		java.util.List<Item> previews = new java.util.ArrayList<>(java.util.Arrays.asList(INContent.itemChemicalProcessor, INContent.itemFilterPress, INContent.itemChemicalSeparator, INContent.itemMetalExtractor, INContent.itemPrecipitationUnit,
 				INContent.itemIndustrialDryer, INContent.itemSulfuricAcidUnit, INContent.itemHFKiln, INContent.itemElectrolyzer, INContent.itemConversionUnit, INContent.itemEnrichmentUnit, INContent.itemEnrichmentUnit4, INContent.itemEnrichmentUnit6, INContent.itemDeconversionUnit, INContent.itemAssemblyStation, INContent.itemReconversionUnit, INContent.itemAchesonFurnace));
 		previews.addAll(java.util.Arrays.asList(INContent.itemComputerMachines));
+		// the Chemical Processing Unit's ends, drawn where no other machine is joined on (JoinedMachineModel)
+		for(String end : new String[]{"left", "right"})
+			for(net.minecraft.util.EnumFacing f : net.minecraft.util.EnumFacing.HORIZONTALS)
+				for(boolean mirrored : new boolean[]{false, true})
+					net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(INContent.itemChemicalProcessor, processorEnd(end, f, mirrored));
 		for(Item item : previews)
 			net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(item, new ModelResourceLocation(item.getRegistryName(), "preview"));
 		ModelLoader.setCustomModelResourceLocation(INContent.itemReagent, 0, new ModelResourceLocation(INContent.itemReagent.getRegistryName(), "inventory"));
@@ -152,12 +157,19 @@ public class ClientEvents
 		ClientRegistry.bindTileEntitySpecialRenderer(TileIndustrialDryer.class, new RenderIndustrialDryer());
 	}
 
+	static ModelResourceLocation processorEnd(String end, net.minecraft.util.EnumFacing facing, boolean mirrored)
+	{
+		return new ModelResourceLocation(INContent.itemChemicalProcessor.getRegistryName(), "end_" + end + "_" + facing.getName() + (mirrored ? "_mirrored" : ""));
+	}
+
 	/** Textures are stitched by now (the item variant of the blockstate names them all). */
 	@SubscribeEvent
 	public static void onModelBake(ModelBakeEvent event)
 	{
 		ModelLists.clear();
 		RenderFilterPress.bake();
+		RenderChemicalProcessor.bake();
+		RenderChemicalProcessor.GLOW.bake();
 		RenderMetalExtractor.bake();
 		RenderPrecipitationUnit.bake();
 		RenderAssemblyStation.bake();
@@ -198,6 +210,17 @@ public class ClientEvents
 			for(Map.Entry<IBlockState, ModelResourceLocation> e : event.getModelManager().getBlockModelShapes().getBlockStateMapper().getVariants(b).entrySet())
 			{
 				IBakedModel whole = event.getModelRegistry().getObject(e.getValue());
+				if(b == INContent.blockChemicalProcessor && whole != null && !(whole instanceof SlicedMachineModel))
+				{
+					net.minecraft.util.EnumFacing f = e.getKey().getValue(BlockChemicalProcessor.FACING);
+					boolean m = e.getKey().getValue(BlockChemicalProcessor.MIRRORED);
+					IBakedModel left = event.getModelRegistry().getObject(processorEnd("left", f, m)), right = event.getModelRegistry().getObject(processorEnd("right", f, m));
+					if(left != null && right != null)
+					{
+						event.getModelRegistry().putObject(e.getValue(), new JoinedMachineModel(whole, left, right, (MachinePartBlock)b, f, m));
+						continue;
+					}
+				}
 				if(whole != null && !(whole instanceof SlicedMachineModel))
 					event.getModelRegistry().putObject(e.getValue(), new SlicedMachineModel(whole, (MachinePartBlock)b,
 							e.getKey().getValue(BlockChemicalProcessor.FACING), e.getKey().getValue(BlockChemicalProcessor.MIRRORED)));

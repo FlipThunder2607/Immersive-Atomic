@@ -1,11 +1,17 @@
+newmtl metal_decoration0_radiator_ctm
+map_Kd #metal_decoration0_radiator_ctm
+
+newmtl metal_decoration2_steel_post
+map_Kd #metal_decoration2_steel_post
+
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
 
-newmtl metal_multiblock_assembler
-map_Kd #metal_multiblock_assembler
+newmtl metal_multiblock_crusher
+map_Kd #metal_multiblock_crusher
 
-newmtl metal_multiblock_diesel_generator
-map_Kd #metal_multiblock_diesel_generator
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
@@ -13,21 +19,42 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl metal_multiblock_squeezer
-map_Kd #metal_multiblock_squeezer
+newmtl pipe_band_blue
+map_Kd #pipe_band_blue
+
+newmtl pipe_band_yellow
+map_Kd #pipe_band_yellow
+
+newmtl precipitation_tank_wall
+map_Kd #precipitation_tank_wall
+
+newmtl precipitation_tank_wall_dark
+map_Kd #precipitation_tank_wall_dark
+
+newmtl processing_tank_window
+map_Kd #processing_tank_window
+
+newmtl red_led
+map_Kd #red_led
+
+newmtl redstone_conector
+map_Kd #redstone_conector
 
 newmtl sheetmetal_steel
 map_Kd #sheetmetal_steel
 
+newmtl steel_flor
+map_Kd #steel_flor
+
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
+
 newmtl storage_steel
 map_Kd #storage_steel
 
-newmtl tank_wall
-map_Kd #tank_wall
+newmtl tubo_faixa_gas
+map_Kd #tubo_faixa_gas
 
-newmtl tanque_visor_default_ampliada
-map_Kd #tanque_visor_default_ampliada
-
-newmtl tanque_visor_hazard_ampliada
-map_Kd #tanque_visor_hazard_ampliada
+newmtl tubo_faixa_vapor
+map_Kd #tubo_faixa_vapor
 

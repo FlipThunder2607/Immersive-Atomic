@@ -58,8 +58,8 @@ public class RenderDeconversionUnit extends TileEntitySpecialRenderer<TileDeconv
 	/** The electric furnace's window glass (the Reconversion cabin's), blended over the drum and the rods behind it. */
 	static final GlowLayer GLASS = new GlowLayer("deconversion_unit", new String[]{"glass"}, ImmutableMap.of("#reconversion_24_metal_decoration1_steel_scaffolding_open",
 			"immersiveatomic:blocks/reconversion_24_metal_decoration1_steel_scaffolding_open")).ownPlane();
-	/** The acid tank's level: Blockbench X 0.6..1.36, Y 2.4..5.4, Z 2.72. */
-	static final LevelWindow LEVEL = new LevelWindow(-1.64F, 3.82F, 4.2F, 0.2F, 1.7F);
+	/** The acid tank's level: Blockbench X -0.23..1.43, Y 2.4..5.4, Z 2.72..4.43. */
+	static final LevelWindow LEVEL = new LevelWindow(-1.64F, -0.785F, 3.785F, 4.615F, 0.21F, 1.68F);
 	static IBakedModel[] parts = new IBakedModel[PARTS.length], partsMirrored = new IBakedModel[PARTS.length];
 	/** The heaters (group "glow"): cold, hot, and the emissive layer (only the glowing pixels). */
 	static IBakedModel heatOff, heatOffMirrored, heatOn, heatOnMirrored, heatShine, heatShineMirrored;

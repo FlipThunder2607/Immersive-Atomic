@@ -2,49 +2,42 @@ package immersiveatomic.common.multiblock;
 
 import static immersiveatomic.common.multiblock.ChemicalProcessorStructure.*;
 
+import java.util.Arrays;
+import java.util.Random;
+
 /** Run by the chemicalProcessorStructureTest Gradle task (part of check). */
 public class ChemicalProcessorStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (x193..195, y4..9, z413..415)
-		expect(count('B'), 16, "metal barrels");
-		expect(count('F'), 10, "steel fences");
+		// Counts read from the dev world build (x401..404, y4..9, z1246..1249)
+		expect(count('F'), 16, "steel fences");
+		expect(count('I'), 24, "iron sheetmetal");
+		expect(count('s'), 7, "steel scaffolding");
+		expect(count('S'), 9, "steel sheetmetal");
+		expect(count('b'), 10, "steel sheetmetal slabs");
 		expect(count('l'), 6, "light engineering");
 		expect(count('H'), 2, "heavy engineering");
-		expect(count('D'), 2, "covered steel ladders");
-		expect(count('s'), 1, "steel scaffolding");
-		expect(count('P'), 4, "fluid pipes");
-		expect(count('b'), 0, "steel scaffolding slabs");
-		expect(count('A'), 2, "radiators");
-		expect(count('G'), 1, "generator");
+		expect(count('G'), 2, "generators");
+		expect(count('P'), 3, "fluid pipes");
+		expect(count('Q'), 2, "chemical engineering");
 		expect(count('R'), 1, "redstone engineering");
-		expect(totalParts(), 45, "total parts");
+		expect(totalParts(), 82, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'B', "master is a tank barrel");
+		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'I', "master is a block of the reactor");
 		// Ports, as on the model
-		expect(get(1, -1, 0), 'l', "water input, right (south)");
-		expect(get(2, -1, -2), 'l', "uranium powder input, back (east)");
-		expect(get(2, -1, -1), 'l', "reagent input, back (east)");
-		expect(get(1, -1, -2), 'l', "slurry output, left (north)");
-		expect(get(2, -1, 0), 'H', "energy input, heavy engineering column");
-		expect(portAt(1, -1, 0), PORT_WATER, "water port");
-		expect(portFace(1, -1, 0)[1], 1, "water on the south face");
-		expect(portAt(2, -1, -2), PORT_URANIUM, "uranium port");
-		expect(portAt(2, -1, -1), PORT_REAGENT, "reagent port");
-		expect(portFace(2, -1, -1)[0], 1, "item inputs on the east face");
-		expect(portAt(1, -1, -2), PORT_SLURRY, "slurry port");
-		expect(portFace(1, -1, -2)[1], -1, "slurry on the north face");
-		expect(portAt(2, -1, 0), PORT_ENERGY, "energy, lower heavy engineering");
-		expect(portAt(2, 0, 0), PORT_ENERGY, "energy, upper heavy engineering");
-		expect(portAt(0, 0, 0), PORT_REDSTONE, "redstone port is the trigger");
+		port(-1, -1, -3, 'l', PORT_WATER, 0, -1);
+		port(-2, -1, -3, 'Q', PORT_EFFLUENT, 0, -1);
+		port(0, -1, -2, 'l', PORT_URANIUM, 1, 0);
+		port(0, -1, -1, 'l', PORT_REAGENT, 1, 0);
+		port(-3, -1, -2, 'Q', PORT_SLURRY, -1, 0);
+		port(0, 1, 0, 'H', PORT_ENERGY, 0, 0);
+		port(0, 0, 0, 'R', PORT_REDSTONE, 0, 0);
 		expect(portAt(MASTER_DX, MASTER_DY, MASTER_DZ), PORT_NONE, "master is not a port");
 		for(int[] p : PORTS)
-			if(get(p[0], p[1], p[2]) == '.')
-				throw new AssertionError("port on air at " + p[0] + "," + p[1] + "," + p[2]);
-		// The hammer face (west of the trigger) must be open, otherwise the build cannot be triggered from there
-		expect(get(-1, 0, 0), '.', "air west of trigger");
+			if((p[4] != 0 || p[5] != 0) && get(p[0] + p[4], p[1], p[2] + p[5]) != '.')
+				throw new AssertionError("port face covered at " + p[0] + "," + p[1] + "," + p[2]);
 
 		for(int turns = 0; turns < 4; turns++)
 			for(boolean mirror : new boolean[]{false, true})
@@ -62,7 +55,49 @@ public class ChemicalProcessorStructureTest
 		if(east[0] != 1 || east[1] != 0)
 			throw new AssertionError("north should rotate to east, got " + east[0] + "," + east[1]);
 
+		sharedTanks();
 		System.out.println("ChemicalProcessorStructureTest OK");
+	}
+
+	/** The row's shared liquid: nothing made or lost, reserves kept, no tank overfilled, the rest level. */
+	static void sharedTanks()
+	{
+		same(new int[]{12000, 0, 0}, new int[3], 4000, 4000, 4000);
+		same(new int[]{5, 0}, new int[2], 3, 2);
+		same(new int[]{4000, 0}, new int[]{4000, 0}, 4000, 0);
+		same(new int[]{4000, 2000, 0}, new int[]{3000, 0, 0}, 3000, 1500, 1500);
+		Random r = new Random(1);
+		for(int run = 0; run < 20000; run++)
+		{
+			int n = 1 + r.nextInt(8);
+			int[] amounts = new int[n], reserved = new int[n];
+			for(int i = 0; i < n; i++)
+			{
+				amounts[i] = r.nextInt(3) == 0 ? 0 : r.nextInt(12001);
+				reserved[i] = r.nextBoolean() ? 0 : Math.min(amounts[i], r.nextInt(4001));
+			}
+			int[] out = SharedTanks.level(amounts, reserved);
+			expect(Arrays.stream(out).sum(), Arrays.stream(amounts).sum(), "shared total");
+			int low = Arrays.stream(out).min().getAsInt();
+			for(int i = 0; i < n; i++)
+				if(out[i] < reserved[i] || out[i] > 12000 || out[i] > low + 1 && out[i] != reserved[i])
+					throw new AssertionError("uneven share " + Arrays.toString(amounts) + " " + Arrays.toString(reserved) + " -> " + Arrays.toString(out));
+		}
+	}
+
+	static void same(int[] amounts, int[] reserved, int... expected)
+	{
+		int[] out = SharedTanks.level(amounts, reserved);
+		if(!Arrays.equals(out, expected))
+			throw new AssertionError("shared " + Arrays.toString(amounts) + " -> " + Arrays.toString(out));
+	}
+
+	static void port(int dx, int dy, int dz, char block, int port, int faceX, int faceZ)
+	{
+		expect(get(dx, dy, dz), block, "block of port " + port);
+		expect(portAt(dx, dy, dz), port, "port at " + dx + "," + dy + "," + dz);
+		expect(portFace(dx, dy, dz)[0], faceX, "face dx of port " + port);
+		expect(portFace(dx, dy, dz)[1], faceZ, "face dz of port " + port);
 	}
 
 	static void expect(int actual, int expected, String what)

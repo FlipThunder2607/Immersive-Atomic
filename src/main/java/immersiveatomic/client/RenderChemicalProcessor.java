@@ -1,94 +1,151 @@
 package immersiveatomic.client;
 
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+
 import org.lwjgl.opengl.GL11;
 
-import immersiveatomic.common.INContent;
+import com.google.common.collect.ImmutableMap;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+
+import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.block.TileChemicalProcessor;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 
 /**
- * The reactor's liquid seen through the two tank windows of the Chemical Processing Unit (drawn by the master only).
- * The batch's water rises while it fills (a stream falls from the top of the window to the surface), turns into
- * slurry while the agitator turns, and goes down as it drains. Positions are the windows of the OBJ model, in the
- * master's model space before the blockstate turn.
+ * What moves and lights up in the Chemical Processing Unit (drawn by the master only): the agitator, turning while the
+ * batch reacts; the liquid round it, seen through the reactor's window, rising as it fills, turning into the product as it
+ * reacts and going down as it drains; the panel's LEDs and gauges. Positions are in the master's model space before the
+ * blockstate turn: Blockbench (X, Y, Z) -> blocks ((Z + 2) / 2, (Y - 4) / 2, (2 - X) / 2).
  */
 public class RenderChemicalProcessor extends TileEntitySpecialRenderer<TileChemicalProcessor>
 {
-	// Window opening, height in blocks from the master's floor
-	static final float Y0 = -0.875F, Y1 = 2.375F;
-	// Front window (west face in the reference orientation): just behind the glass
-	static final float FRONT_X = -0.515F, FRONT_Z0 = 0F, FRONT_Z1 = 0.375F;
-	// Left window (north face): just behind the glass
-	static final float SIDE_Z = -0.765F, SIDE_X0 = 0.75F, SIDE_X1 = 1.125F;
-	// The stream, on the side of the front window nearest the water inlet
-	static final float STREAM_Z0 = 0.28F, STREAM_Z1 = 0.34F, STREAM_X = -0.512F;
-	static final int WATER_COLOR = 0x3F76E4;
-	static final float WATER_ALPHA = 0.75F;
+	static final String ANIM = "block/obj/chemical_processor_anim";
+	/** The reactor's axis, which is the agitator's too. */
+	static final float AXIS_X = 0.55F, AXIS_Z = 1;
+	/** The octagon of liquid: middle to side, half a side; its bottom, and its top with a whole batch. */
+	static final float R = 1.28F, S = 0.53F, FLOOR = -0.575F, FULL = 2.3F;
+	/** How solid the liquid looks through the window, so the agitator shows behind it. */
+	static final float OPACITY = 0.72F;
+	static IBakedModel rotor, rotorMirrored;
+
+	/** Red: power without production; green: working; the gauges' faint backlight while it has power. */
+	static final GlowLayer GLOW = new GlowLayer("chemical_processor", new String[]{"led_red", "led_green", "gauges"}, ImmutableMap.of(
+			"#red_led", "immersiveatomic:blocks/red_led_emissive",
+			"#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive",
+			"#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive"));
+
+	/** Called from ModelBakeEvent. */
+	static void bake()
+	{
+		rotor = rotorMirrored = null;
+		try(Reader r = new InputStreamReader(Minecraft.getMinecraft().getResourceManager()
+				.getResource(new ResourceLocation(ImmersiveAtomic.MODID, "models/" + ANIM + ".json")).getInputStream(), StandardCharsets.UTF_8))
+		{
+			ImmutableMap.Builder<String, String> textures = ImmutableMap.builder();
+			for(Map.Entry<String, JsonElement> e : new JsonParser().parse(r).getAsJsonObject().getAsJsonObject("textures").entrySet())
+				textures.put(e.getKey(), e.getValue().getAsString());
+			ImmutableMap<String, String> map = textures.build();
+			IModel normal = RenderFilterPress.load(ANIM + ".obj", map), mirrored = RenderFilterPress.load(ANIM + "_mirrored.obj", map);
+			rotor = RenderFilterPress.bakeGroup(normal, "rotor");
+			rotorMirrored = RenderFilterPress.bakeGroup(mirrored, "rotor");
+		}
+		catch(Exception e)
+		{
+			ImmersiveAtomic.logger.error("Could not load the chemical processing unit's agitator", e);
+		}
+	}
 
 	@Override
 	public void render(TileChemicalProcessor te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
 		if(!te.isMaster())
 			return;
+		boolean mirrored = te.isMirrored(), running = te.clientRunning, powered = te.clientPowered || running;
+		BlockPos pos = te.getPos();
+		GLOW.render(te.getWorld().getBlockState(pos), te.getFacing(), mirrored, x, y, z, powered && !running, running, powered);
+
 		// Ease towards the synced level so it rises and falls smoothly
 		float now = te.getWorld().getTotalWorldTime() + partialTicks;
 		te.shownLevel = LevelEasing.step(te.shownLevel, te.clientReactor / (float)TileChemicalProcessor.BATCH_WATER, te.shownAt, now);
 		te.shownAt = now;
 		float level = Math.min(1, te.shownLevel);
-		if(level < 0.002F && !te.clientFilling)
-			return;
-		float mix = te.clientMix / (float)TileChemicalProcessor.MIX_STEPS;
-		float waterTop = Y0 + (Y1 - Y0) * level;
 
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(x, y, z);
-		// Same turn as the blockstate (y 0 / 90 / 180 / 270 for north / east / south / west), then the mirror
+		// Same turn as the blockstate (y 0 / 90 / 180 / 270 for north / east / south / west)
 		GlStateManager.translate(0.5, 0, 0.5);
 		GlStateManager.rotate(-turnDegrees(te.getFacing()), 0, 1, 0);
 		GlStateManager.translate(-0.5, 0, -0.5);
-		if(te.isMirrored())
-		{
-			// Left and right swapped (template z), like the mirrored OBJ
-			GlStateManager.translate(0, 0, 1);
-			GlStateManager.scale(1, 1, -1);
-		}
 		bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-		GlStateManager.disableCull();
+		RenderHelper.disableStandardItemLighting();
 		GlStateManager.disableLighting();
-		GlStateManager.enableBlend();
-		GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-		int light = te.getWorld().getCombinedLight(te.getPos().up(4), 0);
-		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16);
-
-		Fluid slurryFluid = TileChemicalProcessor.outputOf(te.clientMaterial);
+		GlStateManager.enableCull();
+		GlStateManager.shadeModel(Minecraft.isAmbientOcclusionEnabled() ? GL11.GL_SMOOTH : GL11.GL_FLAT);
+		int light = te.getWorld().getCombinedLight(pos, 0);
+		IBakedModel m = mirrored ? rotorMirrored : rotor;
+		if(m != null)
+		{
+			IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
+			float az = mirrored ? 1 - AXIS_Z : AXIS_Z, angle = te.rotorAngle + te.rotorSpeed * TileChemicalProcessor.ROTOR_DEGREES_PER_TICK * partialTicks;
+			GlStateManager.pushMatrix();
+			GlStateManager.translate(AXIS_X, 0, az);
+			GlStateManager.rotate(mirrored ? -angle : angle, 0, 1, 0);
+			GlStateManager.translate(-AXIS_X, 0, -az);
+			ModelLists.drawLit(state, m, light);
+			GlStateManager.popMatrix();
+		}
 		if(level > 0.002F)
 		{
-			// The water, then the slurry over it as the reaction goes on
+			if(mirrored)
+			{
+				// Left and right swapped (template z), like the mirrored OBJ
+				GlStateManager.translate(0, 0, 1);
+				GlStateManager.scale(1, 1, -1);
+			}
+			GlStateManager.disableCull();
+			GlStateManager.enableBlend();
+			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+			OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16);
+			GlStateManager.color(1, 1, 1, 1);
+			float mix = te.clientMix / (float)TileChemicalProcessor.MIX_STEPS, top = FLOOR + (FULL - FLOOR) * level;
+			Fluid before = TileChemicalProcessor.liquidOf(te.clientMaterial), after = TileChemicalProcessor.outputOf(te.clientMaterial);
+			BufferBuilder b = Tessellator.getInstance().getBuffer();
+			b.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+			// The surface first, then the side behind the window; on each, the product over the batch's liquid
 			if(mix < 1)
-				windows(sprite(FluidRegistry.WATER.getStill().toString()), Y0, waterTop, WATER_COLOR, WATER_ALPHA);
+				surface(b, sprite(before.getStill().toString()), top, 1);
 			if(mix > 0)
-				windows(sprite(slurryFluid.getStill().toString()), Y0, waterTop, 0xFFFFFF, mix);
+				surface(b, sprite(after.getStill().toString()), top, mix);
+			if(mix < 1)
+				front(b, sprite(before.getStill().toString()), top, 1 - (1 - OPACITY) / (1 - OPACITY * mix));
+			if(mix > 0)
+				front(b, sprite(after.getStill().toString()), top, OPACITY * mix);
+			Tessellator.getInstance().draw();
+			GlStateManager.disableBlend();
+			GlStateManager.enableCull();
 		}
-		if(te.clientFilling && waterTop < Y1)
-		{
-			TextureAtlasSprite s = sprite(FluidRegistry.WATER.getFlowing().toString());
-			quadX(s, STREAM_X, STREAM_Z0, STREAM_Z1, waterTop, Y1, WATER_COLOR, 0.9F);
-		}
-
-		GlStateManager.disableBlend();
-		GlStateManager.enableLighting();
-		GlStateManager.enableCull();
+		GlStateManager.shadeModel(GL11.GL_FLAT);
+		RenderHelper.enableStandardItemLighting();
 		GlStateManager.popMatrix();
 	}
 
@@ -108,57 +165,34 @@ public class RenderChemicalProcessor extends TileEntitySpecialRenderer<TileChemi
 		return Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(name);
 	}
 
-	static void windows(TextureAtlasSprite s, float y0, float y1, int color, float alpha)
+	/** The octagon seen from above, quarter by quarter (two quads each, inside one sprite). */
+	static void surface(BufferBuilder b, TextureAtlasSprite t, float y, float alpha)
 	{
-		quadX(s, FRONT_X, FRONT_Z0, FRONT_Z1, y0, y1, color, alpha);
-		quadZ(s, SIDE_Z, SIDE_X0, SIDE_X1, y0, y1, color, alpha);
+		for(int i = -1; i <= 1; i += 2)
+			for(int k = -1; k <= 1; k += 2)
+			{
+				corners(b, t, y, alpha, i, k, 0, 0, R, 0, R, S, 0, S);
+				corners(b, t, y, alpha, i, k, 0, S, R, S, S, R, 0, R);
+			}
 	}
 
-	/** A vertical sheet on the plane x = const, from z0 to z1 and y0 to y1; texture repeated once per block of height. */
-	static void quadX(TextureAtlasSprite s, float x, float z0, float z1, float y0, float y1, int color, float alpha)
+	static void corners(BufferBuilder b, TextureAtlasSprite t, float y, float alpha, int sx, int sz, float... p)
 	{
-		sheet(s, true, x, z0, z1, y0, y1, color, alpha);
+		for(int i = 0; i < 8; i += 2)
+			b.pos(AXIS_X + sx * p[i], y, AXIS_Z + sz * p[i + 1]).tex(t.getInterpolatedU(p[i] * 16 / R), t.getInterpolatedV(p[i + 1] * 16 / R)).color(1F, 1F, 1F, alpha).endVertex();
 	}
 
-	static void quadZ(TextureAtlasSprite s, float z, float x0, float x1, float y0, float y1, int color, float alpha)
+	/** The side behind the window, floor to surface, the sprite repeated once per block of height. */
+	static void front(BufferBuilder b, TextureAtlasSprite t, float top, float alpha)
 	{
-		sheet(s, false, z, x0, x1, y0, y1, color, alpha);
-	}
-
-	static void sheet(TextureAtlasSprite s, boolean onX, float plane, float a0, float a1, float y0, float y1, int color, float alpha)
-	{
-		float r = (color >> 16 & 255) / 255F, g = (color >> 8 & 255) / 255F, b = (color & 255) / 255F;
-		float u0 = s.getInterpolatedU(0), u1 = s.getInterpolatedU((a1 - a0) * 16);
-		BufferBuilder buf = Tessellator.getInstance().getBuffer();
-		buf.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-		for(float ya = y0; ya < y1 - 1e-4F; )
+		float x = AXIS_X - R, u0 = t.getMinU(), u1 = t.getMaxU(), c = .85F;
+		for(float y = FLOOR; y < top; y++)
 		{
-			float yb = Math.min(y1, (float)Math.floor(ya + 1e-4F) + 1);
-			float va = s.getInterpolatedV(16 - (ya - (float)Math.floor(ya + 1e-4F)) * 16);
-			float vb = s.getInterpolatedV(16 - (yb - (float)Math.floor(ya + 1e-4F)) * 16);
-			if(onX)
-			{
-				buf.pos(plane, ya, a0).tex(u0, va).color(r, g, b, alpha).endVertex();
-				buf.pos(plane, ya, a1).tex(u1, va).color(r, g, b, alpha).endVertex();
-				buf.pos(plane, yb, a1).tex(u1, vb).color(r, g, b, alpha).endVertex();
-				buf.pos(plane, yb, a0).tex(u0, vb).color(r, g, b, alpha).endVertex();
-			}
-			else
-			{
-				buf.pos(a0, ya, plane).tex(u0, va).color(r, g, b, alpha).endVertex();
-				buf.pos(a1, ya, plane).tex(u1, va).color(r, g, b, alpha).endVertex();
-				buf.pos(a1, yb, plane).tex(u1, vb).color(r, g, b, alpha).endVertex();
-				buf.pos(a0, yb, plane).tex(u0, vb).color(r, g, b, alpha).endVertex();
-			}
-			ya = yb;
+			float y1 = Math.min(top, y + 1), v0 = t.getMaxV(), v1 = t.getInterpolatedV(16 - (y1 - y) * 16);
+			b.pos(x, y1, AXIS_Z - S).tex(u0, v1).color(c, c, c, alpha).endVertex();
+			b.pos(x, y, AXIS_Z - S).tex(u0, v0).color(c, c, c, alpha).endVertex();
+			b.pos(x, y, AXIS_Z + S).tex(u1, v0).color(c, c, c, alpha).endVertex();
+			b.pos(x, y1, AXIS_Z + S).tex(u1, v1).color(c, c, c, alpha).endVertex();
 		}
-		Tessellator.getInstance().draw();
-	}
-
-	/** Drawn whenever the machine's render box is on screen, not only while the master's chunk section is. */
-	@Override
-	public boolean isGlobalRenderer(TileChemicalProcessor te)
-	{
-		return te.isMaster();
 	}
 }

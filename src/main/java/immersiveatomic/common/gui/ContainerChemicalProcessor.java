@@ -8,43 +8,30 @@ import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * Interface of the Chemical Processing Unit, 274 x 239 (IE Mixer style, see GuiChemicalProcessor): the water panel on
- * the left (recycled liquor and water, each with its container pair), the vat in the middle with the solids hopper on
- * its lid, the slurry panel on the right, the player inventory under it all, centred. Tanks, energy, the batch (step,
- * ticks, reactor), what moves, state and redstone mode go to the client as window properties (all below 32767).
+ * Interface of the Chemical Processing Unit (THE standard, 08/12/2026), 176 x 176: the two solids' slots one over the
+ * other, the water and recycled liquor tanks, the arrow, the slurry tank and the energy, over our own inventory.
+ * Liquids only go through the ports. The tanks and the energy go to the client as window properties (all below 32767).
  */
 public class ContainerChemicalProcessor extends Container
 {
-	public static final int WIDTH = 266, HEIGHT = 239, INV_X = 53, INV_Y = 157;
-	/** Slot positions (top-left of the 16x16 item), shared with the GUI, in the tile's slot order. */
-	public static final int[][] SLOT_XY = {
-			{90, 6},    // uranium powder, on the hopper
-			{112, 6},   // reagent, on the hopper
-			{40, 39},   // water container in, over the water tank
-			{40, 119},  // empty container out, under it
-			{218, 39},  // empty container in, over the slurry tank
-			{218, 119}, // slurry container out, under it
-			{10, 39},   // recycled liquor container in, over its tank
-			{10, 119},  // empty container out, under it
-	};
-	public static final int BUTTON_REDSTONE = 0;
+	public static final int WIDTH = 176, HEIGHT = 176, INV_X = 8, INV_Y = 94;
+	/** The solids' slots (top-left of the 16x16 item), shared with the GUI: the powder, the reagent under it. */
+	public static final int[][] SLOT_XY = {{17, 20}, {17, 51}};
 
 	final TileChemicalProcessor tile;
 	/** Client copies of the master's values (on the server they are read straight from the tile). */
 	public final FluidTank water = new FluidTank(TileChemicalProcessor.TANK_CAPACITY);
 	public final FluidTank slurry = new FluidTank(TileChemicalProcessor.TANK_CAPACITY);
 	public final FluidTank recycled = new FluidTank(TileChemicalProcessor.TANK_CAPACITY);
-	public int energy, phase, phaseTicks, reactor, moving, state, recycledType, batchRecycled;
-	public boolean redstoneInverted;
-	/** The batch's material and the output tank's (TileChemicalProcessor.MAT_*). */
-	public int material, outputMaterial;
-	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+	public int energy;
+	final int[] got = new int[7], sent = {-1, -1, -1, -1, -1, -1, -1};
 
 	public ContainerChemicalProcessor(InventoryPlayer playerInv, TileChemicalProcessor tile)
 	{
@@ -59,11 +46,10 @@ public class ContainerChemicalProcessor extends Container
 		read();
 	}
 
+	/** Each tank's amount and which fluid it is, then the energy. */
 	int[] values()
 	{
-		return new int[]{tile.getWater(), tile.getSlurry(), tile.getEnergy(), tile.getPhase(), tile.getPhaseTicks(), tile.getReactor(),
-				tile.getMoving(), tile.getState(), tile.isRedstoneInverted() ? 1 : 0, tile.getRecycledType(), tile.getRecycled(), tile.getBatchRecycled(),
-				tile.getMaterial(), tile.getOutputMaterial()};
+		return new int[]{tile.getWater(), tile.holdsAcid() ? 1 : 0, tile.getRecycled(), tile.getRecycledType(), tile.getSlurry(), tile.getOutputMaterial(), tile.getEnergy()};
 	}
 
 	/** Server side: mirror the tile into the client copies, so the same fields can be read on both sides. */
@@ -89,43 +75,22 @@ public class ContainerChemicalProcessor extends Container
 		read();
 	}
 
+	static FluidStack stack(Fluid fluid, int amount)
+	{
+		return amount > 0 && fluid != null ? new FluidStack(fluid, amount) : null;
+	}
+
 	@Override
 	public void updateProgressBar(int id, int data)
 	{
-		switch(id)
+		got[id] = data;
+		switch(id / 2)
 		{
-			case 9: recycledType = data; break;
-			case 10:
-				recycled.setFluid(data > 0 && recycledType > 0 ? new FluidStack(recycledType == 2 ? INContent.fluidDepletedEffluent
-						: recycledType == 3 ? INContent.fluidCondensate : INContent.fluidEffluent, data) : null);
-				break;
-			case 11: batchRecycled = data; break;
-			case 0: water.setFluid(data > 0 ? new FluidStack(FluidRegistry.WATER, data) : null); break;
-			case 13:
-				outputMaterial = data;
-				if(slurry.getFluid() != null)
-					slurry.setFluid(new FluidStack(TileChemicalProcessor.outputOf(outputMaterial), slurry.getFluidAmount()));
-				break;
-			case 12: material = data; break;
-			case 1: slurry.setFluid(data > 0 ? new FluidStack(TileChemicalProcessor.outputOf(outputMaterial), data) : null); break;
-			case 2: energy = data; break;
-			case 3: phase = data; break;
-			case 4: phaseTicks = data; break;
-			case 5: reactor = data; break;
-			case 6: moving = data; break;
-			case 7: state = data; break;
-			case 8: redstoneInverted = data != 0; break;
+			case 0: water.setFluid(stack(got[1] != 0 ? INContent.fluidHydrofluoricAcid : FluidRegistry.WATER, got[0])); break;
+			case 1: recycled.setFluid(stack(got[3] == 2 ? INContent.fluidDepletedEffluent : got[3] == 3 ? INContent.fluidCondensate : INContent.fluidEffluent, got[2])); break;
+			case 2: slurry.setFluid(stack(TileChemicalProcessor.outputOf(got[5]), got[4])); break;
+			default: energy = data;
 		}
-	}
-
-	/** The redstone mode button comes back through the vanilla "enchant" button packet. */
-	@Override
-	public boolean enchantItem(EntityPlayer player, int id)
-	{
-		if(id != BUTTON_REDSTONE)
-			return false;
-		tile.toggleRedstone();
-		return true;
 	}
 
 	@Override

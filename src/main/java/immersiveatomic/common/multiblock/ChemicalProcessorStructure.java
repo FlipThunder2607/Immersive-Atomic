@@ -1,75 +1,86 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Chemical Processing Unit, block by block: 3 wide x 6 high x 3 deep, 45 blocks.
+ * Chemical Processing Unit, block by block: 4 wide x 4 deep x 6 high, 82 blocks (08/12/2026). On a scaffolding and steel
+ * sheetmetal floor: the reactor (iron sheetmetal) between its portal's legs (steel fences), the agitator's motor on its
+ * lid, the slurry pump (generator) and the instrument panel (heavy engineering) at the front, the bucket elevator (steel
+ * sheetmetal) and the electric cabinet (redstone and heavy engineering) at the back, the vapour header (fluid pipes) above.
  *
- * Offsets are relative to the trigger (redstone engineering block, layer 2, hit with the hammer on its front face),
- * in the reference orientation (facing NORTH): the front is WEST, so the player stands west of the structure
- * looking east; right = south, back = east, left = north. dx grows east, dz grows south.
- * Ports: right water (1,-1,0), back uranium powder (2,-1,-2) and reagent (2,-1,-1),
- * left slurry output (1,-1,-2), energy on the heavy engineering column (2,-1..0,0). No Minecraft classes here, so it can be tested on its own.
+ * Offsets are relative to the trigger (redstone engineering block, the cabinet's foot at the back right, one block above
+ * the floor; hit with the hammer), in the reference orientation (facing NORTH): the front is WEST, so the player stands
+ * west of the structure looking east; right = south, back = east, left = north. dx grows east, dz grows south.
+ * Ports: water (-1,-1,-3) and recycled liquor (-2,-1,-3, chemical engineering) in on the left, uranium powder (0,-1,-2) and reagent (0,-1,-1) in at the back, slurry
+ * (-3,-1,-2) out at the front (chemical engineering), energy on the cabinet's top (0,1,0), redstone on the trigger.
+ * Machines standing side by side, WIDTH apart and turned the same way, join (see TileChemicalProcessor).
+ * No Minecraft classes here, so it can be tested on its own.
  */
 public final class ChemicalProcessorStructure
 {
-	public static final int MIN_DX = 0, MAX_DX = 2;
+	public static final int MIN_DX = -3, MAX_DX = 0;
 	public static final int MIN_DY = -1, MAX_DY = 4;
-	public static final int MIN_DZ = -2, MAX_DZ = 0;
+	public static final int MIN_DZ = -3, MAX_DZ = 0;
+	public static final int WIDTH = MAX_DZ - MIN_DZ + 1;
 
-	/** Master part (a tank barrel in the middle of the structure); draws the whole model. */
-	public static final int MASTER_DX = 1, MASTER_DY = 1, MASTER_DZ = -1;
+	/** Master part (a block of the reactor, in the middle of the structure); holds the machine. */
+	public static final int MASTER_DX = -2, MASTER_DY = 1, MASTER_DZ = -2;
 
 	/**
-	 * D covered steel ladder, l light engineering, s steel scaffolding, b steel scaffolding slab (lower half),
-	 * H heavy engineering, B metal barrel, F steel fence, R redstone engineering (trigger), P fluid pipe,
-	 * A radiator, G generator, . air (not checked).
-	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the back.
+	 * s steel scaffolding, S steel sheetmetal, b its slab (lower half), I iron sheetmetal, F steel fence, l light
+	 * engineering, H heavy engineering, R redstone engineering (trigger), G generator, Q chemical engineering, P fluid
+	 * pipe, . air (not checked).
+	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the left side.
+	 * Read from the build in the world "Saa S", x401..404, y4..9, z1246..1249.
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
-					"Dll",
-					"Dsl",
-					"llH"},
+					"sQls",
+					"QSSl",
+					"sSSl",
+					"ssss"},
 			{ // y 5
-					"BBF",
-					"BBF",
-					"RPH"},
+					"GFFS",
+					"IIIb",
+					"IIIb",
+					"HFFR"},
 			{ // y 6
-					"BBF",
-					"BBF",
-					".P."},
+					".FFS",
+					"III.",
+					"III.",
+					".FFH"},
 			{ // y 7
-					"BBF",
-					"BBF",
-					".P."},
+					".FFS",
+					"III.",
+					"III.",
+					".FF."},
 			{ // y 8
-					"BBF",
-					"BBF",
-					".P."},
+					".FFS",
+					"III.",
+					"III.",
+					".FF."},
 			{ // y 9
-					"lAF",
-					"AGF",
-					"..."},
+					"bbbS",
+					"bllP",
+					"blGP",
+					"bbbP"},
 	};
 
 	public static final char TRIGGER = 'R';
 
 	/** What a part does besides being structure. */
-	public static final int PORT_NONE = 0, PORT_WATER = 1, PORT_URANIUM = 2, PORT_REAGENT = 3, PORT_SLURRY = 4, PORT_ENERGY = 5, PORT_REDSTONE = 6;
+	public static final int PORT_NONE = 0, PORT_WATER = 1, PORT_URANIUM = 2, PORT_REAGENT = 3, PORT_SLURRY = 4, PORT_ENERGY = 5, PORT_REDSTONE = 6, PORT_EFFLUENT = 7;
 
 	/**
 	 * Port parts and the face they work on, as a reference-orientation {dx, dz} step out of the part
-	 * ({0, 0} = every side). Faces follow the model: water on the right (south), the two item inputs on the
-	 * back (east), slurry on the left (north); energy takes any side of both heavy engineering blocks; the redstone
-	 * port is the trigger block.
+	 * ({0, 0} = every side), where the model draws them.
 	 */
 	static final int[][] PORTS = {
 			// dx, dy, dz, port, face dx, face dz
-			{1, -1, 0, PORT_WATER, 0, 1},
-			{2, -1, -2, PORT_URANIUM, 1, 0},
-			{2, -1, -1, PORT_REAGENT, 1, 0},
-			{1, -1, -2, PORT_SLURRY, 0, -1},
-			{2, -1, 0, PORT_ENERGY, 0, 0},
-			{2, 0, 0, PORT_ENERGY, 0, 0},
+			{-1, -1, -3, PORT_WATER, 0, -1},
+			{-2, -1, -3, PORT_EFFLUENT, 0, -1},
+			{0, -1, -2, PORT_URANIUM, 1, 0},
+			{0, -1, -1, PORT_REAGENT, 1, 0},
+			{-3, -1, -2, PORT_SLURRY, -1, 0},
+			{0, 1, 0, PORT_ENERGY, 0, 0},
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 

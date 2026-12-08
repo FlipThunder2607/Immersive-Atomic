@@ -13,6 +13,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyDirection;
+import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -28,19 +29,21 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.property.ExtendedBlockState;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.common.property.IUnlistedProperty;
+import net.minecraftforge.common.property.Properties;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Every part of a formed Chemical Processing Unit. The master part draws the whole unit
- * (models/block/obj/chemical_processor*.obj);
- * the other parts are invisible. The properties only come from the tile entity, nothing is stored in meta.
+ * Every part of a formed Chemical Processing Unit; each draws its own slice of the model (client/JoinedMachineModel). The properties only come from the tile entity, nothing is stored in meta.
  */
 public class BlockChemicalProcessor extends Block implements MachinePartBlock
 {
 	public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
 	public static final PropertyBool MASTER = PropertyBool.create("master");
 	public static final PropertyBool MIRRORED = PropertyBool.create("mirrored");
+
+	/** Sides where another machine is joined on (TileChemicalProcessor.JOINED_*), for client/JoinedMachineModel. */
+	public static final IUnlistedProperty<Integer> JOINED = new Properties.PropertyAdapter<>(PropertyInteger.create("joined", 0, 3));
 
 	/** Set while parts are being put back, so restoring one part does not start another disassembly. */
 	static boolean disassembling;
@@ -60,7 +63,7 @@ public class BlockChemicalProcessor extends Block implements MachinePartBlock
 	@Override
 	protected BlockStateContainer createBlockState()
 	{
-		return new ExtendedBlockState(this, new IProperty[]{FACING, MASTER, MIRRORED}, new IUnlistedProperty[]{OFFSET});
+		return new ExtendedBlockState(this, new IProperty[]{FACING, MASTER, MIRRORED}, new IUnlistedProperty[]{OFFSET, JOINED});
 	}
 
 	@Override
@@ -144,6 +147,7 @@ public class BlockChemicalProcessor extends Block implements MachinePartBlock
 		TileChemicalProcessor master = ((TileChemicalProcessor)te).getMaster();
 		if(master == null)
 			return false;
+		// liquids only go through the ports: a bucket in the hand opens the interface like anything else
 		if(!world.isRemote)
 		{
 			BlockPos m = master.getPos();
@@ -220,7 +224,8 @@ public class BlockChemicalProcessor extends Block implements MachinePartBlock
 	{
 		TileEntity te = world.getTileEntity(pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileChemicalProcessor)
-			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileChemicalProcessor)te).getMasterPos()));
+			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileChemicalProcessor)te).getMasterPos()))
+					.withProperty(JOINED, ((TileChemicalProcessor)te).getJoined());
 		return state;
 	}
 

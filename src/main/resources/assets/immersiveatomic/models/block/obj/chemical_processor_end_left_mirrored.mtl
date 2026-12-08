@@ -1,0 +1,6 @@
+newmtl metal_decoration2_steel_post
+map_Kd #metal_decoration2_steel_post
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+

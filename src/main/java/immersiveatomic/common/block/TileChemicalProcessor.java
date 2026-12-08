@@ -10,6 +10,7 @@ import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTil
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.multiblock.ChemicalProcessorStructure;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
+import immersiveatomic.common.multiblock.SharedTanks;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -19,6 +20,7 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
@@ -30,14 +32,11 @@ import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -52,8 +51,10 @@ import net.minecraftforge.oredict.OreDictionary;
  * reactor into the slurry tank). A batch only starts with its solids at hand and room for all its slurry.
  * Recycled liquor: the chemical effluent (machine 3), the depleted effluent (Metal Extractor) or the Industrial Dryer's
  * process condensate (only water to it: it saves no reagent) can make up to half of
- * a batch's liquid, from its own tank (the water port and bucket slot send each fluid to its tank). The acid left in
+ * a batch's liquid, from its own port and tank. The acid left in
  * it saves reagent: a batch with the full half recycled takes a quarter less (the saving scales with the share).
+ * Machines side by side, turned the same way, join (08/12/2026): the legs and the stack between them go, and the water
+ * and the recycled liquor pass along the row ({@link #shareRow}), so the pipes at the leftmost machine feed them all.
  * Sounds: the machine's own sound while the agitator turns; the mod's pump sound ({@link PumpSound}), on the pump
  * part, while the reactor fills or drains.
  */
@@ -101,7 +102,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
 	}
 
-	public static final int FILL_PER_TICK = 100, DRAIN_PER_TICK = 100;
+	public static final int FILL_PER_TICK = 100, DRAIN_PER_TICK = 50;
 	/** Fill, react and drain, for JEI. */
 	public static int BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
 	public static final int PHASE_IDLE = 0, PHASE_FILL = 1, PHASE_REACT = 2, PHASE_DRAIN = 3;
@@ -110,7 +111,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public static final int SLURRY_PUSH_PER_TICK = 100;
 
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
-	/** Machine slots, in the order the interface shows them. */
+	/** The two solids are the machine's slots; the rest were the old interface's container slots, kept so that old machines give back what they held. */
 	public static final int SLOT_URANIUM = 0, SLOT_REAGENT = 1, SLOT_WATER_IN = 2, SLOT_WATER_OUT = 3, SLOT_SLURRY_IN = 4, SLOT_SLURRY_OUT = 5,
 			/** The recycled liquor's own container pair (added at the end, so older machines keep their slots). */
 			SLOT_RECYCLED_IN = 6, SLOT_RECYCLED_OUT = 7, SLOTS = 8;
@@ -127,17 +128,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			{
 				case SLOT_URANIUM: return solidsMaterial(stack) >= 0;
 				case SLOT_REAGENT: return stack.getItem() == INContent.itemReagent;
-				case SLOT_WATER_IN:
-					FluidStack in = FluidUtil.getFluidContained(stack);
-					return in != null && isBatchLiquid(in.getFluid());
-				case SLOT_RECYCLED_IN:
-					FluidStack liquor = FluidUtil.getFluidContained(stack);
-					return liquor != null && isRecycled(liquor);
-				case SLOT_SLURRY_IN:
-					// An empty container, or one that already holds slurry
-					FluidStack held = FluidUtil.getFluidContained(stack);
-					return FluidUtil.getFluidHandler(stack) != null && (held == null || outputMaterial(held.getFluid()) >= 0);
-				default: return false; // the two outputs only take what the machine puts there
+				default: return false;
 			}
 		}
 
@@ -183,8 +174,6 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			markDirty();
 		}
 	};
-	/** The water port and the bucket slot: water to its tank, effluent to the recycled liquor's. */
-	final IFluidHandler inlet = new net.minecraftforge.fluids.capability.templates.FluidHandlerConcatenate(water, recycled);
 	final FluidTank slurry = new FluidTank(TANK_CAPACITY)
 	{
 		@Override
@@ -209,9 +198,21 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 
 	// ---------- client only: the reactor seen through the windows of the model, and the sounds ----------
 	public int clientReactor, clientPhase, clientMix, clientMaterial;
-	public boolean clientFilling, clientDraining, clientRunning;
+	public boolean clientFilling, clientDraining, clientRunning, clientPowered;
+	/** The agitator: where it stands (degrees) and how fast it turns, 0..1 (spins up and down). */
+	public float rotorAngle, rotorSpeed;
+	public static final float ROTOR_DEGREES_PER_TICK = 9;
 	/** Smoothed level the renderer draws, 0..1 of the reactor. */
 	public float shownLevel, shownAt;
+	/** Sides where another machine is joined on (JOINED_*), on every part: the model and the hit boxes drop that end's legs and stack. */
+	volatile int joined;
+	public static final int JOINED_LEFT = 1, JOINED_RIGHT = 2;
+	static final int JOIN_CHECK_TICKS = 10, SHARE_TICKS = 4;
+	/** Its control systems, while it waits: the panel goes dark when the energy runs out. */
+	public static final int IDLE_PER_TICK = 1;
+	/** Saved with every part; goes up when the structure changes (3: 82 blocks, 08/12/2026). A part of an older one comes apart by itself. */
+	static final int LAYOUT_VERSION = 3;
+	boolean oldLayout;
 	/** IE convention: a redstone signal stops the machine; hammering the redstone port inverts that. */
 	boolean redstoneInverted;
 
@@ -393,7 +394,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	@Override
 	public String boundsName()
 	{
-		return "chemical_processor";
+		return dz == ChemicalProcessorStructure.MIN_DZ && (joined & JOINED_LEFT) != 0 || dz == ChemicalProcessorStructure.MAX_DZ && (joined & JOINED_RIGHT) != 0
+				? "chemical_processor_joined" : "chemical_processor";
 	}
 
 	boolean portServes(Capability<?> cap, EnumFacing side)
@@ -403,7 +405,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 			right = port == ChemicalProcessorStructure.PORT_URANIUM || port == ChemicalProcessorStructure.PORT_REAGENT;
 		else if(cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			right = port == ChemicalProcessorStructure.PORT_WATER || port == ChemicalProcessorStructure.PORT_SLURRY;
+			right = port == ChemicalProcessorStructure.PORT_WATER || port == ChemicalProcessorStructure.PORT_EFFLUENT || port == ChemicalProcessorStructure.PORT_SLURRY;
 		else if(cap == CapabilityEnergy.ENERGY)
 			right = port == ChemicalProcessorStructure.PORT_ENERGY;
 		else
@@ -436,7 +438,9 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 				if(port == ChemicalProcessorStructure.PORT_REAGENT)
 					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(new SlotPort(m.inventory, SLOT_REAGENT));
 				if(port == ChemicalProcessorStructure.PORT_WATER)
-					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.inlet);
+					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.water);
+				if(port == ChemicalProcessorStructure.PORT_EFFLUENT)
+					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.recycled);
 				if(port == ChemicalProcessorStructure.PORT_SLURRY)
 					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.slurry);
 				if(port == ChemicalProcessorStructure.PORT_ENERGY)
@@ -456,8 +460,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	boolean soundOn;
 	int loopDelay, offTicks;
 	final PumpSound pump = new PumpSound();
-	/** The part that plays the pump: the fluid pump of the structure (lower half). */
-	static final int PUMP_DX = 1, PUMP_DY = 0, PUMP_DZ = 0;
+	/** The part that plays the pump: the slurry pump (generator) at the front left. */
+	static final int PUMP_DX = -3, PUMP_DY = 0, PUMP_DZ = -3;
 
 	boolean isPumpPart()
 	{
@@ -467,13 +471,27 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	@Override
 	public void update()
 	{
+		if(oldLayout)
+		{
+			if(!world.isRemote)
+				comeApart();
+			return;
+		}
+		if(!isMaster())
+			joinedFromMaster();
 		// parts with nothing to do on this side leave the tick list (TickRetire): the master, the output ports and the animated parts stay
 		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPumpPart() : isMaster() || getPort() == ChemicalProcessorStructure.PORT_SLURRY))
 			return;
 		if(world.isRemote)
 		{
 			if(isMaster())
+			{
 				updateSound();
+				updateJoined();
+				rotorSpeed += ((reacting() ? 1 : 0) - rotorSpeed) * 0.04F;
+				rotorAngle = (rotorAngle + rotorSpeed * ROTOR_DEGREES_PER_TICK) % 360;
+				steam();
+			}
 			else if(isPumpPart())
 			{
 				TileChemicalProcessor m = getMaster();
@@ -485,8 +503,11 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			pushSlurry();
 		if(isMaster())
 		{
-			handleContainers();
+			updateJoined();
+			shareRow();
 			process();
+			if(state != STATE_RUNNING)
+				energy.use(IDLE_PER_TICK);
 			syncTankWindow();
 		}
 	}
@@ -498,6 +519,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			return;
 		int key = (((reactor * 64 / BATCH_WATER * 4 + phase) * (MIX_STEPS + 1) + mix()) * 2 + (filling ? 1 : 0)) * 4
 				+ (draining ? 2 : 0) + (state == STATE_RUNNING ? 1 : 0);
+		key = key * 2 + (energy.getEnergyStored() > 0 ? 1 : 0);
 		if(key != sentWindow)
 		{
 			sentWindow = key;
@@ -512,60 +534,168 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return phase == PHASE_DRAIN ? MIX_STEPS : phase == PHASE_REACT ? phaseTicks * MIX_STEPS / REACT_TICKS : 0;
 	}
 
-	/** Bucket slots, like IE's: a full water or recycled liquor container is emptied into its tank (each pair under its
-	 * own tank), an empty one is filled with slurry. */
-	void handleContainers()
+	/** A part of the old structure: gives back the block it replaced, and the items the machine held. */
+	void comeApart()
 	{
-		emptyInto(SLOT_WATER_IN, SLOT_WATER_OUT);
-		emptyInto(SLOT_RECYCLED_IN, SLOT_RECYCLED_OUT);
-		ItemStack in = inventory.getStackInSlot(SLOT_SLURRY_IN);
-		if(!in.isEmpty() && slurry.getFluidAmount() > 0)
+		boolean before = BlockChemicalProcessor.disassembling;
+		BlockChemicalProcessor.disassembling = true;
+		try
 		{
-			FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), slurry, Integer.MAX_VALUE, null, false);
-			if(r.isSuccess() && canOutput(SLOT_SLURRY_OUT, r.getResult()))
+			dropContents();
+			if(originalState != null)
+				MultiblockChemicalProcessor.restore(world, pos, originalState, originalNbt);
+			else
+				world.setBlockToAir(pos);
+		}
+		finally
+		{
+			BlockChemicalProcessor.disassembling = before;
+		}
+	}
+
+	// ---------- machines side by side ----------
+	/** The machine joined on this one's left (-1) or right (1), seen from the front; null when there is none. Master only. */
+	TileChemicalProcessor neighbour(int side)
+	{
+		int[] w = ChemicalProcessorStructure.rotate(0, side * ChemicalProcessorStructure.WIDTH, MultiblockChemicalProcessor.turns(facing), mirrored);
+		BlockPos p = pos.add(w[0], 0, w[1]);
+		if(!world.isBlockLoaded(p))
+			return null;
+		TileEntity te = world.getTileEntity(p);
+		if(!(te instanceof TileChemicalProcessor) || te.isInvalid())
+			return null;
+		TileChemicalProcessor m = (TileChemicalProcessor)te;
+		return m.isMaster() && !m.oldLayout && m.facing == facing && m.mirrored == mirrored ? m : null;
+	}
+
+	/** Looks for neighbours now and then; a change goes to every part, and the client redraws them. */
+	void updateJoined()
+	{
+		if(world.getTotalWorldTime() % JOIN_CHECK_TICKS != 0)
+			return;
+		int now = (neighbour(-1) != null ? JOINED_LEFT : 0) | (neighbour(1) != null ? JOINED_RIGHT : 0);
+		if(now == joined)
+			return;
+		joined = now;
+		BlockPos trigger = getTriggerPos();
+		for(int y = ChemicalProcessorStructure.MIN_DY; y <= ChemicalProcessorStructure.MAX_DY; y++)
+			for(int z = ChemicalProcessorStructure.MIN_DZ; z <= ChemicalProcessorStructure.MAX_DZ; z++)
+				for(int x = ChemicalProcessorStructure.MIN_DX; x <= ChemicalProcessorStructure.MAX_DX; x++)
+				{
+					BlockPos p = MultiblockChemicalProcessor.toWorld(trigger, facing, mirrored, x, y, z);
+					TileEntity te = ChemicalProcessorStructure.isPart(x, y, z) && world.isBlockLoaded(p) ? world.getTileEntity(p) : null;
+					if(te instanceof TileChemicalProcessor)
+						((TileChemicalProcessor)te).joined = now;
+				}
+		if(world.isRemote)
+			world.markBlockRangeForRenderUpdate(pos.add(-3, -2, -3), pos.add(3, 3, 3));
+	}
+
+	/** A part that loads after its master asks it, before it leaves the tick list. */
+	void joinedFromMaster()
+	{
+		TileChemicalProcessor m = getMaster();
+		if(m == null || m.joined == joined)
+			return;
+		joined = m.joined;
+		if(world.isRemote)
+			world.markBlockRangeForRenderUpdate(pos, pos);
+	}
+
+	public int getJoined()
+	{
+		return joined;
+	}
+
+	/** The leftmost machine levels the row's water tanks and its recycled liquor tanks. */
+	void shareRow()
+	{
+		if(world.getTotalWorldTime() % SHARE_TICKS != 0 || neighbour(-1) != null)
+			return;
+		TileChemicalProcessor m = neighbour(1);
+		if(m == null)
+			return;
+		java.util.List<TileChemicalProcessor> row = new java.util.ArrayList<>();
+		row.add(this);
+		for(; m != null; m = m.neighbour(1))
+			row.add(m);
+		share(row, false);
+		share(row, true);
+	}
+
+	FluidTank inTank(boolean liquor)
+	{
+		return liquor ? recycled : water;
+	}
+
+	/**
+	 * What this machine's tank takes from the row: what it holds. Empty, the recycled liquor's takes any (null) and the
+	 * water's only what its solids need, so acid for quartz does not end up in a machine that works with water.
+	 */
+	net.minecraftforge.fluids.Fluid wanted(boolean liquor)
+	{
+		FluidStack held = inTank(liquor).getFluid();
+		if(held != null && held.amount > 0)
+			return held.getFluid();
+		return liquor ? null : liquidOf(phase == PHASE_FILL ? material : solidsMaterial(inventory.getStackInSlot(SLOT_URANIUM)));
+	}
+
+	/** Levels one liquid over each run of neighbours that take the same one. */
+	static void share(java.util.List<TileChemicalProcessor> row, boolean liquor)
+	{
+		for(int from = 0, to; from < row.size(); from = to)
+		{
+			net.minecraftforge.fluids.Fluid fluid = row.get(from).wanted(liquor);
+			for(to = from + 1; to < row.size(); to++)
 			{
-				r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), slurry, Integer.MAX_VALUE, null, true);
-				output(SLOT_SLURRY_OUT, r.getResult());
-				in.shrink(1);
-				inventory.setStackInSlot(SLOT_SLURRY_IN, in);
+				net.minecraftforge.fluids.Fluid f = row.get(to).wanted(liquor);
+				if(fluid == null)
+					fluid = f;
+				else if(f != null && f != fluid)
+					break;
 			}
+			if(fluid == null || to - from < 2)
+				continue;
+			int[] amounts = new int[to - from], reserved = new int[to - from];
+			for(int i = 0; i < amounts.length; i++)
+			{
+				TileChemicalProcessor m = row.get(from + i);
+				amounts[i] = m.inTank(liquor).getFluidAmount();
+				// a batch that is filling keeps the recycled liquor it was started with
+				reserved[i] = liquor && m.phase == PHASE_FILL ? Math.min(amounts[i], Math.max(0, m.batchRecycled - m.reactor)) : 0;
+			}
+			int[] level = SharedTanks.level(amounts, reserved);
+			for(int i = 0; i < level.length; i++)
+				if(level[i] != amounts[i])
+				{
+					TileChemicalProcessor m = row.get(from + i);
+					m.inTank(liquor).setFluid(level[i] > 0 ? new FluidStack(fluid, level[i]) : null);
+					m.markDirty();
+				}
 		}
 	}
 
-	/** One full container from {@code from} into the inlet (each fluid finds its tank), the empty one out to {@code to}. */
-	void emptyInto(int from, int to)
+	// ---------- client ----------
+	boolean reacting()
 	{
-		ItemStack in = inventory.getStackInSlot(from);
-		if(in.isEmpty())
+		return clientRunning && clientPhase == PHASE_REACT;
+	}
+
+	/** The stack's mouth, in template blocks from the trigger block's corner. */
+	static final double STACK_X = 0.5, STACK_Y = 6.06, STACK_Z = 0.45;
+
+	/** Every machine has its stack, in a row too: it steams while its own batch reacts. */
+	void steam()
+	{
+		java.util.Random r = world.rand;
+		if(!reacting() || r.nextInt(4) != 0)
 			return;
-		FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), inlet, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(to, r.getResult()))
-		{
-			r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), inlet, Integer.MAX_VALUE, null, true);
-			output(to, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(from, in);
-		}
-	}
-
-	boolean canOutput(int slot, ItemStack stack)
-	{
-		ItemStack o = inventory.getStackInSlot(slot);
-		return stack.isEmpty() || o.isEmpty() || ItemHandlerHelper.canItemStacksStack(o, stack) && o.getCount() + stack.getCount() <= o.getMaxStackSize();
-	}
-
-	void output(int slot, ItemStack stack)
-	{
-		if(stack.isEmpty())
-			return;
-		ItemStack o = inventory.getStackInSlot(slot);
-		if(o.isEmpty())
-			inventory.setStackInSlot(slot, stack.copy());
-		else
-		{
-			o.grow(stack.getCount());
-			inventory.setStackInSlot(slot, o);
-		}
+		int turns = MultiblockChemicalProcessor.turns(facing);
+		int[] ex = ChemicalProcessorStructure.rotate(1, 0, turns, mirrored), ez = ChemicalProcessorStructure.rotate(0, 1, turns, mirrored);
+		BlockPos t = getTriggerPos();
+		double u = STACK_X - .5 + (r.nextDouble() - .5) * .2, v = STACK_Z - .5 + (r.nextDouble() - .5) * .2;
+		world.spawnParticle(EnumParticleTypes.CLOUD, t.getX() + .5 + ex[0] * u + ez[0] * v, t.getY() + STACK_Y, t.getZ() + .5 + ex[1] * u + ez[1] * v,
+				0, .03 + r.nextDouble() * .03, 0);
 	}
 
 	void process()
@@ -704,6 +834,12 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return inventory;
 	}
 
+	/** The water's tank holds hydrofluoric acid (for quartz). */
+	public boolean holdsAcid()
+	{
+		return water.getFluid() != null && water.getFluid().getFluid() != FluidRegistry.WATER;
+	}
+
 	public int getWater()
 	{
 		return water.getFluidAmount();
@@ -721,11 +857,6 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return f == null ? 0 : f.getFluid() == INContent.fluidDepletedEffluent ? 2 : f.getFluid() == INContent.fluidCondensate ? 3 : 1;
 	}
 
-	public int getBatchRecycled()
-	{
-		return batchRecycled;
-	}
-
 	public int getSlurry()
 	{
 		return slurry.getFluidAmount();
@@ -734,37 +865,6 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public int getEnergy()
 	{
 		return energy.getEnergyStored();
-	}
-
-	public int getPhase()
-	{
-		return phase;
-	}
-
-	public int getPhaseTicks()
-	{
-		return phaseTicks;
-	}
-
-	public int getReactor()
-	{
-		return reactor;
-	}
-
-	/** Bits: water coming in, slurry going out. */
-	public int getMoving()
-	{
-		return (filling ? 1 : 0) | (draining ? 2 : 0);
-	}
-
-	public int getState()
-	{
-		return state;
-	}
-
-	public boolean isRedstoneInverted()
-	{
-		return redstoneInverted;
 	}
 
 	public void toggleRedstone()
@@ -790,6 +890,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		super.readFromNBT(nbt);
 		readPart(nbt);
+		oldLayout = nbt.getInteger("layout") < LAYOUT_VERSION;
 		originalState = nbt.hasKey("originalState") ? Block.getStateById(nbt.getInteger("originalState")) : null;
 		originalNbt = nbt.hasKey("originalNbt") ? nbt.getCompoundTag("originalNbt") : null;
 		if(nbt.hasKey("machine"))
@@ -817,11 +918,13 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		super.writeToNBT(nbt);
 		writePart(nbt);
+		if(!oldLayout)
+			nbt.setInteger("layout", LAYOUT_VERSION);
 		if(originalState != null)
 			nbt.setInteger("originalState", Block.getStateId(originalState));
 		if(originalNbt != null)
 			nbt.setTag("originalNbt", originalNbt);
-		if(isMaster())
+		if(isMaster() || oldLayout)
 		{
 			NBTTagCompound m = new NBTTagCompound();
 			m.setTag("inventory", inventory.serializeNBT());
@@ -889,6 +992,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			nbt.setBoolean("draining", draining);
 			nbt.setBoolean("running", state == STATE_RUNNING);
 			nbt.setInteger("material", material);
+			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
 		}
 	}
 
@@ -901,13 +1005,14 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		clientFilling = nbt.getBoolean("filling");
 		clientDraining = nbt.getBoolean("draining");
 		clientRunning = nbt.getBoolean("running");
+		clientPowered = nbt.getBoolean("powered");
 		clientMaterial = nbt.getInteger("material");
 	}
 
 	/** The machine's own sound runs while the agitator turns. */
 	void updateSound()
 	{
-		boolean running = clientRunning && clientPhase == PHASE_REACT;
+		boolean running = reacting();
 		offTicks = running ? 0 : offTicks + 1;
 		boolean on = running || soundOn && offTicks < STOP_GRACE_TICKS;
 		if(on && !soundOn)
@@ -960,10 +1065,10 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			pump.stop(this);
 	}
 
-	/** The master draws the liquid in the tank windows, which reach well outside its own block. */
+	/** The master draws the agitator, the liquid and the panel's lights, well outside its own block. */
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-3, -2, -3), pos.add(4, 5, 4)) : super.getRenderBoundingBox();
+		return isMaster() ? new AxisAlignedBB(pos.add(-3, -2, -3), pos.add(4, 6, 4)) : super.getRenderBoundingBox();
 	}
 }

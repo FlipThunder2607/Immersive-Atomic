@@ -57,7 +57,7 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 			ImmutableMap.of("#reconversion_led_green", ImmersiveAtomic.MODID + ":blocks/reconversion_led_green",
 					"#reconversion_led_amber", ImmersiveAtomic.MODID + ":blocks/reconversion_led_amber",
 					"#reconversion_led_red", ImmersiveAtomic.MODID + ":blocks/reconversion_led_red",
-					"#reconversion_gauge_lit", ImmersiveAtomic.MODID + ":blocks/reconversion_gauge_lit")).ownPlane();
+					"#reconversion_gauge_lit", ImmersiveAtomic.MODID + ":blocks/reconversion_gauge_lit"));
 
 	private static String[] ledParts()
 	{
@@ -250,9 +250,6 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 			double h = SILO_LOW + (SILO_HIGH - SILO_LOW) * Math.min(1, silo / TileReconversionUnit.SILO_CAPACITY);
 			powder(b, siloPowder, -3.83 + ReconversionPose.SHIFT, SILO_LOW, -1.03, -1.87 + ReconversionPose.SHIFT, h, .99);
 		}
-		// the reactors' windows: hexafluoride in the hydrolysis, powder in the reduction
-		reactor(b, sheet.getAtlasSprite(TileReconversionUnit.hexafluoride(te.shownBatchGrade).getStill().toString()), 3.75, te.lastUf6 + (te.shownUf6 - te.lastUf6) * partialTicks);
-		reactor(b, sheet.getAtlasSprite(POWDER_TEXTURE + "fluid_" + te.shownBatchGrade), .25, te.lastPowder + (te.shownPowder - te.lastPowder) * partialTicks);
 		if(drum && level > 0)
 			drumSurface(b, drumPowder, pose.drum[3], pose.drum[7] + pose.surface, pose.drum[11]);
 		if(drum && te.shownMoving && cabin.pouring(s))
@@ -272,6 +269,15 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 		else if(drum && s > 11.65 && (te.shownModules & 1) != 0)
 			label(b, icon, pose.hand, 5, 10, new double[][]{{2.5 * px, -.304, 1.5 * px}, {-2.5 * px, -.304, 1.5 * px}, {-2.5 * px, -.304, -1.5 * px}, {2.5 * px, -.304, -1.5 * px}});
 		t.draw();
+
+		GlStateManager.enableBlend();
+		GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+		b.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+		// the reactors' windows: hexafluoride in the hydrolysis, powder in the reduction
+		reactor(b, sheet.getAtlasSprite(TileReconversionUnit.hexafluoride(te.shownBatchGrade).getStill().toString()), 3.75, te.lastUf6 + (te.shownUf6 - te.lastUf6) * partialTicks);
+		reactor(b, sheet.getAtlasSprite(POWDER_TEXTURE + "fluid_" + te.shownBatchGrade), .25, te.lastPowder + (te.shownPowder - te.lastPowder) * partialTicks);
+		t.draw();
+		GlStateManager.disableBlend();
 
 		// what has its own light while there is power: the console's screen (its glass, without the rim), the lamp, the scale's nixie tubes
 		if(te.shownPower)
@@ -328,12 +334,37 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 		GlStateManager.multMatrix(MATRIX);
 	}
 
-	/** What a reactor holds, 0..1, over its window's height. */
+	/** The inside of a reactor's octagon, just clear of its lining: middle to side, and half a side. */
+	static final double REACTOR_R = 1.345, REACTOR_S = .555, REACTOR_FLOOR = 5.915;
+
+	/**
+	 * What a reactor holds, 0..1, over its window's height, from wall to wall: the surface, then the front behind the glass, a
+	 * little see-through, so the shaft shows.
+	 */
 	static void reactor(BufferBuilder b, TextureAtlasSprite t, double x, float level)
 	{
+		if(level <= 0.01F)
+			return;
 		x += ReconversionPose.SHIFT;
-		if(level > 0.01F)
-			powder(b, t, x - .45, 5.95, -1.19, x + .45, 6.08 + level * .62, 1.19);
+		double top = 6.08 + level * .62, r = REACTOR_R, s = REACTOR_S;
+		for(int i = -1; i <= 1; i += 2)
+			for(int k = -1; k <= 1; k += 2)
+			{
+				surface(b, t, x, top, i, k, 0, 0, r, 0, r, s, 0, s);
+				surface(b, t, x, top, i, k, 0, s, r, s, s, r, 0, r);
+			}
+		float u0 = t.getMinU(), u1 = t.getInterpolatedU(s * 16), v0 = t.getInterpolatedV(16 - (top - REACTOR_FLOOR) * 8), v1 = t.getMaxV();
+		b.pos(x + s, top, -r).tex(u0, v0).color(.8F, .8F, .8F, .72F).endVertex();
+		b.pos(x - s, top, -r).tex(u1, v0).color(.8F, .8F, .8F, .72F).endVertex();
+		b.pos(x - s, REACTOR_FLOOR, -r).tex(u1, v1).color(.8F, .8F, .8F, .72F).endVertex();
+		b.pos(x + s, REACTOR_FLOOR, -r).tex(u0, v1).color(.8F, .8F, .8F, .72F).endVertex();
+	}
+
+	/** Four corners (x, z from the middle) of one quarter of a reactor's surface; two model units per sprite. */
+	static void surface(BufferBuilder b, TextureAtlasSprite t, double x, double y, int sx, int sz, double... p)
+	{
+		for(int i = 0; i < 8; i += 2)
+			b.pos(x + sx * p[i], y, sz * p[i + 1]).tex(t.getInterpolatedU(p[i] * 8), t.getInterpolatedV(p[i + 1] * 8)).color(1F, 1F, 1F, 1F).endVertex();
 	}
 
 	/** A block of powder: front, left, right and top. */

@@ -10,12 +10,11 @@ import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.api.MultiblockHandler.IMultiblock;
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsAll;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIESlab;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
-import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
-import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalLadder;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileChemicalProcessor;
 import net.minecraft.block.Block;
@@ -41,17 +40,17 @@ public class MultiblockChemicalProcessor implements IMultiblock
 	{
 		switch(c)
 		{
-			case 'D': return new ItemStack(IEContent.blockMetalLadder, 1, BlockTypes_MetalLadder.COVERED_STEEL.getMeta());
-			case 'l': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.LIGHT_ENGINEERING.getMeta());
 			case 's': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
-			case 'b': return new ItemStack(IEContent.blockMetalDecorationSlabs1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
-			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
-			case 'B': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.BARREL.getMeta());
+			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'b': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
 			case 'F': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_FENCE.getMeta());
+			case 'l': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.LIGHT_ENGINEERING.getMeta());
+			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
 			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
-			case 'P': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
-			case 'A': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RADIATOR.getMeta());
 			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
+			case 'P': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
+			case 'Q': return new ItemStack(INContent.blockEngineering[4]);
 			default: return ItemStack.EMPTY;
 		}
 	}
@@ -99,20 +98,22 @@ public class MultiblockChemicalProcessor implements IMultiblock
 	@Override
 	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
 	{
-		// The front is the trigger's WEST face in the reference orientation (facing NORTH)
+		// The trigger is at the back; every turn and mirror is tried
 		if(side.getAxis() == EnumFacing.Axis.Y)
 			side = player.getHorizontalFacing().getOpposite();
 		EnumFacing facing = side.rotateY();
 
-		boolean mirror = false;
-		boolean ok = structureCheck(world, pos, facing, false);
-		if(!ok)
-		{
-			mirror = true;
-			ok = structureCheck(world, pos, facing, true);
-		}
+		boolean mirror = false, ok = false;
+		for(int turn = 0; turn < 4 && !ok; turn++, facing = facing.rotateY())
+			for(int m = 0; m < 2 && !ok; m++)
+			{
+				mirror = m == 1;
+				ok = structureCheck(world, pos, facing, mirror);
+			}
 		if(!ok)
 			return false;
+		// The loop turned once more after the match
+		facing = facing.rotateYCCW();
 		// The client only confirms the hammer use; the server places the parts and syncs them
 		if(world.isRemote)
 			return true;
@@ -128,11 +129,10 @@ public class MultiblockChemicalProcessor implements IMultiblock
 					if(!isPart(dx, dy, dz))
 						continue;
 					BlockPos partPos = toWorld(pos, facing, mirror, dx, dy, dz);
-					// Keep the replaced block exactly (ladder facing, slab half, barrel contents) to put it back on disassembly
+					// Keep the replaced block exactly (slab half, pipe contents) to put it back on disassembly
 					IBlockState original = world.getBlockState(partPos);
 					TileEntity originalTile = world.getTileEntity(partPos);
 					NBTTagCompound originalNbt = originalTile != null ? originalTile.writeToNBT(new NBTTagCompound()) : null;
-					// Without this, the barrel would spill or drop its contents when replaced
 					world.removeTileEntity(partPos);
 					IBlockState formed = INContent.blockChemicalProcessor.getDefaultState();
 					world.setBlockState(partPos, formed);
@@ -193,22 +193,24 @@ public class MultiblockChemicalProcessor implements IMultiblock
 					NBTTagCompound originalNbt = te instanceof TileChemicalProcessor ? ((TileChemicalProcessor)te).getOriginalNbt() : null;
 					if(original == null)
 						original = stateFor(get(dx, dy, dz));
-					world.setBlockState(partPos, original);
-					if(originalNbt != null)
-					{
-						TileEntity restored = world.getTileEntity(partPos);
-						if(restored != null)
-						{
-							NBTTagCompound nbt = originalNbt.copy();
-							nbt.setInteger("x", partPos.getX());
-							nbt.setInteger("y", partPos.getY());
-							nbt.setInteger("z", partPos.getZ());
-							restored.readFromNBT(nbt);
-							restored.markDirty();
-							world.notifyBlockUpdate(partPos, original, original, 3);
-						}
-					}
+					restore(world, partPos, original, originalNbt);
 				}
+	}
+
+	/** Puts back the block a part replaced, with what its tile held. */
+	public static void restore(World world, BlockPos pos, IBlockState original, NBTTagCompound originalNbt)
+	{
+		world.setBlockState(pos, original);
+		TileEntity restored = originalNbt == null ? null : world.getTileEntity(pos);
+		if(restored == null)
+			return;
+		NBTTagCompound nbt = originalNbt.copy();
+		nbt.setInteger("x", pos.getX());
+		nbt.setInteger("y", pos.getY());
+		nbt.setInteger("z", pos.getZ());
+		restored.readFromNBT(nbt);
+		restored.markDirty();
+		world.notifyBlockUpdate(pos, original, original, 3);
 	}
 
 	static ItemStack[][][] manualStructure;
@@ -244,7 +246,7 @@ public class MultiblockChemicalProcessor implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "BFlHDsPbAGR".toCharArray())
+			for(char c : "ISbsFlHRGQP".toCharArray())
 				counts.put(c, count(c));
 			counts.values().removeIf(v -> v <= 0);  // codes the build no longer uses
 			materials = new IngredientStack[counts.size()];

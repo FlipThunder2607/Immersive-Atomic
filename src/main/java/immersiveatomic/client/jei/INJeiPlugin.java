@@ -68,7 +68,7 @@ public class INJeiPlugin implements IModPlugin
 		ItemStack machine = new ItemStack(INContent.itemChemicalProcessor);
 		registry.addRecipeCatalyst(machine, ChemicalProcessorCategory.UID);
 		// Clicking the arrow of the interface shows the recipes, like IE's machines
-		registry.addRecipeClickArea(GuiChemicalProcessor.class, GuiChemicalProcessor.REACTOR_X, GuiChemicalProcessor.REACTOR_Y, GuiChemicalProcessor.REACTOR_W, GuiChemicalProcessor.REACTOR_H, ChemicalProcessorCategory.UID);
+		registry.addRecipeClickArea(GuiChemicalProcessor.class, GuiChemicalProcessor.ARROW_X, GuiChemicalProcessor.ARROW_Y, GuiChemicalProcessor.ARROW_W, GuiChemicalProcessor.ARROW_H, ChemicalProcessorCategory.UID);
 		registry.addIngredientInfo(machine, VanillaTypes.ITEM, "jei.immersiveatomic.chemical_processor.info");
 
 		registry.addRecipes(java.util.Arrays.asList(new FilterPressRecipe(false), new FilterPressRecipe(true)), FilterPressCategory.UID);

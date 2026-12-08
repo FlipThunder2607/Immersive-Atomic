@@ -44,6 +44,14 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 	}
 
 	@Override
+	public void drawInfo(net.minecraft.client.Minecraft mc, int w, int h, int mx, int my)
+	{
+		if(recycled)
+			ChemicalProcessorCategory.recycledTank(mc);
+		JeiGraphite.info(mc, ChemicalProcessorCategory.W, TileChemicalProcessor.BATCH_TICKS, TileChemicalProcessor.REACT_ENERGY);
+	}
+
+	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
 		int share = recycled ? TileChemicalProcessor.MAX_RECYCLED : 0;

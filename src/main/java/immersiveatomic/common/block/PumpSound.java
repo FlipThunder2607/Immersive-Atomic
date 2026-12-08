@@ -10,8 +10,8 @@ import immersiveatomic.common.INContent;
  */
 public class PumpSound extends LoopSound
 {
-	/** The loop comes in as the 3.77 s start-up ends, less the 65 ms crossfade of the recording. */
-	static final int LOOP_DELAY = 74;
+	/** The loop comes in as the 3.27 s start-up ends, less the 65 ms crossfade of the recording. */
+	static final int LOOP_DELAY = 64;
 
 	public PumpSound()
 	{

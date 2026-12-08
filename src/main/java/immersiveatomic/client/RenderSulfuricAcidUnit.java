@@ -22,8 +22,8 @@ public class RenderSulfuricAcidUnit extends TileEntitySpecialRenderer<TileSulfur
 	static final GlowLayer GLOW, FIRE;
 	static final GlowLayer BEDS = new GlowLayer("sulfuric_acid_unit", new String[]{"bed1", "bed2", "bed3"},
 			com.google.common.collect.ImmutableMap.of("#converter_bed_lit", "immersiveatomic:blocks/converter_bed_lit")).ownPlane();
-	/** Blockbench X 0.9..1.7, Y 4..12, Z 4.2 -> blocks ((Z - 5) / 2, Y / 2 - 1, (11 - X) / 2). */
-	static final LevelWindow LEVEL = new LevelWindow(-0.4F, 4.65F, 5.05F, 1, 5);
+	/** Blockbench X -0.38..2.98, Y 4..12, Z 4.2..7.58 -> blocks ((Z - 5) / 2, Y / 2 - 1, (11 - X) / 2). */
+	static final LevelWindow LEVEL = new LevelWindow(-0.4F, 1.29F, 4.01F, 5.69F, 1.01F, 4.98F);
 	static final GlowLayer GLASS = new GlowLayer("sulfuric_acid_unit", new String[]{"glass"},
 			com.google.common.collect.ImmutableMap.of("#burner_sight_glass", "immersiveatomic:blocks/burner_sight_glass")).ownPlane();
 
