@@ -79,7 +79,7 @@
 ## 📌 1. Vetores de Exposição (Como o jogador se contamina)
 - [ ] **Proximidade com o Reator e Elementos Combustíveis:**
   - Radiação gama passiva atravessando paredes e blocos (atenuada por espessura de concreto/chumbo do Immersive Engineering).
-- [ ] **Vazamento de Água Pesada / Refrigerante Contaminado:**
+- [ ] **Vazamento de Água de Refrigeração / Refrigerante Contaminado:** (água leve; o moderador é o grafite)
   - Contato direto com fluidos do circuito primário ou vapor liberado por válvulas de alívio.
 - [ ] **Manuseio de Mídia e Materiais:**
   - Carregar barras de combustível bruto ou fitas magnéticas armazenadas incorretamente próximas a fontes radioativas.
