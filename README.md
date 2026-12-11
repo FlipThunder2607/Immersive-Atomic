@@ -33,19 +33,6 @@ Design goals:
 
 Release 0.2.1 has the whole of lines 1 and 2 (see [Production line](#production-line)), the Reconversion Unit, the Acheson Furnace, the supplies line's ores, metals and alloys, and the Instrumentation Workbench. Items marked *Work in progress* in their tooltip have no use yet.
 
-### Machines
-
-| Machine | Size | What it does |
-|---|---|---|
-| **Chemical Processing Unit** | 4×6×4 | Batch leaching reactor; units side by side join into a row. Turns IE uranium powder, Processing Reagent and water into **Uranium Slurry**. |
-| **Filtration Unit** | 3×3×9 | Filter press. Splits the slurry into **Crude Uranium Solution** and **Wet Mineral Residue**. Uses 28 replaceable filters that wear out, with ports to automate the swap. Fully animated: actuators, plates and a discharge conveyor. |
-| **Chemical Separation Unit** | 5×4×7 | Solvent extraction in two mixer-settler stages. Turns the crude solution into **Purified Uranium Solution** and **Chemical Effluent**; the solvent goes round inside and only its losses are topped up. |
-| **Metal Extractor** | 4×4×4 | Electrolytic cell. Plates the metals dissolved in the Chemical Effluent onto six electrode plates, which rise to be scraped over a tray: **Mixed Metal Deposit** and **Depleted Effluent**. Three electrode plates (steel, lead-silver, electrum-coated) with growing yield and life. Animated platform, tray and scraper. |
-| **Precipitation Unit** | 5×7×5 | Agitated tank and screw dewaterer. Turns the purified solution and the Precipitating Agent into **Wet Uranium Concentrate** and **Chemical Effluent**. Animated agitator and liquid behind the tank's window. |
-| **Industrial Dryer** | 5×7×4 | Paddle dryer with heaters and a condenser. Turns the wet concentrate into **Yellowcake**, the end of line 1, and collects the **Process Condensate**. A drum loading station beside it fills **Concentrate Drums** on an animated conveyor. Heaters that glow while they run, steam and dust. |
-
-The effluent never has to be dumped: it goes back into the Chemical Processing Unit as recycled liquor (saving reagent), through the Metal Extractor, or is neutralized with quicklime in IE's Mixer. The Filtration Unit filters the neutralized sludge into Neutralization Cake and plain water, and the cake replaces clay in IE's concrete.
-
 What sets them apart:
 
 - **Animated GUIs** that draw the machine itself between riveted panels, with IE's own slots, tanks and status light
