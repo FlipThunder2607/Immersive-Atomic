@@ -1,0 +1,13 @@
+{
+  "itemGroup.neoforgeimmersiveatomics121x": "Example Mod Tab",
+  "block.neoforgeimmersiveatomics121x.example_block": "Example Block",
+  "item.neoforgeimmersiveatomics121x.example_item": "Example Item",
+
+  "neoforgeimmersiveatomics121x.configuration.title": "neoforge_ImmersiveAtomics_1.21.x Configs",
+  "neoforgeimmersiveatomics121x.configuration.section.neoforgeimmersiveatomics121x.common.toml": "neoforge_ImmersiveAtomics_1.21.x Configs",
+  "neoforgeimmersiveatomics121x.configuration.section.neoforgeimmersiveatomics121x.common.toml.title": "neoforge_ImmersiveAtomics_1.21.x Configs",
+  "neoforgeimmersiveatomics121x.configuration.items": "Item List",
+  "neoforgeimmersiveatomics121x.configuration.logDirtBlock": "Log Dirt Block",
+  "neoforgeimmersiveatomics121x.configuration.magicNumberIntroduction": "Magic Number Text",
+  "neoforgeimmersiveatomics121x.configuration.magicNumber": "Magic Number"
+}
