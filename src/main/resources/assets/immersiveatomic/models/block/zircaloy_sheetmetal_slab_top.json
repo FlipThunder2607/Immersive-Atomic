@@ -1,8 +1,0 @@
-{
-  "parent": "block/upper_slab",
-  "textures": {
-    "bottom": "immersiveatomic:blocks/zircaloy_sheetmetal",
-    "top": "immersiveatomic:blocks/zircaloy_sheetmetal",
-    "side": "immersiveatomic:blocks/zircaloy_sheetmetal"
-  }
-}

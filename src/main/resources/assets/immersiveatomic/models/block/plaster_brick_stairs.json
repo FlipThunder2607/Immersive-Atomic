@@ -1,8 +1,0 @@
-{
-  "parent": "block/stairs",
-  "textures": {
-    "bottom": "immersiveatomic:blocks/plaster_bricks",
-    "top": "immersiveatomic:blocks/plaster_bricks",
-    "side": "immersiveatomic:blocks/plaster_bricks"
-  }
-}

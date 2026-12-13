@@ -1,8 +1,0 @@
-{
-  "parent": "block/upper_slab",
-  "textures": {
-    "bottom": "immersiveatomic:blocks/hafnium_sheetmetal",
-    "top": "immersiveatomic:blocks/hafnium_sheetmetal",
-    "side": "immersiveatomic:blocks/hafnium_sheetmetal"
-  }
-}

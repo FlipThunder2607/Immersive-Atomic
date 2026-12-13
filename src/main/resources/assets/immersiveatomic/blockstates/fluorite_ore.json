@@ -1,6 +1,0 @@
-{
-    "variants": {
-        "normal": { "model": "immersiveatomic:fluorite_ore" },
-        "inventory": { "model": "immersiveatomic:fluorite_ore" }
-    }
-}

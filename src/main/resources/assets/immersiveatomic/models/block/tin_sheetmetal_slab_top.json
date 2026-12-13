@@ -1,8 +1,0 @@
-{
-  "parent": "block/upper_slab",
-  "textures": {
-    "bottom": "immersiveatomic:blocks/tin_sheetmetal",
-    "top": "immersiveatomic:blocks/tin_sheetmetal",
-    "side": "immersiveatomic:blocks/tin_sheetmetal"
-  }
-}
