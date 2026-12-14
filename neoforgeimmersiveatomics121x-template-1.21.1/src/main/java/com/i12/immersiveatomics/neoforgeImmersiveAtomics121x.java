@@ -42,7 +42,7 @@ public class neoforgeImmersiveAtomics121x {
     // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    // Creates a creative tab with the id "neoforgeimmersiveatomics121x:example_tab" for the example item, that is placed after the combat tab
+
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -73,6 +73,8 @@ public class neoforgeImmersiveAtomics121x {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ModItem.COREMEMORY);
+            event.accept(ModItem.BORATEDSTEELPALTE);
+            event.accept(ModItem.ASSEMBLYJIGELECTRONIC);
         }
     }
 

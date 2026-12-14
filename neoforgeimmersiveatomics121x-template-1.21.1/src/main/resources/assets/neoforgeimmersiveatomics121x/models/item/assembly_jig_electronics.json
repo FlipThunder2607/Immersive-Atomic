@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures":
+  {
+    "layer0": "neoforgeimmersiveatomics121x:item/assembly_jig_electronics"
+  }
+}

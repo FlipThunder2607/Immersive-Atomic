@@ -1,3 +1,5 @@
 {
-  "item.neoforgeimmersive121x.corememory": "corememory"
+  "item.neoforgeimmersiveatomics121x.core_memory": "Core Memory",
+  "item.neoforgeimmersiveatomics121x.borated_steel_plate": "borated steel plate",
+  "item.neoforgeimmersiveatomics121x.assembly_jig_electronics": "assembly jig electronics"
 }
