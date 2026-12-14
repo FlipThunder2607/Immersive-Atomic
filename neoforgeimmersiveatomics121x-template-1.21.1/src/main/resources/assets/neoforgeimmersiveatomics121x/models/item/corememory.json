@@ -1,0 +1,6 @@
+{
+  "parent": "Minecraft:item/generated",
+  "textures": {
+    "layer0": "neoforgeimmersiveatomics121x:item/corememory"
+  }
+}
