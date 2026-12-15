@@ -51,12 +51,10 @@ public class TileINWorkbench extends TileEntity implements ITickable
 				if(selected >= recipes().size())
 					selected = -1;
 				// the paper on the board shows or goes: the clients redraw the bench
-				if(world != null && !world.isRemote)
-				{
-					net.minecraft.block.state.IBlockState st = world.getBlockState(pos);
-					world.notifyBlockUpdate(pos, st, st, 3);
-				}
+				sync();
 			}
+			else if(slot >= SLOT_TAPE && slot < SLOT_MATERIALS + MATERIALS)   // the tape on its holder and the materials on the stone show on the bench
+				sync();
 			markDirty();
 		}
 	};
@@ -165,6 +163,12 @@ public class TileINWorkbench extends TileEntity implements ITickable
 	{
 		if(world.isRemote)
 			return;
+		if(needsSync)
+		{
+			needsSync = false;
+			net.minecraft.block.state.IBlockState st = world.getBlockState(pos);
+			world.notifyBlockUpdate(pos, st, st, 3);
+		}
 		ItemStack bp = inventory.getStackInSlot(SLOT_BLUEPRINT);
 		Item now = bp.isEmpty() ? null : bp.getItem();
 		if(primed && now != lastBlueprint)
@@ -198,6 +202,36 @@ public class TileINWorkbench extends TileEntity implements ITickable
 	/** On the clients: whether a blueprint lies on the board (the paper drawn on the block). The inventory itself only goes
 	 * through the open interface, so a block update never overwrites what the interface shows. */
 	public boolean clientBlueprint;
+	/** On the clients, for RenderINWorkbench (13/12/2026, the user): the chosen item (its outline drawn on the blueprint), the
+	 * materials (lying on the stone plate) and the tape (hanging on its holder). */
+	public ItemStack clientDrawing = ItemStack.EMPTY, clientTape = ItemStack.EMPTY;
+	public final ItemStack[] clientMaterials = new ItemStack[MATERIALS];
+	{
+		java.util.Arrays.fill(clientMaterials, ItemStack.EMPTY);
+	}
+
+	/** What the bench shows changed: sent to the clients watching it once at the end of the tick (a shift-click or the tape's
+	 * keys change several slots at once: one packet, not one per slot). */
+	boolean needsSync;
+
+	public void sync()
+	{
+		if(world != null && !world.isRemote)
+			needsSync = true;
+	}
+
+	void readShown(NBTTagCompound t)
+	{
+		boolean had = clientBlueprint;
+		clientBlueprint = t.getBoolean("blueprint");
+		clientDrawing = new ItemStack(t.getCompoundTag("drawing"));
+		clientTape = new ItemStack(t.getCompoundTag("tape"));
+		net.minecraft.nbt.NBTTagList l = t.getTagList("materials", 10);
+		for(int i = 0; i < MATERIALS; i++)
+			clientMaterials[i] = i < l.tagCount() ? new ItemStack(l.getCompoundTagAt(i)) : ItemStack.EMPTY;
+		if(had != clientBlueprint && world != null)        // only the paper is in the block model: the rest is drawn by the renderer
+			world.markBlockRangeForRenderUpdate(pos, pos);
+	}
 
 	public boolean hasBlueprint()
 	{
@@ -209,13 +243,20 @@ public class TileINWorkbench extends TileEntity implements ITickable
 	{
 		NBTTagCompound t = super.getUpdateTag();
 		t.setBoolean("blueprint", !inventory.getStackInSlot(SLOT_BLUEPRINT).isEmpty());
+		INWorkbenchRecipe r = recipe();
+		t.setTag("drawing", (r == null ? ItemStack.EMPTY : r.output).writeToNBT(new NBTTagCompound()));
+		t.setTag("tape", inventory.getStackInSlot(SLOT_TAPE).writeToNBT(new NBTTagCompound()));
+		net.minecraft.nbt.NBTTagList l = new net.minecraft.nbt.NBTTagList();
+		for(int i = 0; i < MATERIALS; i++)
+			l.appendTag(inventory.getStackInSlot(SLOT_MATERIALS + i).writeToNBT(new NBTTagCompound()));
+		t.setTag("materials", l);
 		return t;
 	}
 
 	@Override
 	public void handleUpdateTag(NBTTagCompound tag)
 	{
-		clientBlueprint = tag.getBoolean("blueprint");
+		readShown(tag);
 	}
 
 	@Override
@@ -227,8 +268,26 @@ public class TileINWorkbench extends TileEntity implements ITickable
 	@Override
 	public void onDataPacket(net.minecraft.network.NetworkManager net, net.minecraft.network.play.server.SPacketUpdateTileEntity pkt)
 	{
-		clientBlueprint = pkt.getNbtCompound().getBoolean("blueprint");
-		world.markBlockRangeForRenderUpdate(pos, pos);
+		readShown(pkt.getNbtCompound());
+	}
+
+	net.minecraft.util.math.AxisAlignedBB renderBox;
+
+	/** Both halves: the renderer draws over the dummy half too (made once, the frustum check asks every frame). */
+	@Override
+	public net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox()
+	{
+		if(renderBox == null)
+			renderBox = new net.minecraft.util.math.AxisAlignedBB(pos.add(-1, 0, -1), pos.add(2, 2, 2));
+		return renderBox;
+	}
+
+	/** The items on the bench are a few pixels big: drawn up to 32 blocks away, not 64. */
+	@Override
+	@net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+	public double getMaxRenderDistanceSquared()
+	{
+		return 32 * 32;
 	}
 
 	/** Everything it holds, dropped when the bench is broken. */

@@ -202,18 +202,10 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 	{
 		if(model == null)
 			return;
-		Tessellator tess = Tessellator.getInstance();
-		BufferBuilder buffer = tess.getBuffer();
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(dx, dy, 0);
-		buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-		buffer.setTranslation(-pos.getX(), -pos.getY(), -pos.getZ());
-		Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelRenderer().renderModel(te.getWorld(), model, state, pos, buffer, false);
-		if(tint != null)
-			for(int v = 1; v <= buffer.getVertexCount(); v++)
-				buffer.putColorMultiplier(tint[0], tint[1], tint[2], v);
-		buffer.setTranslation(0, 0, 0);
-		tess.draw();
+		// compiled once (ModelLists), lit by the master's light, instead of rebuilt with smooth light every frame
+		ModelLists.drawLit(state, model, te.getWorld().getCombinedLight(pos, 0), tint);
 		GlStateManager.popMatrix();
 	}
 

@@ -284,6 +284,19 @@ public final class INRawMaterials
 	{
 		if(!OreDictionary.getOres("oreCassiterite", false).isEmpty())
 			CrusherRecipe.addRecipe(new ItemStack(itemTinDust, ORE_DUST), "oreCassiterite", CRUSH_ENERGY);
+		if(!OreDictionary.getOres("ingotChrome", false).isEmpty())
+			chromeAlloys("ingotChrome");
+		INRecipes.limestone();
+	}
+
+	/** Stainless steel and Zircaloy with this chromium. */
+	private static void chromeAlloys(String cr)
+	{
+		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.STAINLESS_STEEL.ingot, ALLOY_OUT), new blusunrize.immersiveengineering.api.crafting.IngredientStack("ingotSteel", STEEL_PER_ALLOY),
+				ItemStack.EMPTY, ARC_TICKS * 2, ARC_ENERGY, cr);
+		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.ZIRCALOY.ingot, ZIRCALOY_OUT),
+				new blusunrize.immersiveengineering.api.crafting.IngredientStack("ingotZirconiumNuclear", ZIRCONIUM_PER_ZIRCALOY), ItemStack.EMPTY,
+				ARC_TICKS * 2, ARC_ENERGY, "ingotTin", cr);
 	}
 
 	static void recipes()
@@ -336,14 +349,7 @@ public final class INRawMaterials
 		// the alloys (15/11/2026): steel + a ferro-alloy into stainless or borated steel; nuclear zirconium + tin + ferrochrome into
 		// Zircaloy-4. GregTech's pure chrome is taken in place of the ferrochrome
 		// (the pure chrome only when a mod has it: an empty ingredient showed in JEI as a Zircaloy without chromium, the user 15/11)
-		for(String cr : OreDictionary.getOres("ingotChrome", false).isEmpty() ? new String[]{"ingotFerrochrome"} : new String[]{"ingotFerrochrome", "ingotChrome"})
-		{
-			ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.STAINLESS_STEEL.ingot, ALLOY_OUT), new blusunrize.immersiveengineering.api.crafting.IngredientStack("ingotSteel", STEEL_PER_ALLOY),
-					ItemStack.EMPTY, ARC_TICKS * 2, ARC_ENERGY, cr);
-			ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.ZIRCALOY.ingot, ZIRCALOY_OUT),
-					new blusunrize.immersiveengineering.api.crafting.IngredientStack("ingotZirconiumNuclear", ZIRCONIUM_PER_ZIRCALOY), ItemStack.EMPTY,
-					ARC_TICKS * 2, ARC_ENERGY, "ingotTin", cr);
-		}
+		chromeAlloys("ingotFerrochrome");
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.BORATED_STEEL.ingot, ALLOY_OUT), new blusunrize.immersiveengineering.api.crafting.IngredientStack("ingotSteel", STEEL_PER_ALLOY),
 				ItemStack.EMPTY, ARC_TICKS * 2, ARC_ENERGY, "ingotFerroboron");
 		// Nuclear scale: the precipitates (from line 1's Precipitation Unit) reduced with coke (boron carbide is the Acheson Furnace's)

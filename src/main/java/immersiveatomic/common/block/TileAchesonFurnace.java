@@ -6,8 +6,8 @@ import java.util.List;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
+import immersiveatomic.common.AchesonRecipe;
 import immersiveatomic.common.INContent;
-import immersiveatomic.common.INRawMaterials;
 import immersiveatomic.common.INRecipes;
 import immersiveatomic.common.INSounds;
 import immersiveatomic.common.MachineSettings;
@@ -60,7 +60,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	/** Its control systems while it waits: the panels go dark when the power runs out. */
 	public static final int IDLE_PER_TICK = 1;
 	/** Cold to hot; cooling takes COOLING times as long. */
-	public static final int ACID_CAPACITY = 8000, HEAT_TICKS = 160, COOLING = 3;
+	public static final int ACID_CAPACITY = 16000, HEAT_TICKS = 160, COOLING = 3;
 	/** The electrodes' wear is written once every WEAR_STEP ticks of work; a gap in the power shorter than RUN_HOLD does not flicker the lights. */
 	static final int WEAR_STEP = 20, RUN_HOLD = 10, PUSH_EVERY = 8;
 	static final int TRANSFORMER = 0, ARC = 1, BED = 2, DRAUGHT = 3, PUMP = 4;
@@ -68,7 +68,6 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	static final int[][] SOUND_PARTS = {{0, 0, 3, TRANSFORMER}, {-2, 0, 1, ARC}, {-2, 0, 7, ARC}, {-2, 1, 3, BED}, {0, 2, 7, DRAUGHT}, {0, 0, 5, PUMP}};
 	/** From this heat on the current sparks at the electrodes. */
 	public static final float ARC_HEAT = .6F;
-	private static final Recipe[] RECIPES = Recipe.values();
 
 	public static void configure(double energy, double time)
 	{
@@ -77,41 +76,10 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
 	}
 
-	public enum Recipe
-	{
-		GRAPHITE("ingotHOPGraphite", 60, 1),
-		CARBIDE("dustBoricAcid", 0, 0);
-
-		public final String input;
-		/** Per item: hydrofluoric acid (mB) in, slag out. */
-		public final int acid, slag;
-
-		Recipe(String input, int acid, int slag)
-		{
-			this.input = input;
-			this.acid = acid;
-			this.slag = slag;
-		}
-
-		public ItemStack result()
-		{
-			return new ItemStack(this == GRAPHITE ? INContent.itemNuclearGraphite : INRawMaterials.itemBoronCarbide);
-		}
-	}
-
 	/** IE's slag, what the acid and the heat drive out of the graphite. */
 	public static ItemStack slag(int count)
 	{
 		return new ItemStack(IEContent.itemMaterial, count, INRecipes.SLAG_META);
-	}
-
-	/** The recipe a material is for, or null. */
-	static Recipe recipeOf(ItemStack stack)
-	{
-		for(Recipe r : RECIPES)
-			if(matches(stack, r.input))
-				return r;
-		return null;
 	}
 
 	public static boolean matches(ItemStack stack, String ore)
@@ -152,12 +120,12 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		@Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
 		@Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
 		@Override public int getSlotLimit(int slot) { return 64; }
-		@Override public boolean isItemValid(int slot, ItemStack stack) { return recipeOf(stack) != null; }
+		@Override public boolean isItemValid(int slot, ItemStack stack) { return AchesonRecipe.of(stack) != null; }
 
 		@Override
 		public ItemStack insertItem(int opening, ItemStack stack, boolean simulate)
 		{
-			if(recipeOf(stack) == null)
+			if(AchesonRecipe.of(stack) == null)
 				return stack;
 			int[] count = new int[COKE];          // -1: holds something else
 			for(int i = 0; i < COKE; i++)
@@ -196,7 +164,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
 			if(slot < COKE)
-				return recipeOf(stack) != null;
+				return AchesonRecipe.of(stack) != null;
 			if(slot < LEFT)
 				return matches(stack, "dustCoke");
 			return slot < OUTPUT && stack.getItem() == IEContent.itemGraphiteElectrode;
@@ -212,7 +180,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	{
 		@Override public boolean canFillFluidType(FluidStack stack)
 		{
-			return stack != null && stack.getFluid() == INContent.fluidHydrofluoricAcid;
+			return stack != null && INContent.isFluid(stack.getFluid(), INContent.fluidHydrofluoricAcid);
 		}
 		@Override protected void onContentsChanged() { changed = true; markDirty(); }
 	};
@@ -220,7 +188,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	/** The items or the acid changed since the batches were planned. */
 	boolean changed = true;
 	/** Each material slot's item under way: its recipe (null when empty), how far it is, whether it can run now. */
-	final Recipe[] batch = new Recipe[COKE];
+	final AchesonRecipe[] batch = new AchesonRecipe[COKE];
 	final int[] progress = new int[COKE];
 	final boolean[] active = new boolean[COKE];
 	int actives;
@@ -426,7 +394,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	/** With every slot taken by other materials: the one whose items fit in its material's other slots, or -1 (also when there is no need). */
 	private int squeeze(ItemStack stack)
 	{
-		if(!autoSpread || recipeOf(stack) == null)
+		if(!autoSpread || AchesonRecipe.of(stack) == null)
 			return -1;
 		int best = -1;
 		for(int i = 0; i < COKE; i++)
@@ -485,7 +453,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			room.setStackInSlot(i, inventory.getStackInSlot(OUTPUT + i).copy());
 		for(int i = 0; i < COKE; i++)
 		{
-			Recipe r = recipeOf(inventory.getStackInSlot(i));
+			AchesonRecipe r = AchesonRecipe.of(inventory.getStackInSlot(i));
 			if(r != batch[i])
 				progress[i] = 0;
 			batch[i] = r;
@@ -497,20 +465,20 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		for(int pass = 0; pass < 2; pass++)
 			for(int i = 0; i < COKE; i++)
 			{
-				Recipe r = batch[i];
+				AchesonRecipe r = batch[i];
 				if(r == null || progress[i] > 0 != (pass == 0))
 					continue;
-				if(coke < 1 || acidLeft < r.acid || store(room, 0, products, r.result(), true) > 0
+				if(coke < 1 || acidLeft < r.acid || store(room, 0, products, r.output, true) > 0
 						|| r.slag > 0 && store(room, products, products + 1, slag(r.slag), true) > 0)
 					continue;
 				coke--;
 				acidLeft -= r.acid;
-				store(room, 0, products, r.result(), false);
+				store(room, 0, products, r.output, false);
 				if(r.slag > 0)
 					store(room, products, products + 1, slag(r.slag), false);
 				active[i] = true;
 				actives++;
-				graphite |= r == Recipe.GRAPHITE;
+				graphite |= r.graphite;
 			}
 		if(actives > 0)
 			carbide = !graphite;
@@ -609,14 +577,14 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 
 	private void finish(int slot)
 	{
-		Recipe r = batch[slot];
+		AchesonRecipe r = batch[slot];
 		progress[slot] = 0;
 		inventory.extractItem(slot, 1, false);
 		ranOut |= inventory.getStackInSlot(slot).isEmpty();
 		takeOre(COKE, LEFT, "dustCoke", 1, false);
 		if(r.acid > 0)
 			acid.drainInternal(r.acid, true);
-		storeProduct(r.result(), false);
+		storeProduct(r.output, false);
 		if(r.slag > 0)
 			store(inventory, BYPRODUCT, SLOTS, slag(r.slag), false);
 	}
@@ -804,7 +772,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			for(int i = 0; i < COKE; i++)
 			{
 				progress[i] = i < batches.length ? batches[i] : 0;
-				batch[i] = recipeOf(inventory.getStackInSlot(i));
+				batch[i] = AchesonRecipe.of(inventory.getStackInSlot(i));
 			}
 			carbide = nbt.getBoolean("carbide");
 			heat = Math.min(HEAT_TICKS, nbt.getInteger("heat"));

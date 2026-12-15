@@ -106,7 +106,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** Fill, react and drain, for JEI. */
 	public static int BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
 	public static final int PHASE_IDLE = 0, PHASE_FILL = 1, PHASE_REACT = 2, PHASE_DRAIN = 3;
-	public static final int TANK_CAPACITY = 12000;
+	public static final int TANK_CAPACITY = 16000;
 	/** Pushed per tick from the slurry port into whatever is on its face (pipe, tank). */
 	public static final int SLURRY_PUSH_PER_TICK = 100;
 
@@ -292,7 +292,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** Recycled liquor a batch would take now: what the tank holds, up to half the batch. */
 	public static int recycledShare(int inTank)
 	{
-		return Math.min(MAX_RECYCLED, inTank / FILL_PER_TICK * FILL_PER_TICK);
+		return Math.min(MAX_RECYCLED, inTank);   // the last few mB too, or a remainder would block another liquor for good
 	}
 
 	/** Reagent for a batch with this much recycled liquor: the full half saves REAGENT_SAVED, less saves less. */
@@ -322,7 +322,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** Water or hydrofluoric acid: what the water's tank takes. */
 	public static boolean isBatchLiquid(net.minecraftforge.fluids.Fluid f)
 	{
-		return f == FluidRegistry.WATER || f != null && f == INContent.fluidHydrofluoricAcid;
+		return f == FluidRegistry.WATER || INContent.isFluid(f, INContent.fluidHydrofluoricAcid);
 	}
 
 	/** The material of a solid for the hopper, or -1. */
@@ -717,7 +717,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 				boolean acid = next == MAT_SILICA;
 				int share = acid ? 0 : recycledShare(recycled.getFluidAmount());
 				int reagent = acid ? 0 : reagentFor(share, recycled.getFluid());
-				boolean liquidOk = next >= 0 && water.getFluid() != null && water.getFluid().getFluid() == liquidOf(next);
+				boolean liquidOk = next >= 0 && water.getFluid() != null && INContent.isFluid(water.getFluid().getFluid(), liquidOf(next));
 				if(next < 0 || inventory.getStackInSlot(SLOT_URANIUM).getCount() < BATCH_SOLIDS || inventory.getStackInSlot(SLOT_REAGENT).getCount() < reagent
 						|| !liquidOk && share < BATCH_WATER || (liquidOk ? water.getFluidAmount() : 0) + share < FILL_PER_TICK)
 					state = STATE_NO_INPUT;

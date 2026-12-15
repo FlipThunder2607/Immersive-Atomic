@@ -61,7 +61,7 @@ public class BlockComputerMachine extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileComputerMachine)
 		{
 			TileComputerMachine part = (TileComputerMachine)te;
@@ -164,7 +164,7 @@ public class BlockComputerMachine extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileComputerMachine)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileComputerMachine)te).getMasterPos()));
 		return state;

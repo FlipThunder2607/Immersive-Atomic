@@ -75,6 +75,7 @@ public class MultiblockFuelLine implements IMultiblock
 			case 'L': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.LEAD.getMeta());
 			case 'N': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.NICKEL.getMeta());
 			case 'T': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
 			case 'c': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.COIL_LV.getMeta());
 			case 'S': return new ItemStack(IEContent.blockStorage, 1, BlockTypes_MetalsIE.STEEL.getMeta());
 			case 'g': return new ItemStack(IEContent.blockStorageSlabs, 1, BlockTypes_MetalsIE.STEEL.getMeta());
@@ -291,7 +292,7 @@ public class MultiblockFuelLine implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : (structure == FuelLineStructure.ACHESON ? "sSlTRULGmKbpuQA" : "sPRHlGrcKbAmCLNTSgFpuvfY").toCharArray())
+			for(char c : (structure == FuelLineStructure.ACHESON ? "sSlTRULGmKbpuQA" : "sPRHlGrcKbAmCLNTISgFpuvfY").toCharArray())
 				counts.put(c, c == 'u' ? structure.count(c) / 2 : structure.count(c));          // one pump fills two blocks
 			counts.values().removeIf(v -> v <= 0);
 			materials = new IngredientStack[counts.size()];

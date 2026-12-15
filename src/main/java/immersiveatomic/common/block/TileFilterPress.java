@@ -87,36 +87,62 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 
 	// Gameplay values (provisional), the step lengths follow the length of each step's sound
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 16, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
+	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 24, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
 	public static int PUMP_ENERGY = BASE_PUMP_ENERGY, ACTUATOR_ENERGY = BASE_ACTUATOR_ENERGY, FILTER_ENERGY = BASE_FILTER_ENERGY, PRESSURIZE_TICKS = BASE_PRESSURIZE_TICKS, FILTER_TICKS = BASE_FILTER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
 	{
 		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
 		ACTUATOR_ENERGY = MachineSettings.energy(BASE_ACTUATOR_ENERGY, energy);
+		WASH_ENERGY = MachineSettings.energy(BASE_WASH_ENERGY, energy);
 		FILTER_ENERGY = MachineSettings.energy(BASE_FILTER_ENERGY, energy);
 		PRESSURIZE_TICKS = MachineSettings.time(BASE_PRESSURIZE_TICKS, time);
 		FILTER_TICKS = MachineSettings.time(BASE_FILTER_TICKS, time);
 		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
 	}
 
-	public static final int CLOSE_TICKS = 60, RELEASE_TICKS = 40, OPEN_TICKS = 120;
-	/** During the opening: the plates are apart after this many ticks, the solids fall from then on. */
-	public static final int OPEN_MOVE_TICKS = 60;
-	public static final int BATCH = 1000, SOLUTION_PER_BATCH = 800, RESIDUE_PER_BATCH = 1;
-	public static final int TANK_CAPACITY = 12000;
-	public static final int FILTERS = 28;
+	/**
+	 * The hydraulic unit moves the plates: with water (basic) they close and open in CLOSE_TICKS, with hydraulic oil in
+	 * OIL_MOVE_TICKS; each closing uses (leaks) some of the fluid. Only the moving changes, the rest of the cycle does not.
+	 */
+	public static final int CLOSE_TICKS = 60, OIL_MOVE_TICKS = 30, RELEASE_TICKS = 40, FALL_TICKS = 60;
+	public static final int WATER_PER_CLOSE = 50, OIL_PER_CLOSE = 5, OIL_ACTUATOR_DIVISOR = 2;
+	/** With water: the plates are apart after OPEN_MOVE_TICKS, the solids fall until OPEN_TICKS (JEI shows the water times). */
+	public static final int OPEN_MOVE_TICKS = CLOSE_TICKS, OPEN_TICKS = OPEN_MOVE_TICKS + FALL_TICKS;
+	/** One batch matches about one Chemical Processor batch over its time (balanced 14/12/2026, provisional). */
+	public static final int BATCH = 4000, SOLUTION_PER_BATCH = 3200, RESIDUE_PER_BATCH = 4;
+	public static final int TANK_CAPACITY = 16000;
+	/** 32 cloths on the plates, and as many spare ones in the cloth cabinet. */
+	public static final int FILTERS = 32, SPARES = 32;
+	/**
+	 * Washing: every WASH_EVERY batches the open press washes its cloths (the carriage runs the rails): WASH_WATER of stripping solution
+	 * in, as much chemical effluent out, and the solids washed off the cloths as one more residue. Without the solution it
+	 * keeps going, filtering slower as the cloths clog, up to twice as slow.
+	 */
+	public static final int WASH_EVERY = 8, WASH_WATER = 2000;
+	/**
+	 * The wash, in ticks: the carriage runs from rest over the first plate (GO), opens the jets (JET), sweeps the
+	 * plates to the last one and back (PASS each way), stops a moment (HOLD), shuts the jets and runs back to rest (GO).
+	 * Positions are fractions of its full run (Blockbench: 103 px from rest; the plates span 19.7 .. 102.3 px).
+	 */
+	public static final int WASH_GO = 24, WASH_JET = 10, WASH_PASS = 100, WASH_HOLD = 20;
+	public static final int WASH_TICKS = 2 * WASH_GO + WASH_JET + 2 * WASH_PASS + WASH_HOLD;
+	public static final float WASH_FIRST = 0.191F, WASH_LAST = 0.993F;
+	static final int BASE_WASH_ENERGY = 16;
+	public static int WASH_ENERGY = BASE_WASH_ENERGY;
+	public static final int IDLE_PER_TICK = 1;
+	public static final int SUPPLY_CAPACITY = 4000;
 	public static final int SOLUTION_PUSH_PER_TICK = 100;
 
 	/**
 	 * Press steps; the pump (step 1) runs on its own, see {@link #pumpTicks}. PHASE_RELEASE (3) is no longer a step of
 	 * its own (the release is the start of the filtering): only presses saved during it still read it, as filtering.
 	 */
-	public static final int PHASE_OPEN = 0, PHASE_CLOSING = 1, PHASE_CLOSED = 2, PHASE_RELEASE = 3, PHASE_FILTERING = 4, PHASE_OPENING = 5;
-	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5, STATE_NO_FILTERS = 6;
+	public static final int PHASE_OPEN = 0, PHASE_CLOSING = 1, PHASE_CLOSED = 2, PHASE_RELEASE = 3, PHASE_FILTERING = 4, PHASE_OPENING = 5, PHASE_WASHING = 6;
+	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5, STATE_NO_FILTERS = 6, STATE_NO_HYDRAULIC = 7;
 
-	/** Machine slots: 28 filters, the residue output, then the bucket slots (slurry in / out, solution in / out). */
-	public static final int SLOT_RESIDUE = FILTERS, SLOT_SLURRY_IN = FILTERS + 1, SLOT_SLURRY_OUT = FILTERS + 2, SLOT_SOLUTION_IN = FILTERS + 3, SLOT_SOLUTION_OUT = FILTERS + 4, SLOTS = FILTERS + 5;
+	/** Machine slots: the 32 cloths on the plates, the 32 spares in the cabinet (both in and out through the cloth port only), then the residue. */
+	public static final int SLOT_RESIDUE = FILTERS + SPARES, SLOTS = SLOT_RESIDUE + 1;
 
 	/** The block this part replaced (state + tile NBT), put back on disassembly. */
 
@@ -126,19 +152,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			if(slot < FILTERS)
-				return ItemFilter.isFilter(stack);
-			switch(slot)
-			{
-				case SLOT_SLURRY_IN:
-					FluidStack in = FluidUtil.getFluidContained(stack);
-					return in != null && isFeed(in);
-				case SLOT_SOLUTION_IN:
-					FluidStack held = FluidUtil.getFluidContained(stack);
-					return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid() == INContent.fluidCrudeSolution
-							|| held.getFluid() == FluidRegistry.WATER);
-				default: return false; // outputs only take what the machine puts there
-			}
+			return slot < SLOT_RESIDUE && ItemFilter.isFilter(stack);   // the residue only takes what the machine puts there
 		}
 
 		@Override
@@ -185,10 +199,39 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			markDirty();
 		}
 	};
+	/** Stripping solution to wash the cloths (that only), hydraulic fluid for the press (water or hydraulic oil), chemical effluent out. */
+	final FluidTank wash = new SupplyTank(f -> f.getFluid() == INContent.fluidStrippingSolution);
+	final FluidTank hydraulic = new SupplyTank(f -> f.getFluid() == FluidRegistry.WATER || f.getFluid() == immersiveatomic.common.INPlantFluids.hydraulicOil);
+	final FluidTank effluent = new SupplyTank(f -> false);
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
+
+	class SupplyTank extends FluidTank
+	{
+		final java.util.function.Predicate<FluidStack> accepts;
+
+		SupplyTank(java.util.function.Predicate<FluidStack> accepts)
+		{
+			super(SUPPLY_CAPACITY);
+			this.accepts = accepts;
+		}
+
+		@Override
+		public boolean canFillFluidType(FluidStack fluid)
+		{
+			return fluid != null && accepts.test(fluid);
+		}
+
+		@Override
+		protected void onContentsChanged()
+		{
+			markDirty();
+		}
+	}
 	/** Pump progress on the batch in the pressure tank, 0..PRESSURIZE_TICKS (full = pressurised). */
 	int pumpTicks;
 	int phase = PHASE_OPEN, phaseTicks;
+	/** Batches since the cloths were last washed. */
+	int clog;
 	/** Slurry between the plates (released, not yet filtered) and the solution already given for this batch. */
 	int inPlates, solutionGiven;
 	/** The batch in the plates is neutralized sludge (its products are water and cake), set as it is released. */
@@ -200,6 +243,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	int sentPhase = -1, sentPump = -1, sentFilters = -1;
 	int[] sentWear = new int[0];
 	boolean sentPumping, sentRunning;
+	int sentHydraulic = -1, sentCabinet = -1;
+	boolean sentPowered;
 
 	// ---------- client only ----------
 	public int clientPhase = PHASE_OPEN, clientPhaseTicks, clientPump;
@@ -207,27 +252,37 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	public int clientFilters;
 	/** Wear of each filter, 0 new .. ItemFilter.LIFE spent: the cloth of its plate darkens with it. */
 	public int[] clientWear = new int[FILTERS];
-	public boolean clientPumping;
+	public boolean clientPumping, clientOil;
+	/** Hydraulic unit as the client sees it: 0 empty, 1 water (it leaks), 2 oil. */
+	public int clientHydraulic;
+	/** Cloths in the cabinet as the client sees them: usable spares (shown on top) and spent ones (below). */
+	public int clientSpares, clientSpent;
 	/** False while the machine is stopped (redstone, power): the animation and the sounds hold where they are. */
-	public boolean clientRunning;
+	public boolean clientRunning, clientPowered;
 	int playedPhase = -1;
 	/** The mod's pump sound, played by the pump part while the slurry moves (pressurising, then into and through the plates). */
-	final PumpSound pump = new PumpSound();
-	static final int PUMP_DX = 1, PUMP_DY = 0, PUMP_DZ = -8;
+	final PumpSound pump = new PumpSound(0.45F);   // the press's pump sits under the hydraulics, quieter than the rest
+	static final int PUMP_DX = 0, PUMP_DY = 0, PUMP_DZ = -2;
+	/** IE keeps ONE looping sound per block (a second loop on the same block stops the first every tick): the carriage
+	 * and the jets loop from their own top-rail parts, the filtering loop from the master. */
+	static final int[] CART_SOUND_PART = {-3, 4, -6}, JET_SOUND_PART = {-1, 4, -6};
 
 	{
 		storage.setCanDrain(false);
 		solution.setCanFill(false);
+		wash.setCanDrain(false);
+		hydraulic.setCanDrain(false);
+		effluent.setCanFill(false);
 	}
 
 
-	/** The filter input port: puts each usable filter in a free filter slot; gives nothing back. */
+	/** The cloth port: puts each usable cloth in a free place; gives only the spent ones back (also pushed out on its own). */
 	class FilterPort implements IItemHandler
 	{
 		@Override
 		public int getSlots()
 		{
-			return FILTERS;
+			return SLOT_RESIDUE;
 		}
 
 		@Override
@@ -241,50 +296,9 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		{
 			if(!ItemFilter.isUsable(stack))
 				return stack;
-			for(int s = 0; s < FILTERS; s++)
+			for(int s = 0; s < SLOT_RESIDUE; s++)
 				if(inventory.getStackInSlot(s).isEmpty())
 					return inventory.insertItem(s, stack, simulate);
-			return stack;
-		}
-
-		@Override
-		public ItemStack extractItem(int i, int amount, boolean simulate)
-		{
-			return ItemStack.EMPTY;
-		}
-
-		@Override
-		public int getSlotLimit(int i)
-		{
-			return 1;
-		}
-
-		@Override
-		public boolean isItemValid(int i, ItemStack stack)
-		{
-			return ItemFilter.isUsable(stack);
-		}
-	}
-
-	/** The spent filter output port: gives only spent filters out (filters with life left stay); takes nothing. */
-	class SpentFilterPort implements IItemHandler
-	{
-		@Override
-		public int getSlots()
-		{
-			return FILTERS;
-		}
-
-		@Override
-		public ItemStack getStackInSlot(int i)
-		{
-			ItemStack s = inventory.getStackInSlot(i);
-			return isSpent(s) ? s : ItemStack.EMPTY;
-		}
-
-		@Override
-		public ItemStack insertItem(int i, ItemStack stack, boolean simulate)
-		{
 			return stack;
 		}
 
@@ -303,7 +317,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		@Override
 		public boolean isItemValid(int i, ItemStack stack)
 		{
-			return false;
+			return ItemFilter.isUsable(stack);
 		}
 	}
 
@@ -368,9 +382,10 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		int port = getPort();
 		boolean right;
 		if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			right = port == FilterPressStructure.PORT_FILTER || port == FilterPressStructure.PORT_FILTER_OUT || port == FilterPressStructure.PORT_RESIDUE;
+			right = port == FilterPressStructure.PORT_FILTER || port == FilterPressStructure.PORT_RESIDUE;
 		else if(cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			right = port == FilterPressStructure.PORT_SLURRY || port == FilterPressStructure.PORT_SOLUTION;
+			right = port == FilterPressStructure.PORT_SLURRY || port == FilterPressStructure.PORT_SOLUTION || port == FilterPressStructure.PORT_EFFLUENT
+					|| port == FilterPressStructure.PORT_WASH || port == FilterPressStructure.PORT_HYDRAULIC;
 		else if(cap == CapabilityEnergy.ENERGY)
 			right = port == FilterPressStructure.PORT_ENERGY;
 		else
@@ -400,14 +415,18 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 				int port = getPort();
 				if(port == FilterPressStructure.PORT_FILTER)
 					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(m.new FilterPort());
-				if(port == FilterPressStructure.PORT_FILTER_OUT)
-					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(m.new SpentFilterPort());
 				if(port == FilterPressStructure.PORT_RESIDUE)
 					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(m.new ResiduePort());
+				if(port == FilterPressStructure.PORT_WASH)
+					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.wash);
+				if(port == FilterPressStructure.PORT_HYDRAULIC)
+					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.hydraulic);
 				if(port == FilterPressStructure.PORT_SLURRY)
 					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.storage);
 				if(port == FilterPressStructure.PORT_SOLUTION)
 					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.solution);
+				if(port == FilterPressStructure.PORT_EFFLUENT)
+					return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.effluent);
 				if(port == FilterPressStructure.PORT_ENERGY)
 					return CapabilityEnergy.ENERGY.cast(m.energy);
 			}
@@ -419,7 +438,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	public void update()
 	{
 		// parts with nothing to do on this side leave the tick list (TickRetire): the master, the output ports and the animated parts stay
-		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPumpPart() : isMaster() || getPort() == FilterPressStructure.PORT_SOLUTION || getPort() == FilterPressStructure.PORT_RESIDUE || getPort() == FilterPressStructure.PORT_FILTER_OUT))
+		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPumpPart() || isPart(CART_SOUND_PART) || isPart(JET_SOUND_PART) : isMaster() || getPort() == FilterPressStructure.PORT_SOLUTION || getPort() == FilterPressStructure.PORT_EFFLUENT || getPort() == FilterPressStructure.PORT_RESIDUE || getPort() == FilterPressStructure.PORT_FILTER))
 			return;
 		if(world.isRemote)
 		{
@@ -430,19 +449,29 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 				TileFilterPress m = getMaster();
 				pump.update(this, m != null && m.clientRunning && (m.clientPumping || m.clientPhase == PHASE_FILTERING));
 			}
+			else if(partLoop() != null)
+			{
+				boolean on = partLoopOn();
+				if(on)
+					immersiveatomic.client.TileSounds.revive(this);
+				ImmersiveEngineering.proxy.handleTileSound(partLoop(), this, on, 1, 1);
+			}
 			return;
 		}
 		int port = getPort();
-		if(port == FilterPressStructure.PORT_SOLUTION)
-			pushSolution();
-		else if(port == FilterPressStructure.PORT_RESIDUE && world.getTotalWorldTime() % 8 == 0)
+		TileFilterPress master = port == FilterPressStructure.PORT_SOLUTION || port == FilterPressStructure.PORT_EFFLUENT ? getMaster() : null;
+		if(master != null)
+			pushFluid(port == FilterPressStructure.PORT_SOLUTION ? master.solution : master.effluent);
+		if(port == FilterPressStructure.PORT_RESIDUE && world.getTotalWorldTime() % 8 == 0)
 			pushResidue();
-		else if(port == FilterPressStructure.PORT_FILTER_OUT && world.getTotalWorldTime() % 8 == 4)
+		else if(port == FilterPressStructure.PORT_FILTER && world.getTotalWorldTime() % 8 == 4)
 			pushSpentFilter();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
+			// stopped with power, the panel's gauges and LEDs still draw a little (like the Chemical Processing Unit)
+			if(state != STATE_RUNNING)
+				energy.use(IDLE_PER_TICK);
 			sync();
 		}
 	}
@@ -480,19 +509,25 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		switch(phase)
 		{
 			case PHASE_OPEN:
+				changeCloths();
 				if(!filtersReady())
 					state = STATE_NO_FILTERS;
 				else if(!batchReady)
 					state = STATE_NO_INPUT;
 				else if(!roomForBatch())
 					state = STATE_OUTPUT_FULL;
+				else if(hydraulic.getFluidAmount() < perClose())
+					state = STATE_NO_HYDRAULIC;
 				else
+				{
+					hydraulic.drainInternal(perClose(), true);
 					next(PHASE_CLOSING);
+				}
 				break;
 			case PHASE_CLOSING:
-				if(energy.use(ACTUATOR_ENERGY))
+				if(energy.use(actuatorEnergy()))
 				{
-					if(++phaseTicks >= CLOSE_TICKS)
+					if(++phaseTicks >= moveTicks())
 						next(PHASE_CLOSED);
 				}
 				else
@@ -525,10 +560,10 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 				{
 					phaseTicks++;
 					// The solution comes out little by little while the slurry passes through the cloths
-					int due = SOLUTION_PER_BATCH * phaseTicks / FILTER_TICKS - solutionGiven;
+					int due = SOLUTION_PER_BATCH * phaseTicks / filterTicks() - solutionGiven;
 					if(due > 0)
 						solutionGiven += solution.fillInternal(new FluidStack(sludgeBatch ? FluidRegistry.WATER : INContent.fluidCrudeSolution, due), true);
-					if(phaseTicks >= FILTER_TICKS)
+					if(phaseTicks >= filterTicks())
 					{
 						inPlates = 0;
 						next(PHASE_OPENING);
@@ -538,15 +573,30 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 					noPower = true;
 				break;
 			case PHASE_OPENING:
-				if(phaseTicks < OPEN_MOVE_TICKS && !energy.use(ACTUATOR_ENERGY))
+				if(phaseTicks < moveTicks() && !energy.use(actuatorEnergy()))
 				{
 					noPower = true;
 					break;
 				}
-				if(++phaseTicks == OPEN_MOVE_TICKS)
+				if(++phaseTicks == moveTicks())
 					dropResidue();
-				if(phaseTicks >= OPEN_TICKS)
-					next(PHASE_OPEN);
+				if(phaseTicks >= moveTicks() + FALL_TICKS)
+					next(clog >= WASH_EVERY && canWash() ? PHASE_WASHING : PHASE_OPEN);
+				break;
+			case PHASE_WASHING:
+				if(energy.use(WASH_ENERGY))
+				{
+					if(++phaseTicks >= WASH_TICKS)
+					{
+						wash.drainInternal(WASH_WATER, true);
+						effluent.fillInternal(new FluidStack(INContent.fluidEffluent, WASH_WATER), true);
+						output(SLOT_RESIDUE, new ItemStack(sludgeBatch ? INContent.itemCake : INContent.itemResidue));
+						clog = 0;
+						next(PHASE_OPEN);
+					}
+				}
+				else
+					noPower = true;
 				break;
 		}
 		// Open and waiting, the step above already named the reason
@@ -565,7 +615,75 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		markDirty();
 	}
 
-	/** All 28 filter slots hold a filter that can take one more batch. */
+	/** Water and room for a wash: the water in, the effluent and the washed-off solids out. */
+	boolean canWash()
+	{
+		return wash.getFluidAmount() >= WASH_WATER && wash.getFluid().getFluid() == INContent.fluidStrippingSolution && effluent.getCapacity() - effluent.getFluidAmount() >= WASH_WATER
+				&& canOutput(SLOT_RESIDUE, new ItemStack(sludgeBatch ? INContent.itemCake : INContent.itemResidue));
+	}
+
+	/** Filtering slows as the cloths clog past their wash, up to twice as slow. */
+	int filterTicks()
+	{
+		return FILTER_TICKS + FILTER_TICKS * Math.min(WASH_EVERY, Math.max(0, clog - WASH_EVERY)) / WASH_EVERY;
+	}
+
+	boolean oil()
+	{
+		return isHydraulicOil();
+	}
+
+	/** Usable spares and spent cloths in the cabinet, packed (spares * 256 + spent). */
+	int cabinetKey()
+	{
+		int spares = 0, spent = 0;
+		for(int s = FILTERS; s < SLOT_RESIDUE; s++)
+		{
+			ItemStack c = inventory.getStackInSlot(s);
+			if(ItemFilter.isUsable(c))
+				spares++;
+			else if(ItemFilter.isFilter(c))
+				spent++;
+		}
+		return spares * 256 + spent;
+	}
+
+	int hydraulicKind()
+	{
+		return hydraulic.getFluidAmount() <= 0 ? 0 : oil() ? 2 : 1;
+	}
+
+	int moveTicks()
+	{
+		return oil() ? OIL_MOVE_TICKS : CLOSE_TICKS;
+	}
+
+	int perClose()
+	{
+		return oil() ? OIL_PER_CLOSE : WATER_PER_CLOSE;
+	}
+
+	int actuatorEnergy()
+	{
+		return oil() ? ACTUATOR_ENERGY / OIL_ACTUATOR_DIVISOR : ACTUATOR_ENERGY;
+	}
+
+	/** The cabinet: a spent cloth on a plate swaps places with a usable spare. */
+	void changeCloths()
+	{
+		for(int i = 0; i < FILTERS; i++)
+			if(!ItemFilter.isUsable(inventory.getStackInSlot(i)))
+				for(int s = FILTERS; s < SLOT_RESIDUE; s++)
+					if(ItemFilter.isUsable(inventory.getStackInSlot(s)))
+					{
+						ItemStack plate = inventory.getStackInSlot(i);
+						inventory.setStackInSlot(i, inventory.getStackInSlot(s));
+						inventory.setStackInSlot(s, plate);
+						break;
+					}
+	}
+
+	/** All 32 plates hold a cloth that can take one more batch. */
 	boolean filtersReady()
 	{
 		for(int i = 0; i < FILTERS; i++)
@@ -584,7 +702,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		FluidStack held = solution.getFluid();
 		boolean sameLiquid = held == null || held.getFluid() == (sludge ? FluidRegistry.WATER : INContent.fluidCrudeSolution);
 		return sameLiquid && solution.getCapacity() - solution.getFluidAmount() >= SOLUTION_PER_BATCH
-				&& canOutput(SLOT_RESIDUE, new ItemStack(sludge ? INContent.itemCake : INContent.itemResidue, RESIDUE_PER_BATCH));
+				&& canOutput(SLOT_RESIDUE, new ItemStack(sludge ? INContent.itemCake : INContent.itemResidue, RESIDUE_PER_BATCH + 1));
 	}
 
 	/** What the press takes: uranium slurry or neutralized sludge. */
@@ -598,10 +716,11 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		return f != null && f.getFluid() == INContent.fluidSludge;
 	}
 
-	/** The plates are apart: the cake falls on the conveyor (into the residue slot) and every filter wears. */
+	/** The plates are apart: the cake falls on the conveyor (into the residue slot), the cloths clog and wear a little. */
 	void dropResidue()
 	{
 		output(SLOT_RESIDUE, new ItemStack(sludgeBatch ? INContent.itemCake : INContent.itemResidue, RESIDUE_PER_BATCH));
+		clog++;
 		for(int i = 0; i < FILTERS; i++)
 		{
 			ItemStack f = inventory.getStackInSlot(i);
@@ -614,36 +733,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		}
 	}
 
-	// ---------- containers and ports ----------
-	/** Bucket slots, like IE's: slurry containers are emptied into the storage tank, empty ones are filled with solution. */
-	void handleContainers()
-	{
-		ItemStack in = inventory.getStackInSlot(SLOT_SLURRY_IN);
-		if(!in.isEmpty())
-		{
-			FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), storage, Integer.MAX_VALUE, null, false);
-			if(r.isSuccess() && canOutput(SLOT_SLURRY_OUT, r.getResult()))
-			{
-				r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), storage, Integer.MAX_VALUE, null, true);
-				output(SLOT_SLURRY_OUT, r.getResult());
-				in.shrink(1);
-				inventory.setStackInSlot(SLOT_SLURRY_IN, in);
-			}
-		}
-		in = inventory.getStackInSlot(SLOT_SOLUTION_IN);
-		if(!in.isEmpty() && solution.getFluidAmount() > 0)
-		{
-			FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), solution, Integer.MAX_VALUE, null, false);
-			if(r.isSuccess() && canOutput(SLOT_SOLUTION_OUT, r.getResult()))
-			{
-				r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), solution, Integer.MAX_VALUE, null, true);
-				output(SLOT_SOLUTION_OUT, r.getResult());
-				in.shrink(1);
-				inventory.setStackInSlot(SLOT_SOLUTION_IN, in);
-			}
-		}
-	}
-
+	// ---------- ports ----------
 	boolean canOutput(int slot, ItemStack stack)
 	{
 		ItemStack o = inventory.getStackInSlot(slot);
@@ -665,12 +755,11 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		}
 	}
 
-	/** The solution port empties the solution tank into whatever accepts fluid on its face. */
-	void pushSolution()
+	/** An output port empties its tank (crude solution, chemical effluent) into whatever accepts fluid on its face. */
+	void pushFluid(FluidTank tank)
 	{
-		TileFilterPress m = getMaster();
 		EnumFacing face = portWorldFace();
-		if(m == null || face == null || m.solution.getFluidAmount() <= 0)
+		if(face == null || tank.getFluidAmount() <= 0)
 			return;
 		TileEntity out = world.getTileEntity(pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
@@ -678,10 +767,10 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
 		if(target == null)
 			return;
-		FluidStack offer = m.solution.drainInternal(SOLUTION_PUSH_PER_TICK, false);
+		FluidStack offer = tank.drainInternal(SOLUTION_PUSH_PER_TICK, false);
 		int taken = offer == null ? 0 : target.fill(offer, true);
 		if(taken > 0)
-			m.solution.drainInternal(taken, true);
+			tank.drainInternal(taken, true);
 	}
 
 	/** The residue port hands the residue to whatever takes items on its face (conveyor, hopper, chest). */
@@ -715,7 +804,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
 		if(target == null)
 			return;
-		for(int i = 0; i < FILTERS; i++)
+		for(int i = 0; i < SLOT_RESIDUE; i++)
 			if(isSpent(m.inventory.getStackInSlot(i)))
 			{
 				if(ItemHandlerHelper.insertItem(target, m.inventory.getStackInSlot(i).copy(), true).isEmpty())
@@ -750,6 +839,21 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		int filters = filterMask();
 		int[] wear = filterWear();
 		boolean running = state == STATE_RUNNING;
+		if(cabinetKey() != sentCabinet)
+		{
+			sentCabinet = cabinetKey();
+			sentPhase = -1;
+		}
+		if(energy.getEnergyStored() > 0 != sentPowered)
+		{
+			sentPowered = !sentPowered;
+			sentPhase = -1;
+		}
+		if(hydraulicKind() != sentHydraulic)
+		{
+			sentHydraulic = hydraulicKind();
+			sentPhase = -1;
+		}
 		if(phase != sentPhase || pumping != sentPumping || pump != sentPump || filters != sentFilters || running != sentRunning || !java.util.Arrays.equals(wear, sentWear)
 				|| world.getTotalWorldTime() % 40 == 0 && phase != PHASE_OPEN)
 		{
@@ -785,20 +889,57 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	/** How closed the plates are (0 open, as modelled; 1 pressed), from the client's step and its tick count. */
 	public float closing(float partialTicks)
 	{
-		return closing(clientPhase, clientPhaseTicks + partialTicks);
+		return closing(clientPhase, clientPhaseTicks + partialTicks, clientOil ? OIL_MOVE_TICKS : CLOSE_TICKS);
 	}
 
-	/** How closed the plates are at tick t of a step (also for the interface). */
-	public static float closing(int phase, float t)
+	/** How closed the plates are at tick t of a step, the plates taking {@code move} ticks to close or open. */
+	public static float closing(int phase, float t, int move)
 	{
 		switch(phase)
 		{
-			case PHASE_CLOSING: return smooth(Math.min(1, t / CLOSE_TICKS));
+			case PHASE_CLOSING: return smooth(Math.min(1, t / move));
 			case PHASE_CLOSED:
 			case PHASE_FILTERING: return 1;
-			case PHASE_OPENING: return 1 - smooth(Math.min(1, t / OPEN_MOVE_TICKS));
+			case PHASE_OPENING: return 1 - smooth(Math.min(1, t / move));
 			default: return 0;
 		}
+	}
+
+	/** How far the wash carriage is along its rails (0 parked, 1 at the far end), from the washing step's ticks. */
+	public float carriage(float partialTicks)
+	{
+		return clientPhase == PHASE_WASHING ? carriageAt(clientPhaseTicks + partialTicks) : 0;
+	}
+
+	/** The carriage's place at tick t of the wash (see WASH_GO..). */
+	public static float carriageAt(float t)
+	{
+		if(t < WASH_GO)
+			return WASH_FIRST * smooth(t / WASH_GO);
+		t -= WASH_GO + WASH_JET;
+		if(t < 0)
+			return WASH_FIRST;
+		if(t < WASH_PASS)
+			return WASH_FIRST + (WASH_LAST - WASH_FIRST) * smooth(t / WASH_PASS);
+		t -= WASH_PASS;
+		if(t < WASH_PASS)
+			return WASH_LAST - (WASH_LAST - WASH_FIRST) * smooth(t / WASH_PASS);
+		t -= WASH_PASS + WASH_HOLD;
+		if(t < 0)
+			return WASH_FIRST;
+		return WASH_FIRST * (1 - smooth(Math.min(1, t / WASH_GO)));
+	}
+
+	/** The jets spray from the first plate's stop until the hold before the way back. */
+	public static boolean jetAt(int t)
+	{
+		return t >= WASH_GO && t < WASH_TICKS - WASH_GO;
+	}
+
+	/** The carriage is running along its rails (not at a stop). */
+	public static boolean carriageMovingAt(int t)
+	{
+		return t < WASH_GO || t >= WASH_GO + WASH_JET && t < WASH_GO + WASH_JET + 2 * WASH_PASS || t >= WASH_TICKS - WASH_GO;
 	}
 
 	static float smooth(float x)
@@ -809,12 +950,15 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	/** Ticks since the solids started falling (during the opening), or -1. */
 	public float fallTicks(float partialTicks)
 	{
-		return clientPhase == PHASE_OPENING && clientPhaseTicks >= OPEN_MOVE_TICKS ? clientPhaseTicks - OPEN_MOVE_TICKS + partialTicks : -1;
+		int move = clientOil ? OIL_MOVE_TICKS : CLOSE_TICKS;
+		return clientPhase == PHASE_OPENING && clientPhaseTicks >= move ? clientPhaseTicks - move + partialTicks : -1;
 	}
 
 	void updateClient()
 	{
-		int max = clientPhase == PHASE_CLOSING ? CLOSE_TICKS : clientPhase == PHASE_FILTERING ? FILTER_TICKS : clientPhase == PHASE_OPENING ? OPEN_TICKS : 0;
+		int move = clientOil ? OIL_MOVE_TICKS : CLOSE_TICKS;
+		int max = clientPhase == PHASE_CLOSING ? move : clientPhase == PHASE_FILTERING ? Integer.MAX_VALUE : clientPhase == PHASE_OPENING ? move + FALL_TICKS
+				: clientPhase == PHASE_WASHING ? WASH_TICKS : 0;
 		if(clientRunning && clientPhaseTicks < max)
 			clientPhaseTicks++;
 		// One sound per step; the filtering one loops (IE's tile sound) and starts with the release. The pumping is
@@ -822,16 +966,17 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		if(clientPhase != playedPhase)
 		{
 			if(clientPhase == PHASE_CLOSING)
-				playOnce(INSounds.soundFpClose);
+				playOnce(clientOil ? INSounds.soundFpCloseOil : INSounds.soundFpClose);
 			else if(clientPhase == PHASE_FILTERING)
 				playOnce(INSounds.soundFpRelease);
 			else if(clientPhase == PHASE_OPENING)
-				playOnce(INSounds.soundFpOpen);
+				playOnce(clientOil ? INSounds.soundFpCloseOil : INSounds.soundFpOpen);
 			playedPhase = clientPhase;
 		}
 		if(filterLoopOn())
 			immersiveatomic.client.TileSounds.revive(this);
 		ImmersiveEngineering.proxy.handleTileSound(INSounds.soundFpFilterLoop, this, filterLoopOn(), 1, 1);
+		particles();
 	}
 
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */
@@ -840,7 +985,78 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	{
 		if(isPumpPart())
 			return pump.shouldPlay(this, sound);
+		if(partLoop() != null)
+			return partLoopOn() && partLoop().getSoundName().toString().equals(sound);
 		return isMaster() && filterLoopOn() && INSounds.soundFpFilterLoop.getSoundName().toString().equals(sound);
+	}
+
+	boolean isPart(int[] p)
+	{
+		return dx == p[0] && dy == p[1] && dz == p[2];
+	}
+
+	/** The loop this part plays for the master (carriage or jets), or null. */
+	SoundEvent partLoop()
+	{
+		return isPart(CART_SOUND_PART) ? INSounds.soundFpCartLoop : isPart(JET_SOUND_PART) ? INSounds.soundFpWashLoop : null;
+	}
+
+	boolean partLoopOn()
+	{
+		TileFilterPress m = getMaster();
+		return m != null && !isInvalid() && (isPart(CART_SOUND_PART) ? m.cartOn() : m.jetOn());
+	}
+
+	boolean washOn()
+	{
+		return clientPhase == PHASE_WASHING && clientRunning && !isInvalid();
+	}
+
+	boolean cartOn()
+	{
+		return washOn() && carriageMovingAt(clientPhaseTicks);
+	}
+
+	boolean jetOn()
+	{
+		return washOn() && jetAt(clientPhaseTicks);
+	}
+
+	// Particles, in the master's model space (blocks; see RenderFilterPress): the six spray nozzles under the carriage
+	// (at rest), and the glands of the two cylinders, where water hydraulics weep
+	static final float[] NOZZLE_X = {-0.5F, -0.1875F, 0.125F, 0.5F, 0.8125F, 1.125F};
+	static final float NOZZLE_Y = 4.55F, NOZZLE_Z = -3.3125F, CARRIAGE_RUN = 6.4375F, PLATES_TOP_Y = 4.25F;
+	static final float[][] GLANDS = {{0.3125F, 2.36F, -2.8125F}, {0.3125F, 2.36F, 3.8125F}};
+
+	/** Client, master: the jets' spray while washing; drips from the cylinders' seals when the unit runs on water. */
+	void particles()
+	{
+		java.util.Random r = world.rand;
+		if(jetOn())
+		{
+			float z = NOZZLE_Z + CARRIAGE_RUN * carriageAt(clientPhaseTicks);
+			for(float x : NOZZLE_X)
+				for(int i = 0; i < 2; i++)
+				{
+					double[] p = toWorld(x + (r.nextFloat() - .5F) * .08F, NOZZLE_Y - r.nextFloat() * (NOZZLE_Y - PLATES_TOP_Y), z + (r.nextFloat() - .5F) * .1F);
+					world.spawnParticle(net.minecraft.util.EnumParticleTypes.WATER_SPLASH, p[0], p[1], p[2], 0, -0.2, 0);
+				}
+		}
+		if(clientHydraulic == 1 && r.nextInt(clientPhase == PHASE_CLOSING || clientPhase == PHASE_OPENING ? 4 : 14) == 0)
+		{
+			float[] g = GLANDS[r.nextInt(GLANDS.length)];
+			double[] p = toWorld(g[0] + (r.nextFloat() - .5F) * .5F, g[1], g[2] + (r.nextFloat() - .5F) * .08F);
+			world.spawnParticle(net.minecraft.util.EnumParticleTypes.DRIP_WATER, p[0], p[1], p[2], 0, 0, 0);
+		}
+	}
+
+	/** A point of the master's model space in the world, turned and mirrored like the model. */
+	double[] toWorld(double mx, double my, double mz)
+	{
+		if(mirrored)
+			mz = 1 - mz;
+		double a = Math.toRadians(-(facing.getHorizontalIndex() * 90 + 180) % 360)   /* the renderer's turn: north 0, east 90, south 180, west 270 */, x = mx - .5, z = mz - .5;
+		return new double[]{pos.getX() + .5 + x * Math.cos(a) + z * Math.sin(a), pos.getY() + my, pos.getZ() + .5 - x * Math.sin(a) + z * Math.cos(a)};
 	}
 
 	boolean isPumpPart()
@@ -862,8 +1078,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	public void invalidate()
 	{
 		super.invalidate();
-		if(world != null && world.isRemote && isMaster())
-			ImmersiveEngineering.proxy.handleTileSound(INSounds.soundFpFilterLoop, this, false, 1, 1);
+		if(world != null && world.isRemote && (isMaster() || partLoop() != null))
+			ImmersiveEngineering.proxy.handleTileSound(isMaster() ? INSounds.soundFpFilterLoop : partLoop(), this, false, 1, 1);
 		if(world != null && world.isRemote && isPumpPart())
 			pump.stop(this);
 	}
@@ -872,8 +1088,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	public void onChunkUnload()
 	{
 		super.onChunkUnload();
-		if(world != null && world.isRemote && isMaster())
-			ImmersiveEngineering.proxy.handleTileSound(INSounds.soundFpFilterLoop, this, false, 1, 1);
+		if(world != null && world.isRemote && (isMaster() || partLoop() != null))
+			ImmersiveEngineering.proxy.handleTileSound(isMaster() ? INSounds.soundFpFilterLoop : partLoop(), this, false, 1, 1);
 		if(world != null && world.isRemote && isPumpPart())
 			pump.stop(this);
 	}
@@ -906,6 +1122,27 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	public int getSolution()
 	{
 		return solution.getFluidAmount();
+	}
+
+	public int getWash()
+	{
+		return wash.getFluidAmount();
+	}
+
+	public int getHydraulic()
+	{
+		return hydraulic.getFluidAmount();
+	}
+
+	/** True when the hydraulic tank holds hydraulic oil (water otherwise). */
+	public boolean isHydraulicOil()
+	{
+		return hydraulic.getFluid() != null && hydraulic.getFluid().getFluid() != FluidRegistry.WATER;
+	}
+
+	public int getEffluent()
+	{
+		return effluent.getFluidAmount();
 	}
 
 	public int getEnergy()
@@ -968,11 +1205,21 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		{
 			NBTTagCompound m = nbt.getCompoundTag("machine");
 			NBTTagCompound inv = m.getCompoundTag("inventory");
+			int oldSize = inv.getInteger("Size");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
+			// dev.16 kept the residue right after the 32 cloths, where the cabinet starts now
+			if(oldSize == FILTERS + 1 && !ItemFilter.isFilter(inventory.getStackInSlot(FILTERS)))
+			{
+				inventory.setStackInSlot(SLOT_RESIDUE, inventory.getStackInSlot(FILTERS));
+				inventory.setStackInSlot(FILTERS, ItemStack.EMPTY);
+			}
 			storage.readFromNBT(m.getCompoundTag("storage"));
 			pressureTank.readFromNBT(m.getCompoundTag("pressureTank"));
 			solution.readFromNBT(m.getCompoundTag("solution"));
+			wash.readFromNBT(m.getCompoundTag("wash"));
+			hydraulic.readFromNBT(m.getCompoundTag("hydraulic"));
+			effluent.readFromNBT(m.getCompoundTag("effluent"));
 			energy.set(m.getInteger("energy"));
 			pumpTicks = m.getInteger("pumpTicks");
 			phase = m.getInteger("phase");
@@ -982,6 +1229,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			inPlates = m.getInteger("inPlates");
 			solutionGiven = m.getInteger("solutionGiven");
 			sludgeBatch = m.getBoolean("sludgeBatch");
+			clog = m.getInteger("clog");
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
 		}
@@ -1003,6 +1251,9 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			m.setTag("storage", storage.writeToNBT(new NBTTagCompound()));
 			m.setTag("pressureTank", pressureTank.writeToNBT(new NBTTagCompound()));
 			m.setTag("solution", solution.writeToNBT(new NBTTagCompound()));
+			m.setTag("wash", wash.writeToNBT(new NBTTagCompound()));
+			m.setTag("hydraulic", hydraulic.writeToNBT(new NBTTagCompound()));
+			m.setTag("effluent", effluent.writeToNBT(new NBTTagCompound()));
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("pumpTicks", pumpTicks);
 			m.setInteger("phase", phase);
@@ -1010,6 +1261,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			m.setInteger("inPlates", inPlates);
 			m.setInteger("solutionGiven", solutionGiven);
 			m.setBoolean("sludgeBatch", sludgeBatch);
+			m.setInteger("clog", clog);
 			m.setInteger("state", state);
 			m.setBoolean("redstoneInverted", redstoneInverted);
 			nbt.setTag("machine", m);
@@ -1064,6 +1316,9 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			nbt.setInteger("filters", filterMask());
 			nbt.setIntArray("wear", filterWear());
 			nbt.setBoolean("running", state == STATE_RUNNING);
+			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
+			nbt.setInteger("hydraulic", hydraulicKind());
+			nbt.setInteger("cabinet", cabinetKey());
 		}
 	}
 
@@ -1080,6 +1335,12 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		clientPumping = nbt.getBoolean("pumping");
 		clientFilters = nbt.getInteger("filters");
 		clientRunning = nbt.getBoolean("running");
+		clientPowered = nbt.getBoolean("powered");
+		clientHydraulic = nbt.getInteger("hydraulic");
+		clientOil = clientHydraulic == 2;
+		int cabinet = nbt.getInteger("cabinet");
+		clientSpares = cabinet / 256;
+		clientSpent = cabinet % 256;
 		int[] wear = nbt.getIntArray("wear");
 		if(wear.length == FILTERS)
 			clientWear = wear;
@@ -1089,6 +1350,6 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-5, -2, -5), pos.add(6, 3, 6)) : super.getRenderBoundingBox();
+		return isMaster() ? new AxisAlignedBB(pos.add(-8, -1, -8), pos.add(9, 7, 9)) : super.getRenderBoundingBox();
 	}
 }

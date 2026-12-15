@@ -321,6 +321,12 @@ public class INContent
 			fluidSteam.setGaseous(true);
 	}
 
+	/** Whether two fluids are the same one: by name, as another mod may have registered its own under it. */
+	public static boolean isFluid(Fluid a, Fluid b)
+	{
+		return a == b || a != null && b != null && a.getName().equals(b.getName());
+	}
+
 	/** Fluids have to exist before blocks and items are registered (buckets look them up). */
 	public static void preInit()
 	{
@@ -627,6 +633,7 @@ public class INContent
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileFuelLine.class, new ResourceLocation(ImmersiveAtomic.MODID, "fuel_line"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAssemblyStation.class, new ResourceLocation(ImmersiveAtomic.MODID, "assembly_station"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReconversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reconversion_unit"));
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TilePelletPress.class, new ResourceLocation(ImmersiveAtomic.MODID, "pellet_press"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAchesonFurnace.class, new ResourceLocation(ImmersiveAtomic.MODID, "acheson_furnace"));
 		blockConversionUnit = new immersiveatomic.common.block.BlockConversionUnit();
 		event.getRegistry().register(blockConversionUnit);
@@ -739,6 +746,15 @@ public class INContent
 		for(immersiveatomic.common.multiblock.MultiblockComputer m : immersiveatomic.common.multiblock.MultiblockComputer.ALL)
 			if(INRelease.PREVIEW)
 				MultiblockHandler.registerMultiblock(m);
+	}
+
+	/**
+	 * Our recipes in IE's machines and in our own, in the recipe event as IE's: CraftTweaker runs its scripts at the end of
+	 * it, so a recipe added later could not be removed by a script.
+	 */
+	@SubscribeEvent
+	public static void registerRecipes(RegistryEvent.Register<net.minecraft.item.crafting.IRecipe> event)
+	{
 		INRecipes.fluorite();
 		INRawMaterials.recipes();
 		INCrops.recipes();
@@ -746,6 +762,8 @@ public class INContent
 		INRecipes.mixerRecipes();
 		INRecipes.cokeOvenRecipes();
 		INRecipes.crusherRecipes();
+		AchesonRecipe.register();
+		PelletPressRecipe.register();
 	}
 
 	/** An electrode's life in batches, scaled by machines.metal_extractor.electrodeLifeModifier. */

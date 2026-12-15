@@ -67,7 +67,7 @@ public class BlockFilterPress extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileFilterPress)
 		{
 			TileFilterPress part = (TileFilterPress)te;
@@ -214,7 +214,7 @@ public class BlockFilterPress extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileFilterPress)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileFilterPress)te).getMasterPos()));
 		return state;

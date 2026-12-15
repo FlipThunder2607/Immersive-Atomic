@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.1"
+version = "0.2.2-dev.38"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -35,6 +35,7 @@ repositories {
     mavenCentral()
     maven { url = "https://cursemaven.com" }
     maven { url = "https://dvs1.progwml6.com/files/maven" }
+    maven { url = "https://maven.blamejared.com" }
 }
 
 dependencies {
@@ -44,6 +45,8 @@ dependencies {
     deobfProvided "mezz.jei:jei_1.12.2:4.16.1.302"
     // Hwyla, only to compile its plugin (the machine's name and 3D model in the tooltip while picking gives the real block)
     deobfProvided "curse.maven:hwyla-253449:2568751"
+    // CraftTweaker, only to compile the script classes (common/compat/crafttweaker)
+    deobfProvided "CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.700"
 }
 
 jar {
@@ -197,6 +200,11 @@ task drumCycleTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn drumCycleTest
+task pressLotTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.PressLotTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn pressLotTest
 
 task achesonInventoryTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.block.AchesonInventoryTest'

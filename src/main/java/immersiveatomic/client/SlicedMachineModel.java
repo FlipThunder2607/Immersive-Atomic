@@ -61,7 +61,7 @@ public class SlicedMachineModel implements IBakedModel
 		if(offset == null)
 			return Collections.emptyList();
 		long key = offset.toLong() * 7 + (side == null ? 6 : side.ordinal());
-		if(block instanceof BlockFuelLine && ((BlockFuelLine)block).kind() == 0)
+		if(block instanceof BlockFuelLine && ((BlockFuelLine)block).hasGlass())
 		{
 			BlockRenderLayer layer = MinecraftForgeClient.getRenderLayer();
 			int pass = layer == null ? 0 : layer == BlockRenderLayer.TRANSLUCENT ? 2 : 1;

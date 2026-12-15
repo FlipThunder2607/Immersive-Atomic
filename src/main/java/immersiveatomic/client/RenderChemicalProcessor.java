@@ -50,7 +50,7 @@ public class RenderChemicalProcessor extends TileEntitySpecialRenderer<TileChemi
 
 	/** Red: power without production; green: working; the gauges' faint backlight while it has power. */
 	static final GlowLayer GLOW = new GlowLayer("chemical_processor", new String[]{"led_red", "led_green", "gauges"}, ImmutableMap.of(
-			"#red_led", "immersiveatomic:blocks/red_led_emissive",
+			"#chemical_processing_sheet", "immersiveatomic:blocks/chemical_processor_led_red_emissive",
 			"#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive",
 			"#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive"));
 

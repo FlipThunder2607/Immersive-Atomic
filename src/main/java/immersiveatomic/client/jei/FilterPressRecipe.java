@@ -7,31 +7,52 @@ import immersiveatomic.common.block.TileFilterPress;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeWrapper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 /**
  * One batch of the Filtration Unit, with the amounts the tile uses (TileFilterPress): uranium slurry (crude solution
- * and residue) or neutralized sludge (water and neutralization cake).
+ * and residue), neutralized sludge (water and neutralization cake), or the cloths' wash every WASH_EVERY batches
+ * (stripping solution in, chemical effluent and one wet residue out).
  */
 public class FilterPressRecipe implements IRecipeWrapper
 {
-	final boolean sludge;
+	public static final int SLURRY = 0, SLUDGE = 1, WASH = 2;
+	final int kind;
 
-	public FilterPressRecipe(boolean sludge)
+	public FilterPressRecipe(int kind)
 	{
-		this.sludge = sludge;
+		this.kind = kind;
 	}
 
 	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
-		// The filters are worn, not used up: listed so they show the machine among their uses
+		if(kind == WASH)
+		{
+			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidStrippingSolution, TileFilterPress.WASH_WATER));
+			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemResidue));
+			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidEffluent, TileFilterPress.WASH_WATER));
+			return;
+		}
+		boolean sludge = kind == SLUDGE;
+		// The cloths are worn, not used up: listed so they show the machine among their uses
 		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemFilter));
 		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(sludge ? INContent.fluidSludge : INContent.fluidSlurry, TileFilterPress.BATCH));
 		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(sludge ? INContent.itemCake : INContent.itemResidue, TileFilterPress.RESIDUE_PER_BATCH));
-		ingredients.setOutputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(sludge ? net.minecraftforge.fluids.FluidRegistry.WATER : INContent.fluidCrudeSolution,
-				TileFilterPress.SOLUTION_PER_BATCH)));
+		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(sludge ? FluidRegistry.WATER : INContent.fluidCrudeSolution, TileFilterPress.SOLUTION_PER_BATCH));
+	}
+
+	@Override
+	public void drawInfo(Minecraft mc, int w, int h, int mx, int my)
+	{
+		int t = kind == WASH ? TileFilterPress.WASH_TICKS : ticks();
+		int perTick = kind == WASH ? TileFilterPress.WASH_ENERGY : Math.round(energy() / (float)ticks());
+		if(kind != WASH)
+			FilterPressCategory.clothSlot(mc);
+		JeiGraphite.info(mc, FilterPressCategory.W, t, perTick);
 	}
 
 	/** Energy of one batch: pump, both actuator strokes, filtering. */

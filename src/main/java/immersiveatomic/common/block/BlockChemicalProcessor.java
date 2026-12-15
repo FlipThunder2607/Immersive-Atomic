@@ -75,7 +75,7 @@ public class BlockChemicalProcessor extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileChemicalProcessor)
 		{
 			TileChemicalProcessor part = (TileChemicalProcessor)te;
@@ -222,7 +222,7 @@ public class BlockChemicalProcessor extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileChemicalProcessor)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileChemicalProcessor)te).getMasterPos()))
 					.withProperty(JOINED, ((TileChemicalProcessor)te).getJoined());

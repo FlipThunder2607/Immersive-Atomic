@@ -17,4 +17,10 @@ public class PumpSound extends LoopSound
 	{
 		super(() -> INSounds.soundPumpStart, () -> INSounds.soundPumpLoop, () -> INSounds.soundPumpStop, LOOP_DELAY);
 	}
+
+	public PumpSound(float volume)
+	{
+		this();
+		this.volume = volume;
+	}
 }

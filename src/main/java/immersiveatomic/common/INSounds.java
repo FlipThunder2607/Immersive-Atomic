@@ -85,7 +85,7 @@ public final class INSounds
 	public static net.minecraft.util.SoundEvent[] soundEnrichmentConverter, soundEnrichmentCompressor;
 
 	/** The Filtration Unit's steps: close, release, filter (loop), open; the pressurising is the pump sound. */
-	public static SoundEvent soundFpClose, soundFpRelease, soundFpFilterLoop, soundFpOpen;
+	public static SoundEvent soundFpClose, soundFpRelease, soundFpFilterLoop, soundFpOpen, soundFpCartLoop, soundFpWashLoop, soundFpCloseOil;
 
 	/** Running sound of the Chemical Processing Unit: start, loop and stop. */
 	public static SoundEvent soundStart, soundLoop, soundStop;
@@ -134,6 +134,9 @@ public final class INSounds
 		soundFpRelease = sound(event, "filter_press_release");
 		soundFpFilterLoop = sound(event, "filter_press_filter_loop");
 		soundFpOpen = sound(event, "filter_press_open");
+		soundFpCartLoop = sound(event, "filter_press_cart_loop");
+		soundFpWashLoop = sound(event, "filter_press_wash_loop");
+		soundFpCloseOil = sound(event, "filter_press_close_oil");
 		soundCsMixerStart = sound(event, "chemical_separator_mixer_start");
 		soundCsMixerLoop = sound(event, "chemical_separator_mixer_loop");
 		soundCsMixerStop = sound(event, "chemical_separator_mixer_stop");

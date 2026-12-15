@@ -1,5 +1,7 @@
 package immersiveatomic.common.block;
 
+import blusunrize.immersiveengineering.api.crafting.IngredientStack;
+import immersiveatomic.common.AchesonRecipe;
 import immersiveatomic.common.gui.ContainerAchesonFurnace;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
@@ -54,7 +56,7 @@ public class AchesonInventoryTest
 			throw new AssertionError("Full product slots must block the next batch");
 
 		// The material port shares what comes in evenly
-		OreDictionary.registerOre(Recipe.GRAPHITE.input, Items.BRICK);
+		AchesonRecipe.RECIPES.add(new AchesonRecipe(new ItemStack(Items.DIAMOND), new IngredientStack(new ItemStack(Items.BRICK)), 0, 0, true));
 		for(int slot = 0; slot < COKE; slot++)
 			current.setStackInSlot(slot, ItemStack.EMPTY);
 		ItemStack bricks = new ItemStack(Items.BRICK, 60);
@@ -68,7 +70,7 @@ public class AchesonInventoryTest
 		expect(tile.materialIn.insertItem(0, new ItemStack(Items.BRICK, 5), true).getCount(), 5, "what a full furnace sends back");
 
 		// Spreading keeps every item and puts all the slots to work
-		OreDictionary.registerOre(Recipe.CARBIDE.input, Items.CLAY_BALL);
+		AchesonRecipe.RECIPES.add(new AchesonRecipe(new ItemStack(Items.DIAMOND), new IngredientStack(new ItemStack(Items.CLAY_BALL)), 0, 0, false));
 		for(int slot = 0; slot < COKE; slot++)
 			current.setStackInSlot(slot, ItemStack.EMPTY);
 		current.setStackInSlot(3, new ItemStack(Items.BRICK, 64));

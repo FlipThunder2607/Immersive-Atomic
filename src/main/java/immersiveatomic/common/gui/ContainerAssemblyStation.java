@@ -15,23 +15,32 @@ import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * The Modular Assembly Station's interface (22/11/2026, the layout of ferramentas/gui_estacao_jogo.py, sketch v23): two pages, the
- * front of the machine shared. Production: the tank and its containers, the six supplies, the products and by-products, the five
- * modules in use. Reserves: the fifteen spare modules and the worn ones. The front: the blueprint on the reader, the jig in the
- * drive. The page is the client's: the other page's slots are switched off on the screen (the server keeps them all).
+ * The Modular Assembly Station's console (06/12/2026, 256 x 240, the numbers of ferramentas/gui_estacao_console.py). Always there: the
+ * blueprint, the jig, the five modules in use. Production: the nine supplies, the tapes or the tank's containers (by the jig), the products
+ * and the empty reels. Reserves, in the same places: the fifteen spare modules and the worn ones. The page is the client's: the other page's
+ * slots are switched off on the screen (the server keeps them all).
  */
 public class ContainerAssemblyStation extends Container
 {
-	public static final int WIDTH = 356, HEIGHT = 316, INV_X = 98, INV_Y = 226;
-	public static final int BLUEPRINT_X = 60, BLUEPRINT_Y = 154, JIG_X = 301, JIG_Y = 151;
-	public static final int FLUID_IN_X = 40, FLUID_IN_Y = 40, FLUID_OUT_Y = 71, SUPPLY_X = 67, SUPPLY_Y = 37, PRODUCT_X = 278, PRODUCT_Y = 44,
-			BYPRODUCT_X = 326, MODULE_Y = 70;
-	public static final int[] MODULE_X = {142, 167, 192, 217, 243};
-	/** Reserves: five columns (one per module place) of three, one module per slot; the worn ones apart. */
-	/** The component tapes: two on each side of the mounted jig. */
-	public static final int[] TAPE_X = {142, 164, 222, 244};
-	public static final int TAPE_Y = 37;
-	public static final int SPARE_X = 93, SPARE_STEP = 30, SPARE_Y = 37, WORN_X = 247;
+	public static final int WIDTH = 256, HEIGHT = 240, INV_X = 9, INV_Y = 157, BLUEPRINT_X = 9, BLUEPRINT_Y = 103, JIG_Y = 123, SUPPLY_X = 34, SUPPLY_Y = 95,
+			TAPE_X = 95, TAPE_Y = 104, FLUID_X = 115, FLUID_IN_Y = 96, FLUID_OUT_Y = 129, PRODUCT_X = 187, PRODUCT_Y = 104, BYPRODUCT_X = 229,
+			SPARE_X = 34, SPARE_STEP = 20, SPARE_Y = 95, WORN_X = 208;
+	/** The slots' numbers here, in the order they are added. */
+	public static final int AT_BLUEPRINT = 0, AT_JIG = 1, AT_SUPPLIES = 2, AT_FLUID = AT_SUPPLIES + TileAssemblyStation.SUPPLY_SLOTS.length, AT_PRODUCTS = AT_FLUID + 2,
+			AT_BYPRODUCTS = AT_PRODUCTS + TileAssemblyStation.PRODUCTS, AT_MODULES = AT_BYPRODUCTS + TileAssemblyStation.BYPRODUCTS, AT_TAPES = AT_MODULES + TileAssemblyStation.MODULES,
+			AT_SPARES = AT_TAPES + TileAssemblyStation.TAPES, AT_WORN = AT_SPARES + TileAssemblyStation.SPARES;
+
+	/** The modules in use: three and two, the lamp in the sixth place. */
+	public static int moduleX(int k)
+	{
+		return 178 + 19 * (k % 3);
+	}
+
+	public static int moduleY(int k)
+	{
+		return 159 + 21 * (k / 3);
+	}
+
 	public static final int PAGE_PRODUCTION = 0, PAGE_RESERVES = 1;
 	public static final int KEY_RUN = 1000, CURSOR = 2000;
 
@@ -78,23 +87,23 @@ public class ContainerAssemblyStation extends Container
 	{
 		this.tile = tile;
 		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_BLUEPRINT, BLUEPRINT_X, BLUEPRINT_Y, -1));
-		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_JIG, JIG_X, JIG_Y, -1));
+		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_JIG, BLUEPRINT_X, JIG_Y, -1));
 		for(int k = 0; k < TileAssemblyStation.SUPPLY_SLOTS.length; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SUPPLY_SLOTS[k], SUPPLY_X + 20 * (k % 3), SUPPLY_Y + 20 * (k / 3), PAGE_PRODUCTION));
-		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_FLUID_IN, FLUID_IN_X, FLUID_IN_Y, PAGE_PRODUCTION, 2));
-		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_FLUID_OUT, FLUID_IN_X, FLUID_OUT_Y, PAGE_PRODUCTION, 2));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SUPPLY_SLOTS[k], SUPPLY_X + 18 * (k % 3), SUPPLY_Y + 18 * (k / 3), PAGE_PRODUCTION));
+		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_FLUID_IN, FLUID_X, FLUID_IN_Y, PAGE_PRODUCTION, 2));
+		addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_FLUID_OUT, FLUID_X, FLUID_OUT_Y, PAGE_PRODUCTION, 2));
 		for(int k = 0; k < TileAssemblyStation.PRODUCTS; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_PRODUCTS + k, PRODUCT_X + 20 * (k % 2), PRODUCT_Y + 20 * (k / 2), PAGE_PRODUCTION));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_PRODUCTS + k, PRODUCT_X + 18 * (k % 2), PRODUCT_Y + 18 * (k / 2), PAGE_PRODUCTION));
 		for(int k = 0; k < TileAssemblyStation.BYPRODUCTS; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_BYPRODUCTS + k, BYPRODUCT_X, PRODUCT_Y + 20 * k, PAGE_PRODUCTION));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_BYPRODUCTS + k, BYPRODUCT_X, PRODUCT_Y + 18 * k, PAGE_PRODUCTION));
 		for(int k = 0; k < TileAssemblyStation.MODULES; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_MODULES + k, MODULE_X[k], MODULE_Y, PAGE_PRODUCTION));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_MODULES + k, moduleX(k), moduleY(k), -1));
 		for(int k = 0; k < TileAssemblyStation.TAPES; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_TAPES + k, TAPE_X[k], TAPE_Y, PAGE_PRODUCTION, 1));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_TAPES + k, TAPE_X + 18 * (k % 2), TAPE_Y + 18 * (k / 2), PAGE_PRODUCTION, 1));
 		for(int k = 0; k < TileAssemblyStation.SPARES; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_SPARES + k, SPARE_X + SPARE_STEP * (k / 3), SPARE_Y + 20 * (k % 3), PAGE_RESERVES));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_SPARES + k, SPARE_X + SPARE_STEP * (k / 3), SPARE_Y + 18 * (k % 3), PAGE_RESERVES));
 		for(int k = 0; k < TileAssemblyStation.WORN; k++)
-			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_WORN + k, WORN_X, SPARE_Y + 20 * k, PAGE_RESERVES));
+			addSlotToContainer(new PageSlot(TileAssemblyStation.SLOT_WORN + k, WORN_X, SPARE_Y + 18 * k, PAGE_RESERVES));
 		for(int r = 0; r < 3; r++)
 			for(int c = 0; c < 9; c++)
 				addSlotToContainer(new Slot(inv, c + r * 9 + 9, INV_X + c * 18, INV_Y + r * 18));

@@ -59,15 +59,21 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 	static final List<Integer> slotOf = new ArrayList<>();
 	/** Per part: true for the cloth of a plate, which takes the colour of its filter's wear. */
 	static final List<Boolean> isCloth = new ArrayList<>();
+	/** Index of the wash carriage among the parts, or -1. */
+	static int carriage = -1, pinion = -1, spares = -1, spent = -1;
+	/** The cabinet's two stacks (clean spares in the window, spent cloths in the slot below): floors in model space (blocks). */
+	static final float SPARES_FLOOR = 37.4F / 16, SPENT_FLOOR = 19.7F / 16;
+	/** The carriage's pinion, rolling on the rack: its axis (along x, model space, blocks) and its pitch radius. */
+	static final float PINION_Y = 5.5764F, PINION_Z = -3.3125F, PINION_RADIUS = 4.482F / 16;
 	// Cloth colour (multiplier of IE's texture): new, used (the brown of the residue soaking in), spent
 	static final float[] NEW = {1, 1, 1}, USED = {0.72F, 0.55F, 0.36F}, SPENT = {0.36F, 0.32F, 0.28F};
 	/** The belt, standing and running (IE's animated conveyor texture), normal and mirrored. */
 	static IBakedModel belt, beltMirrored, beltRunning, beltRunningMirrored;
 
-	// The falling solids, in the master's model space (reference orientation): the belt runs along +z into the
-	// opening of the light engineering block at the end of the conveyor
-	static final float BELT_Y = -0.925F, PLATES_BOTTOM_Y = -0.5F, CHUTE_Z = 3.0F, BELT_SPEED = 0.08F, FALL_TICKS = 8;
-	static final float[][] PIECES = {{0.42F, -1.35F}, {0.58F, -0.7F}, {0.47F, -0.05F}, {0.55F, 0.6F}, {0.44F, 1.3F}, {0.56F, 2.0F}};
+	// The falling solids, in the master's model space (reference orientation, master = base block under the plates'
+	// middle): the belt runs along +z (south) into the residue port at the end of the conveyor
+	static final float BELT_Y = 1.35F, PLATES_BOTTOM_Y = 2.6F, CHUTE_Z = 4.0F, BELT_SPEED = 0.08F, FALL_TICKS = 8;
+	static final float[][] PIECES = {{0.30F, -1.8F}, {0.45F, -0.9F}, {0.35F, 0F}, {0.42F, 0.9F}, {0.32F, 1.8F}, {0.44F, 2.7F}};
 	static final float PIECE_SCALE = 0.35F;
 	static ItemStack residue;
 
@@ -79,6 +85,7 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 		offsets.clear();
 		slotOf.clear();
 		isCloth.clear();
+		carriage = pinion = spares = spent = -1;
 		belt = beltMirrored = beltRunning = beltRunningMirrored = null;
 		try
 		{
@@ -103,8 +110,8 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 			plateX.sort(java.util.Collections.reverseOrder());
 			for(Map.Entry<String, JsonElement> e : side.getAsJsonObject("parts").entrySet())
 			{
-				if(e.getKey().equals("lamp"))
-					continue;          // the signal lamp is the glow layer's (GLOW), drawn only lit
+				if(e.getKey().equals("gauges") || e.getKey().startsWith("led_"))
+					continue;          // the manometers and the LEDs are the glow layer's (GLOW), drawn only lit
 				if(e.getKey().equals(BELT))
 				{
 					belt = bakeGroup(normal, BELT);
@@ -113,6 +120,14 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 					beltRunningMirrored = bakeGroup(load(ANIM + "_mirrored.obj", running.build()), BELT);
 					continue;
 				}
+				if(e.getKey().equals("carriage"))
+					carriage = parts.size();
+				if(e.getKey().equals("pinion"))
+					pinion = parts.size();
+				if(e.getKey().equals("spares"))
+					spares = parts.size();
+				if(e.getKey().equals("spent"))
+					spent = parts.size();
 				parts.add(bakeGroup(normal, e.getKey()));
 				partsMirrored.add(bakeGroup(mirrored, e.getKey()));
 				offsets.add(e.getValue().getAsFloat());
@@ -146,16 +161,22 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 		return model.bake(new OBJModel.OBJState(ImmutableList.of(group), true, TRSRTransformation.identity()), DefaultVertexFormats.BLOCK, ModelLoader.defaultTextureGetter());
 	}
 
-	/** The pump panel's signal lamp (element "Clock"). */
-	static final GlowLayer GLOW = new GlowLayer("filter_press", new String[]{"lamp"}, ImmutableMap.of("#arc_furnace_active", "immersiveatomic:blocks/arc_furnace_lamp_emissive"));
+	/** The manometers' glass, backlit while powered, and the control panel's two LEDs (red stopped, green working), as on the other machines. */
+	static final GlowLayer GLOW = new GlowLayer("filter_press", new String[]{"gauges", "led_red", "led_green"}, ImmutableMap.of(
+			"#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive",
+			"#filter_press_atomic_control_panel", "immersiveatomic:blocks/filter_press_led_red_emissive",
+			"#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive"));
+
+	/** The master's packed light, read once per frame for every part. */
+	int light;
 
 	@Override
 	public void render(TileFilterPress te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
 		if(!te.isMaster() || parts.isEmpty())
 			return;
-		// the pump panel's green lamp, lit while it runs
-		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, te.clientRunning);
+		boolean running = te.clientRunning, powered = te.clientPowered || running;
+		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, powered, powered && !running, running);
 		float closed = te.closing(partialTicks);
 		float fall = te.fallTicks(partialTicks);
 
@@ -163,6 +184,7 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 		IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
 		boolean mirrored = te.isMirrored();
 		List<IBakedModel> models = mirrored ? partsMirrored : parts;
+		light = te.getWorld().getCombinedLight(pos, 0);
 
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(x, y, z);
@@ -182,7 +204,16 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 			if(slot >= 0 && (te.clientFilters & 1 << slot) == 0)
 				continue;
 			// Mirrored, left and right swap: the parts move the other way along template z
-			draw(te, models.get(i), state, pos, (mirrored ? -1 : 1) * offsets.get(i) * closed, isCloth.get(i) ? clothColour(te.clientWear[slot]) : null);
+			if(i == spares || i == spent)
+			{
+				drawStack(te, models.get(i), state, pos, i == spares ? te.clientSpares : te.clientSpent, i == spares ? SPARES_FLOOR : SPENT_FLOOR, i == spent);
+				continue;
+			}
+			float f = i == carriage || i == pinion ? te.carriage(partialTicks) : closed;   // the wash carriage runs its rails only while washing
+			float dz = (mirrored ? -1 : 1) * offsets.get(i) * f;
+			// the pinion turns as it rolls along the rack: angle = distance / radius
+			float turn = i == pinion ? (float)Math.toDegrees(dz / PINION_RADIUS) : 0;
+			draw(te, models.get(i), state, pos, dz, isCloth.get(i) ? clothColour(te.clientWear[slot]) : null, turn, mirrored ? 1 - PINION_Z : PINION_Z);
 		}
 		// The belt runs while the solids are on it
 		IBakedModel b = fall >= 0 ? (mirrored ? beltRunningMirrored : beltRunning) : (mirrored ? beltMirrored : belt);
@@ -195,31 +226,59 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 		GlStateManager.popMatrix();
 	}
 
+	/** A stack of cloths in the cabinet: hidden when empty, as high as its count (the model is the full 32), dark when spent. */
+	void drawStack(TileFilterPress te, IBakedModel model, IBlockState state, BlockPos pos, int count, float floor, boolean dirty)
+	{
+		if(count <= 0)
+			return;
+		float h = 0.15F + 0.85F * Math.min(1, count / (float)TileFilterPress.SPARES);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(0, floor, 0);
+		GlStateManager.scale(1, h, 1);
+		GlStateManager.translate(0, -floor, 0);
+		draw(te, model, state, pos, 0, dirty ? SPENT : NEW);
+		GlStateManager.popMatrix();
+	}
+
 	/** Clean cloth while new, browner as it wears, dark once spent (like the item's three looks). */
 	static float[] clothColour(int wear)
 	{
 		if(wear >= ItemFilter.LIFE)
 			return SPENT;
-		float t = Math.min(1, wear / (float)(ItemFilter.LIFE - 1));
-		return new float[]{NEW[0] + (USED[0] - NEW[0]) * t, NEW[1] + (USED[1] - NEW[1]) * t, NEW[2] + (USED[2] - NEW[2]) * t};
+		return CLOTH_COLOURS[Math.max(0, wear)];
+	}
+
+	/** The colour per wear, made once (no array per cloth per frame). */
+	static final float[][] CLOTH_COLOURS = new float[ItemFilter.LIFE][];
+	static
+	{
+		for(int wear = 0; wear < ItemFilter.LIFE; wear++)
+		{
+			float t = Math.min(1, wear / (float)(ItemFilter.LIFE - 1));
+			CLOTH_COLOURS[wear] = new float[]{NEW[0] + (USED[0] - NEW[0]) * t, NEW[1] + (USED[1] - NEW[1]) * t, NEW[2] + (USED[2] - NEW[2]) * t};
+		}
 	}
 
 	/** One part, lit like a chunk at the master's position with the world's light, shifted along template z;
 	 * {@code tint} multiplies its colour (null = as textured). */
 	void draw(TileFilterPress te, IBakedModel model, IBlockState state, BlockPos pos, float dz, float[] tint)
 	{
-		Tessellator tess = Tessellator.getInstance();
-		BufferBuilder buffer = tess.getBuffer();
+		draw(te, model, state, pos, dz, tint, 0, 0);
+	}
+
+	/** ... also turned by {@code turn} degrees round the x axis through (PINION_Y, axisZ), after the shift. */
+	void draw(TileFilterPress te, IBakedModel model, IBlockState state, BlockPos pos, float dz, float[] tint, float turn, float axisZ)
+	{
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(0, 0, dz);
-		buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-		buffer.setTranslation(-pos.getX(), -pos.getY(), -pos.getZ());
-		Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelRenderer().renderModel(te.getWorld(), model, state, pos, buffer, false);
-		if(tint != null)
-			for(int v = 1; v <= buffer.getVertexCount(); v++)
-				buffer.putColorMultiplier(tint[0], tint[1], tint[2], v);
-		buffer.setTranslation(0, 0, 0);
-		tess.draw();
+		if(turn != 0)
+		{
+			GlStateManager.translate(0, PINION_Y, axisZ);
+			GlStateManager.rotate(turn, 1, 0, 0);
+			GlStateManager.translate(0, -PINION_Y, -axisZ);
+		}
+		// compiled once (ModelLists), lit by the master's light: rebuilding ~1,800 faces with smooth light every frame cost the frame rate
+		ModelLists.drawShaded(state, model, light, tint);   // block shading by face direction, or the parts look flat
 		GlStateManager.popMatrix();
 	}
 

@@ -218,6 +218,10 @@ public class INConfig
 		@Config.Comment("Reconversion Unit (line 3). Time: one batch")
 		public ReconversionUnit reconversionUnit = new ReconversionUnit();
 
+		@Config.Name("pellet_press")
+		@Config.Comment("Pellet Press (line 3). Time: both modes")
+		public PelletPress pelletPress = new PelletPress();
+
 		@Config.Name("acheson_furnace")
 		@Config.Comment("Acheson Furnace. Time: one item (the heating is not affected)")
 		public Machine achesonFurnace = new Machine();
@@ -276,6 +280,19 @@ public class INConfig
 		@Config.Comment("Lubricating oil (mB) each closed drum uses, when there is any; with oil the modules wear half as fast")
 		@Config.RangeInt(min = 1, max = 8000)
 		public int oilPerDrum = 50;
+	}
+
+	public static class PelletPress
+	{
+		@Config.Comment("A modifier to apply to the energy this machine uses (its energy buffer grows with it)")
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double energyModifier = 1;
+		@Config.Comment("A modifier to apply to this machine's processing time (lower = faster)")
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double timeModifier = 1;
+		@Config.Comment("Lubricating oil (mB) a full lot uses, when there is any; with oil the modules wear half as fast")
+		@Config.RangeInt(min = 1, max = 8000)
+		public int oilPerLot = 48;
 	}
 
 	public static class AssemblyStation

@@ -6,45 +6,50 @@
       "ambient": false
     },
     "textures": {
-      "#aluminum_tank_wall": "immersiveatomic:blocks/aluminum_tank_wall",
-      "#cabo_energia": "immersiveatomic:blocks/computers/cabo_energia",
-      "#calha_perfurada": "immersiveatomic:blocks/computers/calha_perfurada",
-      "#common_lamp_blue": "immersiveatomic:blocks/common_lamp_blue",
-      "#common_lamp_green": "immersiveatomic:blocks/common_lamp_green",
-      "#common_lamp_orange": "immersiveatomic:blocks/common_lamp_orange",
-      "#common_lamp_red": "immersiveatomic:blocks/common_lamp_red",
-      "#common_plaque": "immersiveatomic:blocks/common_plaque",
-      "#common_radiation": "immersiveatomic:blocks/common_radiation",
+      "#acheson_marcas_portas": "immersiveatomic:blocks/acheson_marcas_portas",
       "#conveyor_off": "immersiveengineering:blocks/conveyor_off",
-      "#faixa_amarela": "immersiveatomic:blocks/computers/faixa_amarela",
-      "#metal_decoration0_generator": "immersiveengineering:blocks/metal_decoration0_generator",
-      "#metal_decoration0_heavy_engineering": "immersiveengineering:blocks/metal_decoration0_heavy_engineering",
-      "#metal_decoration0_light_engineering": "immersiveengineering:blocks/metal_decoration0_light_engineering",
-      "#metal_decoration1_steel_scaffolding_noctm": "immersiveengineering:blocks/metal_decoration1_steel_scaffolding_noctm",
-      "#metal_device0_barrel_up_in": "immersiveengineering:blocks/metal_device0_barrel_up_in",
-      "#metal_device0_barrel_up_out": "immersiveengineering:blocks/metal_device0_barrel_up_out",
+      "#glove_port": "immersiveatomic:blocks/glove_port",
+      "#kiln_tank_wall": "immersiveatomic:blocks/kiln_tank_wall",
+      "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+      "#metal_decoration2_steel_post": "immersiveengineering:blocks/metal_decoration2_steel_post",
+      "#metal_device0_fluid_pump_side_none": "immersiveengineering:blocks/metal_device0_fluid_pump_side_none",
+      "#metal_device0_fluid_pump_top": "immersiveengineering:blocks/metal_device0_fluid_pump_top",
       "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
+      "#metal_multiblock_crusher": "immersiveengineering:blocks/metal_multiblock_crusher",
+      "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
       "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
-      "#moldura_grafite": "immersiveatomic:blocks/computers/moldura_grafite",
-      "#mostrador_carga": "immersiveatomic:blocks/computers/mostrador_carga",
-      "#painel_chaves": "immersiveatomic:blocks/computers/painel_chaves",
-      "#painel_cinza": "immersiveatomic:blocks/computers/painel_cinza",
-      "#painel_cinza_porta": "immersiveatomic:blocks/computers/painel_cinza_porta",
-      "#painel_lampadas": "immersiveatomic:blocks/computers/painel_lampadas",
-      "#paint_red": "immersiveatomic:blocks/paint_red",
-      "#pipe_band_blue": "immersiveatomic:blocks/pipe_band_blue",
-      "#pipe_band_orange": "immersiveatomic:blocks/pipe_band_orange",
-      "#placa_in": "immersiveatomic:blocks/computers/placa_in",
-      "#precipitation_tank_wall_dark": "immersiveatomic:blocks/precipitation_tank_wall_dark",
-      "#redstone_conector": "immersiveatomic:blocks/redstone_conector",
+      "#pellet_press_cabine_detalhes": "immersiveatomic:blocks/pellet_press_cabine_detalhes",
+      "#pellet_press_cabine_paineis_gasta": "immersiveatomic:blocks/pellet_press_cabine_paineis_gasta",
+      "#pellet_press_latao_velho": "immersiveatomic:blocks/pellet_press_latao_velho",
+      "#pellet_press_pastilha_verde_1": "immersiveatomic:blocks/pellet_press_pastilha_verde_1",
+      "#pellet_press_po_caindo_1": "immersiveatomic:blocks/pellet_press_po_caindo_1",
+      "#powder_drum_band_1": "immersiveatomic:blocks/powder_drum_band_1",
+      "#powder_drum_sign_1": "immersiveatomic:blocks/powder_drum_sign_1",
+      "#precipitation_tank_wall": "immersiveatomic:blocks/precipitation_tank_wall",
+      "#reconversion_03_base_vent_cap": "immersiveatomic:blocks/reconversion_03_base_vent_cap",
+      "#reconversion_06_precipitation_tank_wall_dark": "immersiveatomic:blocks/reconversion_06_precipitation_tank_wall_dark",
+      "#reconversion_13_redstone_conector": "immersiveatomic:blocks/reconversion_13_redstone_conector",
+      "#reconversion_17_metal_multiblock_refinery": "immersiveatomic:blocks/reconversion_17_metal_multiblock_refinery",
+      "#reconversion_18_metal_multiblock_mixer": "immersiveatomic:blocks/reconversion_18_metal_multiblock_mixer",
+      "#reconversion_24_metal_decoration1_steel_scaffolding_open": "immersiveatomic:blocks/reconversion_24_metal_decoration1_steel_scaffolding_open",
+      "#reconversion_25_visor_vidro": "immersiveatomic:blocks/reconversion_25_visor_vidro",
+      "#reconversion_27_steel_flor": "immersiveatomic:blocks/reconversion_27_steel_flor",
+      "#reconversion_28_tomada_lv": "immersiveatomic:blocks/reconversion_28_tomada_lv",
+      "#reconversion_35_led_apagado": "immersiveatomic:blocks/reconversion_35_led_apagado",
+      "#reconversion_43_manometro": "immersiveatomic:blocks/reconversion_43_manometro",
+      "#reconversion_44_grelha_ventilacao_aco": "immersiveatomic:blocks/reconversion_44_grelha_ventilacao_aco",
+      "#reconversion_46_niquel_tank_wall": "immersiveatomic:blocks/reconversion_46_niquel_tank_wall",
+      "#reconversion_50_console_linha3": "immersiveatomic:blocks/reconversion_50_console_linha3",
+      "#reconversion_51_painel_status": "immersiveatomic:blocks/reconversion_51_painel_status",
+      "#reconversion_53_base_chapas": "immersiveatomic:blocks/reconversion_53_base_chapas",
+      "#reconversion_54_balanca_envase": "immersiveatomic:blocks/reconversion_54_balanca_envase",
+      "#reconversion_55_niquel_chapa": "immersiveatomic:blocks/reconversion_55_niquel_chapa",
+      "#reconversion_powder_1": "immersiveatomic:blocks/reconversion_powder_1",
+      "#sheetmetal_copper": "immersiveengineering:blocks/sheetmetal_copper",
       "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
-      "#sheetmetal_uranium": "immersiveengineering:blocks/sheetmetal_uranium",
-      "#stone_decoration_insulating_glass": "immersiveengineering:blocks/stone_decoration_insulating_glass",
       "#storage_steel": "immersiveengineering:blocks/storage_steel",
-      "#tank_top": "immersiveatomic:blocks/tank_top",
       "#treated_wood_horizontal": "immersiveengineering:blocks/treated_wood_horizontal",
-      "#visor_vidro": "immersiveatomic:blocks/computers/visor_vidro",
-      "#window_glass": "immersiveatomic:blocks/window_glass",
+      "#wooden_device_reinforced_crate": "immersiveengineering:blocks/wooden_device_reinforced_crate",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
   },
@@ -115,15 +120,15 @@
     },
     "inventory": [
       {
-        "model": "immersiveatomic:obj/pellet_press.obj",
+        "model": "immersiveatomic:obj/pellet_press_item.obj",
         "transform": {
           "gui": {
             "translation": [
-              0.0464,
-              -0.0442,
-              -0.0818
+              0.1084,
+              -0.0612,
+              0.0064
             ],
-            "scale": 0.1293,
+            "scale": 0.1022,
             "rotation": [
               {
                 "x": 30
@@ -137,19 +142,19 @@
           },
           "ground": {
             "translation": [
-              -0.0487,
-              -0.0574,
-              0.0012
+              -0.037,
+              -0.0361,
+              -0.0741
             ],
-            "scale": 0.0937
+            "scale": 0.0741
           },
           "fixed": {
             "translation": [
-              0.0794,
-              -0.0935,
-              -0.0019
+              0.0603,
+              -0.0588,
+              0.1207
             ],
-            "scale": 0.1527,
+            "scale": 0.1207,
             "post-rotation": [
               {
                 "y": 180
@@ -158,11 +163,11 @@
           },
           "thirdperson_righthand": {
             "translation": [
-              -0.0295,
-              -0.0429,
-              -0.0406
+              -0.0689,
+              0.014,
+              -0.0366
             ],
-            "scale": 0.0822,
+            "scale": 0.065,
             "rotation": [
               {
                 "x": 75
@@ -176,11 +181,11 @@
           },
           "thirdperson_lefthand": {
             "translation": [
-              -0.0295,
-              -0.0429,
-              -0.0406
+              -0.0689,
+              0.014,
+              -0.0366
             ],
-            "scale": 0.0822,
+            "scale": 0.065,
             "rotation": [
               {
                 "x": 75
@@ -194,11 +199,11 @@
           },
           "firstperson_righthand": {
             "translation": [
-              -0.0336,
-              -0.0574,
-              0.0353
+              -0.0786,
+              -0.0361,
+              -0.0262
             ],
-            "scale": 0.0937,
+            "scale": 0.0741,
             "post-rotation": [
               {
                 "y": 45
@@ -207,11 +212,11 @@
           },
           "firstperson_lefthand": {
             "translation": [
-              0.0336,
-              -0.0574,
-              -0.0353
+              0.0786,
+              -0.0361,
+              0.0262
             ],
-            "scale": 0.0937,
+            "scale": 0.0741,
             "post-rotation": [
               {
                 "y": 225

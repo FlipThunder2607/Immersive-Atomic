@@ -89,7 +89,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	public static final int WATER_PER_CYCLE = 250, H2_PER_CYCLE = 500, O2_PER_CYCLE = 250;
 	/** Its control systems (panels, manometers) while it is not running (the user, 21/11/2026, as the other line 2 machines). */
 	public static final int IDLE_PER_TICK = 1;
-	public static final int WATER_CAPACITY = 8000, H2_CAPACITY = 8000, O2_CAPACITY = 8000, PUSH_PER_TICK = 200;
+	public static final int WATER_CAPACITY = 16000, H2_CAPACITY = 16000, O2_CAPACITY = 16000, PUSH_PER_TICK = 200;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Each tank has its container slots: in (full or empty container) and out. */
 	public static final int SLOT_WATER_IN = 0, SLOT_WATER_OUT = 1, SLOT_H2_IN = 2, SLOT_H2_OUT = 3, SLOT_O2_IN = 4, SLOT_O2_OUT = 5, SLOTS = 6;

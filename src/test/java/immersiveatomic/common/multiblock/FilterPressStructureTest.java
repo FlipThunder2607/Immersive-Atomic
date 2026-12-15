@@ -7,51 +7,54 @@ public class FilterPressStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (x194..196, y4..6, z425..433, third version)
-		expect(count('l'), 5, "light engineering");
-		expect(count('s'), 0, "steel scaffolding");
-		expect(count('H'), 2, "heavy engineering");
-		expect(count('I'), 0, "iron sheetmetal");
-		expect(count('a'), 8, "steel scaffolding slabs");
-		expect(count('S'), 10, "steel sheetmetal");
-		expect(count('b'), 11, "steel sheetmetal slabs");
-		expect(count('C'), 5, "conveyor belts");
-		expect(count('B'), 2, "metal barrels");
+		// Counts read from the dev world build (save "Saa S", x401..405, y4..9, z1253..1261, 14/12/2026)
+		expect(count('l'), 12, "light engineering");
+		expect(count('s'), 14, "steel scaffolding");
+		expect(count('H'), 5, "heavy engineering");
+		expect(count('I'), 6, "iron sheetmetal");
+		expect(count('a'), 16, "steel scaffolding slabs");
+		expect(count('S'), 28, "steel sheetmetal");
+		expect(count('T'), 6, "steel blocks");
+		expect(count('C'), 7, "conveyor belts");
 		expect(count('P'), 2, "fluid pump halves");
-		expect(count('G'), 2, "generators");
-		expect(count('F'), 5, "steel fences");
+		expect(count('G'), 1, "generators");
+		expect(count('F'), 48, "steel fences");
 		expect(count('R'), 1, "redstone engineering");
-		expect(count('Q'), 0, "chemical engineering");
-		expect(count('X'), 2, "radioactive handling");
-		expect(count('p'), 1, "fluid pipes");
-		expect(totalParts(), 56, "total parts");
+		expect(count('Q'), 4, "chemical engineering");
+		expect(count('p'), 11, "fluid pipes");
+		expect(totalParts(), 161, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'F', "master is the middle fence");
+		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'S', "master is the base sheetmetal under the plates");
+		expect(get(0, 0, -2), 'P', "pump at the back");
+		expect(get(0, 1, -2), 'P', "pump top half");
+		for(int dz = -6; dz <= 0; dz++)
+			expect(get(-2, 0, dz), 'C', "conveyor under the plates");
+		expect(get(-2, 1, -3), '.', "hollow over the conveyor (the plates)");
 		// Ports, as on the model
-		expect(get(0, -1, -8), 'l', "slurry input, front of the pump end");
-		expect(get(0, -1, 0), 'l', "crude solution output, front of the outlet end");
-		expect(get(1, -1, 0), 'l', "residue output, end of the conveyor");
-		expect(get(1, -1, -1), 'X', "radioactive handling under the conveyor's end (02/11)");
-		expect(get(2, -1, -3), 'l', "filter input, back");
-		expect(get(2, -1, -5), 'l', "spent filter output, back");
-		expect(get(2, -1, -4), 'a', "plain slab between the two filter ports");
-		expect(get(2, -1, 0), 'H', "energy input, heavy engineering column");
-		expect(get(1, 0, -8), 'P', "pump at the slurry end");
-		expect(get(1, 1, -8), 'P', "pump top half");
-		expect(portAt(0, -1, -8), PORT_SLURRY, "slurry port");
-		expect(portFace(0, -1, -8)[0], -1, "slurry on the west face");
-		expect(portAt(0, -1, 0), PORT_SOLUTION, "solution port");
-		expect(portFace(0, -1, 0)[0], -1, "solution on the west face");
-		expect(portAt(1, -1, 0), PORT_RESIDUE, "residue port");
-		expect(portFace(1, -1, 0)[1], 1, "residue on the south face");
-		expect(portAt(2, -1, -3), PORT_FILTER, "filter port");
-		expect(portFace(2, -1, -3)[0], 1, "filters in on the east face");
-		expect(portAt(2, -1, -5), PORT_FILTER_OUT, "spent filter port");
-		expect(portFace(2, -1, -5)[0], 1, "spent filters out on the east face");
-		expect(portAt(2, -1, -4), PORT_NONE, "the old middle port is plain now");
-		expect(portAt(2, -1, 0), PORT_ENERGY, "energy, lower heavy engineering");
-		expect(portAt(2, 0, 0), PORT_ENERGY, "energy, upper heavy engineering");
+		expect(get(-2, -1, -7), 'Q', "slurry input, chemical engineering at the pump end");
+		expect(get(-3, -1, 1), 'Q', "crude solution output");
+		expect(get(-1, -1, 1), 'Q', "residue output");
+		expect(get(0, -1, 1), 'Q', "chemical effluent output, under the electrical panel");
+		expect(get(-3, 4, -6), 'a', "carriage sound part (TileFilterPress.CART_SOUND_PART)");
+		expect(get(-1, 4, -6), 'a', "jet sound part (TileFilterPress.JET_SOUND_PART)");
+		expect(get(0, -1, -5), 'l', "wash water input");
+		expect(get(0, -1, -3), 'l', "hydraulic input");
+		expect(get(0, -1, -1), 'l', "cloth port");
+		expect(get(0, 2, 0), 'H', "energy, top of the electrical panel");
+		expect(get(0, 2, 1), 'H', "energy, top of the electrical panel");
+		expect(portAt(-2, -1, -7), PORT_SLURRY, "slurry port");
+		expect(portFace(-2, -1, -7)[1], -1, "slurry on the north face");
+		expect(portAt(-3, -1, 1), PORT_SOLUTION, "solution port");
+		expect(portFace(-3, -1, 1)[1], 1, "solution on the south face");
+		expect(portAt(-1, -1, 1), PORT_RESIDUE, "residue port");
+		expect(portFace(-1, -1, 1)[1], 1, "residue on the south face");
+		expect(portAt(0, -1, -5), PORT_WASH, "wash water port");
+		expect(portAt(0, -1, -3), PORT_HYDRAULIC, "hydraulic port");
+		expect(portAt(0, -1, -1), PORT_FILTER, "cloth port");
+		expect(portFace(0, -1, -1)[0], 1, "cloths on the east face");
+		expect(portAt(0, -1, 1), PORT_EFFLUENT, "effluent port");
+		expect(portFace(0, -1, 1)[0], 1, "effluent on the east face");
 		expect(portAt(0, 0, 0), PORT_REDSTONE, "redstone port is the trigger");
 		expect(portAt(MASTER_DX, MASTER_DY, MASTER_DZ), PORT_NONE, "master is not a port");
 		for(int[] p : PORTS)
@@ -62,8 +65,8 @@ public class FilterPressStructureTest
 			if((p[4] != 0 || p[5] != 0) && isPart(p[0] + p[4], p[1], p[2] + p[5]))
 				throw new AssertionError("port face blocked at " + p[0] + "," + p[1] + "," + p[2]);
 		}
-		// The hammer face (west of the trigger) must be open, otherwise the build cannot be triggered from there
-		expect(get(-1, 0, 0), '.', "air west of trigger");
+		// The hammer face (east of the trigger, the back) must be open, otherwise the build cannot be triggered from there
+		expect(get(1, 0, 0), '.', "air east of trigger");
 
 		for(int turns = 0; turns < 4; turns++)
 			for(boolean mirror : new boolean[]{false, true})
@@ -77,8 +80,8 @@ public class FilterPressStructureTest
 					}
 
 		// The mirror swaps left and right (along the press, dz) and keeps the front at the front (dx)
-		int[] m = rotate(2, -3, 0, true);
-		if(m[0] != 2 || m[1] != 3)
+		int[] m = rotate(-2, -3, 0, true);
+		if(m[0] != -2 || m[1] != 3)
 			throw new AssertionError("mirror should flip dz only, got " + m[0] + "," + m[1]);
 
 		System.out.println("FilterPressStructureTest OK");

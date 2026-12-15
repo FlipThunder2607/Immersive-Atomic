@@ -2,6 +2,7 @@ package immersiveatomic.client.jei;
 
 import blusunrize.immersiveengineering.common.IEContent;
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.common.AchesonRecipe;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import java.util.Arrays;
@@ -41,9 +42,9 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 
 	public static class Recipe implements IRecipeWrapper
 	{
-		private final TileAchesonFurnace.Recipe recipe;
+		private final AchesonRecipe recipe;
 
-		public Recipe(TileAchesonFurnace.Recipe recipe) { this.recipe = recipe; }
+		public Recipe(AchesonRecipe recipe) { this.recipe = recipe; }
 
 		private List<ItemStack> ore(String key, int count)
 		{
@@ -58,10 +59,10 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 		public void getIngredients(IIngredients ingredients)
 		{
 			List<ItemStack> electrode = Collections.singletonList(new ItemStack(IEContent.itemGraphiteElectrode));
-			ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(ore(recipe.input, 1), ore("dustCoke", 1), electrode, electrode));
+			ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(recipe.input.getSizedStackList(), ore("dustCoke", 1), electrode, electrode));
 			if(recipe.acid > 0)
 				ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidHydrofluoricAcid, recipe.acid));
-			ingredients.setOutputs(VanillaTypes.ITEM, recipe.slag > 0 ? Arrays.asList(recipe.result(), TileAchesonFurnace.slag(recipe.slag)) : Collections.singletonList(recipe.result()));
+			ingredients.setOutputs(VanillaTypes.ITEM, recipe.slag > 0 ? Arrays.asList(recipe.output, TileAchesonFurnace.slag(recipe.slag)) : Collections.singletonList(recipe.output));
 		}
 
 		@Override

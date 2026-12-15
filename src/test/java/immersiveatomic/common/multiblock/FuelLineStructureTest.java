@@ -14,13 +14,26 @@ public class FuelLineStructureTest
 			expect(r.count((Character)c[0]), (Integer)c[1], "count of " + c[0]);
 		expect(r.totalParts(), 113, "total parts");
 		expect(r.maxDz, 8, "length");
-		expect(r.portAt(-2, 0, 8), PORT_ITEM_OUT, "product out at the right end");
-		expect(r.portAt(-1, 0, 8), PORT_FLUID_OUT, "acid out at the right end");
+		expect(r.portAt(-1, 0, 8), PORT_ITEM_OUT, "product out at the right end");
+		expect(r.portAt(-2, 0, 8), PORT_FLUID_OUT, "acid out at the right end");
 		expect(r.portFace(-1, 0, 8)[0], 0, "acid outlet face x");
 		expect(r.portFace(-1, 0, 8)[1], 1, "acid outlet face z");
 		expect(r.portAt(0, 0, 4), PORT_NONE, "old rear acid outlet disabled");
 		expect(r.portAt(0, 0, 5), PORT_FLUID, "oil port");
 		expect(r.portAt(0, 0, 7), PORT_MODULES, "module port");
+		// The Pellet Press, read from the dev world build (x367..370, y4..7, z1258..1266, 09/12/2026)
+		FuelLineStructure press = PELLET_PRESS;
+		Object[][] pressCounts = {{'s', 23}, {'P', 30}, {'R', 1}, {'H', 7}, {'G', 1}, {'K', 2}, {'S', 6}, {'l', 2}, {'b', 7}, {'C', 6}, {'T', 12}, {'I', 3}, {'Y', 4}, {'p', 7}, {'u', 2}};
+		for(Object[] c : pressCounts)
+			expect(press.count((Character)c[0]), (Integer)c[1], "press count of " + c[0]);
+		expect(press.totalParts(), 113, "press total parts");
+		expect(press.maxDz, 8, "press length");
+		expect(press.portAt(-2, 0, 0), PORT_ITEM_IN, "press way in");
+		expect(press.portAt(-1, 0, 0), press.portAt(-1, 1, 2), "press: one way in");
+		expect(press.portAt(-2, 0, 8), PORT_ITEM_OUT, "press way out");
+		expect(press.portAt(-1, 0, 8), press.portAt(-1, 1, 2), "press: one way out");
+		expect(press.portAt(0, 0, 5), PORT_FLUID, "press oil port");
+		expect(press.portAt(0, 0, 7), PORT_MODULES, "press module port");
 		expect(ACHESON.totalParts(), 193, "Acheson parts");
 		expect(ACHESON.count('l'), 4, "Acheson light engineering blocks");
 		expect(ACHESON.get(-3, -1, 0), 'l', "Acheson north-base light engineering west");
@@ -34,7 +47,7 @@ public class FuelLineStructureTest
 		expect(ACHESON.portAt(0, -1, 7), PORT_FLUID, "Acheson acid inlet");
 		for(FuelLineStructure s : ALL)
 		{
-			if(s != r && s != ACHESON)
+			if(s != r && s != press && s != ACHESON)
 				expect(s.maxDz, 6, s.name + " length");
 			expect(s.get(0, 0, 0), TRIGGER, s.name + " trigger");
 			if(!s.isPart(MASTER_DX, MASTER_DY, MASTER_DZ) || s.portAt(MASTER_DX, MASTER_DY, MASTER_DZ) != PORT_NONE)

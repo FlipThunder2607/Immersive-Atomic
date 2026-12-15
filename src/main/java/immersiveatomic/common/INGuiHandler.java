@@ -33,7 +33,13 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 /** Opened with the master's position; the client class is only touched on the client. */
 public class INGuiHandler implements IGuiHandler
 {
-	public static final int ACHESON_FURNACE = 16;
+	public static final int ACHESON_FURNACE = 16, PELLET_PRESS = 17;
+
+	private static immersiveatomic.common.gui.ContainerPelletPress pelletPress(EntityPlayer player, World world, int x, int y, int z)
+	{
+		TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+		return te instanceof immersiveatomic.common.block.TilePelletPress && ((immersiveatomic.common.block.TilePelletPress)te).isMaster() ? new immersiveatomic.common.gui.ContainerPelletPress(player.inventory, (immersiveatomic.common.block.TilePelletPress)te) : null;
+	}
 
 	private static immersiveatomic.common.gui.ContainerAchesonFurnace acheson(EntityPlayer player, World world, int x, int y, int z)
 	{
@@ -138,6 +144,8 @@ public class INGuiHandler implements IGuiHandler
 	@Override
 	public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(id == PELLET_PRESS)
+			return pelletPress(player, world, x, y, z);
 		if(id == ACHESON_FURNACE)
 			return acheson(player, world, x, y, z);
 		if(id == RECONVERSION_UNIT)
@@ -223,6 +231,11 @@ public class INGuiHandler implements IGuiHandler
 	@Override
 	public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(id == PELLET_PRESS)
+		{
+			immersiveatomic.common.gui.ContainerPelletPress press = pelletPress(player, world, x, y, z);
+			return press == null ? null : new immersiveatomic.client.GuiPelletPress(press);
+		}
 		if(id == ACHESON_FURNACE)
 		{
 			immersiveatomic.common.gui.ContainerAchesonFurnace container = acheson(player, world, x, y, z);

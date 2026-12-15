@@ -32,7 +32,7 @@ public final class INFuel
 	public static final int PRESS_ENERGY = 2400, TUBES_PER_INGOT = 2;
 
 	public static Item itemEnrichedUraniumDioxide, itemGreenPellet, itemSinteredPellet, itemFuelRod, itemFuelElement;
-	public static Item itemZircaloyTube, itemMoldTube, itemHafniumControlRod;
+	public static Item itemZircaloyTube, itemMoldTube, itemPelletDie, itemHafniumControlRod;
 	/** The powder drum: empty, and full (16 powder of one grade). */
 	public static Item itemPowderDrum, itemEnrichedPowderDrum;
 	public static BlockPowderDrum blockPowderDrum;
@@ -77,13 +77,14 @@ public final class INFuel
 		itemFuelRod = graded(event, "fuel_rod", false);
 		itemFuelElement = graded(event, "fuel_element", false);
 		itemMoldTube = INContent.item(event, "mold_tube").setMaxStackSize(1);
+		itemPelletDie = INContent.item(event, "fuel_pellet_die").setMaxStackSize(1);
 		itemHafniumControlRod = INContent.item(event, "hafnium_control_rod");
 	}
 
 	public static Item[] items()
 	{
 		return new Item[]{itemEnrichedUraniumDioxide, itemPowderDrum, itemEnrichedPowderDrum, itemGreenPellet, itemSinteredPellet, itemZircaloyTube, itemFuelRod, itemFuelElement,
-				itemMoldTube, itemHafniumControlRod};
+				itemMoldTube, itemPelletDie, itemHafniumControlRod};
 	}
 
 	static void recipes()
@@ -91,6 +92,9 @@ public final class INFuel
 		// the tube mold, made like IE's own molds on the Engineer's Workbench (the "molds" blueprint): steel plates and the wire cutters
 		BlueprintCraftingRecipe.addRecipe("molds", new ItemStack(itemMoldTube), "plateSteel", "plateSteel", "plateSteel", "plateSteel",
 				"plateSteel", new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemTool, 1, 1));
+		// the Pellet Press' fuel die, the same way
+		BlueprintCraftingRecipe.addRecipe("molds", new ItemStack(itemPelletDie), "plateSteel", "plateSteel", "plateSteel", "plateSteel",
+				"plateSteel", "ingotSteel");
 		// IE's Metal Press: a Zircaloy ingot drawn into the cladding tube
 		MetalPressRecipe.addRecipe(new ItemStack(itemZircaloyTube, TUBES_PER_INGOT), "ingotZircaloy", new ItemStack(itemMoldTube), PRESS_ENERGY);
 	}

@@ -157,6 +157,11 @@ public final class INRecipes
 		if(!sulfur.isEmpty())
 			ArcFurnaceRecipe.addRecipe(new ItemStack(itemQuicklime, GYPSUM_QUICKLIME), new blusunrize.immersiveengineering.api.crafting.IngredientStack("dustGypsum", GYPSUM_PER_BURN),
 					sulfur.get(0).copy(), GYPSUM_BURN_TICKS, GYPSUM_BURN_ENERGY, "dustCoke");
+	}
+
+	/** Limestone, when another mod has it (known only once every mod's ore names are in). */
+	static void limestone()
+	{
 		if(!net.minecraftforge.oredict.OreDictionary.getOres("stoneLimestone").isEmpty())
 			CokeOvenRecipe.addRecipe(new ItemStack(itemQuicklime, 2), "stoneLimestone", QUICKLIME_TICKS, 0);
 	}

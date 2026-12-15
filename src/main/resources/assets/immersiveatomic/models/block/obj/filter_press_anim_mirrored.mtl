@@ -1,14 +1,20 @@
-newmtl arc_furnace_active
-map_Kd #arc_furnace_active
+newmtl common_cables_worn
+map_Kd #common_cables_worn
 
-newmtl conveyor_off
-map_Kd #conveyor_off
+newmtl common_pipes
+map_Kd #common_pipes
 
-newmtl metal_device1_fluid_pipe
-map_Kd #metal_device1_fluid_pipe
+newmtl crusher
+map_Kd #crusher
 
-newmtl metal_multiblock_diesel_generator
-map_Kd #metal_multiblock_diesel_generator
+newmtl filter_press_atomic_control_panel
+map_Kd #filter_press_atomic_control_panel
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
+
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer

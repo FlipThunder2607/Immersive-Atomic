@@ -6,63 +6,58 @@ import blusunrize.immersiveengineering.client.gui.GuiIEContainerBase;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.AssemblyStationRecipe;
 import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INFuel;
 import immersiveatomic.common.block.TileAssemblyStation;
 import immersiveatomic.common.gui.ContainerAssemblyStation;
 import immersiveatomic.common.item.ItemStationModule;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import org.lwjgl.opengl.GL11;
+import net.minecraftforge.fml.client.config.GuiUtils;
 
 /**
- * The Modular Assembly Station's interface (22/11/2026, approved as sketch v23; the sheets by ferramentas/gui_estacao_jogo.py --jogo,
- * the same numbers as ContainerAssemblyStation). Two tabs, Production and Reserves; the front is the machine's own: the energy
- * cabinet, the blueprint reader (red: empty, green: read), the green phosphor screen and its four keys, the jig drive. The screen
- * shows on top whether each of the jig's five modules is ready, on the left the blueprint's list (up / down move the cursor, OK
- * chooses), on the right what the item under the cursor takes (needed, held); run starts and stops. No text on the machine; tooltips
- * explain.
+ * The Modular Assembly Station's console (06/12/2026, the user's approved sketch gui_estacao_larga_previa.py), built as the Reconversion
+ * Unit's: one graphite panel and a wide green phosphor screen, which only shows (the keys do everything). On it, left to right: the
+ * blueprint's list (the cursor's row lit, a check on the chosen item), what the item under the cursor takes (held / needed), the item in
+ * assembly with its progress and the five modules' life. Under it the blueprint and the jig, the supplies with the tapes or the tank (only
+ * with the jig that uses them), the keys and the products; the reserves page changes only the supplies' and the products' places. The five
+ * modules in use, the lamp and the energy stay beside the inventory. The sheet and these numbers: ferramentas/gui_estacao_console.py.
  */
 public class GuiAssemblyStation extends GuiIEContainerBase
 {
-	static final String IE = "immersiveengineering:textures/gui/refinery.png";
-	static final String[] SHEETS = {ImmersiveAtomic.MODID + ":textures/gui/assembly_station_production.png",
-			ImmersiveAtomic.MODID + ":textures/gui/assembly_station_reserves.png"};
-	static final String K = "gui.immersiveatomic.assembly_station.";
-	static final int SHEET = 512;
-	/** Tabs: x on each page (the top housing fits its page), y, w, h. */
-	static final int[] TAB_X = {12, 86};
-	static final int TAB_Y = 6, TAB_W = 24, TAB_H = 18;
-	static final int ENERGY_X = 15, ENERGY_Y = 130, ENERGY_H = 52;
-	static final int TANK_X = 14, TANK_Y = 38;
-	/** The screen and its keys. */
-	static final int SX0 = 114, SY0 = 118, SX1 = 258, SY1 = 182, KEY_X = 116, KEY_Y = 191, KEY_STEP = 20, KEY_W = 16, KEY_H = 11;
-	static final int LED_X = 252, LED_Y = 196, ACT_X = 283, ACT_Y = 153;
-	static final int[][] READER_LAMPS = {{47, 125}, {58, 125}}, DRIVE_LAMPS = {{286, 131}, {297, 131}};
-	static final int JIG_MOUNTED_X = 192, JIG_MOUNTED_Y = 38, BELT_X = 141, BELT_Y = 60, BELT_W = 116, WEAR_Y = 91;
-	static final int ROWS = 3;
-	static final int GR = 0xff5ce070, GR_D = 0xff246a30, GR_L = 0xffb0ffb8, RED = 0xffff7050;
-	/** The five places in the machine, each its own colour (the user, 22/11/2026: not the modules' families, which repeat under one
-	 * jig): the jig decides which module goes in each place; its reserve column has the same colour. */
+	static final String SHEET = ImmersiveAtomic.MODID + ":textures/gui/assembly_station_gui.png", K = "gui.immersiveatomic.assembly_station.";
+	static final int SHEET_W = 512, SHEET_H = 256;
+	static final int LIGHT = 0xff7de888, MID = 0xff469654, DARK = 0xff1f482a, ROW = 0xff12301b, GLASS = 0xff0b1710, LEGEND = 0xffd8d9db, GREEN = 0xff6fd06a;
+	/** The glass; on it the list, the materials, the item in assembly. */
+	static final int SX = 12, SY = 13, SW = 232, SH = 72, ROWS = 3, ROW_Y = 17, ROW_H = 17, LIST_W = 96, NAME_W = 64, IN_X = 107, IN_STEP = 41, NOW_X = 192, NOW_W = 36;
+	/** Up, OK, down, run. */
+	static final int[][] KEYS = {{140, 105}, {159, 105}, {140, 121}, {159, 121}};
+	static final int KEY_W = 17, KEY_H = 14, UP = 0, OK = 1, RUN = 3;
+	/** Legends (up, OK, down, run, pause): width, height. */
+	static final int[][] LEGENDS = {{8, 4}, {8, 6}, {8, 4}, {6, 6}, {5, 6}};
+	static final int PAUSE = 4;
+	static final int TANK_X = 92, TANK_Y = 95, LAMP_X = 215, LAMP_Y = 179, ENERGY_X = 237, ENERGY_Y = 156, ENERGY_W = GuiStandard.ENERGY_W, ENERGY_H = GuiStandard.ENERGY_H;
+	static final int TAB_X = 177, TAB_Y = 210, TAB_STEP = 36, TAB_W = 35, TAB_H = 22;
+	/** The five places, each its own colour (the user, 22/11/2026): the jig decides which module goes in each; its reserves have the same colour. */
 	static final int[] PLACE = {0xffe84434, 0xfff09a30, 0xffe8c030, 0xff5cc860, 0xff4a8ae0};
-	static final String[] DIG = {"111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
-			"111100111001111", "111100111101111", "111001010010010", "111101111101111", "111101111001111"};
-	static final String DIG_X = "000101010101000";
+	/** What the console says it is doing; the lamp of each (1 green, 2 amber, 3 red). */
+	static final String[] STATUS = {"paused", "assembling", "redstone", "no_power", "output_full", "no_blueprint", "choose_item", "no_jig", "wrong_jig", "no_module", "no_material"};
+	static final int[] LAMPS = {3, 1, 3, 3, 3, 2, 2, 2, 3, 3, 2};
+	/** What an item lacking or not at work keeps of its light on the screen. */
+	static final float DIM = 0.42F;
 
 	final ContainerAssemblyStation container;
 	final TileAssemblyStation tile;
+	final PhosphorIcons icons = new PhosphorIcons();
 	/** The cursor on the list and the first row shown. */
-	int cursor, top;
+	int cursor, top, pressed = -1;
 	boolean cursorRead;
 
 	public GuiAssemblyStation(ContainerAssemblyStation container)
@@ -74,9 +69,11 @@ public class GuiAssemblyStation extends GuiIEContainerBase
 		ySize = ContainerAssemblyStation.HEIGHT;
 	}
 
-	List<AssemblyStationRecipe> recipes()
+	@Override
+	public void onGuiClosed()
 	{
-		return tile.recipes();
+		super.onGuiClosed();
+		icons.clear();
 	}
 
 	boolean over(int mx, int my, int x, int y, int w, int h)
@@ -84,390 +81,358 @@ public class GuiAssemblyStation extends GuiIEContainerBase
 		return mx >= guiLeft + x && mx < guiLeft + x + w && my >= guiTop + y && my < guiTop + y + h;
 	}
 
+	boolean production()
+	{
+		return container.page == ContainerAssemblyStation.PAGE_PRODUCTION;
+	}
+
+	// ---------- the keys ----------
 	void click()
 	{
 		mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1F));
 	}
 
-	int tabX(int tab)
+	void send(int id)
 	{
-		return TAB_X[container.page] + 26 * tab;
+		mc.playerController.sendEnchantPacket(container.windowId, id);
 	}
 
 	@Override
-	protected void mouseClicked(int mx, int my, int button) throws java.io.IOException
+	protected void mouseClicked(int mx, int my, int button) throws IOException
 	{
 		if(button == 0)
 		{
 			for(int t = 0; t < 2; t++)
-				if(over(mx, my, tabX(t), TAB_Y, TAB_W, TAB_H + 2) && container.page != t)
+				if(over(mx, my, TAB_X + TAB_STEP * t, TAB_Y, TAB_W, TAB_H))
 				{
+					if(container.page != t)
+						click();
 					container.page = t;
-					click();
 					return;
 				}
-			List<AssemblyStationRecipe> r = recipes();
-			for(int k = 0; k < 4; k++)
-				if(over(mx, my, KEY_X + KEY_STEP * k, KEY_Y, KEY_W, KEY_H))
+			for(int k = 0; k < KEYS.length; k++)
+				if(over(mx, my, KEYS[k][0], KEYS[k][1], KEY_W, KEY_H))
 				{
 					click();
-					if(k == 0 && cursor > 0)
-						cursor--;
-					else if(k == 1 && cursor < r.size() - 1)
-						cursor++;
-					else if(k == 2 && cursor < r.size() && r.get(cursor).defined)
-						mc.playerController.sendEnchantPacket(container.windowId, cursor);
-					else if(k == 3)
-						mc.playerController.sendEnchantPacket(container.windowId, ContainerAssemblyStation.KEY_RUN);
-					if(k < 2)
-						mc.playerController.sendEnchantPacket(container.windowId, ContainerAssemblyStation.CURSOR + cursor);
-					keepCursorShown();
+					pressed = k;
+					press(k);
 					return;
 				}
 		}
 		super.mouseClicked(mx, my, button);
 	}
 
-	int rowAt(int mx, int my)
+	void press(int key)
 	{
-		for(int k = 0; k < ROWS; k++)
-			if(over(mx, my, SX0 + 3, SY0 + 19 + 14 * k, 60, 13) && top + k < recipes().size())
-				return top + k;
-		return -1;
+		List<AssemblyStationRecipe> r = tile.recipes();
+		if(key == RUN)
+			send(ContainerAssemblyStation.KEY_RUN);
+		else if(key == OK)
+		{
+			if(cursor < r.size() && r.get(cursor).defined)
+				send(cursor);
+		}
+		else
+		{
+			int to = cursor + (key == UP ? -1 : 1);
+			if(to < 0 || to >= r.size())
+				return;
+			cursor = to;
+			send(ContainerAssemblyStation.CURSOR + cursor);
+		}
 	}
 
-	void keepCursorShown()
+	@Override
+	protected void mouseReleased(int mx, int my, int button)
 	{
-		if(cursor < top)
-			top = cursor;
-		if(cursor >= top + ROWS)
-			top = cursor - ROWS + 1;
+		pressed = -1;
+		super.mouseReleased(mx, my, button);
 	}
 
-	void frame(int x, int y)
+	/** Without power the screen and the lamp are dark. */
+	boolean lit()
 	{
-		drawTexturedModalRect(guiLeft + x, guiTop + y, 35, 13, 20, 20);
+		return container.energy > 0;
 	}
 
-	void sprite(int x, int y, int u, int v, int w, int h)
+	/** Index in STATUS: the station's state, and for a waiting one what it waits for. */
+	int status()
 	{
-		Gui.drawModalRectWithCustomSizedTexture(guiLeft + x, guiTop + y, u, v, w, h, SHEET, SHEET);
+		switch(container.state)
+		{
+			case TileAssemblyStation.STATE_RUNNING:
+				return 1;
+			case TileAssemblyStation.STATE_DISABLED:
+				return 2;
+			case TileAssemblyStation.STATE_NO_POWER:
+				return 3;
+			case TileAssemblyStation.STATE_OUTPUT_FULL:
+				return 4;
+			default:
+				break;
+		}
+		if(!container.running)
+			return 0;
+		if(tile.inventory.getStackInSlot(TileAssemblyStation.SLOT_BLUEPRINT).isEmpty())
+			return 5;
+		if(container.selected < 0 || container.selected >= tile.recipes().size())
+			return 6;
+		if(tile.jig() < 0)
+			return 7;
+		if(!tile.jigMatches())
+			return 8;
+		for(int k = 0; k < TileAssemblyStation.MODULES; k++)
+			if(!tile.moduleReady(k))
+				return 9;
+		return 10;
 	}
 
-	/** Multiplies what is drawn there by a colour (the phosphor's green over an item). */
-	static void multiply(int x, int y, int w, int h, int rgb)
+	// ---------- drawing ----------
+	void sprite(int x, int y, int u, int v, int w, int h, int argb)
 	{
-		GlStateManager.disableTexture2D();
-		GlStateManager.enableBlend();
-		GlStateManager.blendFunc(GL11.GL_DST_COLOR, GL11.GL_ZERO);
-		GlStateManager.color((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F, 1F);
-		Tessellator t = Tessellator.getInstance();
-		BufferBuilder b = t.getBuffer();
-		b.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-		b.pos(x, y + h, 0).endVertex();
-		b.pos(x + w, y + h, 0).endVertex();
-		b.pos(x + w, y, 0).endVertex();
-		b.pos(x, y, 0).endVertex();
-		t.draw();
-		GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-		GlStateManager.color(1, 1, 1, 1);
-		GlStateManager.enableTexture2D();
+		GlStateManager.color((argb >> 16 & 255) / 255F, (argb >> 8 & 255) / 255F, (argb & 255) / 255F, 1);
+		Gui.drawModalRectWithCustomSizedTexture(guiLeft + x, guiTop + y, u, v, w, h, SHEET_W, SHEET_H);
 	}
 
-	/** An item at 12 px in the screen's greens. */
-	void greenItem(ItemStack s, int x, int y)
+	void rect(int x, int y, int w, int h, int argb)
 	{
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(guiLeft + x, guiTop + y, 0);
-		GlStateManager.scale(0.75F, 0.75F, 1F);
+		if(w <= 0 || h <= 0)
+			return;
+		drawRect(guiLeft + x, guiTop + y, guiLeft + x + w, guiTop + y + h, argb);
+		GlStateManager.enableBlend();          // drawRect leaves it off
+	}
+
+	void text(String s, int x, int y, int argb)
+	{
+		PhosphorText.draw(s, guiLeft + x, guiTop + y, argb, 246, SHEET_W, SHEET_H);
+	}
+
+	/** An item in the screen's green, with a share of its light; in its own colours when it has no flat texture. */
+	void icon(ItemStack stack, int x, int y, float light)
+	{
+		if(stack.isEmpty())
+			return;
+		if(icons.bind(stack))
+		{
+			GlStateManager.color(0x7d / 255F * light, 0xe8 / 255F * light, 0x88 / 255F * light, 1);
+			Gui.drawModalRectWithCustomSizedTexture(guiLeft + x, guiTop + y, 0, 0, 16, 16, 16, 16);
+			return;
+		}
 		RenderHelper.enableGUIStandardItemLighting();
-		itemRender.renderItemAndEffectIntoGUI(s, 0, 0);
+		itemRender.renderItemAndEffectIntoGUI(stack, guiLeft + x, guiTop + y);
 		RenderHelper.disableStandardItemLighting();
-		GlStateManager.popMatrix();
-		GlStateManager.disableLighting();
-		GlStateManager.disableDepth();
-		multiply(guiLeft + x, guiTop + y, 12, 12, 0x70ff80);
-		GlStateManager.enableDepth();
-	}
-
-	void pixels(String bits, int x, int y, int colour)
-	{
-		for(int j = 0; j < 5; j++)
-			for(int i = 0; i < 3; i++)
-				if(bits.charAt(j * 3 + i) == '1')
-					drawRect(guiLeft + x + i, guiTop + y + j, guiLeft + x + i + 1, guiTop + y + j + 1, colour);
-	}
-
-	void digits(String text, int x, int y, int colour)
-	{
-		for(int k = 0; k < text.length(); k++)
+		GlStateManager.enableBlend();
+		if(light < 1)
 		{
-			char c = text.charAt(k);
-			pixels(c == 'x' ? DIG_X : DIG[c - '0'], x + 4 * k, y, colour);
+			GlStateManager.disableDepth();
+			rect(x, y, 16, 16, 0x90091310);
+			GlStateManager.enableDepth();
 		}
 	}
 
-	/** A real check mark (the user: the old one did not look like one): a short stroke down, a long one up, 2 px thick. */
-	static final int[][] TICK = {{0, 3}, {1, 4}, {2, 5}, {3, 4}, {4, 3}, {5, 2}, {6, 1}, {7, 0}};
-
-	void tick(int x, int y, int colour)
+	/** A faint picture of what an empty slot takes. */
+	void ghost(int slot, String texture)
 	{
-		for(int[] p : TICK)
-			drawRect(guiLeft + x + p[0], guiTop + y + p[1], guiLeft + x + p[0] + 1, guiTop + y + p[1] + 2, colour);
+		Slot s = container.getSlot(slot);
+		if(!s.isEnabled() || s.getHasStack())
+			return;
+		ClientUtils.bindTexture(ImmersiveAtomic.MODID + ":textures/items/" + texture + ".png");
+		GlStateManager.color(0.6F, 0.6F, 0.6F, 0.28F);
+		Gui.drawModalRectWithCustomSizedTexture(guiLeft + s.xPos, guiTop + s.yPos, 0, 0, 16, 16, 16, 16);
 	}
 
-	/** The same build as the check (the user): 7 x 6, 2 px thick, in the screen's green (a phosphor screen has one colour). */
-	void cross(int x, int y, int colour)
+	void ghosts(int jig)
 	{
-		for(int k = 0; k < 6; k++)
+		GlStateManager.enableBlend();
+		ghost(ContainerAssemblyStation.AT_BLUEPRINT, "blueprint_components");
+		ghost(ContainerAssemblyStation.AT_JIG, "assembly_jig_electronics");
+		for(int k = 0; k < TileAssemblyStation.TAPES; k++)
+			ghost(ContainerAssemblyStation.AT_TAPES + k, "component_tape");
+		for(int k = 0; k < TileAssemblyStation.BYPRODUCTS; k++)
+			ghost(ContainerAssemblyStation.AT_BYPRODUCTS + k, "empty_reel");
+		for(int k = 0; k < TileAssemblyStation.MODULES && jig >= 0; k++)
 		{
-			drawRect(guiLeft + x + k, guiTop + y + k, guiLeft + x + k + 2, guiTop + y + k + 1, colour);
-			drawRect(guiLeft + x + 5 - k, guiTop + y + k, guiLeft + x + 7 - k, guiTop + y + k + 1, colour);
+			String module = "assembly_module_" + INAssembly.MODULES[AssemblyStationRecipe.JIG_MODULES[jig][k]];
+			ghost(ContainerAssemblyStation.AT_MODULES + k, module);
+			for(int j = 0; j < 3; j++)
+				ghost(ContainerAssemblyStation.AT_SPARES + 3 * k + j, module);
 		}
-	}
-
-	void small(String text, int x, int y, int colour)
-	{
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(guiLeft + x, guiTop + y, 0);
-		GlStateManager.scale(0.5F, 0.5F, 1F);
-		fontRenderer.drawString(text, 0, 0, colour & 0xffffff);
-		GlStateManager.popMatrix();
-	}
-
-	int wearColour(float left)
-	{
-		return left > 0.5F ? 0xff5cc860 : left > 0.25F ? 0xfff09a30 : 0xffe84434;
 	}
 
 	@Override
 	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mx, int my)
 	{
-		int page = container.page;
-		List<AssemblyStationRecipe> r = recipes();
+		int jig = tile.jig(), n = tile.recipes().size();
 		if(container.cursorKnown && !cursorRead)
 		{
 			cursor = container.cursor;          // where it was left
 			cursorRead = true;
 		}
-		if(cursor >= r.size())
-			cursor = Math.max(0, r.size() - 1);
-		keepCursorShown();
-		GlStateManager.color(1, 1, 1, 1);
+		cursor = Math.max(0, Math.min(cursor, n - 1));
+		top = Math.max(0, Math.max(Math.min(top, cursor), cursor - ROWS + 1));
 		GlStateManager.enableBlend();
-		ClientUtils.bindTexture(SHEETS[page]);
-		sprite(0, 0, 0, 0, xSize, ySize);
-		// the tapes' holders, only with the jig that takes tapes (drawn before IE's slot frames)
-		if(page == ContainerAssemblyStation.PAGE_PRODUCTION && TileAssemblyStation.usesTapes(tile.jig()))
-			for(int x0 : new int[]{137, 217})
-				sunk(x0, 33, 46, 24);
-		// IE's pieces: the inventory, the slots, the tank with its marks
-		ClientUtils.bindTexture(IE);
-		drawTexturedModalRect(guiLeft + ContainerAssemblyStation.INV_X - 8, guiTop + ContainerAssemblyStation.INV_Y - 8, 0, 77, 176, 89);
+		ClientUtils.bindTexture(SHEET);
+		sprite(0, 0, 0, 0, xSize, ySize, -1);
+		for(Slot s : container.inventorySlots)
+			if(s.inventory != mc.player.inventory && s.isEnabled())
+				sprite(s.xPos - 1, s.yPos - 1, 260, 76, 18, 18, -1);
+		boolean fluid = production() && TileAssemblyStation.fluidFor(jig) > 0;
+		ClientUtils.bindTexture(GuiStandard.IE);          // IE's cells, as on every interface
 		GuiGraphite.ieTint();
-		for(Slot slot : container.inventorySlots)
-			if(slot.inventory != mc.player.inventory && slot.isEnabled())
-				frame(slot.xPos - 2, slot.yPos - 2);
-		boolean fluid = TileAssemblyStation.fluidFor(tile.jig()) > 0;
-		if(page == ContainerAssemblyStation.PAGE_PRODUCTION && fluid)
-		{
-			drawTexturedModalRect(guiLeft + TANK_X, guiTop + TANK_Y, 11, 18, 20, 51);
-			drawTexturedModalRect(guiLeft + TANK_X + 7, guiTop + TANK_Y - 3, 42, 10, 6, 3);
-			drawTexturedModalRect(guiLeft + ContainerAssemblyStation.FLUID_IN_X + 5, guiTop + ContainerAssemblyStation.FLUID_IN_Y - 5, 42, 10, 6, 3);
-			drawTexturedModalRect(guiLeft + ContainerAssemblyStation.FLUID_IN_X + 5, guiTop + ContainerAssemblyStation.FLUID_OUT_Y - 5, 42, 49, 6, 3);
-		}
+		for(Slot s : container.inventorySlots)
+			if(s.isEnabled())
+				drawTexturedModalRect(guiLeft + s.xPos, guiTop + s.yPos, 37, 15, 16, 16);
+		drawTexturedModalRect(guiLeft + LAMP_X + 1, guiTop + LAMP_Y + 1, 37, 15, 16, 16);          // the lamp sits in a cell too
+		if(fluid)
+			drawTexturedModalRect(guiLeft + TANK_X, guiTop + TANK_Y, GuiStandard.IE_TANK[0], GuiStandard.IE_TANK[1], GuiStandard.IE_TANK[2], GuiStandard.IE_TANK[3]);
 		GuiGraphite.endTint();
-		GlStateManager.color(1, 1, 1, 1);
-		if(page == ContainerAssemblyStation.PAGE_PRODUCTION && fluid)
-			ClientUtils.handleGuiTank(container.tank, guiLeft + TANK_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, null);
-		// energy, IE's red
+		if(fluid)
+		{
+			ClientUtils.handleGuiTank(container.tank, guiLeft + TANK_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, GuiStandard.IE, null);
+			GuiGraphite.tankRing(guiLeft + TANK_X, guiTop + TANK_Y);
+		}
 		int eh = (int)((ENERGY_H - 4) * Math.min(1, container.energy / (float)TileAssemblyStation.ENERGY_CAPACITY));
 		if(eh > 0)
-			ClientUtils.drawGradientRect(guiLeft + ENERGY_X + 2, guiTop + ENERGY_Y + ENERGY_H - 2 - eh, guiLeft + ENERGY_X + 9, guiTop + ENERGY_Y + ENERGY_H - 2, 0xffb51500, 0xff600b00);
-		// the lamps: the readers (red empty, green read), the status, the drive's activity
-		ClientUtils.bindTexture(SHEETS[0]);
-		GlStateManager.color(1, 1, 1, 1);
-		boolean blueprint = !tile.inventory.getStackInSlot(TileAssemblyStation.SLOT_BLUEPRINT).isEmpty();
-		boolean jig = tile.jig() >= 0;
-		lamp(READER_LAMPS, blueprint);
-		lamp(DRIVE_LAMPS, jig);
-		int led = ledSprite();
-		if(led >= 0)
-			sprite(LED_X - 4, LED_Y - 4, led, 330, 8, 8);
-		// the production page: the jig mounted, the progress, the modules' family bands and wear
-		int jigIndex = tile.jig();
-		if(page == ContainerAssemblyStation.PAGE_PRODUCTION)
+			ClientUtils.drawGradientRect(guiLeft + ENERGY_X + 2, guiTop + ENERGY_Y + ENERGY_H - 2 - eh, guiLeft + ENERGY_X + ENERGY_W - 2, guiTop + ENERGY_Y + ENERGY_H - 2, 0xffb51500, 0xff600b00);
+		for(int k = 0; k < TileAssemblyStation.MODULES && jig >= 0; k++)
 		{
-			int n = (int)(BELT_W * Math.min(1F, container.progress / (float)AssemblyStationRecipe.CYCLE_TICKS));
-			for(int i = 0; i < n; i++)
-			{
-				float f = i / (float)Math.max(1, n - 1);
-				int c = 0xff000000 | (int)(0xa0 + 0x58 * f) << 16 | (int)(0x50 + 0x50 * f) << 8 | 0x20;
-				drawRect(guiLeft + BELT_X + i, guiTop + BELT_Y, guiLeft + BELT_X + i + 1, guiTop + BELT_Y + 2, c);
-			}
-			for(int k = 0; k < TileAssemblyStation.MODULES; k++)
-			{
-				int x = ContainerAssemblyStation.MODULE_X[k] - 2;
-				if(jigIndex >= 0)
-					drawRect(guiLeft + x + 7, guiTop + ContainerAssemblyStation.MODULE_Y - 4, guiLeft + x + 13, guiTop + ContainerAssemblyStation.MODULE_Y - 2, PLACE[k]);
-				ItemStack m = tile.inventory.getStackInSlot(TileAssemblyStation.SLOT_MODULES + k);
-				if(!m.isEmpty())
-				{
-					float left = ItemStationModule.left(m);
-					drawRect(guiLeft + x + 2, guiTop + WEAR_Y, guiLeft + x + 2 + Math.round(16 * left), guiTop + WEAR_Y + 1, wearColour(left));
-				}
-			}
-			// the piece in assembly on its fixture (the user: not a second jig): the chosen item, dimmed while it does not run
-			List<AssemblyStationRecipe> all = recipes();
-			AssemblyStationRecipe chosen = container.selected >= 0 && container.selected < all.size() ? all.get(container.selected) : null;
-			if(chosen != null)
-			{
-				RenderHelper.enableGUIStandardItemLighting();
-				itemRender.renderItemAndEffectIntoGUI(chosen.output, guiLeft + JIG_MOUNTED_X, guiTop + JIG_MOUNTED_Y);
-				RenderHelper.disableStandardItemLighting();
-				if(container.state != TileAssemblyStation.STATE_RUNNING)
-				{
-					GlStateManager.disableDepth();
-					drawRect(guiLeft + JIG_MOUNTED_X, guiTop + JIG_MOUNTED_Y, guiLeft + JIG_MOUNTED_X + 16, guiTop + JIG_MOUNTED_Y + 16, 0x90303236);
-					GlStateManager.enableDepth();
-				}
-			}
+			rect(ContainerAssemblyStation.moduleX(k), ContainerAssemblyStation.moduleY(k) - 3, 16, 2, PLACE[k]);
+			if(!production())
+				rect(ContainerAssemblyStation.SPARE_X + ContainerAssemblyStation.SPARE_STEP * k, ContainerAssemblyStation.SPARE_Y - 3, 16, 2, PLACE[k]);
 		}
-		// the reserves: each column under its place's family band
-		if(page == ContainerAssemblyStation.PAGE_RESERVES && jigIndex >= 0)
-			for(int k = 0; k < TileAssemblyStation.MODULES; k++)
-			{
-				int x = ContainerAssemblyStation.SPARE_X - 4 + ContainerAssemblyStation.SPARE_STEP * k;
-				drawRect(guiLeft + x, guiTop + 31, guiLeft + x + 24, guiTop + 33, PLACE[k]);
-			}
-		// the tabs' items (the other tab's dimmed)
-		ItemStack[] tabs = {new ItemStack(INFuel.itemFuelRod), new ItemStack(INAssembly.itemModules[0])};
+		ghosts(jig);
+
+		ClientUtils.bindTexture(SHEET);
+		for(int k = 0; k < KEYS.length; k++)
+		{
+			int down = pressed == k ? 1 : 0, l = k == RUN && container.running ? PAUSE : k;
+			if(down == 1)
+				sprite(KEYS[k][0], KEYS[k][1], 321, 77, KEY_W, KEY_H, -1);
+			int lx = KEYS[k][0] + (KEY_W - LEGENDS[l][0]) / 2 + down, ly = KEYS[k][1] + (KEY_H - LEGENDS[l][1]) / 2 + down;
+			sprite(lx, ly + 1, 260 + 10 * l, 100, LEGENDS[l][0], LEGENDS[l][1], 0xff28292b);
+			sprite(lx, ly, 260 + 10 * l, 100, LEGENDS[l][0], LEGENDS[l][1], l == PAUSE ? GREEN : LEGEND);
+		}
+		int status = status();
+		sprite(LAMP_X + 3, LAMP_Y + 3, 260 + 12 * (lit() ? LAMPS[status] : 0), 110, 12, 12, -1);
+		sprite(TAB_X + TAB_STEP * container.page, TAB_Y, 280, 76, TAB_W, TAB_H, -1);
+		tabs();
+		if(lit())
+			screen(status, jig);
+		GlStateManager.color(1, 1, 1, 1);
+	}
+
+	/** The pages' pictures: the one open sunk and lit. */
+	void tabs()
+	{
 		for(int t = 0; t < 2; t++)
 		{
-			int x = tabX(t) + 4, y = TAB_Y + (t == page ? 2 : 3);
-			RenderHelper.enableGUIStandardItemLighting();
-			itemRender.renderItemAndEffectIntoGUI(tabs[t], guiLeft + x, guiTop + y);
-			RenderHelper.disableStandardItemLighting();
-			if(t != page)
+			boolean open = container.page == t;
+			ClientUtils.bindTexture(ImmersiveAtomic.MODID + ":textures/items/" + (t == 0 ? "electronic_module" : "assembly_module_arm") + ".png");
+			float c = open ? 1 : 0.65F;
+			GlStateManager.color(c, c, c, 1);
+			Gui.drawModalRectWithCustomSizedTexture(guiLeft + TAB_X + TAB_STEP * t + 10, guiTop + TAB_Y + (open ? 2 : 3), 0, 0, 16, 16, 16, 16);
+		}
+		rect(TAB_X + TAB_STEP * container.page + 4, TAB_Y + 18, 27, 1, LIGHT);
+	}
+
+	void screen(int status, int jig)
+	{
+		List<AssemblyStationRecipe> r = tile.recipes();
+		boolean blink = mc.world.getTotalWorldTime() % 20 < 13;
+		AssemblyStationRecipe now = container.selected >= 0 && container.selected < r.size() ? r.get(container.selected) : null;
+		IngredientStack[] in = marked(r);
+		// the plain shapes
+		rect(SX + 4, SY + 13, 224, 1, DARK);
+		rect(SX + 102, SY + 17, 1, 51, DARK);
+		rect(SX + 188, SY + 17, 1, 51, DARK);
+		for(int k = 0; k < ROWS; k++)
+		{
+			int y = SY + ROW_Y + ROW_H * k;
+			if(top + k >= r.size())
 			{
-				GlStateManager.disableDepth();
-				drawRect(guiLeft + x, guiTop + y, guiLeft + x + 16, guiTop + y + 16, 0x8c34363a);
-				GlStateManager.enableDepth();
+				for(int x = 0; x < 90; x += 3)
+					rect(SX + 6 + x, y + 8, 1, 1, DARK);
+				continue;
 			}
+			if(top + k == cursor)
+				rect(SX + 3, y, LIST_W, ROW_H, ROW);
+			if(top + k == container.selected)
+				rect(SX + 3, y, 2, ROW_H, LIGHT);
 		}
-		screen(r, jigIndex);
-	}
-
-	/** A recess like the sheet's (gui_estacao_jogo.py sunk()). */
-	void sunk(int x, int y, int w, int h)
-	{
-		for(int j = 0; j < h; j++)
-		{
-			int v = 0x2c + 8 * j / Math.max(1, h - 1);
-			drawRect(guiLeft + x, guiTop + y + j, guiLeft + x + w, guiTop + y + j + 1, 0xff000000 | v << 16 | (v + 2) << 8 | (v + 6));
-		}
-		drawRect(guiLeft + x, guiTop + y, guiLeft + x + w, guiTop + y + 1, 0xff1c1e21);
-		drawRect(guiLeft + x, guiTop + y, guiLeft + x + 1, guiTop + y + h, 0xff1c1e21);
-		drawRect(guiLeft + x, guiTop + y + h - 1, guiLeft + x + w, guiTop + y + h, 0xff64686e);
-		drawRect(guiLeft + x + w - 1, guiTop + y, guiLeft + x + w, guiTop + y + h, 0xff64686e);
-	}
-
-	void lamp(int[][] at, boolean read)
-	{
-		int[] p = at[read ? 1 : 0];
-		sprite(p[0] - 4, p[1] - 4, read ? 10 : 0, 330, 8, 8);
-	}
-
-	/** The status LED: green running, amber waiting (no input, redstone), red stopped (no power, output full), dark idle. */
-	int ledSprite()
-	{
-		switch(container.state)
-		{
-			case TileAssemblyStation.STATE_RUNNING:
-				return 20;
-			case TileAssemblyStation.STATE_DISABLED:
-			case TileAssemblyStation.STATE_NO_INPUT:
-				return 30;
-			case TileAssemblyStation.STATE_NO_POWER:
-			case TileAssemblyStation.STATE_OUTPUT_FULL:
-				return 40;
-			default:
-				return -1;
-		}
-	}
-
-	/** The phosphor screen: the modules on top, the list on the left, the materials on the right, the progress at the bottom. */
-	void screen(List<AssemblyStationRecipe> r, int jigIndex)
-	{
-		int cw = (SX1 - SX0 - 6) / 5;
+		rect(SX + NOW_X, SY + 37, NOW_W, 6, DARK);
+		rect(SX + NOW_X, SY + 37, Math.round(NOW_W * Math.min(1, container.progress / (float)AssemblyStationRecipe.CYCLE_TICKS)), 6, LIGHT);
 		for(int k = 0; k < TileAssemblyStation.MODULES; k++)
 		{
-			int x = SX0 + 3 + cw * k;
-			if(jigIndex < 0)
-			{
-				for(int i = 0; i < 18; i += 3)
-					drawRect(guiLeft + x + 2 + i, guiTop + SY0 + 8, guiLeft + x + 3 + i, guiTop + SY0 + 9, GR_D);
-				continue;
-			}
-			greenItem(new ItemStack(INAssembly.itemModules[AssemblyStationRecipe.JIG_MODULES[jigIndex][k]]), x + 2, SY0 + 2);
-			if(tile.moduleReady(k))
-				tick(x + 16, SY0 + 6, GR_L);
-			else
-				cross(x + 16, SY0 + 5, GR);
+			int x = SX + NOW_X + 7 * k, y = SY + 59;
+			boolean ready = tile.moduleReady(k);
+			rect(x, y, 6, 8, ready || blink ? MID : DARK);
+			rect(x + 1, y + 1, 4, 6, GLASS);
+			int h = ready ? Math.max(1, Math.round(6 * ItemStationModule.left(tile.inventory.getStackInSlot(TileAssemblyStation.SLOT_MODULES + k)))) : 0;
+			rect(x + 1, y + 7 - h, 4, h, LIGHT);
 		}
-		drawRect(guiLeft + SX0 + 3, guiTop + SY0 + 16, guiLeft + SX1 - 3, guiTop + SY0 + 17, GR_D);
-		drawRect(guiLeft + SX0 + 66, guiTop + SY0 + 19, guiLeft + SX0 + 67, guiTop + SY0 + 57, GR_D);
-		int lx = SX0 + 5;
-		for(int k = 0; k < ROWS; k++)
+		// the items
+		int[] have = new int[in.length];
+		for(int k = 0; k < ROWS && top + k < r.size(); k++)
+			icon(r.get(top + k).output, SX + 7, SY + ROW_Y + ROW_H * k, r.get(top + k).defined ? 1 : DIM);
+		for(int k = 0; k < in.length; k++)
 		{
-			int i = top + k, ly = SY0 + 20 + 14 * k;
-			if(i >= r.size())
-			{
-				for(int x = 0; x < 50; x += 3)
-					drawRect(guiLeft + lx + x, guiTop + ly + 5, guiLeft + lx + x + 1, guiTop + ly + 6, GR_D);
-				continue;
-			}
-			AssemblyStationRecipe rec = r.get(i);
-			greenItem(rec.output, lx, ly);
-			String name = rec.output.getDisplayName();
-			if(fontRenderer.getStringWidth(name) > 56)
-				name = fontRenderer.trimStringToWidth(name, 52) + ".";
-			small(name, lx + 15, ly + 4, !rec.defined ? GR_D : i == container.selected ? GR_L : GR);
-			if(i == container.selected)
-				tick(lx + 44, ly + 2, GR_L);          // inside the brackets
-			if(i == cursor)
-			{
-				int[][] br = {{-2, -1, 3, 1}, {-2, -1, 1, 14}, {-2, 12, 3, 1}, {54, -1, 3, 1}, {56, -1, 1, 14}, {54, 12, 3, 1}};
-				for(int[] b : br)
-					drawRect(guiLeft + lx + b[0], guiTop + ly + b[1], guiLeft + lx + b[0] + b[2], guiTop + ly + b[1] + b[3], GR_L);
-			}
+			have[k] = AssemblyStationRecipe.have(in[k], tile.inventory, TileAssemblyStation.MATERIALS);
+			icon(example(in[k]), SX + IN_X + IN_STEP * (k % 2), SY + ROW_Y + ROW_H * (k / 2), have[k] >= in[k].inputSize ? 1 : DIM);
 		}
-		// what the item under the cursor takes: three at a time, turning every two seconds when it takes more
-		int ix = SX0 + 71;
-		AssemblyStationRecipe cur = cursor < r.size() ? r.get(cursor) : null;
-		IngredientStack[] in = cur == null ? new IngredientStack[0] : cur.inputs;
-		int pages = Math.max(1, (in.length + ROWS - 1) / ROWS), first = (int)(mc.world.getTotalWorldTime() / 40 % pages) * ROWS;
-		for(int k = 0; k < ROWS; k++)
+		if(now != null)
+			icon(now.output, SX + NOW_X + 9, SY + 17, container.state == TileAssemblyStation.STATE_RUNNING ? 1 : DIM);
+		// the letters
+		for(int k = 0; k < ROWS && top + k < r.size(); k++)
 		{
-			int iy = SY0 + 20 + 14 * k;
-			if(first + k >= in.length)
-			{
-				for(int x = 0; x < 70; x += 3)
-					drawRect(guiLeft + ix + x, guiTop + iy + 5, guiLeft + ix + x + 1, guiTop + iy + 6, GR_D);
-				continue;
-			}
-			IngredientStack ing = in[first + k];
-			int have = AssemblyStationRecipe.have(ing, tile.inventory, TileAssemblyStation.MATERIALS);
-			greenItem(example(ing), ix, iy);
-			digits("x" + ing.inputSize, ix + 15, iy + 4, GR);
-			digits(String.format("%02d", Math.min(999, have)), ix + 33, iy + 4, GR_D);     // up to 999 (it stuck at 99)
-			if(have >= ing.inputSize)
-				tick(ix + 46, iy + 3, GR_L);
-			else
-				cross(ix + 46, iy + 3, GR);
+			AssemblyStationRecipe rec = r.get(top + k);
+			int y = SY + ROW_Y + ROW_H * k;
+			name(rec.output.getDisplayName(), SX + 26, y, !rec.defined ? DARK : rec == now ? LIGHT : MID);
+			ClientUtils.bindTexture(SHEET);
+			if(rec == now)
+				sprite(SX + 90, y + 6, 260 + 10 * OK, 100, LEGENDS[OK][0], LEGENDS[OK][1], LIGHT);
 		}
-		if(cur != null && !cur.defined)
-			small(I18n.format(K + "undefined_short"), ix, SY0 + 34, GR_D);
+		ClientUtils.bindTexture(SHEET);
+		for(int k = 0; k < in.length; k++)
+		{
+			int x = SX + IN_X + IN_STEP * (k % 2) + 18, y = SY + ROW_Y + ROW_H * (k / 2);
+			if(have[k] >= in[k].inputSize || blink)
+				text(String.valueOf(Math.min(999, have[k])), x, y + 2, LIGHT);
+			text("/" + in[k].inputSize, x, y + 9, MID);
+		}
+		if(LAMPS[status] == 1 || status == 0 || blink)
+			text(I18n.format(K + "short." + STATUS[status]), SX + 4, SY + 5, LIGHT);
+		if(jig >= 0)
+		{
+			String s = I18n.format(K + "jig." + jig);
+			text(s, SX + 228 - PhosphorText.width(s), SY + 5, MID);
+		}
+		String s = I18n.format(K + "modules");
+		text(s, SX + NOW_X + (NOW_W - PhosphorText.width(s)) / 2, SY + 49, MID);
+		for(int x = 0; x < SW; x += 68)          // the scan lines
+			sprite(SX + x, SY, 260, 0, Math.min(68, SW - x), SH, -1);
+	}
+
+	/** What the item under the cursor takes (six at most, as on the bench). */
+	IngredientStack[] marked(List<AssemblyStationRecipe> r)
+	{
+		return cursor < r.size() ? r.get(cursor).inputs : new IngredientStack[0];
+	}
+
+	/** An item's name on its row: the console's letters in one or two lines; the game's font for other alphabets. */
+	void name(String name, int x, int y, int argb)
+	{
+		String s = PhosphorText.of(name);
+		if(s == null)
+		{
+			fontRenderer.drawString(fontRenderer.trimStringToWidth(name, NAME_W), guiLeft + x, guiTop + y + 5, argb);
+			GlStateManager.enableBlend();
+			return;
+		}
+		int colon = s.indexOf(": ");          // "Module: Robotic Arm": the blueprint already says which family
+		String[] l = PhosphorText.lines(colon < 0 ? s : s.substring(colon + 2), NAME_W);
+		ClientUtils.bindTexture(SHEET);
+		for(int i = 0; i < l.length; i++)
+			text(l[i], x, y + (l.length == 1 ? 6 : 2 + 7 * i), argb);
 	}
 
 	static ItemStack example(IngredientStack in)
@@ -479,99 +444,99 @@ public class GuiAssemblyStation extends GuiIEContainerBase
 		return l == null || l.isEmpty() ? ItemStack.EMPTY : l.get(0);
 	}
 
-	static String name(IngredientStack in)
+	static String itemName(IngredientStack in)
 	{
 		ItemStack ex = example(in);
 		return ex.isEmpty() ? in.oreName != null ? in.oreName : "?" : ex.getDisplayName();
 	}
 
+	// ---------- tooltips ----------
 	@Override
 	public void drawScreen(int mx, int my, float partialTicks)
 	{
 		super.drawScreen(mx, my, partialTicks);
-		ArrayList<String> tip = new ArrayList<>();
-		List<AssemblyStationRecipe> r = recipes();
-		int row = rowAt(mx, my);
-		if(container.page == ContainerAssemblyStation.PAGE_PRODUCTION && TileAssemblyStation.fluidFor(tile.jig()) > 0)
-			ClientUtils.handleGuiTank(container.tank, guiLeft + TANK_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, tip);
-		if(!tip.isEmpty())
-			tip.add("§7" + I18n.format(K + "tank"));
-		else if(over(mx, my, ENERGY_X, ENERGY_Y, 11, ENERGY_H))
+		if(!mc.player.inventory.getItemStack().isEmpty())
+			return;
+		List<String> tip = new ArrayList<>();
+		if(lit())
+			screenTips(mx, my, tip);
+		if(production() && TileAssemblyStation.fluidFor(tile.jig()) > 0)
+		{
+			ArrayList<String> tank = new ArrayList<>();
+			ClientUtils.handleGuiTank(container.tank, guiLeft + TANK_X + 2, guiTop + TANK_Y + 2, 16, 47, 177, 31, 20, 51, mx, my, GuiStandard.IE, tank);
+			if(!tank.isEmpty())
+				tank.add("§7" + I18n.format(K + "tank"));
+			tip.addAll(tank);
+		}
+		for(int k = 0; k < KEYS.length; k++)
+			if(over(mx, my, KEYS[k][0], KEYS[k][1], KEY_W, KEY_H))
+				tip.add(I18n.format(K + "key." + (k == RUN && container.running ? PAUSE : k)));
+		for(int t = 0; t < 2; t++)
+			if(over(mx, my, TAB_X + TAB_STEP * t, TAB_Y, TAB_W, TAB_H))
+				tip.add(I18n.format(K + "page." + t));
+		if(over(mx, my, LAMP_X, LAMP_Y, 18, 18))
+		{
+			tip.add(I18n.format(K + "status." + (lit() ? STATUS[status()] : "no_power")));
+			tip.add("§7" + I18n.format(K + (container.redstoneInverted ? "redstone_inverted" : "redstone")));
+		}
+		if(over(mx, my, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H))
 		{
 			tip.add(container.energy + "/" + TileAssemblyStation.ENERGY_CAPACITY + " IF");
 			tip.add("§7" + I18n.format(K + "energy", AssemblyStationRecipe.ENERGY_PER_TICK));
 		}
-		else if(over(mx, my, LED_X - 5, LED_Y - 5, 11, 11))
+		Slot s = getSlotUnderMouse();
+		if(s != null && !s.getHasStack() && s.inventory != mc.player.inventory)
+			slotTip(s.slotNumber, tip);
+		if(!tip.isEmpty())
 		{
-			tip.add(I18n.format(K + "state." + container.state));
-			tip.add("§7" + I18n.format(container.redstoneInverted ? K + "redstone_inverted" : K + "redstone"));
+			GuiUtils.drawHoveringText(tip, mx, my, width, height, GuiGraphite.TOOLTIP_WIDTH, fontRenderer);
+			RenderHelper.enableGUIStandardItemLighting();
 		}
-		else if(row >= 0)
-		{
-			AssemblyStationRecipe rec = r.get(row);
-			tip.add(rec.output.getRarity().color + rec.output.getDisplayName() + (rec.output.getCount() > 1 ? " x" + rec.output.getCount() : ""));
-			if(!rec.defined)
-				tip.add("§e" + I18n.format(K + "undefined"));
-			else
+	}
+
+	void screenTips(int mx, int my, List<String> tip)
+	{
+		List<AssemblyStationRecipe> r = tile.recipes();
+		for(int k = 0; k < ROWS && top + k < r.size(); k++)
+			if(over(mx, my, SX + 3, SY + ROW_Y + ROW_H * k, LIST_W, ROW_H))
 			{
-				tip.add("§7" + I18n.format(K + "takes"));
-				for(IngredientStack in : rec.inputs)
-				{
-					int got = AssemblyStationRecipe.have(in, tile.inventory, TileAssemblyStation.MATERIALS);
-					tip.add((got >= in.inputSize ? "§a " : "§c ") + Math.min(got, in.inputSize) + "/" + in.inputSize + " " + name(in));
-				}
-				tip.add("§8" + I18n.format(row == container.selected ? K + "chosen" : K + "choose"));
+				AssemblyStationRecipe rec = r.get(top + k);
+				tip.add(rec.output.getRarity().color + rec.output.getDisplayName() + (rec.output.getCount() > 1 ? " x" + rec.output.getCount() : ""));
+				if(!rec.defined || top + k == container.selected)
+					tip.add("§7" + I18n.format(K + (rec.defined ? "chosen" : "undefined")));
 			}
-		}
-		else if(container.page == ContainerAssemblyStation.PAGE_PRODUCTION && over(mx, my, JIG_MOUNTED_X, JIG_MOUNTED_Y, 16, 16) && container.selected >= 0 && container.selected < r.size())
+		IngredientStack[] in = marked(r);
+		for(int k = 0; k < in.length; k++)
+			if(over(mx, my, SX + IN_X + IN_STEP * (k % 2), SY + ROW_Y + ROW_H * (k / 2), 38, ROW_H))
+			{
+				tip.add(itemName(in[k]));
+				tip.add("§7" + AssemblyStationRecipe.have(in[k], tile.inventory, TileAssemblyStation.MATERIALS) + "/" + in[k].inputSize);
+				if(AssemblyStationRecipe.componentOf(example(in[k]).getItem()) >= 0)
+					tip.add("§7" + I18n.format(K + "from_tape"));
+			}
+		if(container.selected >= 0 && container.selected < r.size() && over(mx, my, SX + NOW_X, SY + 17, NOW_W, 26))
 		{
 			tip.add(I18n.format(K + "in_assembly", r.get(container.selected).output.getDisplayName()));
-			tip.add("§7" + I18n.format(container.running ? K + "running" : K + "stopped"));
+			tip.add("§7" + 100 * container.progress / AssemblyStationRecipe.CYCLE_TICKS + "%");
 		}
-		else if(over(mx, my, SX0, SY0, SX1 - SX0, 16))
+		if(over(mx, my, SX + NOW_X, SY + 47, NOW_W, 21))
+			tip.add(I18n.format(K + "modules_info"));
+	}
+
+	/** What an empty slot is for. */
+	void slotTip(int slot, List<String> tip)
+	{
+		boolean inUse = slot >= ContainerAssemblyStation.AT_MODULES && slot < ContainerAssemblyStation.AT_TAPES;
+		if(inUse || slot >= ContainerAssemblyStation.AT_SPARES && slot < ContainerAssemblyStation.AT_WORN)
 		{
-			int jig = tile.jig();
-			int k = Math.min(4, (mx - guiLeft - SX0 - 3) / ((SX1 - SX0 - 6) / 5));
-			if(jig < 0)
-				tip.add(I18n.format(K + "no_jig"));
-			else
-			{
-				tip.add(new ItemStack(INAssembly.itemModules[AssemblyStationRecipe.JIG_MODULES[jig][k]]).getDisplayName());
-				ItemStack m = tile.inventory.getStackInSlot(TileAssemblyStation.SLOT_MODULES + k);
-				tip.add(tile.moduleReady(k) ? "§a" + I18n.format(K + "module_ready", Math.round(100 * ItemStationModule.left(m)))
-						: "§c" + I18n.format(m.isEmpty() ? K + "module_missing" : K + "module_worn"));
-			}
+			int jig = tile.jig(), place = inUse ? slot - ContainerAssemblyStation.AT_MODULES : (slot - ContainerAssemblyStation.AT_SPARES) / 3;
+			tip.add(jig < 0 ? I18n.format(K + "no_jig") : I18n.format(K + "place", place + 1, new ItemStack(INAssembly.itemModules[AssemblyStationRecipe.JIG_MODULES[jig][place]]).getDisplayName()));
+			if(inUse && jig >= 0)
+				tip.add("§7" + I18n.format(K + "module_missing"));
+			return;
 		}
-		else
-			for(int k = 0; k < 4; k++)
-				if(over(mx, my, KEY_X + KEY_STEP * k, KEY_Y, KEY_W, KEY_H))
-				{
-					tip.add(I18n.format(K + "key." + k));
-					if(k == 3)
-						tip.add("§7" + I18n.format(container.running ? K + "running" : K + "stopped"));
-				}
-		// the place's colour band: which module goes there
-		if(tip.isEmpty() && tile.jig() >= 0)
-			for(int k = 0; k < TileAssemblyStation.MODULES; k++)
-			{
-				boolean overBand = container.page == ContainerAssemblyStation.PAGE_RESERVES
-						? over(mx, my, ContainerAssemblyStation.SPARE_X - 4 + ContainerAssemblyStation.SPARE_STEP * k, 30, 24, 4)
-						: over(mx, my, ContainerAssemblyStation.MODULE_X[k] + 5, ContainerAssemblyStation.MODULE_Y - 5, 6, 4);
-				if(overBand)
-					tip.add(I18n.format(K + "place", k + 1, new ItemStack(INAssembly.itemModules[AssemblyStationRecipe.JIG_MODULES[tile.jig()][k]]).getDisplayName()));
-			}
-		if(tip.isEmpty())
-		{
-			for(int t = 0; t < 2; t++)
-				if(over(mx, my, tabX(t), TAB_Y, TAB_W, TAB_H + 2))
-					tip.add(I18n.format(K + "page." + t));
-			if(over(mx, my, READER_LAMPS[0][0] - 5, READER_LAMPS[0][1] - 5, 22, 10))
-				tip.add(I18n.format(K + "reader"));
-			if(over(mx, my, DRIVE_LAMPS[0][0] - 5, DRIVE_LAMPS[0][1] - 5, 22, 10))
-				tip.add(I18n.format(tile.jig() >= 0 && !tile.jigMatches() && !tile.inventory.getStackInSlot(TileAssemblyStation.SLOT_BLUEPRINT).isEmpty()
-						? K + "wrong_jig" : K + "drive"));
-		}
-		if(!tip.isEmpty())
-			drawHoveringText(tip, mx, my, fontRenderer);
+		tip.add(I18n.format(K + "slot." + (slot == ContainerAssemblyStation.AT_BLUEPRINT ? "blueprint" : slot == ContainerAssemblyStation.AT_JIG ? "jig"
+				: slot < ContainerAssemblyStation.AT_FLUID ? "supplies" : slot == ContainerAssemblyStation.AT_FLUID ? "fluid_in" : slot < ContainerAssemblyStation.AT_PRODUCTS ? "fluid_out"
+				: slot < ContainerAssemblyStation.AT_BYPRODUCTS ? "products" : slot < ContainerAssemblyStation.AT_MODULES ? "reels" : slot < ContainerAssemblyStation.AT_SPARES ? "tapes" : "worn")));
 	}
 }

@@ -49,6 +49,8 @@ public class MultiblockFilterPress implements IMultiblock
 			case 'a': return new ItemStack(IEContent.blockMetalDecorationSlabs1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
 			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			case 'b': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
+			case 'T': return new ItemStack(IEContent.blockStorage, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			// With the conveyor type in its NBT, like IE's own multiblocks: without it the item (manual, projector) has no model
 			case 'C': return ConveyorHandler.getConveyorStack(ImmersiveEngineering.MODID + ":conveyor");
 			case 'B': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.BARREL.getMeta());
@@ -112,10 +114,10 @@ public class MultiblockFilterPress implements IMultiblock
 	@Override
 	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
 	{
-		// The front is the trigger's WEST face in the reference orientation (facing NORTH)
+		// The hammer hits the trigger's back (EAST) face in the reference orientation (facing NORTH)
 		if(side.getAxis() == EnumFacing.Axis.Y)
 			side = player.getHorizontalFacing().getOpposite();
-		EnumFacing facing = side.rotateY();
+		EnumFacing facing = side.rotateYCCW();
 
 		boolean mirror = false;
 		boolean ok = structureCheck(world, pos, facing, false);
@@ -274,7 +276,7 @@ public class MultiblockFilterPress implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "abSlsFCHGBPRQXp".toCharArray())
+			for(char c : "aSIlsTFCHGPRQp".toCharArray())
 				counts.put(c, c == 'P' ? count(c) / 2 : count(c));
 			counts.values().removeIf(v -> v <= 0);  // codes the build no longer uses
 			materials = new IngredientStack[counts.size()];
@@ -299,7 +301,7 @@ public class MultiblockFilterPress implements IMultiblock
 	@Override
 	public float getManualScale()
 	{
-		return 10;
+		return 7;
 	}
 
 	@Override

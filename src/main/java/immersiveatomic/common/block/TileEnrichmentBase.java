@@ -42,7 +42,7 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public abstract class TileEnrichmentBase extends TileEntity implements MachinePartTile, ITickable, IHammerInteraction, ISoundTile
 {
-	public static final int FEED_CAPACITY = 16000, PRODUCT_CAPACITY = 8000, TAILS_CAPACITY = 16000, PUSH_PER_TICK = 200;
+	public static final int FEED_CAPACITY = 16000, PRODUCT_CAPACITY = 16000, TAILS_CAPACITY = 16000, PUSH_PER_TICK = 200;
 	public static final int PRODUCT_PER_CYCLE = 100, SPIN_UP_TICKS = 80;
 	/** Base cycle time; the config scales it and the energy (configure, called by MachineSettings). */
 	static final int BASE_CYCLE_TICKS = 200;

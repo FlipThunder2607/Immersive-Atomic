@@ -66,7 +66,7 @@ public class BlockDeconversionUnit extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileDeconversionUnit)
 		{
 			TileDeconversionUnit part = (TileDeconversionUnit)te;
@@ -213,7 +213,7 @@ public class BlockDeconversionUnit extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileDeconversionUnit)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileDeconversionUnit)te).getMasterPos()));
 		return state;

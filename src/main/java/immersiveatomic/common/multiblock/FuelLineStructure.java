@@ -2,7 +2,7 @@ package immersiveatomic.common.multiblock;
 
 /**
  * The fuel line machines (line 3), block by block: the Reconversion Unit, the Pellet Press and the Sintering Furnace. They
- * share one base (the user's BASE multiblock, 22/11/2026), 4 deep x 7 wide (the Reconversion Unit grew to 9, 06/12/2026):
+ * share one base (the user's BASE multiblock, 22/11/2026), 4 deep x 7 wide (the Reconversion Unit grew to 9, 06/12/2026, the Pellet Press, 09/12/2026):
  * <ul>
  * <li>front row: steel scaffolding, with the display (control engineering) on top of its middle;</li>
  * <li>two rows of precision engineering in the middle; the BACK one's end blocks are the product ports: in at the left end,
@@ -14,7 +14,7 @@ package immersiveatomic.common.multiblock;
  * Offsets are relative to the trigger, in the reference orientation (facing NORTH): the front is WEST, the player stands
  * west of the structure looking east; left = north, right = south, back = east. dx grows east (front -1..-3 .. back 0),
  * dz grows south (left 0 .. right 6). Read from the dev world "Saa S" (22/11/2026): x367..370, y4.., the Reconversion
- * Unit at z1246..1252, the Pellet Press at z1256..1262, the Sintering Furnace at z1266..1272.
+ * Unit at z1246..1252, the Pellet Press at z1258..1266, the Sintering Furnace at z1266..1272.
  * No Minecraft classes here, so it can be tested on its own.
  */
 public final class FuelLineStructure
@@ -67,8 +67,8 @@ public final class FuelLineStructure
 	static final int[][] RECONVERSION_PORTS = {
 			{-2, 0, 0, PORT_FLUID, 0, -1},
 			{-1, 0, 0, PORT_ITEM_IN, 0, -1},
-			{-2, 0, 8, PORT_ITEM_OUT, 0, 1},
-			{-1, 0, 8, PORT_FLUID_OUT, 0, 1},
+			{-2, 0, 8, PORT_FLUID_OUT, 0, 1},
+			{-1, 0, 8, PORT_ITEM_OUT, 0, 1},
 			{0, 0, 2, PORT_FLUID, 1, 0},
 			{0, 0, 3, PORT_FLUID, 1, 0},
 			{0, 0, 5, PORT_FLUID, 1, 0},
@@ -82,7 +82,7 @@ public final class FuelLineStructure
 	/**
 	 * s steel scaffolding, P precision engineering, R redstone engineering (trigger), H heavy engineering, l light engineering,
 	 * G generator, K control engineering, b steel sheetmetal slab, A aluminium sheetmetal, C copper sheetmetal, L lead sheetmetal, N nickel sheetmetal,
-	 * T steel sheetmetal, c LV coil,
+	 * T steel sheetmetal, I iron sheetmetal, c LV coil,
 	 * m lead sheetmetal slab, S steel block, g steel block slab, Y leaded glass, F furnace heater, f steel fence, p fluid pipe,
 	 * v conveyor (any direction), r radiator, u fluid pump (IE's, two high: one pump takes both), . air (not checked).
 	 * layers[dy][dz].charAt(dx + 3): layer 0 the bottom, row 0 the left (north) end, the first column the front (west).
@@ -94,11 +94,27 @@ public final class FuelLineStructure
 			{"TNNH", "TNN.", ".ccb", ".TT.", ".ccb", ".AAT", ".AAu", ".YPN", ".YPT"},
 			{"....", "....", ".NNp", ".TTp", ".NNp", ".AAp", ".AAp", ".bbN", ".bbT"}}, RECONVERSION_PORTS);
 
+	/**
+	 * The Pellet Press' ports (the user, 09/12/2026): one way in at the left end (powder or drums) and one out at the right
+	 * end (pellets and empty drums); at the back the oil (under its tank) and the modules, both ways.
+	 */
+	static final int[][] PELLET_PRESS_PORTS = {
+			{-2, 0, 0, PORT_ITEM_IN, 0, -1},
+			{-2, 0, 8, PORT_ITEM_OUT, 0, 1},
+			{0, 0, 5, PORT_FLUID, 1, 0},
+			{0, 0, 7, PORT_MODULES, 1, 0},
+			{0, 2, 0, PORT_ENERGY, 0, 0},
+			{0, 0, 0, PORT_REDSTONE, 0, 0},
+			{0, 1, 0, PORT_DATA, 1, 0},
+			{-3, 1, 4, PORT_DISPLAY, -1, 0},
+	};
+
+	/** 4 x 9, the user's build for the definitive model (09/12/2026), "Saa S" x367..370 y4..7 z1258..1266. */
 	public static final FuelLineStructure PELLET_PRESS = new FuelLineStructure("pellet_press", new String[][]{
-			{"sPPR", "sPPs", "sPPH", "sPPH", "sPPH", "sPPs", "sPPs"},
-			{"bllK", "bllb", "bLLl", "KLLl", "bLLA", "vLLA", "vllb"},
-			{".AAH", ".AA.", ".YHl", ".YHl", ".YHA", ".YHA", "...."},
-			{"....", "....", ".mm.", ".mm.", ".HHA", ".HHA", "...."}});
+			{"sPPR", "sPPs", "sPPs", "sPPs", "sPPs", "sPPH", "sPPs", "sPPH", "sPPs"},
+			{".TTK", ".TTG", ".TTT", ".TTT", "KSS.", ".SST", ".SSu", ".YPI", ".YPT"},
+			{".ssH", ".ss.", ".CCb", ".CCb", ".PP.", ".PPb", ".PPu", ".YPI", ".YPp"},
+			{".ss.", ".ss.", ".CCp", ".llp", ".HHp", ".HHp", ".PPp", ".bbI", ".bbp"}}, PELLET_PRESS_PORTS);
 
 	public static final FuelLineStructure SINTERING = new FuelLineStructure("sintering_furnace", new String[][]{
 			{"sPPR", "sPPs", "sPPH", "sPPH", "sPPH", "sPPs", "sPPs"},

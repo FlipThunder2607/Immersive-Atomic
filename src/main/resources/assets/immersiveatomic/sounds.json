@@ -44,6 +44,30 @@
       "immersiveatomic:filter_press_open"
     ]
   },
+  "filter_press_close_oil": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:filter_press_close_oil"
+    ]
+  },
+  "filter_press_cart_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:filter_press_cart_loop",
+        "stream": false
+      }
+    ]
+  },
+  "filter_press_wash_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:filter_press_wash_loop",
+        "stream": false
+      }
+    ]
+  },
   "chemical_separator_mixer_start": {
     "category": "block",
     "sounds": [

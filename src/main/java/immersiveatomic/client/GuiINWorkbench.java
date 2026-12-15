@@ -16,8 +16,8 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
 /**
- * The IN Workbench's interface (15/11/2026, approved as sketch v4): the bench seen from the front and above, laid out like its
- * model. The fixed picture is our sheet (textures/gui/in_workbench_gui.png, by ferramentas/gui_bancada_in_v4_esboco.py --jogo,
+ * The IN Workbench's interface (15/11/2026, approved as sketch v4; picture redone 13/12/2026 as sketch v5, the new bench model): the bench seen from the front and above, laid out like its
+ * model. The fixed picture is our sheet (textures/gui/in_workbench_gui.png, by ferramentas/gui_bancada_in_v5_esboco.py --jogo,
  * the same numbers as ContainerINWorkbench); IE's slot frames and wooden inventory are drawn from IE's own sheet. The blueprint's
  * family shows on the work mat, 12 a page: a click chooses (again: clears), the tooltip lists the materials it takes; the two
  * buttons at the mat's end turn the pages. No text on the screen.
@@ -31,7 +31,7 @@ public class GuiINWorkbench extends GuiIEContainerBase
 	/** The paper on the drafting board: x, y, w, h on the screen; its sprite is at (0, 256) in our sheet. */
 	static final int[] PAPER = {13, 31, 56, 56};
 	/** The page buttons at the mat's right end: x, y (up), y (down), w, h. */
-	static final int PAGE_X = 209, PAGE_UP_Y = 35, PAGE_DOWN_Y = 56, PAGE_W = 7, PAGE_H = 16;
+	static final int PAGE_X = 210, PAGE_UP_Y = 35, PAGE_DOWN_Y = 56, PAGE_W = 7, PAGE_H = 16;
 	/** The tape's keys at the right of its two slots (22/11/2026): load over unload: x, y, w, h. */
 	static final int[][] TAPE_KEYS = {{119, 2, 8, 9}, {119, 12, 8, 9}};
 

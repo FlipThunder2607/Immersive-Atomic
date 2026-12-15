@@ -89,7 +89,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	public static final int UF6_PER_CYCLE = 400, STEAM_PER_CYCLE = 400, HF_PER_CYCLE = 250, OXIDE_PER_CYCLE = 1;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static final int IDLE_PER_TICK = 1;
-	public static final int UF6_CAPACITY = 8000, STEAM_CAPACITY = 8000, HF_CAPACITY = 8000, PUSH_PER_TICK = 100;
+	public static final int UF6_CAPACITY = 16000, STEAM_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** The oxide out; each tank has its container slots: in (full or empty container) over it, out under it. */
 	public static final int SLOT_OXIDE = 0, SLOT_UF6_IN = 1, SLOT_UF6_OUT = 2, SLOT_STEAM_IN = 3, SLOT_STEAM_OUT = 4, SLOT_HF_IN = 5, SLOT_HF_OUT = 6, SLOTS = 7;

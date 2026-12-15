@@ -67,7 +67,7 @@ public class BlockChemicalSeparator extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileChemicalSeparator)
 		{
 			TileChemicalSeparator part = (TileChemicalSeparator)te;
@@ -214,7 +214,7 @@ public class BlockChemicalSeparator extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileChemicalSeparator)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileChemicalSeparator)te).getMasterPos()));
 		return state;

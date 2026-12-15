@@ -94,7 +94,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	public static final int WATER_PER_CYCLE = 500, ACID_PER_CYCLE = 500, STEAM_PER_CYCLE = 250;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static final int IDLE_PER_TICK = 1;
-	public static final int WATER_CAPACITY = 8000, ACID_CAPACITY = 8000, STEAM_CAPACITY = 4000, PUSH_PER_TICK = 100;
+	public static final int WATER_CAPACITY = 16000, ACID_CAPACITY = 16000, STEAM_CAPACITY = 4000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Each tank has its container slots under it: in (empty or full container) and out. */
 	public static final int SLOT_SULFUR = 0, SLOT_ACID_IN = 1, SLOT_ACID_OUT = 2, SLOT_WATER_IN = 3, SLOT_WATER_OUT = 4, SLOT_STEAM_IN = 5,

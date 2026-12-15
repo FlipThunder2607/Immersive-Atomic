@@ -80,7 +80,7 @@ public class BlockINWorkbench extends Block
 		if(!state.getValue(DUMMY))
 		{
 			net.minecraft.tileentity.TileEntity te = world instanceof net.minecraft.world.ChunkCache
-					? ((net.minecraft.world.ChunkCache)world).getTileEntity(pos, net.minecraft.world.chunk.Chunk.EnumCreateEntityType.CHECK) : world.getTileEntity(pos);
+					? ((net.minecraft.world.ChunkCache)world).getTileEntity(pos, net.minecraft.world.chunk.Chunk.EnumCreateEntityType.CHECK) : MachinePartBlock.existingTile(world, pos);
 			paper = te instanceof TileINWorkbench && ((TileINWorkbench)te).hasBlueprint();
 		}
 		return state.withProperty(BLUEPRINT, paper);

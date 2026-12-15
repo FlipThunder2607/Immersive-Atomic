@@ -75,11 +75,10 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeClickArea(GuiChemicalProcessor.class, GuiChemicalProcessor.ARROW_X, GuiChemicalProcessor.ARROW_Y, GuiChemicalProcessor.ARROW_W, GuiChemicalProcessor.ARROW_H, ChemicalProcessorCategory.UID);
 		registry.addIngredientInfo(machine, VanillaTypes.ITEM, "jei.immersiveatomic.chemical_processor.info");
 
-		registry.addRecipes(java.util.Arrays.asList(new FilterPressRecipe(false), new FilterPressRecipe(true)), FilterPressCategory.UID);
+		registry.addRecipes(java.util.Arrays.asList(new FilterPressRecipe(FilterPressRecipe.SLURRY), new FilterPressRecipe(FilterPressRecipe.SLUDGE), new FilterPressRecipe(FilterPressRecipe.WASH)), FilterPressCategory.UID);
 		ItemStack press = new ItemStack(INContent.itemFilterPress);
 		registry.addRecipeCatalyst(press, FilterPressCategory.UID);
-		registry.addRecipeClickArea(GuiFilterPress.class, GuiFilterPress.PUMP_X, GuiFilterPress.PUMP_Y, GuiFilterPress.PUMP_W, GuiFilterPress.PUMP_H, FilterPressCategory.UID);
-		registry.addRecipeClickArea(GuiFilterPress.class, GuiFilterPress.PRESS_X, GuiFilterPress.PRESS_Y, GuiFilterPress.PRESS_W, GuiFilterPress.PRESS_H, FilterPressCategory.UID);
+		registry.addRecipeClickArea(GuiFilterPress.class, GuiFilterPress.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, FilterPressCategory.UID);
 		registry.addIngredientInfo(press, VanillaTypes.ITEM, "jei.immersiveatomic.filter_press.info");
 		registry.addRecipes(java.util.Arrays.asList(new ChemicalSeparatorRecipe(), new ChemicalSeparatorRecipe(immersiveatomic.common.block.TileChemicalSeparator.MAT_ZIRCONIUM)),
 				ChemicalSeparatorCategory.UID);
@@ -166,9 +165,8 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeClickArea(immersiveatomic.client.GuiDeconversionUnit.class, immersiveatomic.client.GuiDeconversionUnit.ARROW_X, immersiveatomic.client.GuiDeconversionUnit.ARROW_Y,
 				immersiveatomic.client.GuiDeconversionUnit.ARROW_W, immersiveatomic.client.GuiDeconversionUnit.ARROW_H, DeconversionUnitCategory.UID);
 		registry.addIngredientInfo(deconversion, VanillaTypes.ITEM, "jei.immersiveatomic.deconversion_unit.info");
-		registry.addRecipes(java.util.Arrays.asList(
-				new AchesonFurnaceCategory.Recipe(immersiveatomic.common.block.TileAchesonFurnace.Recipe.GRAPHITE),
-				new AchesonFurnaceCategory.Recipe(immersiveatomic.common.block.TileAchesonFurnace.Recipe.CARBIDE)), AchesonFurnaceCategory.UID);
+		registry.addRecipes(immersiveatomic.common.AchesonRecipe.RECIPES.stream().map(AchesonFurnaceCategory.Recipe::new).collect(java.util.stream.Collectors.toList()),
+				AchesonFurnaceCategory.UID);
 		registry.addRecipeCatalyst(new ItemStack(INContent.itemAchesonFurnace), AchesonFurnaceCategory.UID);
 		registry.addRecipeClickArea(immersiveatomic.client.GuiAchesonFurnace.class, immersiveatomic.client.GuiAchesonFurnace.ARROW_X,
 				immersiveatomic.client.GuiAchesonFurnace.ARROW_Y, immersiveatomic.client.GuiAchesonFurnace.ARROW_W,

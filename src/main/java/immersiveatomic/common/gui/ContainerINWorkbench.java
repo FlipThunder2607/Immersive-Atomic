@@ -154,6 +154,7 @@ public class ContainerINWorkbench extends Container
 			return false;
 		tile.selected = tile.selected == id ? -1 : id;
 		tile.markDirty();
+		tile.sync();                                      // the chosen item's outline on the blueprint
 		refresh();
 		return true;
 	}

@@ -67,7 +67,7 @@ public class BlockPrecipitationUnit extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TilePrecipitationUnit)
 		{
 			TilePrecipitationUnit part = (TilePrecipitationUnit)te;
@@ -214,7 +214,7 @@ public class BlockPrecipitationUnit extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TilePrecipitationUnit)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TilePrecipitationUnit)te).getMasterPos()));
 		return state;

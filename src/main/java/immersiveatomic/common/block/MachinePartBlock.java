@@ -1,7 +1,11 @@
 package immersiveatomic.common.block;
 
 import net.minecraft.util.EnumFacing;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.ChunkCache;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.property.IUnlistedProperty;
 
 /**
@@ -11,6 +15,17 @@ import net.minecraftforge.common.property.IUnlistedProperty;
  */
 public interface MachinePartBlock
 {
+	/**
+	 * The part's tile for the render state, never made on the spot. The chunk builders read the world from their own threads
+	 * through a ChunkCache, whose plain getTileEntity makes a missing tile right away: made while the client was still reading
+	 * the chunk from the server, it broke that read (ConcurrentModificationException) and the machine's parts there stayed
+	 * blank (09/12/2026, the Pellet Press across four chunks: repeated slices, no interface).
+	 */
+	static TileEntity existingTile(IBlockAccess world, BlockPos pos)
+	{
+		return world instanceof ChunkCache ? ((ChunkCache)world).getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK) : world.getTileEntity(pos);
+	}
+
 	/** The part's offset from the master, in world blocks (extended state, set from the tile entity). */
 	IUnlistedProperty<BlockPos> OFFSET = new IUnlistedProperty<BlockPos>()
 	{

@@ -22,6 +22,8 @@ public class LoopSound
 	final Supplier<SoundEvent> start, loop, stop;
 	/** The loop comes in as the start-up ends. */
 	final int loopDelayTicks;
+	/** This machine's loudness (1 = as recorded). */
+	float volume = VOLUME;
 	boolean on;
 	int loopDelay, offTicks;
 
@@ -40,18 +42,18 @@ public class LoopSound
 		boolean now = running || on && offTicks < STOP_GRACE_TICKS;
 		if(now && !on)
 		{
-			play(te, start.get());
+			play(te, start.get(), volume);
 			loopDelay = loopDelayTicks;
 		}
 		else if(!now && on)
-			play(te, stop.get());
+			play(te, stop.get(), volume);
 		on = now;
 		if(loopDelay > 0)
 			loopDelay--;
 		boolean playing = on && loopDelay == 0 && !te.isInvalid();
 		if(playing)
 			immersiveatomic.client.TileSounds.revive(te);
-		ImmersiveEngineering.proxy.handleTileSound(loop.get(), te, playing, VOLUME, PITCH);
+		ImmersiveEngineering.proxy.handleTileSound(loop.get(), te, playing, volume, PITCH);
 	}
 
 	public boolean shouldPlay(TileEntity te, String sound)
@@ -63,11 +65,16 @@ public class LoopSound
 	public void stop(TileEntity te)
 	{
 		on = false;
-		ImmersiveEngineering.proxy.handleTileSound(loop.get(), te, false, VOLUME, PITCH);
+		ImmersiveEngineering.proxy.handleTileSound(loop.get(), te, false, volume, PITCH);
 	}
 
 	static void play(TileEntity te, SoundEvent sound)
 	{
-		te.getWorld().playSound(te.getPos().getX() + .5, te.getPos().getY() + .5, te.getPos().getZ() + .5, sound, SoundCategory.BLOCKS, VOLUME, PITCH, false);
+		play(te, sound, VOLUME);
+	}
+
+	static void play(TileEntity te, SoundEvent sound, float volume)
+	{
+		te.getWorld().playSound(te.getPos().getX() + .5, te.getPos().getY() + .5, te.getPos().getZ() + .5, sound, SoundCategory.BLOCKS, volume, PITCH, false);
 	}
 }

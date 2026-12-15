@@ -71,7 +71,7 @@ public class BlockSulfuricAcidUnit extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileSulfuricAcidUnit)
 		{
 			TileSulfuricAcidUnit part = (TileSulfuricAcidUnit)te;
@@ -218,7 +218,7 @@ public class BlockSulfuricAcidUnit extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileSulfuricAcidUnit)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileSulfuricAcidUnit)te).getMasterPos()));
 		return state;

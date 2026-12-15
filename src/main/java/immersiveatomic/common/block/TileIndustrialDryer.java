@@ -99,7 +99,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
 	}
 
-	public static final int CONDENSATE_CAPACITY = 8000, PUSH_PER_TICK = 100;
+	public static final int CONDENSATE_CAPACITY = 16000, PUSH_PER_TICK = 100;
 	public static final int LOAD_TICKS = 80, DISCHARGE_TICKS = 320;
 	/** 76800 IF a batch: the heaters draw most while they heat up, then hold the temperature. */
 	public static final int PHASE_LOAD = 0, PHASE_HEAT = 1, PHASE_DRY = 2, PHASE_DISCHARGE = 3;

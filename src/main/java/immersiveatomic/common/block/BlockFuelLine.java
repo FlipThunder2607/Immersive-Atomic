@@ -53,6 +53,12 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 				.withProperty(BlockChemicalProcessor.MASTER, false).withProperty(BlockChemicalProcessor.MIRRORED, false));
 	}
 
+	/** The machines with a glass cabin: its panes are drawn in the translucent pass. */
+	public boolean hasGlass()
+	{
+		return kind == FuelLineStructure.RECONVERSION.kind() || kind == FuelLineStructure.PELLET_PRESS.kind();
+	}
+
 	/** Which of the family (FuelLineStructure.ALL index). */
 	public int kind()
 	{
@@ -79,7 +85,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileFuelLine)
 		{
 			TileFuelLine part = (TileFuelLine)te;
@@ -100,6 +106,8 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	{
 		if(kind == FuelLineStructure.ACHESON.kind())
 			return new TileAchesonFurnace();
+		if(kind == FuelLineStructure.PELLET_PRESS.kind())
+			return new TilePelletPress();
 		return kind == FuelLineStructure.ASSEMBLY_STATION.kind() ? new TileAssemblyStation()
 				: kind == FuelLineStructure.RECONVERSION.kind() ? new TileReconversionUnit() : new TileFuelLine(kind);
 	}
@@ -120,6 +128,12 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 			if(te instanceof TileReconversionUnit)
 			{
 				TileReconversionUnit master = ((TileReconversionUnit)te).getMaster();
+				if(master != null)
+					master.dropContents();
+			}
+			if(te instanceof TilePelletPress)
+			{
+				TilePelletPress master = ((TilePelletPress)te).getMaster();
 				if(master != null)
 					master.dropContents();
 			}
@@ -151,7 +165,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 			spawnAsEntity(world, pos, ((TileFuelLine)te).getOriginalStack());
 	}
 
-	/** The station and the Reconversion Unit open their interface (the master's); the others have none yet. The hammer goes to the tile (the redstone port). */
+	/** The machines that work open their interface (the master's); the Sintering Furnace has none yet. The hammer goes to the tile (the redstone port). */
 	@Override
 	public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
 	{
@@ -163,7 +177,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 				((blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction)te).hammerUseSide(side, player, hitX, hitY, hitZ);
 			return true;
 		}
-		if(player.isSneaking() || !(te instanceof TileAssemblyStation || te instanceof TileReconversionUnit || te instanceof TileAchesonFurnace))
+		if(player.isSneaking() || !(te instanceof TileAssemblyStation || te instanceof TileReconversionUnit || te instanceof TilePelletPress || te instanceof TileAchesonFurnace))
 			return false;
 		TileMachinePart master = ((TileMachinePart)te).master();
 		if(master == null)
@@ -173,6 +187,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 			BlockPos m = master.getPos();
 			player.openGui(immersiveatomic.ImmersiveAtomic.instance, te instanceof TileAssemblyStation ? immersiveatomic.common.INGuiHandler.ASSEMBLY_STATION
 					: te instanceof TileAchesonFurnace ? immersiveatomic.common.INGuiHandler.ACHESON_FURNACE
+					: te instanceof TilePelletPress ? immersiveatomic.common.INGuiHandler.PELLET_PRESS
 					: immersiveatomic.common.INGuiHandler.RECONVERSION_UNIT, world, m.getX(), m.getY(), m.getZ());
 		}
 		return true;
@@ -239,7 +254,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileFuelLine)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileFuelLine)te).getMasterPos()));
 		return state;
@@ -268,6 +283,6 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	@Override
 	public boolean canRenderInLayer(IBlockState state, BlockRenderLayer layer)
 	{
-		return layer == BlockRenderLayer.CUTOUT || (kind == 0 && layer == BlockRenderLayer.TRANSLUCENT);
+		return layer == BlockRenderLayer.CUTOUT || (hasGlass() && layer == BlockRenderLayer.TRANSLUCENT);
 	}
 }

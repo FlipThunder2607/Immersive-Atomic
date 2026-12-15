@@ -1,0 +1,63 @@
+newmtl glove_port
+map_Kd #glove_port
+
+newmtl kiln_tank_wall
+map_Kd #kiln_tank_wall
+
+newmtl metal_decoration2_steel_post
+map_Kd #metal_decoration2_steel_post
+
+newmtl metal_multiblock_crusher
+map_Kd #metal_multiblock_crusher
+
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
+
+newmtl pellet_press_cabine_detalhes
+map_Kd #pellet_press_cabine_detalhes
+
+newmtl pellet_press_latao_velho
+map_Kd #pellet_press_latao_velho
+
+newmtl pellet_press_pastilha_verde_1
+map_Kd #pellet_press_pastilha_verde_1
+
+newmtl pellet_press_po_caindo_1
+map_Kd #pellet_press_po_caindo_1
+
+newmtl powder_drum_band_1
+map_Kd #powder_drum_band_1
+
+newmtl powder_drum_sign_1
+map_Kd #powder_drum_sign_1
+
+newmtl precipitation_tank_wall
+map_Kd #precipitation_tank_wall
+
+newmtl reconversion_03_base_vent_cap
+map_Kd #reconversion_03_base_vent_cap
+
+newmtl reconversion_06_precipitation_tank_wall_dark
+map_Kd #reconversion_06_precipitation_tank_wall_dark
+
+newmtl reconversion_17_metal_multiblock_refinery
+map_Kd #reconversion_17_metal_multiblock_refinery
+
+newmtl reconversion_24_metal_decoration1_steel_scaffolding_open
+map_Kd #reconversion_24_metal_decoration1_steel_scaffolding_open
+
+newmtl reconversion_46_niquel_tank_wall
+map_Kd #reconversion_46_niquel_tank_wall
+
+newmtl reconversion_55_niquel_chapa
+map_Kd #reconversion_55_niquel_chapa
+
+newmtl reconversion_powder_1
+map_Kd #reconversion_powder_1
+
+newmtl sheetmetal_steel
+map_Kd #sheetmetal_steel
+
+newmtl storage_steel
+map_Kd #storage_steel
+

@@ -92,7 +92,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 
 	public static final int H2_PER_CYCLE = 250, HF_PER_CYCLE = 1500, UF6_PER_CYCLE = 1000, EFFLUENT_PER_CYCLE = 1000, CYCLES_PER_ASH = 4;
 	/** Cells 320 + reactor heating 128 + cold traps 64 (the flame tower burns the cells' hydrogen: no power). */
-	public static final int H2_CAPACITY = 8000, HF_CAPACITY = 16000, UF6_CAPACITY = 8000, EFFLUENT_CAPACITY = 8000, PUSH_PER_TICK = 200;
+	public static final int H2_CAPACITY = 16000, HF_CAPACITY = 16000, UF6_CAPACITY = 16000, EFFLUENT_CAPACITY = 16000, PUSH_PER_TICK = 200;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** Yellowcake in, fluorination ash out, then each tank's container slots: in (full or empty container) and out. */
 	public static final int SLOT_CAKE = 0, SLOT_ASH = 1, SLOT_H2_IN = 2, SLOT_H2_OUT = 3, SLOT_HF_IN = 4, SLOT_HF_OUT = 5, SLOT_UF6_IN = 6,

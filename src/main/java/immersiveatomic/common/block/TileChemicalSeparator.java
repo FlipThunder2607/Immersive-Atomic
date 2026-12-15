@@ -93,7 +93,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
 	}
 
-	public static final int TANK_CAPACITY = 12000, SETTLER_CAPACITY = 16000;
+	public static final int TANK_CAPACITY = 16000, SETTLER_CAPACITY = 16000;
 	/** One batch of each settler (provisional): A takes 10000 crude + 6000 solvent, B 6000 loaded solvent + 5000 stripping. */
 	public static final int A_AQUEOUS = 10000, A_SOLVENT = 6000, B_SOLVENT = 6000, B_AQUEOUS = 5000;
 	/**

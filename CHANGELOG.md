@@ -10,6 +10,33 @@ the release title always carry the same version.
 
 ## [Unreleased]
 
+### Added
+- **CraftTweaker**: scripts can add and remove recipes of the Acheson Furnace (`mods.immersiveatomic.AchesonFurnace`) and the
+  Instrumentation Workbench (`mods.immersiveatomic.InstrumentationWorkbench`).
+- **Pellet Press**, the second machine of the fuel line: a 4x9x4 multiblock (113 blocks) that presses enriched powder, loose or in
+  drums, into green fuel pellets, and silicon into wafers, each with its die. Two modes: precise, or three times faster with a
+  quarter of the product lost. The Press Actuator and Pick-and-Place modules double its pace and open the drums. Its recipes are
+  open to CraftTweaker (`mods.immersiveatomic.PelletPress`).
+- **Fuel die** for the Pellet Press, made with IE's molds blueprint.
+- **Immersive Petroleum**: the Reconversion Unit takes its lubricant as lubricating oil.
+
+### Changed
+- Our recipes in Immersive Engineering's machines are added earlier, so CraftTweaker scripts can remove them.
+- **Filter Press**: new 9x5x6 model with the plate pack, cloths that darken as they wear, the opening carriage and its own
+  sounds, and the simple interface (water and hydraulic oil in; crude solution, chemical effluent and residue out). Idle with
+  power it draws 1 IF/t for its gauges and lamps.
+- **Chemical Processing Unit**: new model. Units built side by side keep the frames between them and share the recycled liquor
+  down to the last millibuckets; different liquors never mix.
+- Main machine tanks hold 16,000 mB.
+
+### Fixed
+- The Acheson Furnace and the Chemical Processing Unit could refuse hydrofluoric acid registered by another mod.
+- The Reconversion Unit's two outputs were swapped: the acid now leaves by the fluid port (front) and the product by the item port
+  (back), as the model shows. Pipes and conveyors on that end have to be swapped in existing worlds.
+- Frame drops near the Filter Press and the Metal Extractor: their moving parts were rebuilt with the world's smooth light every
+  frame; they are now compiled once and keep the block shading by face direction.
+- Thin rims of the wrong colour on the Filter Press's faces (texture bleeding at the faces' borders).
+
 ## [0.2.1] - 2026-12-08
 
 The first version named Immersive Atomic: rebuilt machines, the Acheson Furnace and the first machine of the fuel line.
@@ -93,7 +120,7 @@ The first version named Immersive Atomic: rebuilt machines, the Acheson Furnace 
   each glowing copy now sits a hair off its face.
 - The Instrumentation Workbench's legs showed their texture turned the wrong way.
 - Immersive Petroleum's projector shows the machines by name.
-- The Reconversion Unit and the Acheson Furnace can be seen formed in the Engineer's Manual and the projector.
+- The Reconversion Unit and the Acheson Furnace can be seen formed in the Engineer's Manual.
 
 ## [0.2.0] - 2026-11-16
 

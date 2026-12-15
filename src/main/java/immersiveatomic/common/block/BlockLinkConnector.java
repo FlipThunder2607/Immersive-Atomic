@@ -83,7 +83,7 @@ public class BlockLinkConnector extends Block
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileEntityImmersiveConnectable)
 			return ((IExtendedBlockState)state).withProperty(IEProperties.CONNECTIONS, ((TileEntityImmersiveConnectable)te).genConnBlockstate())
 					.withProperty(IEProperties.TILEENTITY_PASSTHROUGH, te);

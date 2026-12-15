@@ -71,7 +71,7 @@ public class BlockHFKiln extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(te instanceof TileHFKiln)
 		{
 			TileHFKiln part = (TileHFKiln)te;
@@ -218,7 +218,7 @@ public class BlockHFKiln extends Block implements MachinePartBlock
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
 	{
-		TileEntity te = world.getTileEntity(pos);
+		TileEntity te = MachinePartBlock.existingTile(world, pos);
 		if(state instanceof IExtendedBlockState && te instanceof TileHFKiln)
 			return ((IExtendedBlockState)state).withProperty(OFFSET, pos.subtract(((TileHFKiln)te).getMasterPos()));
 		return state;

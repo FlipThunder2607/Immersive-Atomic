@@ -52,7 +52,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 	public static final int[] SUPPLY_SLOTS = {2, 3, 4, 5, 6, 7, 43, 44, 45};
 	/** Where an assembly's materials come from: the supplies (no loose components) and the component tapes. */
 	public static final int[] MATERIALS = {2, 3, 4, 5, 6, 7, 43, 44, 45, 39, 40, 41, 42};
-	public static final int TANK_CAPACITY = 8000;
+	public static final int TANK_CAPACITY = 16000;
 	static final int BASE_ENERGY_CAPACITY = 32000;
 	public static int ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
@@ -714,7 +714,8 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 		if(!running || r == null)
 		{
 			state = STATE_IDLE;
-			progress = 0;
+			if(r == null)          // paused, the assembly waits where it is
+				progress = 0;
 		}
 		else if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
 			state = STATE_DISABLED;
@@ -768,7 +769,6 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 	public void toggleRunning()
 	{
 		running = !running;
-		progress = 0;
 		markDirty();
 	}
 

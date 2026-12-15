@@ -72,7 +72,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	}
 
 	public static final int UF6_PER_CYCLE = 1000, STEAM_PER_CYCLE = 500, H2_PER_CYCLE = 500, HF_PER_CYCLE = 600, POWDER_PER_CYCLE = DrumCycle.FILL, DRUM_POWDER = DrumCycle.FULL;
-	public static final int TANK_CAPACITY = 8000, PUSH_PER_TICK = 100, SILO_CAPACITY = 64;
+	public static final int TANK_CAPACITY = 16000, PUSH_PER_TICK = 100, SILO_CAPACITY = 64;
 	public static final int RECIPE_LOOSE = 0, RECIPE_DRUM = 1;
 	public static final int SLOT_DRUM = 0, SLOT_PRODUCT = 1, SLOT_ARM = 2, SLOT_FEEDER = 3, SLOTS = 4;
 	/** The Assembly Station's modules the cabin works with (indexes into INAssembly.itemModules), for SLOT_ARM and SLOT_FEEDER. */
@@ -124,7 +124,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		}
 	};
 	final FluidTank steam = tank(() -> INContent.fluidSteam), h2 = tank(() -> INContent.fluidHydrogen), hf = tank(() -> INContent.fluidHydrofluoricAcid),
-			oil = tank(() -> INPlantFluids.lubricatingOil);
+			oil = tank(() -> INPlantFluids.lubricatingOil, "lubricant");     // Immersive Petroleum's lubricant does the same
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** The way out chosen on the console. */
 	int selected = RECIPE_LOOSE;
@@ -152,15 +152,15 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		hf.setCanFill(false);
 	}
 
-	/** A tank for one fluid, compared by name: it may be another mod's. */
-	FluidTank tank(Supplier<Fluid> accepted)
+	/** A tank for one fluid, compared by name (it may be another mod's), and for the other names given. */
+	FluidTank tank(Supplier<Fluid> accepted, String... others)
 	{
 		return new FluidTank(TANK_CAPACITY)
 		{
 			@Override
 			public boolean canFillFluidType(FluidStack f)
 			{
-				return f != null && f.getFluid().getName().equals(accepted.get().getName());
+				return f != null && (INContent.isFluid(f.getFluid(), accepted.get()) || java.util.Arrays.asList(others).contains(f.getFluid().getName()));
 			}
 
 			@Override

@@ -1,0 +1,129 @@
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
+
+newmtl conveyor_off
+map_Kd #conveyor_off
+
+newmtl glove_port
+map_Kd #glove_port
+
+newmtl kiln_tank_wall
+map_Kd #kiln_tank_wall
+
+newmtl metal_decoration0_radiator_ctm
+map_Kd #metal_decoration0_radiator_ctm
+
+newmtl metal_decoration2_steel_post
+map_Kd #metal_decoration2_steel_post
+
+newmtl metal_device0_fluid_pump_side_none
+map_Kd #metal_device0_fluid_pump_side_none
+
+newmtl metal_device0_fluid_pump_top
+map_Kd #metal_device0_fluid_pump_top
+
+newmtl metal_device1_fluid_pipe
+map_Kd #metal_device1_fluid_pipe
+
+newmtl metal_multiblock_crusher
+map_Kd #metal_multiblock_crusher
+
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl pellet_press_cabine_detalhes
+map_Kd #pellet_press_cabine_detalhes
+
+newmtl pellet_press_cabine_paineis_gasta
+map_Kd #pellet_press_cabine_paineis_gasta
+
+newmtl pellet_press_latao_velho
+map_Kd #pellet_press_latao_velho
+
+newmtl pellet_press_pastilha_verde_1
+map_Kd #pellet_press_pastilha_verde_1
+
+newmtl powder_drum_band_1
+map_Kd #powder_drum_band_1
+
+newmtl powder_drum_sign_1
+map_Kd #powder_drum_sign_1
+
+newmtl precipitation_tank_wall
+map_Kd #precipitation_tank_wall
+
+newmtl reconversion_03_base_vent_cap
+map_Kd #reconversion_03_base_vent_cap
+
+newmtl reconversion_06_precipitation_tank_wall_dark
+map_Kd #reconversion_06_precipitation_tank_wall_dark
+
+newmtl reconversion_13_redstone_conector
+map_Kd #reconversion_13_redstone_conector
+
+newmtl reconversion_17_metal_multiblock_refinery
+map_Kd #reconversion_17_metal_multiblock_refinery
+
+newmtl reconversion_18_metal_multiblock_mixer
+map_Kd #reconversion_18_metal_multiblock_mixer
+
+newmtl reconversion_24_metal_decoration1_steel_scaffolding_open
+map_Kd #reconversion_24_metal_decoration1_steel_scaffolding_open
+
+newmtl reconversion_25_visor_vidro
+map_Kd #reconversion_25_visor_vidro
+
+newmtl reconversion_27_steel_flor
+map_Kd #reconversion_27_steel_flor
+
+newmtl reconversion_28_tomada_lv
+map_Kd #reconversion_28_tomada_lv
+
+newmtl reconversion_35_led_apagado
+map_Kd #reconversion_35_led_apagado
+
+newmtl reconversion_43_manometro
+map_Kd #reconversion_43_manometro
+
+newmtl reconversion_44_grelha_ventilacao_aco
+map_Kd #reconversion_44_grelha_ventilacao_aco
+
+newmtl reconversion_46_niquel_tank_wall
+map_Kd #reconversion_46_niquel_tank_wall
+
+newmtl reconversion_50_console_linha3
+map_Kd #reconversion_50_console_linha3
+
+newmtl reconversion_51_painel_status
+map_Kd #reconversion_51_painel_status
+
+newmtl reconversion_53_base_chapas
+map_Kd #reconversion_53_base_chapas
+
+newmtl reconversion_54_balanca_envase
+map_Kd #reconversion_54_balanca_envase
+
+newmtl reconversion_55_niquel_chapa
+map_Kd #reconversion_55_niquel_chapa
+
+newmtl reconversion_powder_1
+map_Kd #reconversion_powder_1
+
+newmtl sheetmetal_copper
+map_Kd #sheetmetal_copper
+
+newmtl sheetmetal_steel
+map_Kd #sheetmetal_steel
+
+newmtl storage_steel
+map_Kd #storage_steel
+
+newmtl treated_wood_horizontal
+map_Kd #treated_wood_horizontal
+
+newmtl wooden_device_reinforced_crate
+map_Kd #wooden_device_reinforced_crate
+
