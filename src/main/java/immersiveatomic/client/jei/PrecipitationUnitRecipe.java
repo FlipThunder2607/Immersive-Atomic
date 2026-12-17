@@ -22,10 +22,11 @@ public class PrecipitationUnitRecipe implements IRecipeWrapper
 	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
-		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemPrecipitatingAgent, TilePrecipitationUnit.AGENT_PER_BATCH));
+		if(TilePrecipitationUnit.agentFor(material) > 0)
+			ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemPrecipitatingAgent, TilePrecipitationUnit.agentFor(material)));
 		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(TilePrecipitationUnit.solutionOf(material), TilePrecipitationUnit.BATCH_SOLUTION));
 		ingredients.setOutput(VanillaTypes.ITEM, TilePrecipitationUnit.productOf(material));
-		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidEffluent, TilePrecipitationUnit.EFFLUENT_PER_BATCH));
+		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TilePrecipitationUnit.outputOf(material), TilePrecipitationUnit.EFFLUENT_PER_BATCH));
 	}
 
 	/** Energy of one batch: the agitator while it precipitates, the screw while it dewaters (the fill takes none). */

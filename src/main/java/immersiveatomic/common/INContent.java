@@ -293,7 +293,7 @@ public class INContent
 
 	/** Fluids of the chemical separation, the effluent treatment and the dryer (catalogue); only tanks and pipes
 	 * use them for now. */
-	public static Fluid fluidSolvent, fluidStrippingSolution, fluidPurifiedSolution, fluidEffluent, fluidSludge, fluidDepletedEffluent, fluidCondensate;
+	public static Fluid fluidSolvent, fluidStrippingSolution, fluidPurifiedSolution, fluidEffluent, fluidSludge, fluidDepletedEffluent, fluidPrecipitationLiquor;
 	/** Line 2: the Sulfuric Acid Unit's acid and steam (shared with other mods by name: theirs is used when they have one). */
 	public static Fluid fluidSulfuricAcid, fluidSteam, fluidHydrofluoricAcid, fluidDiluteHydrofluoricAcid, fluidHydrogen, fluidOxygen;
 	/** The uranium hexafluorides of line 2: natural (from the conversion), enriched in three grades and depleted. */
@@ -341,7 +341,7 @@ public class INContent
 		fluidEffluent = fluid("chemical_effluent", 1100, 1200);
 		fluidSludge = fluid("neutralized_sludge", 1500, 3500);
 		fluidDepletedEffluent = fluid("depleted_effluent", 1050, 1100);
-		fluidCondensate = fluid("process_condensate", 1000, 1000);
+		fluidPrecipitationLiquor = fluid("precipitation_liquor", 1040, 1000);
 		fluidSulfuricAcid = fluid("sulfuric_acid", 1830, 2600);
 		// thin and dense like the real one; shared by name with other mods (Immersive Intelligence has it too)
 		fluidHydrofluoricAcid = fluid("hydrofluoric_acid", 1150, 900);
@@ -359,7 +359,7 @@ public class INContent
 		fluidFluorinatedEffluent = fluid("fluorinated_effluent", 1200, 1100);
 		if(fluidSteam == null)
 			constructFluids();
-		fluids = new Fluid[]{fluidSlurry, fluidCrudeSolution, fluidSolvent, fluidStrippingSolution, fluidPurifiedSolution, fluidEffluent, fluidSludge, fluidDepletedEffluent, fluidCondensate, fluidSulfuricAcid, fluidSteam, fluidHydrofluoricAcid, fluidDiluteHydrofluoricAcid, fluidHydrogen, fluidOxygen,
+		fluids = new Fluid[]{fluidSlurry, fluidCrudeSolution, fluidSolvent, fluidStrippingSolution, fluidPurifiedSolution, fluidEffluent, fluidSludge, fluidDepletedEffluent, fluidPrecipitationLiquor, fluidSulfuricAcid, fluidSteam, fluidHydrofluoricAcid, fluidDiluteHydrofluoricAcid, fluidHydrogen, fluidOxygen,
 			fluidUF6, fluidUF6Low, fluidUF6Medium, fluidUF6High, fluidUF6VeryHigh, fluidUF6Depleted, fluidFluorinatedEffluent};
 		// line 3's raw materials: the nuclear scale's solutions
 		Fluid[] raw = INRawMaterials.fluids();

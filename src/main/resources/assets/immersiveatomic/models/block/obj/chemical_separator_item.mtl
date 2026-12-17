@@ -1,0 +1,6 @@
+newmtl precipitation_tank_wall_dark
+map_Kd #precipitation_tank_wall_dark
+
+newmtl separacao_atlas
+map_Kd #separacao_atlas
+

@@ -83,7 +83,7 @@ public class ContainerIndustrialDryer extends Container
 	{
 		switch(id)
 		{
-			case 0: condensate.setFluid(data > 0 ? new FluidStack(INContent.fluidCondensate, data) : null); break;
+			case 0: condensate.setFluid(data > 0 ? new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, data) : null); break;
 			case 1: energy = data; break;
 			case 2: phase = data; break;
 			case 3: phaseTicks = data; break;

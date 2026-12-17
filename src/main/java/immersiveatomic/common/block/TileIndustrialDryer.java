@@ -82,10 +82,11 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		return (TileIndustrialDryer)master();
 	}
 
-	// Provisional values: one batch takes what the Precipitation Unit gives in one batch (24 wet concentrate, 90 s)
-	public static final int WET_PER_BATCH = 24, YELLOWCAKE_PER_BATCH = 16, CONDENSATE_PER_BATCH = 2000;
+	// Line 1 rebalance (16/12/2026): one uranium batch of the Precipitation Unit (12 wet concentrate) in 2 min; the water
+	// driven off is condensed back to plain water (the "condensate" names below are that water)
+	public static final int WET_PER_BATCH = 12, YELLOWCAKE_PER_BATCH = 8, CONDENSATE_PER_BATCH = 1000;
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_LOAD_ENERGY = 16, BASE_HEAT_ENERGY = 64, BASE_DRY_ENERGY = 48, BASE_DISCHARGE_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1200, BASE_ENERGY_CAPACITY = 16000;
+	static final int BASE_LOAD_ENERGY = 16, BASE_HEAT_ENERGY = 64, BASE_DRY_ENERGY = 16, BASE_DISCHARGE_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1800, BASE_ENERGY_CAPACITY = 16000;
 	public static int LOAD_ENERGY = BASE_LOAD_ENERGY, HEAT_ENERGY = BASE_HEAT_ENERGY, DRY_ENERGY = BASE_DRY_ENERGY, DISCHARGE_ENERGY = BASE_DISCHARGE_ENERGY, HEAT_TICKS = BASE_HEAT_TICKS, DRY_TICKS = BASE_DRY_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
@@ -101,7 +102,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 
 	public static final int CONDENSATE_CAPACITY = 16000, PUSH_PER_TICK = 100;
 	public static final int LOAD_TICKS = 80, DISCHARGE_TICKS = 320;
-	/** 76800 IF a batch: the heaters draw most while they heat up, then hold the temperature. */
+	/** 48000 IF a batch: the heaters draw most while they heat up, then hold the temperature. */
 	public static final int PHASE_LOAD = 0, PHASE_HEAT = 1, PHASE_DRY = 2, PHASE_DISCHARGE = 3;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int SLOT_WET = 0, SLOT_YELLOWCAKE = 1, SLOT_CONDENSATE_IN = 2, SLOT_CONDENSATE_OUT = 3;
@@ -140,7 +141,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 					return ItemConcentrateDrum.canTakeMore(stack);
 				case SLOT_CONDENSATE_IN:
 					FluidStack held = FluidUtil.getFluidContained(stack);
-					return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid() == INContent.fluidCondensate);
+					return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid() == net.minecraftforge.fluids.FluidRegistry.WATER);
 				default:
 					// outputs only take what the machine puts there
 					return false;
@@ -502,7 +503,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	{
 		int out = CONDENSATE_PER_BATCH * ticks / DRY_TICKS - CONDENSATE_PER_BATCH * (ticks - 1) / DRY_TICKS;
 		if(out > 0)
-			condensate.fillInternal(new FluidStack(INContent.fluidCondensate, out), true);
+			condensate.fillInternal(new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, out), true);
 	}
 
 	/** One tick of a timed step, if there is power for it; true when the step is done. */

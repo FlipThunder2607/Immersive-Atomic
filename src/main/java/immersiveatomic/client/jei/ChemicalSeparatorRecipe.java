@@ -33,28 +33,34 @@ public class ChemicalSeparatorRecipe implements IRecipeWrapper
 	public void getIngredients(IIngredients ingredients)
 	{
 		ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(
-				new FluidStack(TileChemicalSeparator.crudeOf(material), TileChemicalSeparator.A_AQUEOUS),
+				new FluidStack(TileChemicalSeparator.crudeOf(material), TileChemicalSeparator.aAqueous(material)),
 				new FluidStack(INContent.fluidStrippingSolution, TileChemicalSeparator.B_AQUEOUS),
-				new FluidStack(INContent.fluidSolvent, TileChemicalSeparator.SOLVENT_LOSS)));
+				new FluidStack(INContent.fluidSolvent, TileChemicalSeparator.solventLoss(material))));
 		ingredients.setOutputs(VanillaTypes.FLUID, Arrays.asList(
-				new FluidStack(TileChemicalSeparator.effluentOf(material), TileChemicalSeparator.A_AQUEOUS),
+				new FluidStack(TileChemicalSeparator.effluentOf(material), TileChemicalSeparator.aAqueous(material)),
 				new FluidStack(TileChemicalSeparator.purifiedOf(material), TileChemicalSeparator.B_AQUEOUS)));
 	}
 
-	/** Mixing both batches, then the pumps draining both settlers (each drains its two layers at once). */
-	static int energy()
+	@Override
+	public void drawInfo(net.minecraft.client.Minecraft mc, int w, int h, int mx, int my)
 	{
-		int mixA = TileChemicalSeparator.A_AQUEOUS / TileChemicalSeparator.A_AQUEOUS_RATE;
+		JeiGraphite.info(mc, ChemicalSeparatorCategory.W, ticks(), Math.round(energy() / (float)ticks()));
+	}
+
+	/** Mixing both batches, then the pumps draining both settlers (each drains its two layers at once). */
+	int energy()
+	{
+		int mixA = TileChemicalSeparator.A_FILL_TICKS;
 		int mixB = TileChemicalSeparator.B_SOLVENT / TileChemicalSeparator.B_SOLVENT_RATE;
-		int drainA = Math.max(TileChemicalSeparator.A_AQUEOUS, TileChemicalSeparator.A_SOLVENT) / TileChemicalSeparator.DRAIN_PER_TICK;
+		int drainA = Math.max(TileChemicalSeparator.aAqueous(material), TileChemicalSeparator.A_SOLVENT) / TileChemicalSeparator.DRAIN_PER_TICK;
 		int drainB = Math.max(TileChemicalSeparator.B_AQUEOUS, TileChemicalSeparator.B_SOLVENT) / TileChemicalSeparator.DRAIN_PER_TICK;
 		return (mixA + mixB) * TileChemicalSeparator.MIXER_ENERGY + (drainA + drainB) * TileChemicalSeparator.PUMP_ENERGY;
 	}
 
 	/** One settler's round: filling, settling, draining (the two stages run side by side). */
-	static int ticks()
+	int ticks()
 	{
-		return TileChemicalSeparator.A_AQUEOUS / TileChemicalSeparator.A_AQUEOUS_RATE + TileChemicalSeparator.SETTLE_TICKS
-				+ Math.max(TileChemicalSeparator.A_AQUEOUS, TileChemicalSeparator.A_SOLVENT) / TileChemicalSeparator.DRAIN_PER_TICK;
+		return TileChemicalSeparator.A_FILL_TICKS + TileChemicalSeparator.SETTLE_TICKS
+				+ Math.max(TileChemicalSeparator.aAqueous(material), TileChemicalSeparator.A_SOLVENT) / TileChemicalSeparator.DRAIN_PER_TICK;
 	}
 }

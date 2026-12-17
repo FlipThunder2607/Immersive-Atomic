@@ -35,6 +35,8 @@ import java.util.List;
  * (as II does), and each stage opens with its related items (picture and text). Resources holds what fits no line; the
  * general machines serve every line. IE builds the manual in its client postInit, so this runs in ours.
  * Texts: ie.manual.category.&lt;category&gt;.name and ie.manual.entry.&lt;entry&gt;[.name|.subtext|N] in the lang files.
+ * Machine pages (15/12/2026, the user): only assembly, operation, mechanics and batches; recipes are left to JEI. Check
+ * the pages fit with ferramentas/manual_simulador.py before building.
  */
 public class ManualEntries
 {
@@ -110,9 +112,7 @@ public class ManualEntries
 				text("in_electrolyzer1"), text("in_electrolyzer2"));
 		add("in_metal_extractor", MACHINES,
 				new ManualPageMultiblock(manual, "in_metal_extractor0", MultiblockMetalExtractor.instance),
-				text("in_metal_extractor1"), text("in_metal_extractor2"),
-				new ManualPages.Crafting(manual, "in_metal_extractor3", new ItemStack(INContent.itemElectrodeSteel),
-						new ItemStack(INContent.itemElectrodeLeadSilver), new ItemStack(INContent.itemElectrodeElectrum)));
+				text("in_metal_extractor1"), text("in_metal_extractor2"));
 	}
 
 	// ---------- Line 1: ore to yellowcake ----------
@@ -129,23 +129,19 @@ public class ManualEntries
 		entry("in_purification_items", PURIFICATION, p);
 		add("in_chemical_processor", PURIFICATION,
 				new ManualPageMultiblock(manual, "in_chemical_processor0", MultiblockChemicalProcessor.instance),
-				text("in_chemical_processor1"), text("in_chemical_processor2"),
-				new ManualPages.Crafting(manual, "in_chemical_processor3", new ItemStack(INContent.itemReagent)));
+				text("in_chemical_processor1"), text("in_chemical_processor2"));
 		add("in_filter_press", PURIFICATION,
 				new ManualPageMultiblock(manual, "in_filter_press0", MultiblockFilterPress.instance),
-				text("in_filter_press1"), text("in_filter_press2"),
-				new ManualPages.Crafting(manual, "in_filter_press3", new ItemStack(INContent.itemFilter)));
+				text("in_filter_press1"), text("in_filter_press2"));
 		add("in_chemical_separator", PURIFICATION,
 				new ManualPageMultiblock(manual, "in_chemical_separator0", MultiblockChemicalSeparator.instance),
-				text("in_chemical_separator1"), text("in_chemical_separator2"));
+				text("in_chemical_separator1"), text("in_chemical_separator2"), text("in_chemical_separator3"), text("in_chemical_separator4"));
 		add("in_precipitation_unit", PURIFICATION,
 				new ManualPageMultiblock(manual, "in_precipitation_unit0", MultiblockPrecipitationUnit.instance),
-				text("in_precipitation_unit1"), text("in_precipitation_unit2"),
-				new ManualPages.Crafting(manual, "in_precipitation_unit3", new ItemStack(INContent.itemPrecipitatingAgent)));
+				text("in_precipitation_unit1"));
 		add("in_industrial_dryer", PURIFICATION,
 				new ManualPageMultiblock(manual, "in_industrial_dryer0", MultiblockIndustrialDryer.instance),
-				text("in_industrial_dryer1"), text("in_industrial_dryer2"), text("in_industrial_dryer3"),
-				new ManualPages.Crafting(manual, "in_industrial_dryer4", new ItemStack(INContent.itemConcentrateDrum)));
+				text("in_industrial_dryer1"), text("in_industrial_dryer2"));
 		add("in_byproducts", PURIFICATION,
 				text("in_byproducts0"), text("in_byproducts1"), text("in_byproducts2"),
 				new ManualPages.Crafting(manual, "in_byproducts3", new ItemStack(INContent.itemNeutralizedResidue), new ItemStack(INContent.itemAgglomerate)));
@@ -163,15 +159,15 @@ public class ManualEntries
 		entry("in_enrichment_items", ENRICHMENT, p);
 		add("in_conversion_unit", ENRICHMENT,
 				new ManualPageMultiblock(manual, "in_conversion_unit0", immersiveatomic.common.multiblock.MultiblockConversionUnit.instance),
-				text("in_conversion_unit1"), text("in_conversion_unit2"), text("in_conversion_unit3"));
+				text("in_conversion_unit1"), text("in_conversion_unit2"));
 		add("in_enrichment_unit", ENRICHMENT,
 				new ManualPageMultiblock(manual, "in_enrichment_unit0", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance),
 				new ManualPageMultiblock(manual, "in_enrichment_unit1", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4.instance),
 				new ManualPageMultiblock(manual, "in_enrichment_unit2", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit6.instance),
-				text("in_enrichment_unit3"), text("in_enrichment_unit4"));
+				text("in_enrichment_unit3"));
 		add("in_deconversion_unit", ENRICHMENT,
 				new ManualPageMultiblock(manual, "in_deconversion_unit0", immersiveatomic.common.multiblock.MultiblockDeconversionUnit.instance),
-				text("in_deconversion_unit1"), text("in_deconversion_unit2"));
+				text("in_deconversion_unit1"));
 	}
 
 	// ---------- Line 3: the fuel (machines to come) ----------

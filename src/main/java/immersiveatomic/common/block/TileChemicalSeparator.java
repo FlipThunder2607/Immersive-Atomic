@@ -52,8 +52,9 @@ import net.minecraftforge.items.ItemStackHandler;
  * Without stripping solution, stage 1 goes on until the loaded solvent line is full.
  *
  * Sounds: each mixer and each pump has its own, played from the part where it stands in the model (IE keeps one
- * looping sound per block): the two mixers while they mix, the pump of each settler while it drains, and the middle
- * pump while the loaded solvent goes from settler A to its line (see {@link #SOUND_PARTS}).
+ * looping sound per block): the two mixers while they mix, the extraction pump while the loaded solvent and the
+ * effluent leave settler A, the stripping pump while the clean solvent and the purified solution leave settler B
+ * (see {@link #SOUND_PARTS}).
  */
 public class TileChemicalSeparator extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
@@ -82,7 +83,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	}
 
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_MIXER_ENERGY = 32, BASE_PUMP_ENERGY = 16, BASE_SETTLE_TICKS = 1200, BASE_ENERGY_CAPACITY = 32000;
+	static final int BASE_MIXER_ENERGY = 80, BASE_PUMP_ENERGY = 16, BASE_SETTLE_TICKS = 600, BASE_ENERGY_CAPACITY = 32000;
 	public static int MIXER_ENERGY = BASE_MIXER_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, SETTLE_TICKS = BASE_SETTLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
@@ -94,18 +95,36 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	}
 
 	public static final int TANK_CAPACITY = 16000, SETTLER_CAPACITY = 16000;
-	/** One batch of each settler (provisional): A takes 10000 crude + 6000 solvent, B 6000 loaded solvent + 5000 stripping. */
-	public static final int A_AQUEOUS = 10000, A_SOLVENT = 6000, B_SOLVENT = 6000, B_AQUEOUS = 5000;
+	/**
+	 * One batch of each settler (line 1 rebalance, 16/12/2026): A takes the crude solution (6000 mB of uranium's, 8000 of
+	 * zirconium's) + 3600 solvent, B the 3600 loaded solvent + 2000 stripping, so the purified solution is 2000 mB a batch.
+	 */
+	public static final int A_SOLVENT = 3600, B_SOLVENT = 3600, B_AQUEOUS = 2000;
+
+	public static int aAqueous(int material)
+	{
+		return material == MAT_ZIRCONIUM ? 8000 : 6000;
+	}
+
+	/** Solvent lost per stripping batch (carried away in the water, evaporated). */
+	public static int solventLoss(int material)
+	{
+		return material == MAT_ZIRCONIUM ? 200 : 150;
+	}
 	/**
 	 * The solvent reservoir is a surge tank: the solvent port only tops it up to MAKEUP_LEVEL (one batch of mixer A), the
 	 * rest is kept free for the clean solvent coming back from settler B. With the port allowed to fill it up, the
 	 * returning solvent had nowhere to go, settler B stopped, the loaded line filled and settler A stopped too.
 	 */
-	public static final int SOLVENT_CAPACITY = TANK_CAPACITY + B_SOLVENT, MAKEUP_LEVEL = A_SOLVENT;
-	/** Solvent lost per stripping batch (about 50 mB per 1000 mB of crude solution). */
-	public static final int SOLVENT_LOSS = 500;
-	/** Mixer feed per tick, in the batch's proportions (A fills in 400 ticks, B in 250). */
-	public static final int A_AQUEOUS_RATE = 25, A_SOLVENT_RATE = 15, B_SOLVENT_RATE = 24, B_AQUEOUS_RATE = 20;
+	// most it ever holds: the make-up level plus one batch coming back from settler B (7200)
+	public static final int SOLVENT_CAPACITY = 8000, MAKEUP_LEVEL = A_SOLVENT;
+	/** Mixer feed per tick (A fills in 300 ticks, B in 240). */
+	public static final int A_SOLVENT_RATE = 12, B_SOLVENT_RATE = 15, B_AQUEOUS_RATE = 9, A_FILL_TICKS = 300;
+
+	public static int aAqueousRate(int material)
+	{
+		return (aAqueous(material) + A_FILL_TICKS - 1) / A_FILL_TICKS;
+	}
 	public static final int DRAIN_PER_TICK = 100, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int PHASE_FILL = 0, PHASE_SETTLE = 1, PHASE_DRAIN = 2;
@@ -248,22 +267,29 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	public int[] clientSettlerA = new int[4], clientSettlerB = new int[4];
 	/** What moved last tick, as the bits of {@link #moving()}. */
 	public int clientMoving;
+	/** The master's state (STATE_*), for the panel's LEDs. */
+	public int clientState;
+	/** Client: the master has energy (the gauges' backlight, the red LED). */
+	public boolean clientPowered;
+	/** Client: each mixer's agitator (A, B), turned in the master's client tick; and what its renderer eases. */
+	public final float[] mixerAngle = new float[2], mixerSpeed = new float[2], mixerLevel = new float[2], mixerBlend = new float[2];
+	public float mixerShownAt;
+	public static final float MIXER_DEGREES_PER_TICK = 12;
 
 	/** What moves: the mixers, and the fluid in each line (also the interface's flow lights). */
 	public static final int MOVE_MIXER_A = 1, MOVE_MIXER_B = 2, MOVE_LOADED = 4, MOVE_CLEAN = 8, MOVE_EFFLUENT = 16, MOVE_PURIFIED = 32;
 	/**
 	 * The parts that play a sound, where that mixer or pump stands in the model, and what runs it: {dx, dy, dz, bits of
-	 * moving()}. Settler A is the left (north) one.
+	 * moving()}. Settler A (extraction) is the front (west) one, settler B (stripping) the back one.
 	 */
 	static final int[][] SOUND_PARTS = {
-			{3, 2, -1, MOVE_MIXER_A},                // mixer A, under its generator
-			{3, 2, 1, MOVE_MIXER_B},                 // mixer B
-			{2, 1, -2, MOVE_EFFLUENT},               // pump of settler A: the effluent out
-			{2, 1, 2, MOVE_PURIFIED | MOVE_CLEAN},   // pump of settler B: the purified solution out, the clean solvent back
-			{3, 0, 0, MOVE_LOADED},                  // middle pump: the loaded solvent from settler A to mixer B's line
+			{-1, 1, 1, MOVE_MIXER_A},                   // mixer A, under its motor
+			{2, 1, 1, MOVE_MIXER_B},                    // mixer B
+			{0, 0, 7, MOVE_LOADED | MOVE_EFFLUENT},     // extraction pump: settler A's loaded solvent to mixer B, the effluent out
+			{1, 0, 7, MOVE_CLEAN | MOVE_PURIFIED},      // stripping pump: settler B's clean solvent back, the purified solution out
 	};
-	/** The mixer's loop comes in as its 4.55 s start-up ends, less the 65 ms crossfade of the recording. */
-	static final int MIXER_LOOP_DELAY = 90;
+	/** The agitator's loop comes in as its 2.5 s start-up ends (the user's recording). */
+	static final int MIXER_LOOP_DELAY = 50;
 	/** This part's sound (client), made on its first tick when the part has one. */
 	LoopSound sound;
 
@@ -408,12 +434,18 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			return;
 		if(world.isRemote)
 		{
+			if(isMaster())
+				for(int i = 0; i < 2; i++)
+				{
+					mixerSpeed[i] += (((clientMoving & (i == 0 ? MOVE_MIXER_A : MOVE_MIXER_B)) != 0 ? 1 : 0) - mixerSpeed[i]) * 0.05F;
+					mixerAngle[i] = (mixerAngle[i] + mixerSpeed[i] * MIXER_DEGREES_PER_TICK) % 360;
+				}
 			int bits = soundBits();
 			if(bits != 0)
 			{
 				if(sound == null)
-					sound = (bits & (MOVE_MIXER_A | MOVE_MIXER_B)) != 0 ? new LoopSound(() -> INSounds.soundCsMixerStart,
-							() -> INSounds.soundCsMixerLoop, () -> INSounds.soundCsMixerStop, MIXER_LOOP_DELAY) : new PumpSound();
+					sound = (bits & (MOVE_MIXER_A | MOVE_MIXER_B)) != 0 ? new LoopSound(() -> INSounds.soundCsAgitatorStart,
+							() -> INSounds.soundCsAgitatorLoop, () -> INSounds.soundCsAgitatorStop, MIXER_LOOP_DELAY) : new PumpSound();
 				TileChemicalSeparator m = getMaster();
 				sound.update(this, m != null && (m.clientMoving & bits) != 0);
 			}
@@ -426,6 +458,9 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		{
 			handleContainers();
 			process();
+			// with no pump or mixer running (settling, waiting, stopped) the panel's gauges and LEDs still draw a little, like the other machines
+			if(!pumping())
+				energy.use(TileChemicalProcessor.IDLE_PER_TICK);
 		}
 	}
 
@@ -448,10 +483,10 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		Settler a = settlerA;
 		if(a.phase == PHASE_FILL)
 		{
-			int needAq = Math.min(A_AQUEOUS_RATE, A_AQUEOUS - a.bottom), needSol = Math.min(A_SOLVENT_RATE, A_SOLVENT - a.top);
 			int inTank = crude.getFluid() == null ? -1 : materialOf(crude.getFluid().getFluid(), TileChemicalSeparator::crudeOf);
 			if(a.bottom == 0 && a.top == 0 && inTank >= 0)
 				a.material = inTank;
+			int needAq = Math.min(aAqueousRate(a.material), aAqueous(a.material) - a.bottom), needSol = Math.min(A_SOLVENT_RATE, A_SOLVENT - a.top);
 			if(inTank == a.material && crude.getFluidAmount() >= needAq && solvent.getFluidAmount() >= needSol)
 			{
 				if(energy.use(MIXER_ENERGY))
@@ -461,7 +496,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 					a.bottom += needAq;
 					a.top += needSol;
 					mixingA = true;
-					if(a.bottom >= A_AQUEOUS && a.top >= A_SOLVENT)
+					if(a.bottom >= aAqueous(a.material) && a.top >= A_SOLVENT)
 						next(a, PHASE_SETTLE);
 				}
 				else
@@ -509,7 +544,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 					if(b.top >= B_SOLVENT && b.bottom >= B_AQUEOUS)
 					{
 						// The solvent lost by the batch (carried away in the water, evaporated)
-						b.top -= SOLVENT_LOSS;
+						b.top -= solventLoss(b.material);
 						next(b, PHASE_SETTLE);
 					}
 				}
@@ -551,7 +586,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	/** The windows show the settlers' layers: send them when they change visibly (levels in 1/64, settling in 1/32). */
 	void syncWindows()
 	{
-		int key = moving();
+		int key = (moving() * 8 + state) * 2 + (energy.getEnergyStored() > 0 ? 1 : 0);
 		for(Settler s : new Settler[]{settlerA, settlerB})
 			key = key * 31 + s.phase * 1000003 + s.top * 64 / SETTLER_CAPACITY * 1009 + s.bottom * 64 / SETTLER_CAPACITY * 101 + s.ticks * 32 / SETTLE_TICKS;
 		if(key != sentWindows)
@@ -841,6 +876,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			nbt.setIntArray("settlerA", settlerArray(settlerA));
 			nbt.setIntArray("settlerB", settlerArray(settlerB));
 			nbt.setInteger("moving", moving());
+			nbt.setInteger("state", state);
+			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
 		}
 	}
 
@@ -852,6 +889,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		if(nbt.getIntArray("settlerB").length == 4)
 			clientSettlerB = nbt.getIntArray("settlerB");
 		clientMoving = nbt.getInteger("moving");
+		clientState = nbt.getInteger("state");
+		clientPowered = nbt.getBoolean("powered");
 	}
 
 	// ---------- client: sound ----------
@@ -896,6 +935,6 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-4, -2, -4), pos.add(5, 4, 5)) : super.getRenderBoundingBox();
+		return isMaster() ? new AxisAlignedBB(pos.add(-5, 0, -5), pos.add(6, 6, 6)) : super.getRenderBoundingBox();
 	}
 }

@@ -54,6 +54,9 @@ public class MultiblockChemicalSeparator implements IMultiblock
 			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
 			case 'Q': return new ItemStack(INContent.blockEngineering[4]);
 			case 'X': return new ItemStack(INContent.blockEngineering[3]);
+			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
+			case 'i': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.IRON.getMeta());
+			case 'T': return new ItemStack(IEContent.blockStorage, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			default: return ItemStack.EMPTY;
 		}
 	}
@@ -61,7 +64,7 @@ public class MultiblockChemicalSeparator implements IMultiblock
 	/** Required slab half: 0 = lower, -1 = not a slab. Matches IE's TileEntityIESlab.slabType. */
 	static int slabTypeFor(char c)
 	{
-		return c == 'b' ? 0 : -1;
+		return c == 'b' || c == 'i' ? 0 : -1;
 	}
 
 	/** Each pump is one item placed as two blocks (the upper one is IE's dummy half). */
@@ -107,10 +110,10 @@ public class MultiblockChemicalSeparator implements IMultiblock
 	@Override
 	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
 	{
-		// The front is the trigger's WEST face in the reference orientation (facing NORTH)
+		// The hammer hits the trigger's left (NORTH) face in the reference orientation (facing NORTH)
 		if(side.getAxis() == EnumFacing.Axis.Y)
 			side = player.getHorizontalFacing().getOpposite();
-		EnumFacing facing = side.rotateY();
+		EnumFacing facing = side;
 
 		boolean mirror = false;
 		boolean ok = structureCheck(world, pos, facing, false);
@@ -271,7 +274,7 @@ public class MultiblockChemicalSeparator implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "sBplbSHGPRQX".toCharArray())
+			for(char c : "sSIiTBpPlHGRQ".toCharArray())
 				counts.put(c, c == 'P' ? count(c) / 2 : count(c));
 			counts.values().removeIf(v -> v <= 0);  // codes the build no longer uses
 			materials = new IngredientStack[counts.size()];
@@ -296,7 +299,7 @@ public class MultiblockChemicalSeparator implements IMultiblock
 	@Override
 	public float getManualScale()
 	{
-		return 10;
+		return 7;
 	}
 
 	@Override

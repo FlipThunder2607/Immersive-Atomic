@@ -101,6 +101,10 @@ public final class INRemap
 	/** The mod id before the rename to Immersive Atomic (03/12/2026): worlds saved with it keep their blocks, items and machines. */
 	public static final String LEGACY_MODID = "immersivenuclear";
 
+	/** Registry names taken out of the mod: worlds that had them load without Forge's missing-entries prompt. */
+	static final java.util.Set<String> REMOVED = new java.util.HashSet<>(java.util.Arrays.asList(
+			"process_condensate"));   // the Dryer gives plain water since the line 1 rebalance (16/12/2026)
+
 	/** The current name for an old registry name, or null when it is not one of ours. */
 	static ResourceLocation current(ResourceLocation key)
 	{
@@ -117,6 +121,11 @@ public final class INRemap
 	{
 		for(RegistryEvent.MissingMappings.Mapping<T> m : event.getAllMappings())
 		{
+			if(REMOVED.contains(m.key.getPath()) && (m.key.getNamespace().equals(ImmersiveAtomic.MODID) || m.key.getNamespace().equals(LEGACY_MODID)))
+			{
+				m.ignore();
+				continue;
+			}
 			ResourceLocation name = current(m.key);
 			if(name != null && registry.containsKey(name))
 				m.remap(registry.getValue(name));

@@ -14,9 +14,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 /**
- * One batch of the unit, with the amounts the tile uses (TileChemicalProcessor): all water, with the most recycled
- * effluent (chemical or depleted) and the reagent it saves, or with the most of the dryer's process condensate (water
- * only: no reagent saved).
+ * One batch of the unit, with the amounts the tile uses (TileChemicalProcessor): all water, or with the most recycled
+ * effluent (chemical or depleted) and the reagent it saves; a plant chemical's batch with its two liquids.
  */
 public class ChemicalProcessorRecipe implements IRecipeWrapper
 {
@@ -46,7 +45,7 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 	@Override
 	public void drawInfo(net.minecraft.client.Minecraft mc, int w, int h, int mx, int my)
 	{
-		if(recycled)
+		if(recycled || TileChemicalProcessor.secondOf(material) != null)
 			ChemicalProcessorCategory.recycledTank(mc);
 		JeiGraphite.info(mc, ChemicalProcessorCategory.W, TileChemicalProcessor.BATCH_TICKS, TileChemicalProcessor.REACT_ENERGY);
 	}
@@ -54,6 +53,22 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
+		if(TileChemicalProcessor.isPlant(material))
+		{
+			java.util.List<ItemStack> solids = new java.util.ArrayList<>();
+			if(material == TileChemicalProcessor.MAT_PHOSPHATE)
+				solids.add(new ItemStack(net.minecraft.init.Items.DYE, TileChemicalProcessor.solidsFor(material), 15));
+			else if(material == TileChemicalProcessor.MAT_HYDROGENATION)
+				for(ItemStack s : OreDictionary.getOres("dustNickel"))
+					solids.add(net.minecraftforge.items.ItemHandlerHelper.copyStackWithSize(s, TileChemicalProcessor.solidsFor(material)));
+			ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(solids, Collections.<ItemStack>emptyList()));
+			net.minecraftforge.fluids.Fluid second = TileChemicalProcessor.secondOf(material);
+			ingredients.setInputLists(VanillaTypes.FLUID, Arrays.asList(
+					Collections.singletonList(new FluidStack(TileChemicalProcessor.liquidOf(material), TileChemicalProcessor.firstAmount(material))),
+					second == null ? Collections.<FluidStack>emptyList() : Collections.singletonList(new FluidStack(second, TileChemicalProcessor.secondAmount(material)))));
+			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TileChemicalProcessor.outputOf(material), TileChemicalProcessor.outputAmount(material)));
+			return;
+		}
 		int share = recycled ? TileChemicalProcessor.MAX_RECYCLED : 0;
 		java.util.List<ItemStack> uranium = new java.util.ArrayList<>();
 		String dust = material == TileChemicalProcessor.MAT_ZIRCONIUM ? "dustZircon" : material == TileChemicalProcessor.MAT_BORON ? "dustBorax"
@@ -71,8 +86,7 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 				: Collections.singletonList(new ItemStack(INContent.itemReagent, TileChemicalProcessor.reagentFor(condensate ? 0 : share)))));
 		if(recycled)
 			ingredients.setInputLists(VanillaTypes.FLUID, Arrays.asList(Collections.singletonList(new FluidStack(FluidRegistry.WATER, TileChemicalProcessor.BATCH_WATER - share)),
-					condensate ? Collections.singletonList(new FluidStack(INContent.fluidCondensate, share))
-							: Arrays.asList(new FluidStack(INContent.fluidEffluent, share), new FluidStack(INContent.fluidDepletedEffluent, share))));
+					Arrays.asList(new FluidStack(INContent.fluidEffluent, share), new FluidStack(INContent.fluidDepletedEffluent, share))));
 		else
 			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(TileChemicalProcessor.liquidOf(material), TileChemicalProcessor.BATCH_WATER));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TileChemicalProcessor.outputOf(material), TileChemicalProcessor.BATCH_WATER));

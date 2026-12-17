@@ -53,7 +53,7 @@ public class INJeiPlugin implements IModPlugin
 	static boolean hasRecipes(Fluid f)
 	{
 		return f == INContent.fluidSolvent || f == INContent.fluidStrippingSolution || f == INContent.fluidPurifiedSolution || f == INContent.fluidEffluent
-				|| f == INContent.fluidSludge || f == INContent.fluidDepletedEffluent || f == INContent.fluidCondensate
+				|| f == INContent.fluidSludge || f == INContent.fluidDepletedEffluent
 				|| f == INContent.fluidSulfuricAcid || f == INContent.fluidSteam || f == INContent.fluidHydrofluoricAcid
 				|| f == INContent.fluidHydrogen || f == INContent.fluidOxygen || f == INContent.fluidUF6 || f == INContent.fluidFluorinatedEffluent
 				|| f == INContent.fluidUF6Low || f == INContent.fluidUF6Medium || f == INContent.fluidUF6High || f == INContent.fluidUF6VeryHigh || f == INContent.fluidUF6Depleted;
@@ -66,16 +66,21 @@ public class INJeiPlugin implements IModPlugin
 		for(Item item : immersiveatomic.common.INRelease.hiddenItems())
 			registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(item));
 		registry.addRecipes(java.util.Arrays.asList(new ChemicalProcessorRecipe(false), new ChemicalProcessorRecipe(true),
-				new ChemicalProcessorRecipe(false, true), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_ZIRCONIUM),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_ZIRCONIUM),
 				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_BORON),
-				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SILICA)), ChemicalProcessorCategory.UID);
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SILICA),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_PHOSPHATE), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SODA),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_TCP), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_HYDROGENATION),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SAPONIFICATION), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_DEGUMMING),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_NEUTRALIZATION)),
+				ChemicalProcessorCategory.UID);
 		ItemStack machine = new ItemStack(INContent.itemChemicalProcessor);
 		registry.addRecipeCatalyst(machine, ChemicalProcessorCategory.UID);
 		// Clicking the arrow of the interface shows the recipes, like IE's machines
 		registry.addRecipeClickArea(GuiChemicalProcessor.class, GuiChemicalProcessor.ARROW_X, GuiChemicalProcessor.ARROW_Y, GuiChemicalProcessor.ARROW_W, GuiChemicalProcessor.ARROW_H, ChemicalProcessorCategory.UID);
 		registry.addIngredientInfo(machine, VanillaTypes.ITEM, "jei.immersiveatomic.chemical_processor.info");
 
-		registry.addRecipes(java.util.Arrays.asList(new FilterPressRecipe(FilterPressRecipe.SLURRY), new FilterPressRecipe(FilterPressRecipe.SLUDGE), new FilterPressRecipe(FilterPressRecipe.WASH)), FilterPressCategory.UID);
+		registry.addRecipes(java.util.Arrays.asList(new FilterPressRecipe(FilterPressRecipe.SLURRY), new FilterPressRecipe(FilterPressRecipe.SLUDGE), new FilterPressRecipe(FilterPressRecipe.CLAY_OIL), new FilterPressRecipe(FilterPressRecipe.PHOSPHORIC)), FilterPressCategory.UID);
 		ItemStack press = new ItemStack(INContent.itemFilterPress);
 		registry.addRecipeCatalyst(press, FilterPressCategory.UID);
 		registry.addRecipeClickArea(GuiFilterPress.class, GuiFilterPress.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, FilterPressCategory.UID);
@@ -84,8 +89,7 @@ public class INJeiPlugin implements IModPlugin
 				ChemicalSeparatorCategory.UID);
 		ItemStack separator = new ItemStack(INContent.itemChemicalSeparator);
 		registry.addRecipeCatalyst(separator, ChemicalSeparatorCategory.UID);
-		for(int[] s : GuiChemicalSeparator.SETTLERS)
-			registry.addRecipeClickArea(GuiChemicalSeparator.class, s[0], s[1], s[2], s[3], ChemicalSeparatorCategory.UID);
+		registry.addRecipeClickArea(GuiChemicalSeparator.class, GuiChemicalSeparator.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, ChemicalSeparatorCategory.UID);
 		registry.addIngredientInfo(separator, VanillaTypes.ITEM, "jei.immersiveatomic.chemical_separator.info");
 		registry.addRecipes(java.util.Arrays.asList(new MetalExtractorRecipe(INContent.itemElectrodeSteel), new MetalExtractorRecipe(INContent.itemElectrodeLeadSilver),
 				new MetalExtractorRecipe(INContent.itemElectrodeElectrum)), MetalExtractorCategory.UID);
@@ -216,7 +220,6 @@ public class INJeiPlugin implements IModPlugin
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
 		registry.addIngredientInfo(new ItemStack(INContent.itemNuclearGraphite), VanillaTypes.ITEM, "jei.immersiveatomic.nuclear_graphite.info");
 		registry.addIngredientInfo(new FluidStack(INContent.fluidSludge, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.neutralized_sludge.info");
-		registry.addIngredientInfo(new FluidStack(INContent.fluidCondensate, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.process_condensate.info");
 		for(Fluid fluid : INContent.fluids)
 			if(fluid != INContent.fluidSlurry && fluid != INContent.fluidCrudeSolution)
 				if(!hasRecipes(fluid))

@@ -35,7 +35,7 @@ public class ContainerFilterPress extends Container
 	public final FluidTank wash = new FluidTank(TileFilterPress.SUPPLY_CAPACITY);
 	public final FluidTank hydraulic = new FluidTank(TileFilterPress.SUPPLY_CAPACITY);
 	public int energy, state;
-	/** TileFilterPress.getKinds(): which tanks hold sludge and water instead of slurry and crude solution; 16 = hydraulic oil. */
+	/** TileFilterPress.getKinds() (the feeds in storage and in the solution tank), 16 = hydraulic oil. */
 	public int kinds;
 	public boolean redstoneInverted;
 	final int[] amounts = new int[5];
@@ -90,8 +90,8 @@ public class ContainerFilterPress extends Container
 	/** The tanks again, with the fluids the kinds say (the kinds may come before or after the amounts). */
 	void refill()
 	{
-		set(storage, (kinds & 1) != 0 ? INContent.fluidSludge : INContent.fluidSlurry, amounts[0]);
-		set(solution, (kinds & 8) != 0 ? FluidRegistry.WATER : INContent.fluidCrudeSolution, amounts[1]);
+		set(storage, TileFilterPress.feedFluid(kinds & 3), amounts[0]);
+		set(solution, TileFilterPress.liquidOf(kinds >> 2 & 3), amounts[1]);
 		set(effluent, INContent.fluidEffluent, amounts[2]);
 		set(wash, immersiveatomic.common.INContent.fluidStrippingSolution, amounts[3]);
 		set(hydraulic, (kinds & 16) != 0 ? INPlantFluids.hydraulicOil : FluidRegistry.WATER, amounts[4]);

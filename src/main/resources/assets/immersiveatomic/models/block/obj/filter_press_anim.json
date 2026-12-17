@@ -1,10 +1,12 @@
 {
   "textures": {
+    "#atomic_control_panel": "immersiveatomic:blocks/atomic_control_panel",
     "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
     "#common_pipes": "immersiveatomic:blocks/common_pipes",
     "#crusher": "immersiveengineering:models/crusher",
-    "#filter_press_atomic_control_panel": "immersiveatomic:blocks/filter_press_atomic_control_panel",
     "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
+    "#filter_press_tanks": "immersiveatomic:blocks/filter_press_tanks",
+    "#filter_press_visores_traseiros": "immersiveatomic:blocks/filter_press_visores_traseiros",
     "#metal_device0_fluid_pump_top": "immersiveengineering:blocks/metal_device0_fluid_pump_top",
     "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
     "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
@@ -90,5 +92,39 @@
     "sleeve_2": -0.26062,
     "spares": 0.0,
     "spent": 0.0
+  },
+  "windows": {
+    "feed": [
+      1.775,
+      1.1375,
+      -3.7,
+      2.65,
+      3.2,
+      -2.825
+    ],
+    "filtrate": [
+      -1.89625,
+      1.1275,
+      3.8125,
+      -0.89625,
+      3.19,
+      4.8125
+    ],
+    "wash": [
+      2.0625,
+      1.0125,
+      -2.0625,
+      2.875,
+      2.7625,
+      -0.9375
+    ],
+    "hydraulic": [
+      2.03937,
+      1.1375,
+      0.55312,
+      2.77312,
+      2.085,
+      1.44687
+    ]
   }
 }

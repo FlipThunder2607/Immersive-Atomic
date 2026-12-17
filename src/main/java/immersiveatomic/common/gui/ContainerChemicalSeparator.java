@@ -11,27 +11,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * Interface of the Chemical Separation Unit, 322 x 239 (the interface standard, see GuiChemicalSeparator): the crude and
- * stripping panel, the two mixer-settler stages drawn side by side, the effluent, purified and control panel; IE's
- * inventory panel centred under it. Everything the tile shows goes to the client as window properties (all below
- * 32767).
+ * Interface of the Chemical Separation Unit in THE standard (16/12/2026, GuiChemicalSeparator): solvent well | crude,
+ * stripping | arrow | effluent, purified | energy, over our own inventory. Pipes only: no machine slots. The tile's
+ * values go to the client as window properties (all below 32767).
  */
 public class ContainerChemicalSeparator extends Container
 {
-	/** INV_X: left of IE's inventory panel; INV_Y: top of the first inventory row (the panel starts 8 above). */
-	public static final int WIDTH = 314, HEIGHT = 239, INV_X = 69, INV_Y = 157;
-	/** Bucket slots (top-left of the 16x16 item), in the tile's slot order: each over and under its tank (the interface
-	 * standard: in on top, out under it). */
-	public static final int[][] SLOT_XY = {
-			{10, 39}, {10, 119},    // crude solution: full in, empty back
-			{40, 39}, {40, 119},    // stripping solution: full in, empty back
-			{236, 39}, {236, 119},  // effluent: empty in, full out
-			{266, 39}, {266, 119},  // purified solution: empty in, full out
-	};
-	public static final int BUTTON_REDSTONE = 0;
+	public static final int INV_X = 8, INV_Y = 94;
 	public static final int V_CRUDE = 0, V_STRIPPING = 1, V_SOLVENT = 2, V_EFFLUENT = 3, V_PURIFIED = 4, V_LOADED = 5, V_ENERGY = 6,
 			V_STATE = 7, V_REDSTONE = 8, V_A = 9, V_B = 13, V_FLOW = 17,
 			// the materials (TileChemicalSeparator.MAT_*): of the crude, effluent and purified tanks, of each settler's batch
@@ -49,13 +37,11 @@ public class ContainerChemicalSeparator extends Container
 	{
 		this.tile = tile;
 		java.util.Arrays.fill(sent, -1);
-		for(int i = 0; i < SLOT_XY.length; i++)
-			addSlotToContainer(new SlotItemHandler(tile.getInventory(), i, SLOT_XY[i][0], SLOT_XY[i][1]));
 		for(int i = 0; i < 3; i++)
 			for(int j = 0; j < 9; j++)
-				addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, INV_X + 8 + j * 18, INV_Y + i * 18));
+				addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, INV_X + j * 18, INV_Y + i * 18));
 		for(int i = 0; i < 9; i++)
-			addSlotToContainer(new Slot(playerInv, i, INV_X + 8 + i * 18, INV_Y + 58));
+			addSlotToContainer(new Slot(playerInv, i, INV_X + i * 18, INV_Y + 58));
 		read();
 	}
 
@@ -112,39 +98,6 @@ public class ContainerChemicalSeparator extends Container
 		return values[V_ENERGY];
 	}
 
-	public int state()
-	{
-		return values[V_STATE];
-	}
-
-	public boolean redstoneInverted()
-	{
-		return values[V_REDSTONE] != 0;
-	}
-
-	/** Settler A (0) or B (1): {phase, ticks, top, bottom}. */
-	public int[] settler(int which)
-	{
-		int o = which == 0 ? V_A : V_B;
-		return new int[]{values[o], values[o + 1], values[o + 2], values[o + 3]};
-	}
-
-	/** Bits of what moved last tick: 1 mixer A, 2 mixer B, 4 loaded solvent line, 8 clean solvent line. */
-	public boolean moving(int bit)
-	{
-		return (values[V_FLOW] & bit) != 0;
-	}
-
-	/** The redstone mode button comes back through the vanilla "enchant" button packet. */
-	@Override
-	public boolean enchantItem(EntityPlayer player, int id)
-	{
-		if(id != BUTTON_REDSTONE)
-			return false;
-		tile.toggleRedstone();
-		return true;
-	}
-
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
@@ -152,38 +105,10 @@ public class ContainerChemicalSeparator extends Container
 				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
 	}
 
-	/** Shift click: machine to player; player to the first machine slot that takes the item. */
+	/** Shift click: nothing to move, the machine has no slots (pipes only). */
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
-		Slot slot = inventorySlots.get(index);
-		if(slot == null || !slot.getHasStack())
-			return ItemStack.EMPTY;
-		ItemStack stack = slot.getStack();
-		ItemStack copy = stack.copy();
-		int machine = TileChemicalSeparator.SLOTS;
-		if(index < machine)
-		{
-			if(!mergeItemStack(stack, machine, inventorySlots.size(), true))
-				return ItemStack.EMPTY;
-		}
-		else
-		{
-			// Slot by slot: mergeItemStack would also top up an output slot holding the same item (empty buckets)
-			boolean moved = false;
-			for(int i = 0; i < machine && !stack.isEmpty(); i++)
-				if(inventorySlots.get(i).isItemValid(stack))
-					moved |= mergeItemStack(stack, i, i + 1, false);
-			if(!moved)
-				return ItemStack.EMPTY;
-		}
-		if(stack.isEmpty())
-			slot.putStack(ItemStack.EMPTY);
-		else
-			slot.onSlotChanged();
-		if(stack.getCount() == copy.getCount())
-			return ItemStack.EMPTY;
-		slot.onTake(player, stack);
-		return copy;
+		return ItemStack.EMPTY;
 	}
 }

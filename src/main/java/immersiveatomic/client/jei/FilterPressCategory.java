@@ -91,12 +91,11 @@ public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 	{
 		IGuiItemStackGroup items = layout.getItemStacks();
 		// JEI puts the item 1 px inside the slot position
-		if(recipe.kind != FilterPressRecipe.WASH)
-			items.init(0, true, CLOTH_X - 1, SLOT_Y - 1);
+		items.init(0, true, CLOTH_X - 1, SLOT_Y - 1);
 		items.init(1, false, RESIDUE_X - 1, SLOT_Y - 1);
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		int cap = TileFilterPress.TANK_CAPACITY / 4;
+		int cap = TileFilterPress.TANK_CAPACITY / 2;
 		fluids.init(0, true, IN_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(1, false, OUT_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.set(ingredients);

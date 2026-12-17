@@ -1,0 +1,15 @@
+{
+  "textures": {
+    "#precipitation_tank_wall_dark": "immersiveatomic:blocks/precipitation_tank_wall_dark",
+    "#separacao_atlas": "immersiveatomic:blocks/separacao_atlas",
+    "particle": "immersiveengineering:blocks/storage_steel"
+  },
+  "parts": {
+    "gauge_1": 0.0,
+    "gauge_2": 0.0,
+    "led_green": 0.0,
+    "led_red": 0.0,
+    "rotor_a": 0.0,
+    "rotor_b": 0.0
+  }
+}

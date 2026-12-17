@@ -19,7 +19,7 @@ import net.minecraftforge.fluids.FluidStack;
  */
 public class FilterPressRecipe implements IRecipeWrapper
 {
-	public static final int SLURRY = 0, SLUDGE = 1, WASH = 2;
+	public static final int SLURRY = 0, SLUDGE = 1, WASH = 2, CLAY_OIL = 3, PHOSPHORIC = 4;
 	final int kind;
 
 	public FilterPressRecipe(int kind)
@@ -30,29 +30,20 @@ public class FilterPressRecipe implements IRecipeWrapper
 	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
-		if(kind == WASH)
-		{
-			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidStrippingSolution, TileFilterPress.WASH_WATER));
-			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemResidue));
-			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidEffluent, TileFilterPress.WASH_WATER));
-			return;
-		}
-		boolean sludge = kind == SLUDGE;
+		int feed = kind == SLUDGE ? TileFilterPress.FEED_SLUDGE : kind == CLAY_OIL ? TileFilterPress.FEED_CLAY_OIL
+				: kind == PHOSPHORIC ? TileFilterPress.FEED_PHOSPHORIC : TileFilterPress.FEED_SLURRY;
 		// The cloths are worn, not used up: listed so they show the machine among their uses
 		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemFilter));
-		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(sludge ? INContent.fluidSludge : INContent.fluidSlurry, TileFilterPress.BATCH));
-		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(sludge ? INContent.itemCake : INContent.itemResidue, TileFilterPress.RESIDUE_PER_BATCH));
-		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(sludge ? FluidRegistry.WATER : INContent.fluidCrudeSolution, TileFilterPress.SOLUTION_PER_BATCH));
+		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(TileFilterPress.feedFluid(feed), TileFilterPress.BATCH));
+		ingredients.setOutput(VanillaTypes.ITEM, TileFilterPress.solidOf(feed, TileFilterPress.RESIDUE_PER_BATCH));
+		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TileFilterPress.liquidOf(feed), TileFilterPress.SOLUTION_PER_BATCH));
 	}
 
 	@Override
 	public void drawInfo(Minecraft mc, int w, int h, int mx, int my)
 	{
-		int t = kind == WASH ? TileFilterPress.WASH_TICKS : ticks();
-		int perTick = kind == WASH ? TileFilterPress.WASH_ENERGY : Math.round(energy() / (float)ticks());
-		if(kind != WASH)
-			FilterPressCategory.clothSlot(mc);
-		JeiGraphite.info(mc, FilterPressCategory.W, t, perTick);
+		FilterPressCategory.clothSlot(mc);
+		JeiGraphite.info(mc, FilterPressCategory.W, ticks(), Math.round(energy() / (float)ticks()));
 	}
 
 	/** Energy of one batch: pump, both actuator strokes, filtering. */

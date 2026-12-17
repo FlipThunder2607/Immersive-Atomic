@@ -195,6 +195,16 @@ final class JeiGraphite
 		}
 	};
 
+	/** A narrow well for a small supply (solvent make-up, wash solution): 11 x 51, a 7 px fluid column inside. */
+	static final int WELL_W = 11;
+
+	static void well(int x, int y)
+	{
+		rect(x, y, WELL_W, 51, 0xFF161616);
+		rect(x + 1, y + 1, WELL_W - 2, 49, 0xFF5C5C5C);
+		rect(x + 2, y + 2, WELL_W - 4, 47, 0xFF1E1E1E);
+	}
+
 	static void rect(int x, int y, int w, int h, int argb)
 	{
 		if(w > 0 && h > 0)

@@ -84,11 +84,11 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return (TileChemicalProcessor)master();
 	}
 
-	// One batch (provisional): 8000 mB of water, 16 uranium powder and 16 reagent make 8000 mB of slurry.
-	// Gameplay values, not real chemistry.
-	public static final int BATCH_WATER = 8000, BATCH_SOLIDS = 16;
-	/** Most of a batch that can be recycled liquor, and the reagent that saves with all of it (provisional). */
-	public static final int MAX_RECYCLED = BATCH_WATER / 2, REAGENT_SAVED = BATCH_SOLIDS / 4;
+	// One batch (line 1 rebalance, 16/12/2026): 8000 mB of liquid, 8 solids and 4 reagent make 8000 mB; the same for every
+	// material (silica takes no reagent). Gameplay values, not real chemistry.
+	public static final int BATCH_WATER = 8000, BATCH_SOLIDS = 8, BATCH_REAGENT = 4;
+	/** Most of a batch that can be recycled liquor (half), and the reagent that saves with all of it. */
+	public static final int MAX_RECYCLED = BATCH_WATER / 2, REAGENT_SAVED = 1;
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
 	static final int BASE_REACT_ENERGY = 40, BASE_PUMP_ENERGY = 16, BASE_REACT_TICKS = 640, BASE_ENERGY_CAPACITY = 16000;
 	public static int REACT_ENERGY = BASE_REACT_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, REACT_TICKS = BASE_REACT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
@@ -271,10 +271,15 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		}
 	}
 
-	/** Chemical effluent, depleted effluent or the dryer's process condensate: what the recycled liquor tank takes. */
+	/** What the recycled liquor tank takes: chemical or depleted effluent, or a plant batch's second liquid. */
 	public static boolean isRecycled(FluidStack fluid)
 	{
-		return savesReagent(fluid) || fluid != null && fluid.getFluid() == INContent.fluidCondensate;
+		if(savesReagent(fluid))
+			return true;
+		for(int m = MAT_PHOSPHATE; m < MATERIALS; m++)
+			if(fluid != null && secondOf(m) != null && INContent.isFluid(fluid.getFluid(), secondOf(m)))
+				return true;
+		return false;
 	}
 
 	/** The effluents still carry acid and oxidizer, so they save reagent; the condensate is little more than water. */
@@ -298,7 +303,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** Reagent for a batch with this much recycled liquor: the full half saves REAGENT_SAVED, less saves less. */
 	public static int reagentFor(int recycled)
 	{
-		return BATCH_SOLIDS - Math.round(REAGENT_SAVED * recycled / (float)MAX_RECYCLED);
+		return BATCH_REAGENT - Math.round(REAGENT_SAVED * recycled / (float)MAX_RECYCLED);
 	}
 
 	/**
@@ -307,7 +312,106 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	 * Chemical Separation, no Filter Press: one step less); borax dust into the boric acid solution (for the Precipitation Unit).
 	 * Same reagent and water for all; one batch is one material, and the output tank only takes another once it is empty.
 	 */
-	public static final int MAT_URANIUM = 0, MAT_ZIRCONIUM = 1, MAT_BORON = 2, MAT_SILICA = 3, MATERIALS = 4;
+	public static final int MAT_URANIUM = 0, MAT_ZIRCONIUM = 1, MAT_BORON = 2, MAT_SILICA = 3, MATERIALS_LINE_1 = 4;
+	/**
+	 * The plant chemicals (16/12/2026, the oils' chain): bone meal in sulfuric acid into the phosphoric slurry (gypsum filtered
+	 * out in the Filter Press); water and liquid sodium into caustic soda (the hydrogen is lost); cresol and phosphoric acid
+	 * into tricresyl phosphate; castor oil hydrogenated with hydrogen (nickel dust as catalyst); the hydrogenated oil saponified
+	 * with caustic soda into thickener soap (lubricating oil's base); castor oil degummed with phosphoric acid and the degummed oil
+	 * neutralized with caustic soda (insulating oil's chain). No reagent; the second liquid comes in through the recycled liquor's
+	 * port and tank, the whole amount before the batch starts.
+	 */
+	public static final int MAT_PHOSPHATE = 4, MAT_SODA = 5, MAT_TCP = 6, MAT_HYDROGENATION = 7, MAT_SAPONIFICATION = 8, MAT_DEGUMMING = 9,
+			MAT_NEUTRALIZATION = 10, MATERIALS = 11;
+
+	public static boolean isPlant(int material)
+	{
+		return material >= MAT_PHOSPHATE;
+	}
+
+	/** A plant batch's second liquid (recycled liquor tank), or null. */
+	public static net.minecraftforge.fluids.Fluid secondOf(int material)
+	{
+		switch(material)
+		{
+			case MAT_SODA: return immersiveatomic.common.INPlantFluids.liquidSodium;
+			case MAT_TCP: case MAT_DEGUMMING: return immersiveatomic.common.INPlantFluids.phosphoricAcid;
+			case MAT_HYDROGENATION: return INContent.fluidHydrogen;
+			case MAT_SAPONIFICATION: case MAT_NEUTRALIZATION: return immersiveatomic.common.INPlantFluids.causticSoda;
+			default: return null;
+		}
+	}
+
+	/** mB of the first liquid (the water's tank) and of the second one in a batch. */
+	public static int firstAmount(int material)
+	{
+		return material == MAT_TCP ? 6000 : BATCH_WATER;
+	}
+
+	public static int secondAmount(int material)
+	{
+		switch(material)
+		{
+			case MAT_SODA: case MAT_HYDROGENATION: case MAT_SAPONIFICATION: case MAT_DEGUMMING: case MAT_NEUTRALIZATION: return 1000;
+			case MAT_TCP: return 2000;
+			default: return 0;
+		}
+	}
+
+	/** Everything that goes into the reactor: a line 1 batch is BATCH_WATER whatever share of it is recycled liquor. */
+	public static int batchTotal(int material)
+	{
+		return isPlant(material) ? firstAmount(material) + secondAmount(material) : BATCH_WATER;
+	}
+
+	/** Solids per batch, and the liquid a batch gives (the reaction changes the volume: tricresyl phosphate is 4000 of 8000). */
+	public static int solidsFor(int material)
+	{
+		switch(material)
+		{
+			case MAT_SODA: case MAT_TCP: case MAT_SAPONIFICATION: case MAT_DEGUMMING: case MAT_NEUTRALIZATION: return 0;
+			case MAT_HYDROGENATION: return 1;     // the catalyst wears slowly: one nickel dust a batch
+			default: return BATCH_SOLIDS;
+		}
+	}
+
+	public static int outputAmount(int material)
+	{
+		return material == MAT_TCP ? 4000 : BATCH_WATER;
+	}
+
+	/** Index lists for the interface (the fluid each tank may hold). */
+	public static net.minecraftforge.fluids.Fluid[] firstLiquids()
+	{
+		return new net.minecraftforge.fluids.Fluid[]{FluidRegistry.WATER, INContent.fluidHydrofluoricAcid, INContent.fluidSulfuricAcid,
+				immersiveatomic.common.INPlantFluids.cresol, immersiveatomic.common.INPlantFluids.castorOil,
+				immersiveatomic.common.INPlantFluids.hydrogenatedCastorOil, immersiveatomic.common.INPlantFluids.degummedOil};
+	}
+
+	public static net.minecraftforge.fluids.Fluid[] secondLiquids()
+	{
+		return new net.minecraftforge.fluids.Fluid[]{null, INContent.fluidEffluent, INContent.fluidDepletedEffluent,
+				immersiveatomic.common.INPlantFluids.liquidSodium, immersiveatomic.common.INPlantFluids.phosphoricAcid, INContent.fluidHydrogen,
+				immersiveatomic.common.INPlantFluids.causticSoda};
+	}
+
+	static int indexOf(net.minecraftforge.fluids.Fluid[] list, FluidStack f)
+	{
+		for(int i = 0; i < list.length; i++)
+			if(f != null && list[i] != null && INContent.isFluid(f.getFluid(), list[i]))
+				return i;
+		return 0;
+	}
+
+	/** A batch with no solids, chosen by what the two tanks hold, or -1. */
+	int liquidOnlyMaterial()
+	{
+		for(int m : new int[]{MAT_SODA, MAT_TCP, MAT_SAPONIFICATION, MAT_DEGUMMING, MAT_NEUTRALIZATION})
+			if(water.getFluid() != null && INContent.isFluid(water.getFluid().getFluid(), liquidOf(m))
+					&& recycled.getFluid() != null && INContent.isFluid(recycled.getFluid().getFluid(), secondOf(m)))
+				return m;
+		return -1;
+	}
 
 	/**
 	 * The liquid a batch of a material takes (15/11/2026): water for all, but quartz: quartz dust is dissolved in HYDROFLUORIC
@@ -316,13 +420,25 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	 */
 	public static net.minecraftforge.fluids.Fluid liquidOf(int material)
 	{
-		return material == MAT_SILICA ? INContent.fluidHydrofluoricAcid : FluidRegistry.WATER;
+		switch(material)
+		{
+			case MAT_SILICA: return INContent.fluidHydrofluoricAcid;
+			case MAT_PHOSPHATE: return INContent.fluidSulfuricAcid;
+			case MAT_TCP: return immersiveatomic.common.INPlantFluids.cresol;
+			case MAT_HYDROGENATION: case MAT_DEGUMMING: return immersiveatomic.common.INPlantFluids.castorOil;
+			case MAT_SAPONIFICATION: return immersiveatomic.common.INPlantFluids.hydrogenatedCastorOil;
+			case MAT_NEUTRALIZATION: return immersiveatomic.common.INPlantFluids.degummedOil;
+			default: return FluidRegistry.WATER;
+		}
 	}
 
-	/** Water or hydrofluoric acid: what the water's tank takes. */
+	/** What the water's tank takes: water or another batch's first liquid. */
 	public static boolean isBatchLiquid(net.minecraftforge.fluids.Fluid f)
 	{
-		return f == FluidRegistry.WATER || INContent.isFluid(f, INContent.fluidHydrofluoricAcid);
+		for(net.minecraftforge.fluids.Fluid l : firstLiquids())
+			if(INContent.isFluid(f, l))
+				return true;
+		return false;
 	}
 
 	/** The material of a solid for the hopper, or -1. */
@@ -341,16 +457,31 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 				return MAT_BORON;
 			if("dustQuartz".equals(name))
 				return MAT_SILICA;
+			if("dustNickel".equals(name))
+				return MAT_HYDROGENATION;
 		}
+		if(stack.getItem() == net.minecraft.init.Items.DYE && stack.getMetadata() == 15)   // bone meal
+			return MAT_PHOSPHATE;
 		return -1;
 	}
 
 	/** What a batch of a material leaves in the output tank. */
 	public static net.minecraftforge.fluids.Fluid outputOf(int material)
 	{
-		return material == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolution
-				: material == MAT_BORON ? immersiveatomic.common.INRawMaterials.fluidBoricAcidSolution
-				: material == MAT_SILICA ? immersiveatomic.common.INRawMaterials.fluidFluorosilicicAcid : INContent.fluidSlurry;
+		switch(material)
+		{
+			case MAT_ZIRCONIUM: return immersiveatomic.common.INRawMaterials.fluidZirconiumSolution;
+			case MAT_BORON: return immersiveatomic.common.INRawMaterials.fluidBoricAcidSolution;
+			case MAT_SILICA: return immersiveatomic.common.INRawMaterials.fluidFluorosilicicAcid;
+			case MAT_PHOSPHATE: return immersiveatomic.common.INPlantFluids.phosphoricSlurry;
+			case MAT_SODA: return immersiveatomic.common.INPlantFluids.causticSoda;
+			case MAT_TCP: return immersiveatomic.common.INPlantFluids.tricresylPhosphate;
+			case MAT_HYDROGENATION: return immersiveatomic.common.INPlantFluids.hydrogenatedCastorOil;
+			case MAT_SAPONIFICATION: return immersiveatomic.common.INPlantFluids.thickenerSoap;
+			case MAT_DEGUMMING: return immersiveatomic.common.INPlantFluids.degummedOil;
+			case MAT_NEUTRALIZATION: return immersiveatomic.common.INPlantFluids.neutralOil;
+			default: return INContent.fluidSlurry;
+		}
 	}
 
 	/** The material of an output fluid, or -1. */
@@ -714,20 +845,25 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			case PHASE_IDLE:
 				// A new batch: the hopper doses the solids (less reagent with recycled liquor), then the reactor fills
 				int next = solidsMaterial(inventory.getStackInSlot(SLOT_URANIUM));
-				boolean acid = next == MAT_SILICA;
-				int share = acid ? 0 : recycledShare(recycled.getFluidAmount());
+				if(next < 0)
+					next = liquidOnlyMaterial();
+				boolean plant = isPlant(next), acid = next == MAT_SILICA || plant;
+				// a line 1 batch takes effluent for up to half its water; a plant batch takes all its second liquid
+				int share = plant ? secondAmount(next) : acid || !savesReagent(recycled.getFluid()) ? 0 : recycledShare(recycled.getFluidAmount());
 				int reagent = acid ? 0 : reagentFor(share, recycled.getFluid());
 				boolean liquidOk = next >= 0 && water.getFluid() != null && INContent.isFluid(water.getFluid().getFluid(), liquidOf(next));
-				if(next < 0 || inventory.getStackInSlot(SLOT_URANIUM).getCount() < BATCH_SOLIDS || inventory.getStackInSlot(SLOT_REAGENT).getCount() < reagent
-						|| !liquidOk && share < BATCH_WATER || (liquidOk ? water.getFluidAmount() : 0) + share < FILL_PER_TICK)
+				boolean secondOk = share == 0 || !plant || recycled.getFluid() != null && INContent.isFluid(recycled.getFluid().getFluid(), secondOf(next))
+						&& recycled.getFluidAmount() >= share;
+				if(next < 0 || inventory.getStackInSlot(SLOT_URANIUM).getCount() < solidsFor(next) || inventory.getStackInSlot(SLOT_REAGENT).getCount() < reagent
+						|| !secondOk || !liquidOk && share < batchTotal(next) || (liquidOk ? water.getFluidAmount() : 0) + share < FILL_PER_TICK)
 					state = STATE_NO_INPUT;
-				else if(slurry.getCapacity() - slurry.getFluidAmount() < BATCH_WATER
+				else if(slurry.getCapacity() - slurry.getFluidAmount() < outputAmount(next)
 						|| slurry.getFluid() != null && slurry.getFluid().getFluid() != outputOf(next))
 					state = STATE_OUTPUT_FULL;    // another material still in the output tank: it has to empty first
 				else
 				{
 					material = next;
-					inventory.extractItem(SLOT_URANIUM, BATCH_SOLIDS, false);
+					inventory.extractItem(SLOT_URANIUM, solidsFor(next), false);
 					inventory.extractItem(SLOT_REAGENT, reagent, false);
 					batchRecycled = share;
 					next(PHASE_FILL);
@@ -736,7 +872,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 				break;
 			case PHASE_FILL:
 				// The recycled liquor first, then the water
-				int in = Math.min(FILL_PER_TICK, BATCH_WATER - reactor);
+				int in = Math.min(FILL_PER_TICK, batchTotal(material) - reactor);
 				FluidTank from = reactor < batchRecycled ? recycled : water;
 				if(from == recycled)
 					in = Math.min(in, batchRecycled - reactor);
@@ -751,7 +887,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 					filling = true;
 					phaseTicks++;
 					state = STATE_RUNNING;
-					if(reactor >= BATCH_WATER)
+					if(reactor >= batchTotal(material))
 						next(PHASE_REACT);
 				}
 				break;
@@ -762,7 +898,10 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 				{
 					state = STATE_RUNNING;
 					if(++phaseTicks >= REACT_TICKS)
+					{
+						reactor = outputAmount(material);   // the reaction's volume change (a line 1 batch keeps its 8000 mB)
 						next(PHASE_DRAIN);
+					}
 				}
 				break;
 			default:
@@ -850,11 +989,16 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return recycled.getFluidAmount();
 	}
 
-	/** 0 none, 1 chemical effluent, 2 depleted effluent. */
+	/** Index in secondLiquids() (0: empty). */
 	public int getRecycledType()
 	{
-		FluidStack f = recycled.getFluid();
-		return f == null ? 0 : f.getFluid() == INContent.fluidDepletedEffluent ? 2 : f.getFluid() == INContent.fluidCondensate ? 3 : 1;
+		return indexOf(secondLiquids(), recycled.getFluid());
+	}
+
+	/** Index in firstLiquids(). */
+	public int getWaterType()
+	{
+		return indexOf(firstLiquids(), water.getFluid());
 	}
 
 	public int getSlurry()

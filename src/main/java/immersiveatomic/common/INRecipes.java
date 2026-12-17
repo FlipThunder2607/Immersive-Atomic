@@ -133,6 +133,8 @@ public final class INRecipes
 
 	// Recipes in IE's machines (provisional amounts)
 	public static final int SOLVENT_PER_MIX = 1000, STRIPPING_PER_MIX = 1000, SLUDGE_PER_MIX = 1000;
+	/** The Precipitation's liquor still holds most of the salts: half the saltpeter of fresh stripping solution. */
+	public static final int LIQUOR_PER_MIX = 2000;
 	public static final int SOLVENT_MIX_ENERGY = 3200, STRIPPING_MIX_ENERGY = 1600, SLUDGE_MIX_ENERGY = 1600;
 	public static final int QUICKLIME_TICKS = 900;
 	public static final int CONCRETE_PER_MIX = 500, CONCRETE_MIX_ENERGY = 3200;
@@ -179,6 +181,7 @@ public final class INRecipes
 		else
 			ImmersiveAtomic.logger.warn("No biodiesel fluid: the extraction solvent has no Mixer recipe");
 		MixerRecipe.addRecipe(new FluidStack(fluidStrippingSolution, STRIPPING_PER_MIX), new FluidStack(FluidRegistry.WATER, STRIPPING_PER_MIX), new Object[]{"dustSaltpeter"}, STRIPPING_MIX_ENERGY);
+		MixerRecipe.addRecipe(new FluidStack(fluidStrippingSolution, LIQUOR_PER_MIX), new FluidStack(fluidPrecipitationLiquor, LIQUOR_PER_MIX), new Object[]{"dustSaltpeter"}, STRIPPING_MIX_ENERGY);
 		// Neutralizing the effluent (or what is left of it after the Metal Extractor) with quicklime
 		for(Fluid effluent : new Fluid[]{fluidEffluent, fluidDepletedEffluent})
 			MixerRecipe.addRecipe(new FluidStack(fluidSludge, SLUDGE_PER_MIX), new FluidStack(effluent, SLUDGE_PER_MIX), new Object[]{new ItemStack(itemQuicklime)}, SLUDGE_MIX_ENERGY);
@@ -190,5 +193,27 @@ public final class INRecipes
 		// IE's concrete with gypsum in place of the clay: gypsum is what sets real cement, so a batch gives more concrete
 		MixerRecipe.addRecipe(new FluidStack(blusunrize.immersiveengineering.common.IEContent.fluidConcrete, GYPSUM_CONCRETE_PER_MIX), new FluidStack(FluidRegistry.WATER, CONCRETE_PER_MIX),
 				new Object[]{"sand", "sand", "dustGypsum", "gravel"}, CONCRETE_MIX_ENERGY);
+		oilRecipes();
+	}
+
+	public static final int CLAY_OIL_PER_MIX = 1000, LUBRICANT_PER_MIX = 1000, HYDRAULIC_CASTOR_PER_TICK = 18, HYDRAULIC_TCP_PER_TICK = 2, HYDRAULIC_ENERGY = 80,
+			DEPHENOLIZED_PER_PLANK = 250;
+
+	/**
+	 * The plant oils outside our machines (16/12/2026): neutral oil and clay in IE's Mixer (bleached in the Filter Press; the
+	 * Distiller's steam deodorization makes it insulating oil), thickener soap and graphite powder in IE's Mixer into lubricating
+	 * oil, hydraulic oil in IE's Refinery (castor oil with tricresyl phosphate as the anti-wear additive),
+	 * and the dephenolized creosote treating wood in IE's Bottling Machine, twice IE's creosote per plank (crafting: 125 mB).
+	 */
+	static void oilRecipes()
+	{
+		MixerRecipe.addRecipe(new FluidStack(INPlantFluids.clayOilSlurry, CLAY_OIL_PER_MIX), new FluidStack(INPlantFluids.neutralOil, CLAY_OIL_PER_MIX),
+				new Object[]{new ItemStack(net.minecraft.init.Items.CLAY_BALL)}, STRIPPING_MIX_ENERGY);
+		MixerRecipe.addRecipe(new FluidStack(INPlantFluids.lubricatingOil, LUBRICANT_PER_MIX), new FluidStack(INPlantFluids.thickenerSoap, LUBRICANT_PER_MIX),
+				new Object[]{"dustHOPGraphite"}, STRIPPING_MIX_ENERGY);
+		blusunrize.immersiveengineering.api.crafting.RefineryRecipe.addRecipe(new FluidStack(INPlantFluids.hydraulicOil, HYDRAULIC_CASTOR_PER_TICK + HYDRAULIC_TCP_PER_TICK),
+				new FluidStack(INPlantFluids.castorOil, HYDRAULIC_CASTOR_PER_TICK), new FluidStack(INPlantFluids.tricresylPhosphate, HYDRAULIC_TCP_PER_TICK), HYDRAULIC_ENERGY);
+		BottlingMachineRecipe.addRecipe(new ItemStack(blusunrize.immersiveengineering.common.IEContent.blockTreatedWood, 1, 0), "plankWood",
+				new FluidStack(INPlantFluids.dephenolizedCreosote, DEPHENOLIZED_PER_PLANK));
 	}
 }

@@ -31,7 +31,9 @@ import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+import immersiveatomic.common.INPlantFluids;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -87,7 +89,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 
 	// Gameplay values (provisional), the step lengths follow the length of each step's sound
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 24, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
+	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 24, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 600, BASE_ENERGY_CAPACITY = 32000;
 	public static int PUMP_ENERGY = BASE_PUMP_ENERGY, ACTUATOR_ENERGY = BASE_ACTUATOR_ENERGY, FILTER_ENERGY = BASE_FILTER_ENERGY, PRESSURIZE_TICKS = BASE_PRESSURIZE_TICKS, FILTER_TICKS = BASE_FILTER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
@@ -109,8 +111,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	public static final int WATER_PER_CLOSE = 50, OIL_PER_CLOSE = 5, OIL_ACTUATOR_DIVISOR = 2;
 	/** With water: the plates are apart after OPEN_MOVE_TICKS, the solids fall until OPEN_TICKS (JEI shows the water times). */
 	public static final int OPEN_MOVE_TICKS = CLOSE_TICKS, OPEN_TICKS = OPEN_MOVE_TICKS + FALL_TICKS;
-	/** One batch matches about one Chemical Processor batch over its time (balanced 14/12/2026, provisional). */
-	public static final int BATCH = 4000, SOLUTION_PER_BATCH = 3200, RESIDUE_PER_BATCH = 4;
+	/** One batch is one Chemical Processor batch, in about the same time (line 1 rebalance, 16/12/2026): 8000 -> 6000 + 2. */
+	public static final int BATCH = 8000, SOLUTION_PER_BATCH = 6000, RESIDUE_PER_BATCH = 2;
 	public static final int TANK_CAPACITY = 16000;
 	/** 32 cloths on the plates, and as many spare ones in the cloth cabinet. */
 	public static final int FILTERS = 32, SPARES = 32;
@@ -119,7 +121,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	 * in, as much chemical effluent out, and the solids washed off the cloths as one more residue. Without the solution it
 	 * keeps going, filtering slower as the cloths clog, up to twice as slow.
 	 */
-	public static final int WASH_EVERY = 8, WASH_WATER = 2000;
+	public static final int WASH_EVERY = 4, WASH_WATER = 1000;
 	/**
 	 * The wash, in ticks: the carriage runs from rest over the first plate (GO), opens the jets (JET), sweeps the
 	 * plates to the last one and back (PASS each way), stops a moment (HOLD), shuts the jets and runs back to rest (GO).
@@ -234,8 +236,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	int clog;
 	/** Slurry between the plates (released, not yet filtered) and the solution already given for this batch. */
 	int inPlates, solutionGiven;
-	/** The batch in the plates is neutralized sludge (its products are water and cake), set as it is released. */
-	boolean sludgeBatch;
+	/** What the batch in the plates is (FEED_*), set as it is released. */
+	int batchFeed;
 	int state = STATE_IDLE;
 	/** IE convention: a redstone signal stops the machine; hammering the redstone port inverts that. */
 	boolean redstoneInverted;
@@ -243,7 +245,11 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	int sentPhase = -1, sentPump = -1, sentFilters = -1;
 	int[] sentWear = new int[0];
 	boolean sentPumping, sentRunning;
-	int sentHydraulic = -1, sentCabinet = -1;
+	int sentHydraulic = -1, sentCabinet = -1, sentTanks = -1;
+	/** Client: the four tanks behind sight glasses (feed, filtrate, wash, hydraulic): their fluid, level (0..1) and what the renderer eases. */
+	public final Fluid[] clientTankFluid = new Fluid[4];
+	public final float[] clientTankLevel = new float[4], shownTankLevel = new float[4];
+	public float tanksShownAt;
 	boolean sentPowered;
 
 	// ---------- client only ----------
@@ -539,7 +545,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 				{
 					inPlates = 0;
 					solutionGiven = 0;
-					sludgeBatch = isSludge(pressureTank.getFluid());
+					batchFeed = Math.max(0, feedOf(pressureTank.getFluid()));
 					next(PHASE_FILTERING);
 				}
 				break;
@@ -562,7 +568,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 					// The solution comes out little by little while the slurry passes through the cloths
 					int due = SOLUTION_PER_BATCH * phaseTicks / filterTicks() - solutionGiven;
 					if(due > 0)
-						solutionGiven += solution.fillInternal(new FluidStack(sludgeBatch ? FluidRegistry.WATER : INContent.fluidCrudeSolution, due), true);
+						solutionGiven += solution.fillInternal(new FluidStack(liquidOf(batchFeed), due), true);
 					if(phaseTicks >= filterTicks())
 					{
 						inPlates = 0;
@@ -590,7 +596,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 					{
 						wash.drainInternal(WASH_WATER, true);
 						effluent.fillInternal(new FluidStack(INContent.fluidEffluent, WASH_WATER), true);
-						output(SLOT_RESIDUE, new ItemStack(sludgeBatch ? INContent.itemCake : INContent.itemResidue));
+						output(SLOT_RESIDUE, solidOf(batchFeed, 1));
 						clog = 0;
 						next(PHASE_OPEN);
 					}
@@ -619,7 +625,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	boolean canWash()
 	{
 		return wash.getFluidAmount() >= WASH_WATER && wash.getFluid().getFluid() == INContent.fluidStrippingSolution && effluent.getCapacity() - effluent.getFluidAmount() >= WASH_WATER
-				&& canOutput(SLOT_RESIDUE, new ItemStack(sludgeBatch ? INContent.itemCake : INContent.itemResidue));
+				&& canOutput(SLOT_RESIDUE, solidOf(batchFeed, 1));
 	}
 
 	/** Filtering slows as the cloths clog past their wash, up to twice as slow. */
@@ -698,17 +704,63 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	 */
 	boolean roomForBatch()
 	{
-		boolean sludge = isSludge(pressureTank.getFluid());
+		int feed = Math.max(0, feedOf(pressureTank.getFluid()));
 		FluidStack held = solution.getFluid();
-		boolean sameLiquid = held == null || held.getFluid() == (sludge ? FluidRegistry.WATER : INContent.fluidCrudeSolution);
+		boolean sameLiquid = held == null || held.getFluid() == liquidOf(feed);
 		return sameLiquid && solution.getCapacity() - solution.getFluidAmount() >= SOLUTION_PER_BATCH
-				&& canOutput(SLOT_RESIDUE, new ItemStack(sludge ? INContent.itemCake : INContent.itemResidue, RESIDUE_PER_BATCH + 1));
+				&& canOutput(SLOT_RESIDUE, solidOf(feed, RESIDUE_PER_BATCH + 1));
 	}
 
-	/** What the press takes: uranium slurry or neutralized sludge. */
+	/** What the press takes, and what each gives: uranium slurry, neutralized sludge, clay-treated oil, phosphoric slurry. */
+	public static final int FEED_SLURRY = 0, FEED_SLUDGE = 1, FEED_CLAY_OIL = 2, FEED_PHOSPHORIC = 3, FEEDS = 4;
+
+	public static Fluid feedFluid(int feed)
+	{
+		switch(feed)
+		{
+			case FEED_SLUDGE: return INContent.fluidSludge;
+			case FEED_CLAY_OIL: return INPlantFluids.clayOilSlurry;
+			case FEED_PHOSPHORIC: return INPlantFluids.phosphoricSlurry;
+			default: return INContent.fluidSlurry;
+		}
+	}
+
+	/** The liquid through the cloths. */
+	public static Fluid liquidOf(int feed)
+	{
+		switch(feed)
+		{
+			case FEED_SLUDGE: return FluidRegistry.WATER;
+			case FEED_CLAY_OIL: return INPlantFluids.bleachedOil;
+			case FEED_PHOSPHORIC: return INPlantFluids.phosphoricAcid;
+			default: return INContent.fluidCrudeSolution;
+		}
+	}
+
+	/** The cake left on the cloths: residue, sludge cake, the clay (partly recovered) or gypsum. */
+	public static ItemStack solidOf(int feed, int count)
+	{
+		switch(feed)
+		{
+			case FEED_SLUDGE: return new ItemStack(INContent.itemCake, count);
+			case FEED_CLAY_OIL: return new ItemStack(net.minecraft.init.Items.CLAY_BALL, count);
+			case FEED_PHOSPHORIC: return new ItemStack(INContent.itemGypsum, count);
+			default: return new ItemStack(INContent.itemResidue, count);
+		}
+	}
+
+	public static int feedOf(FluidStack f)
+	{
+		if(f != null)
+			for(int i = 0; i < FEEDS; i++)
+				if(f.getFluid() == feedFluid(i))
+					return i;
+		return -1;
+	}
+
 	public static boolean isFeed(FluidStack f)
 	{
-		return f != null && (f.getFluid() == INContent.fluidSlurry || isSludge(f));
+		return feedOf(f) >= 0;
 	}
 
 	public static boolean isSludge(FluidStack f)
@@ -719,7 +771,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	/** The plates are apart: the cake falls on the conveyor (into the residue slot), the cloths clog and wear a little. */
 	void dropResidue()
 	{
-		output(SLOT_RESIDUE, new ItemStack(sludgeBatch ? INContent.itemCake : INContent.itemResidue, RESIDUE_PER_BATCH));
+		output(SLOT_RESIDUE, solidOf(batchFeed, RESIDUE_PER_BATCH));
 		clog++;
 		for(int i = 0; i < FILTERS; i++)
 		{
@@ -854,6 +906,11 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			sentHydraulic = hydraulicKind();
 			sentPhase = -1;
 		}
+		if(tanksKey() != sentTanks)
+		{
+			sentTanks = tanksKey();
+			sentPhase = -1;
+		}
 		if(phase != sentPhase || pumping != sentPumping || pump != sentPump || filters != sentFilters || running != sentRunning || !java.util.Arrays.equals(wear, sentWear)
 				|| world.getTotalWorldTime() % 40 == 0 && phase != PHASE_OPEN)
 		{
@@ -866,6 +923,21 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
+	}
+
+	/** The tanks behind the model's sight glasses, in the order of the renderer's windows. */
+	FluidTank[] windowTanks()
+	{
+		return new FluidTank[]{storage, solution, wash, hydraulic};
+	}
+
+	/** What the sight glasses show: each tank's fluid and its level in 1/64, so small changes send nothing. */
+	int tanksKey()
+	{
+		int key = 0;
+		for(FluidTank t : windowTanks())
+			key = key * 31 + (t.getFluid() == null ? 0 : t.getFluid().getFluid().getName().hashCode() * 65 + t.getFluidAmount() * 64 / t.getCapacity());
+		return key;
 	}
 
 	/** Bit i set when filter slot i holds a filter (new, used or spent). */
@@ -1100,13 +1172,15 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		return inventory;
 	}
 
-	/** Bits for the interface: storage holds sludge (1), pressure tank holds sludge (2), the plates' batch is sludge (4),
-	 * the solution tank holds water (8). */
+	/** For the interface: the storage tank's feed (bits 0-1) and the feed whose liquid the solution tank holds (bits 2-3). */
 	public int getKinds()
 	{
 		FluidStack s = solution.getFluid();
-		return (isSludge(storage.getFluid()) ? 1 : 0) | (isSludge(pressureTank.getFluid()) ? 2 : 0) | (sludgeBatch ? 4 : 0)
-				| (s != null && s.getFluid() == FluidRegistry.WATER ? 8 : 0);
+		int out = 0;
+		for(int i = 0; i < FEEDS; i++)
+			if(s != null && s.getFluid() == liquidOf(i))
+				out = i;
+		return Math.max(0, feedOf(storage.getFluid())) | out << 2;
 	}
 
 	public int getStorage()
@@ -1226,9 +1300,12 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			phaseTicks = m.getInteger("phaseTicks");
 			if(phase == PHASE_RELEASE)
 				phase = PHASE_FILTERING;
+			// a press saved with the old 4000 mB batch: the vessel would never fill up to the new batch, so it goes back to storage
+			if(phase != PHASE_FILTERING && pressureTank.getFluidAmount() > 0 && pressureTank.getFluidAmount() < BATCH)
+				pressureTank.drainInternal(storage.fillInternal(pressureTank.getFluid(), true), true);
 			inPlates = m.getInteger("inPlates");
 			solutionGiven = m.getInteger("solutionGiven");
-			sludgeBatch = m.getBoolean("sludgeBatch");
+			batchFeed = m.hasKey("batchFeed") ? m.getInteger("batchFeed") : m.getBoolean("sludgeBatch") ? FEED_SLUDGE : FEED_SLURRY;
 			clog = m.getInteger("clog");
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
@@ -1260,7 +1337,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			m.setInteger("phaseTicks", phaseTicks);
 			m.setInteger("inPlates", inPlates);
 			m.setInteger("solutionGiven", solutionGiven);
-			m.setBoolean("sludgeBatch", sludgeBatch);
+			m.setInteger("batchFeed", batchFeed);
 			m.setInteger("clog", clog);
 			m.setInteger("state", state);
 			m.setBoolean("redstoneInverted", redstoneInverted);
@@ -1319,6 +1396,13 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
 			nbt.setInteger("hydraulic", hydraulicKind());
 			nbt.setInteger("cabinet", cabinetKey());
+			FluidTank[] tanks = windowTanks();
+			for(int i = 0; i < tanks.length; i++)
+				if(tanks[i].getFluid() != null)
+				{
+					nbt.setString("tankFluid" + i, tanks[i].getFluid().getFluid().getName());
+					nbt.setFloat("tankLevel" + i, tanks[i].getFluidAmount() / (float)tanks[i].getCapacity());
+				}
 		}
 	}
 
@@ -1341,6 +1425,11 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		int cabinet = nbt.getInteger("cabinet");
 		clientSpares = cabinet / 256;
 		clientSpent = cabinet % 256;
+		for(int i = 0; i < clientTankFluid.length; i++)
+		{
+			clientTankFluid[i] = nbt.hasKey("tankFluid" + i) ? FluidRegistry.getFluid(nbt.getString("tankFluid" + i)) : null;
+			clientTankLevel[i] = clientTankFluid[i] == null ? 0 : nbt.getFloat("tankLevel" + i);
+		}
 		int[] wear = nbt.getIntArray("wear");
 		if(wear.length == FILTERS)
 			clientWear = wear;

@@ -76,6 +76,12 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 	static final float[][] PIECES = {{0.30F, -1.8F}, {0.45F, -0.9F}, {0.35F, 0F}, {0.42F, 0.9F}, {0.32F, 1.8F}, {0.44F, 2.7F}};
 	static final float PIECE_SCALE = 0.35F;
 	static ItemStack residue;
+	/** The tanks' sight glasses: the inside of each lining (model space, blocks: x0 y0 z0 x1 y1 z1), in the tile's
+	 * windowTanks() order (feed, filtrate, wash, hydraulic); from the anim json's "windows" (filtro_prensa_exportar_jogo.py). */
+	static final float[][] windows = new float[4][];
+	static final String[] WINDOWS = {"feed", "filtrate", "wash", "hydraulic"};
+	/** How far the liquid stays inside the lining, so it never fights with it. */
+	static final float WINDOW_INSET = 0.01F;
 
 	/** Called from ModelBakeEvent: bakes every group of the animated OBJ on its own. */
 	static void bake()
@@ -95,6 +101,15 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 			{
 				side = new JsonParser().parse(r).getAsJsonObject();
 			}
+			java.util.Arrays.fill(windows, null);
+			for(int i = 0; i < WINDOWS.length; i++)
+				if(side.has("windows") && side.getAsJsonObject("windows").has(WINDOWS[i]))
+				{
+					com.google.gson.JsonArray a = side.getAsJsonObject("windows").getAsJsonArray(WINDOWS[i]);
+					windows[i] = new float[6];
+					for(int k = 0; k < 6; k++)
+						windows[i][k] = a.get(k).getAsFloat();
+				}
 			ImmutableMap.Builder<String, String> textures = ImmutableMap.builder(), running = ImmutableMap.builder();
 			for(Map.Entry<String, JsonElement> e : side.getAsJsonObject("textures").entrySet())
 			{
@@ -223,6 +238,49 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 
 		if(fall >= 0)
 			drawSolids(fall, mirrored);
+		drawTanks(te, partialTicks, mirrored);
+		GlStateManager.popMatrix();
+	}
+
+	/** The liquid behind each sight glass: four sides just inside the lining and the surface, as high as the tank is full. */
+	void drawTanks(TileFilterPress te, float partialTicks, boolean mirrored)
+	{
+		float now = te.getWorld().getTotalWorldTime() + partialTicks;
+		for(int i = 0; i < windows.length; i++)
+			te.shownTankLevel[i] = LevelEasing.step(te.shownTankLevel[i], te.clientTankLevel[i], te.tanksShownAt, now);
+		te.tanksShownAt = now;
+		GlStateManager.pushMatrix();
+		if(mirrored)
+		{
+			GlStateManager.translate(0, 0, 1);
+			GlStateManager.scale(1, 1, -1);
+		}
+		bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+		RenderHelper.disableStandardItemLighting();
+		GlStateManager.disableLighting();
+		GlStateManager.disableCull();
+		GlStateManager.enableBlend();
+		GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+		net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16);
+		for(int i = 0; i < windows.length; i++)
+		{
+			float[] w = windows[i];
+			net.minecraftforge.fluids.Fluid f = te.clientTankFluid[i];
+			if(w == null || f == null || te.shownTankLevel[i] < 0.005F)
+				continue;
+			float[] xs = {w[0] + WINDOW_INSET, w[3] - WINDOW_INSET}, zs = {w[2] + WINDOW_INSET, w[5] - WINDOW_INSET};
+			float y0 = w[1] + WINDOW_INSET, top = y0 + (w[4] - WINDOW_INSET - y0) * Math.min(1, te.shownTankLevel[i]);
+			int color = f.getColor() & 0xffffff;
+			RenderChemicalSeparator.front(f, xs[0], zs, y0, top, color, 1);
+			RenderChemicalSeparator.front(f, xs[1], zs, y0, top, color, 1);
+			RenderChemicalSeparator.frontZ(f, zs[0], xs, y0, top, color, 1);
+			RenderChemicalSeparator.frontZ(f, zs[1], xs, y0, top, color, 1);
+			RenderChemicalSeparator.surface(f, top, xs[0], xs[1], zs, color, 1);
+		}
+		GlStateManager.disableBlend();
+		GlStateManager.enableCull();
+		GlStateManager.enableLighting();
+		RenderHelper.enableStandardItemLighting();
 		GlStateManager.popMatrix();
 	}
 

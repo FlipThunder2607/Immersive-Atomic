@@ -295,6 +295,9 @@ public class MultiblockFilterPress implements IMultiblock
 	@SideOnly(Side.CLIENT)
 	public boolean overwriteBlockRender(ItemStack stack, int iterator)
 	{
+		// a conveyor item has no model of its own: drawn by IE, as its Assembler does, or the manual shows it pink
+		if(stack.getItem() == net.minecraft.item.Item.getItemFromBlock(IEContent.blockConveyor))
+			return ImmersiveEngineering.proxy.drawConveyorInGui(ImmersiveEngineering.MODID + ":conveyor", net.minecraft.util.EnumFacing.SOUTH);
 		return false;
 	}
 

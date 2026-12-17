@@ -1,14 +1,20 @@
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
 newmtl common_cables_worn
 map_Kd #common_cables_worn
 
 newmtl common_pipes
 map_Kd #common_pipes
 
-newmtl filter_press_atomic_control_panel
-map_Kd #filter_press_atomic_control_panel
-
 newmtl filter_press_sheet
 map_Kd #filter_press_sheet
+
+newmtl filter_press_tanks
+map_Kd #filter_press_tanks
+
+newmtl filter_press_visores_traseiros
+map_Kd #filter_press_visores_traseiros
 
 newmtl metal_device0_fluid_pump_top
 map_Kd #metal_device0_fluid_pump_top

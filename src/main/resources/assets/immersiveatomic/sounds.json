@@ -89,6 +89,27 @@
       "immersiveatomic:chemical_separator_mixer_stop"
     ]
   },
+  "chemical_separator_agitator_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_separator_agitator_start"
+    ]
+  },
+  "chemical_separator_agitator_loop": {
+    "category": "block",
+    "sounds": [
+      {
+        "name": "immersiveatomic:chemical_separator_agitator_loop",
+        "stream": false
+      }
+    ]
+  },
+  "chemical_separator_agitator_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:chemical_separator_agitator_stop"
+    ]
+  },
   "pump_start": {
     "category": "block",
     "sounds": [

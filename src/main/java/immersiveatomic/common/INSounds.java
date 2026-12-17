@@ -92,6 +92,7 @@ public final class INSounds
 
 	/** The Chemical Separation Unit's mixers: start, loop and stop. */
 	public static SoundEvent soundCsMixerStart, soundCsMixerLoop, soundCsMixerStop;
+	public static SoundEvent soundCsAgitatorStart, soundCsAgitatorLoop, soundCsAgitatorStop;
 
 	/** The pump every machine plays while fluid moves inside it (see {@link immersiveatomic.common.block.PumpSound}). */
 	public static SoundEvent soundPumpStart, soundPumpLoop, soundPumpStop;
@@ -140,6 +141,9 @@ public final class INSounds
 		soundCsMixerStart = sound(event, "chemical_separator_mixer_start");
 		soundCsMixerLoop = sound(event, "chemical_separator_mixer_loop");
 		soundCsMixerStop = sound(event, "chemical_separator_mixer_stop");
+		soundCsAgitatorStart = sound(event, "chemical_separator_agitator_start");
+		soundCsAgitatorLoop = sound(event, "chemical_separator_agitator_loop");
+		soundCsAgitatorStop = sound(event, "chemical_separator_agitator_stop");
 		soundPumpStart = sound(event, "pump_start");
 		soundPumpLoop = sound(event, "pump_loop");
 		soundPumpStop = sound(event, "pump_stop");

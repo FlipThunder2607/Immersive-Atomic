@@ -36,9 +36,12 @@ public class ContainerPrecipitationUnit extends Container
 	final TilePrecipitationUnit tile;
 	/** Client copies of the master's values (on the server they are read straight from the tile). */
 	public final FluidTank effluent = new FluidTank(TilePrecipitationUnit.EFFLUENT_CAPACITY);
+	/** The output tank's amount and liquid (liquor or chemical effluent), which may come in either order. */
+	int outAmount;
+	boolean outEffluent;
 	public int mixer, energy, phase, phaseTicks, state, material;
 	public boolean redstoneInverted;
-	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1};
+	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 	public ContainerPrecipitationUnit(InventoryPlayer playerInv, TilePrecipitationUnit tile)
 	{
@@ -82,14 +85,16 @@ public class ContainerPrecipitationUnit extends Container
 		switch(id)
 		{
 			case 0: mixer = data; break;
-			case 1: effluent.setFluid(data > 0 ? new FluidStack(INContent.fluidEffluent, data) : null); break;
+			case 1: outAmount = data; break;
 			case 2: energy = data; break;
 			case 3: phase = data; break;
 			case 4: phaseTicks = data; break;
 			case 5: state = data; break;
 			case 6: redstoneInverted = data != 0; break;
 			case 7: material = data; break;
+			case 8: outEffluent = data != 0; break;
 		}
+		effluent.setFluid(outAmount > 0 ? new FluidStack(outEffluent ? INContent.fluidEffluent : INContent.fluidPrecipitationLiquor, outAmount) : null);
 	}
 
 	/** The redstone mode button comes back through the vanilla "enchant" button packet. */

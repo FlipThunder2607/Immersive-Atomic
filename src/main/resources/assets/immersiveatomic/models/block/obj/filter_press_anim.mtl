@@ -1,3 +1,6 @@
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
 newmtl common_cables_worn
 map_Kd #common_cables_worn
 
@@ -6,9 +9,6 @@ map_Kd #common_pipes
 
 newmtl crusher
 map_Kd #crusher
-
-newmtl filter_press_atomic_control_panel
-map_Kd #filter_press_atomic_control_panel
 
 newmtl filter_press_sheet
 map_Kd #filter_press_sheet

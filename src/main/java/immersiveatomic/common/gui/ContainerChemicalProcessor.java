@@ -49,7 +49,7 @@ public class ContainerChemicalProcessor extends Container
 	/** Each tank's amount and which fluid it is, then the energy. */
 	int[] values()
 	{
-		return new int[]{tile.getWater(), tile.holdsAcid() ? 1 : 0, tile.getRecycled(), tile.getRecycledType(), tile.getSlurry(), tile.getOutputMaterial(), tile.getEnergy()};
+		return new int[]{tile.getWater(), tile.getWaterType(), tile.getRecycled(), tile.getRecycledType(), tile.getSlurry(), tile.getOutputMaterial(), tile.getEnergy()};
 	}
 
 	/** Server side: mirror the tile into the client copies, so the same fields can be read on both sides. */
@@ -86,8 +86,8 @@ public class ContainerChemicalProcessor extends Container
 		got[id] = data;
 		switch(id / 2)
 		{
-			case 0: water.setFluid(stack(got[1] != 0 ? INContent.fluidHydrofluoricAcid : FluidRegistry.WATER, got[0])); break;
-			case 1: recycled.setFluid(stack(got[3] == 2 ? INContent.fluidDepletedEffluent : got[3] == 3 ? INContent.fluidCondensate : INContent.fluidEffluent, got[2])); break;
+			case 0: water.setFluid(stack(TileChemicalProcessor.firstLiquids()[got[1]], got[0])); break;
+			case 1: recycled.setFluid(stack(TileChemicalProcessor.secondLiquids()[Math.max(1, got[3])], got[2])); break;
 			case 2: slurry.setFluid(stack(TileChemicalProcessor.outputOf(got[5]), got[4])); break;
 			default: energy = data;
 		}

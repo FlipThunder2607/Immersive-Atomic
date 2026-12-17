@@ -86,7 +86,7 @@ public class RenderChemicalProcessor extends TileEntitySpecialRenderer<TileChemi
 
 		// Ease towards the synced level so it rises and falls smoothly
 		float now = te.getWorld().getTotalWorldTime() + partialTicks;
-		te.shownLevel = LevelEasing.step(te.shownLevel, te.clientReactor / (float)TileChemicalProcessor.BATCH_WATER, te.shownAt, now);
+		te.shownLevel = LevelEasing.step(te.shownLevel, Math.min(1, te.clientReactor / (float)TileChemicalProcessor.BATCH_WATER), te.shownAt, now);
 		te.shownAt = now;
 		float level = Math.min(1, te.shownLevel);
 

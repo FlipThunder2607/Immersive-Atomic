@@ -19,6 +19,12 @@
         "fluid": "extraction_solvent"
       }
     },
+    "precipitation_liquor": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "precipitation_liquor"
+      }
+    },
     "stripping_solution": {
       "model": "forge:fluid",
       "custom": {
@@ -47,12 +53,6 @@
       "model": "forge:fluid",
       "custom": {
         "fluid": "depleted_effluent"
-      }
-    },
-    "process_condensate": {
-      "model": "forge:fluid",
-      "custom": {
-        "fluid": "process_condensate"
       }
     },
     "sulfuric_acid": {
@@ -163,6 +163,36 @@
         "fluid": "fluorosilicic_acid"
       }
     },
+    "hydrogenated_castor_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "hydrogenated_castor_oil"
+      }
+    },
+    "thickener_soap": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "thickener_soap"
+      }
+    },
+    "degummed_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "degummed_oil"
+      }
+    },
+    "neutral_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "neutral_oil"
+      }
+    },
+    "bleached_oil": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "bleached_oil"
+      }
+    },
     "castor_oil": {
       "model": "forge:fluid",
       "custom": {
@@ -221,6 +251,30 @@
       "model": "forge:fluid",
       "custom": {
         "fluid": "phosphoric_acid"
+      }
+    },
+    "caustic_soda": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "caustic_soda"
+      }
+    },
+    "dephenolized_creosote": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "dephenolized_creosote"
+      }
+    },
+    "clay_oil_slurry": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "clay_oil_slurry"
+      }
+    },
+    "phosphoric_slurry": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "phosphoric_slurry"
       }
     },
     "superheated_steam": {

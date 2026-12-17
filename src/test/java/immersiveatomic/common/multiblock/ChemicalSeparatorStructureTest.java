@@ -8,41 +8,42 @@ public class ChemicalSeparatorStructureTest
 	public static void main(String[] args)
 	{
 		// Counts read from the dev world build (x200..204, y4..7, z425..431)
-		expect(count('s'), 11, "steel scaffolding");
-		expect(count('l'), 5, "light engineering");
-		expect(count('H'), 2, "heavy engineering");
+		expect(count('s'), 17, "steel scaffolding");
+		expect(count('l'), 4, "light engineering");
+		expect(count('H'), 5, "heavy engineering");
 		expect(count('R'), 1, "redstone engineering");
 		expect(count('G'), 2, "generators");
-		expect(count('S'), 18, "steel sheetmetal");
-		expect(count('b'), 10, "steel sheetmetal slabs");
-		expect(count('B'), 30, "metal barrels");
-		expect(count('P'), 6, "fluid pump halves");
-		expect(count('p'), 21, "fluid pipes");
-		expect(count('Q'), 4, "chemical engineering");
-		expect(count('X'), 8, "radioactive handling");
-		expect(totalParts(), 118, "total parts");
+		expect(count('S'), 46, "steel sheetmetal");
+		expect(count('I'), 40, "iron sheetmetal");
+		expect(count('i'), 20, "iron sheetmetal slabs");
+		expect(count('T'), 1, "steel block");
+		expect(count('B'), 2, "metal barrels");
+		expect(count('P'), 4, "fluid pump halves");
+		expect(count('p'), 12, "fluid pipes");
+		expect(count('Q'), 3, "chemical engineering");
+		expect(totalParts(), 157, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'p', "master is the middle pipe");
+		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'S', "master is the middle base sheetmetal");
 		// Ports, as on the model
-		expect(get(3, -1, -3), 'l', "stripping solution input");
-		expect(get(4, -1, -3), 'l', "crude solution input");
-		expect(get(4, -1, 0), 'l', "solvent input");
-		expect(get(3, -1, 3), 'l', "purified solution output");
-		expect(get(4, -1, 3), 'l', "effluent output");
-		expect(get(4, 0, 0), 'H', "energy, lower heavy engineering");
-		expect(get(4, 1, 0), 'H', "energy, upper heavy engineering");
-		expect(portAt(3, -1, -3), PORT_STRIPPING, "stripping solution port");
-		expect(portFace(3, -1, -3)[1], -1, "stripping solution on the north face");
-		expect(portAt(4, -1, -3), PORT_CRUDE, "crude solution port");
-		expect(portFace(4, -1, -3)[1], -1, "crude solution on the north face");
-		expect(portAt(4, -1, 0), PORT_SOLVENT, "solvent port");
-		expect(portFace(4, -1, 0)[0], 1, "solvent on the east face");
-		expect(portAt(3, -1, 3), PORT_PURIFIED, "purified solution port");
-		expect(portFace(3, -1, 3)[1], 1, "purified solution on the south face");
-		expect(portAt(4, -1, 3), PORT_EFFLUENT, "effluent port");
-		expect(portFace(4, -1, 3)[1], 1, "effluent on the south face");
-		expect(portAt(4, 0, 0), PORT_ENERGY, "energy port");
+		expect(get(-1, -1, 0), 'Q', "crude solution input");
+		expect(get(2, -1, 0), 'l', "stripping solution input");
+		expect(get(3, -1, 4), 'l', "solvent input");
+		expect(get(-1, -1, 8), 'Q', "effluent output");
+		expect(get(2, -1, 8), 'Q', "purified solution output");
+		expect(get(0, 2, 0), 'H', "energy, left top heavy engineering");
+		expect(get(1, 2, 0), 'H', "energy, right top heavy engineering");
+		expect(portAt(-1, -1, 0), PORT_CRUDE, "crude solution port");
+		expect(portFace(-1, -1, 0)[1], -1, "crude solution on the north face");
+		expect(portAt(2, -1, 0), PORT_STRIPPING, "stripping solution port");
+		expect(portFace(2, -1, 0)[1], -1, "stripping solution on the north face");
+		expect(portAt(3, -1, 4), PORT_SOLVENT, "solvent port");
+		expect(portFace(3, -1, 4)[0], 1, "solvent on the east face");
+		expect(portAt(-1, -1, 8), PORT_EFFLUENT, "effluent port");
+		expect(portFace(-1, -1, 8)[1], 1, "effluent on the south face");
+		expect(portAt(2, -1, 8), PORT_PURIFIED, "purified solution port");
+		expect(portFace(2, -1, 8)[1], 1, "purified solution on the south face");
+		expect(portAt(0, 2, 0), PORT_ENERGY, "energy port");
 		expect(portAt(0, 0, 0), PORT_REDSTONE, "redstone port is the trigger");
 		expect(portAt(MASTER_DX, MASTER_DY, MASTER_DZ), PORT_NONE, "master is not a port");
 		for(int[] p : PORTS)
@@ -53,8 +54,8 @@ public class ChemicalSeparatorStructureTest
 			if((p[4] != 0 || p[5] != 0) && isPart(p[0] + p[4], p[1], p[2] + p[5]))
 				throw new AssertionError("port face blocked at " + p[0] + "," + p[1] + "," + p[2]);
 		}
-		// The hammer face (west of the trigger) must be open, otherwise the build cannot be triggered from there
-		expect(get(-1, 0, 0), '.', "air west of trigger");
+		// The hammer face (north of the trigger) must be open, otherwise the build cannot be triggered from there
+		expect(get(0, 0, -1), '.', "air north of trigger");
 
 		for(int turns = 0; turns < 4; turns++)
 			for(boolean mirror : new boolean[]{false, true})

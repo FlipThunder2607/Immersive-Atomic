@@ -33,7 +33,7 @@ public final class INCrops
 	public static BlockCastorPlant blockCastor;
 	public static Item itemSeeds, itemPods, itemPodsDried, itemCake;
 	// provisional amounts (balancing later)
-	public static final int OIL_PER_SEED = 80, CRUSH_ENERGY = 2000, SQUEEZE_ENERGY = 6400, SEEDS_PER_POD = 2;
+	public static final int OIL_PER_SEED = 100, CRUSH_ENERGY = 2000, SQUEEZE_ENERGY = 6400, SEEDS_PER_POD = 2;
 
 	private INCrops()
 	{

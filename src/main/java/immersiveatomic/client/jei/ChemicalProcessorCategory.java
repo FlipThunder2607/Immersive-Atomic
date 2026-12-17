@@ -102,7 +102,7 @@ public class ChemicalProcessorCategory implements IRecipeCategory<ChemicalProces
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
 		int cap = TileChemicalProcessor.TANK_CAPACITY;
 		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
-		if(recipe.recycled)
+		if(recipe.recycled || TileChemicalProcessor.secondOf(recipe.material) != null)
 			fluids.init(2, true, RECYCLED_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(1, false, SLURRY_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.set(ingredients);
