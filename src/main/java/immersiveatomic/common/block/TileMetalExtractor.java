@@ -7,6 +7,7 @@ import immersiveatomic.common.INSounds;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.OilWear;
 import immersiveatomic.common.item.ItemElectrode;
 import immersiveatomic.common.multiblock.MetalExtractorStructure;
 import immersiveatomic.common.multiblock.MultiblockMetalExtractor;
@@ -76,11 +77,12 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 
 	public TileMetalExtractor getMaster()
 	{
-		return (TileMetalExtractor)master();
+		return legacyLayout ? null : (TileMetalExtractor)master();
 	}
 
-	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_PREPARE_ENERGY = 64, BASE_RECOVER_ENERGY = 256, BASE_PUMP_ENERGY = 16, BASE_COLLECT_ENERGY = 32, BASE_PREPARE_TICKS = 100, BASE_RECOVER_TICKS = 1200, BASE_ENERGY_CAPACITY = 32000;
+	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). The recovery takes 512 IF/t with steel plates; better plates take less (ItemElectrode.energy). */
+	public static final int PANEL_ENERGY = 1;
+	static final int BASE_PREPARE_ENERGY = 64, BASE_RECOVER_ENERGY = 512, BASE_PUMP_ENERGY = 16, BASE_COLLECT_ENERGY = 32, BASE_PREPARE_TICKS = 100, BASE_RECOVER_TICKS = 1200, BASE_ENERGY_CAPACITY = 32000;
 	public static int PREPARE_ENERGY = BASE_PREPARE_ENERGY, RECOVER_ENERGY = BASE_RECOVER_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, COLLECT_ENERGY = BASE_COLLECT_ENERGY, PREPARE_TICKS = BASE_PREPARE_TICKS, RECOVER_TICKS = BASE_RECOVER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
@@ -95,22 +97,21 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	}
 
 	public static final int BATCH = 12000, DEPLETED_CAPACITY = 16000;
+	/** The rectifier's insulating oil reserve; it wears with the energy used (OilWear). */
+	public static final int OIL_CAPACITY = 4000;
 	// Provisional values
 	public static final int LOWER_TICKS = 40;
 	/** The pump drains 1000 mB a second; one deposit per 2000 mB of effluent with steel plates. */
 	public static final int DRAIN_PER_TICK = 50, PUSH_PER_TICK = 100, DEPOSITS_PER_BATCH = BATCH / 2000;
-	/**
-	 * The collect, in ticks from its start (beside the drain): platform up (3 s), tray in (1 s), the cleaner down the
-	 * plates scraping them (1.75 s) and back up (1.25 s), tray out (1 s); later, with the vat full again, the platform
-	 * goes down (LOWER_TICKS, 2 s). The sounds (ferramentas/sons_extratora.py) last as long as these movements.
-	 */
-	public static final int RAISED = 60, TRAY_IN = 80, CLEANED = 115, SCRAPED = 140, TRAY_OUT = 160;
+	/** Milestones of the authored Blockbench collection cycle, at 20 ticks per second. */
+	public static final int LIFT_START = 10, RAISED = 57, TRAY_IN = 117, CLEANED = 147, CLEANER_RETURN = 152,
+			SCRAPED = 182, TRAY_HOME = 233, LOWER_START = 234, LOWERED = 280, TRAY_OUT = 299;
 	/** The liquid's steps; LOWER (the plates going back into the full vat) shows as part of the preparation. */
 	public static final int PHASE_FILL = 0, PHASE_PREPARE = 1, PHASE_RECOVER = 2, PHASE_DRAIN = 3, PHASE_LOWER = 4;
 	/** The five steps the interface shows: fill, prepare, recover, drain, collect. */
 	public static final int STEPS = 5, STEP_COLLECT = 4;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5,
-			STATE_NO_PLATES = 6;
+			STATE_NO_PLATES = 6, STATE_NO_OIL = 7;
 	public static final int SLOT_DEPOSIT = 0, SLOT_EFFLUENT_IN = 1, SLOT_EFFLUENT_OUT = 2, SLOT_DEPLETED_IN = 3, SLOT_DEPLETED_OUT = 4;
 	/** The six electrode plates, left to right as seen from the front (the model's plate0 .. plate5). */
 	public static final int SLOT_PLATE0 = 5, PLATES = 6, SLOTS = SLOT_PLATE0 + PLATES;
@@ -176,6 +177,22 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			markDirty();
 		}
 	};
+	final FluidTank oil = new FluidTank(OIL_CAPACITY)
+	{
+		{ setCanDrain(false); }
+		@Override
+		public boolean canFillFluidType(FluidStack fluid)
+		{
+			return fluid != null && fluid.getFluid() == immersiveatomic.common.INPlantFluids.insulatingOil;
+		}
+
+		@Override
+		protected void onContentsChanged()
+		{
+			markDirty();
+		}
+	};
+	final OilWear oilWear = new OilWear();
 	final FluidTank depleted = new FluidTank(DEPLETED_CAPACITY)
 	{
 		@Override
@@ -186,13 +203,15 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	};
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	int phase = PHASE_FILL, phaseTicks;
+	int[] batchPlateTiers = new int[0];
 	/** The collect's tick count: -1 with the platform down, up to TRAY_OUT (plates up and clean, waiting for the vat). */
 	int collect = -1;
 	/** Deposits the plates hold, set at the end of the recovery by their materials, given at the end of the collect. */
 	int batchDeposits;
 	int state = STATE_IDLE;
 	/** What happened this tick, for the state: something moved, something lacked power, an output was full. */
-	boolean progressed, noPower, outputFull, noPlates, collecting;
+	boolean progressed, noPower, outputFull, noPlates, noOil, collecting;
+	boolean legacyLayout;
 	boolean redstoneInverted;
 	/** Vat level last tick, to tell when the port is filling it (the pump runs); ticks since it last rose. */
 	int lastVat, sinceFilled = FILL_GRACE;
@@ -200,25 +219,29 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	static final int FILL_GRACE = 20;
 	boolean pumping;
 	int sentPhase = -1, sentVat = -1, sentCollect = -2, sentPlates = -1;
+	boolean panelPowered, sentPowered;
 	boolean sentRunning, sentPumping, sentDepleted, sentCollecting;
 
 	// ---------- client ----------
 	public int clientPhase = PHASE_FILL, clientPhaseTicks, clientVat, clientCollect = -1;
-	public boolean clientRunning, clientPumping, clientCollecting;
+	public boolean clientRunning, clientPumping, clientCollecting, clientPowered;
 	/** The material of each plate slot (0 empty, else ItemElectrode.tier), for the renderer. */
 	public int[] clientPlates = new int[PLATES];
 	/** Whether the vat holds the depleted effluent (after the recovery) rather than the chemical effluent. */
 	public boolean clientDepleted;
 	final PumpSound pump = new PumpSound();
 	/** The pump stands at the right end, by the depleted effluent port (lower half of the IE pump). */
-	static final int PUMP_DX = 2, PUMP_DY = -1, PUMP_DZ = 0;
+	static final int PUMP_DX = -2, PUMP_DY = 0, PUMP_DZ = 0;
 	/** The plates' hum comes from the power controller, at the back (middle light engineering block). */
 	final LoopSound plates = new LoopSound(() -> INSounds.soundMePlatesStart, () -> INSounds.soundMePlatesLoop, () -> INSounds.soundMePlatesStop, PLATES_LOOP_DELAY);
-	static final int CABINET_DX = 3, CABINET_DY = 0, CABINET_DZ = -2;
-	/** The loop comes in as the 2.2 s start ends, less the 60 ms crossfade of the recording. */
-	static final int PLATES_LOOP_DELAY = 43;
+	static final int CABINET_DX = -1, CABINET_DY = 2, CABINET_DZ = 0;
+	/** The loop comes in as the 2 s start ends. */
+	static final int PLATES_LOOP_DELAY = 40;
+	/** The transformer hums from its own middle, at the back, while the plates are under current. */
+	final LoopSound transformer = new LoopSound(() -> INSounds.soundMeTransformerStart, () -> INSounds.soundMeTransformerLoop, () -> INSounds.soundMeTransformerStop, 32);
+	static final int TRANSFORMER_DX = 0, TRANSFORMER_DY = 1, TRANSFORMER_DZ = -1;
 	/** The collect's movements, in order: when each starts (ticks) and its one clip; the next one to play. */
-	static final int[] MOVES = {0, RAISED, TRAY_IN, CLEANED, SCRAPED};
+	static final int[] MOVES = {LIFT_START, RAISED, TRAY_IN, CLEANER_RETURN, SCRAPED, LOWER_START};
 	int nextMove;
 	/** The platform's way down (the LOWER step) plays once. */
 	boolean playedLower;
@@ -272,10 +295,45 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	}
 
 	final DepositPort depositPort = new DepositPort();
-
-	public ItemStack getOriginalStack()
+	final IItemHandler platePort = new IItemHandler()
 	{
-		return MultiblockMetalExtractor.stackFor(getPartCode());
+		@Override public int getSlots() { return PLATES; }
+		@Override public ItemStack getStackInSlot(int slot) { return inventory.getStackInSlot(SLOT_PLATE0 + slot); }
+		@Override public int getSlotLimit(int slot) { return 1; }
+		@Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+		@Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate)
+		{
+			return phase == PHASE_FILL && (collect < 0 || collect >= TRAY_OUT)
+					? inventory.insertItem(SLOT_PLATE0 + slot, stack, simulate) : stack;
+		}
+	};
+
+	@Override
+	public boolean isMaster()
+	{
+		return !legacyLayout && super.isMaster();
+	}
+
+	boolean hasLegacyInventory()
+	{
+		return legacyLayout && dx == 1 && dy == 0 && dz == -2;
+	}
+
+	private void restoreLegacyPart()
+	{
+		if(originalState == null)
+			return;
+		if(hasLegacyInventory())
+			dropContents();
+		IBlockState restored = originalState;
+		NBTTagCompound tileData = originalNbt;
+		BlockMetalExtractor.restoreOldPart(world, pos, restored);
+		TileEntity tile = world.getTileEntity(pos);
+		if(tile != null && tileData != null)
+		{
+			tile.readFromNBT(tileData);
+			tile.markDirty();
+		}
 	}
 
 	@Override
@@ -289,16 +347,16 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		int port = getPort();
 		boolean right;
 		if(cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			right = port == MetalExtractorStructure.PORT_EFFLUENT || port == MetalExtractorStructure.PORT_DEPLETED;
+			right = port == MetalExtractorStructure.PORT_EFFLUENT || port == MetalExtractorStructure.PORT_DEPLETED || port == MetalExtractorStructure.PORT_OIL;
 		else if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			right = port == MetalExtractorStructure.PORT_DEPOSIT;
+			right = port == MetalExtractorStructure.PORT_DEPOSIT || port == MetalExtractorStructure.PORT_PLATES;
 		else if(cap == CapabilityEnergy.ENERGY)
 			right = port == MetalExtractorStructure.PORT_ENERGY;
 		else
 			return false;
 		if(!right)
 			return false;
-		EnumFacing face = portWorldFace();
+		EnumFacing face = port == MetalExtractorStructure.PORT_ENERGY ? EnumFacing.UP : portWorldFace();
 		return side == null || face == null || side == face;
 	}
 
@@ -321,8 +379,8 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 				if(cap == CapabilityEnergy.ENERGY)
 					return CapabilityEnergy.ENERGY.cast(m.energy);
 				if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(m.depositPort);
-				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(getPort() == MetalExtractorStructure.PORT_EFFLUENT ? m.vat : m.depleted);
+					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(getPort() == MetalExtractorStructure.PORT_PLATES ? m.platePort : m.depositPort);
+				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(getPort() == MetalExtractorStructure.PORT_OIL ? m.oil : getPort() == MetalExtractorStructure.PORT_EFFLUENT ? m.vat : m.depleted);
 			}
 		}
 		return super.getCapability(cap, side);
@@ -332,7 +390,13 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	public void update()
 	{
 		// parts with nothing to do on this side leave the tick list (TickRetire): the master, the output ports and the animated parts stay
-		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPumpPart() || isCabinetPart() : isMaster() || getPort() == MetalExtractorStructure.PORT_DEPLETED || getPort() == MetalExtractorStructure.PORT_DEPOSIT))
+		if(legacyLayout)
+		{
+			if(!world.isRemote)
+				restoreLegacyPart();
+			return;
+		}
+		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPumpPart() || isCabinetPart() || isTransformerPart() : isMaster() || getPort() == MetalExtractorStructure.PORT_DEPLETED || getPort() == MetalExtractorStructure.PORT_DEPOSIT))
 			return;
 		if(world.isRemote)
 		{
@@ -346,7 +410,12 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			else if(isCabinetPart())
 			{
 				TileMetalExtractor m = getMaster();
-				plates.update(this, m != null && m.clientRunning && (m.clientPhase == PHASE_PREPARE || m.clientPhase == PHASE_RECOVER));
+				plates.update(this, m != null && m.clientCurrentOn());
+			}
+			else if(isTransformerPart())
+			{
+				TileMetalExtractor m = getMaster();
+				transformer.update(this, m != null && m.clientCurrentOn());
 			}
 			return;
 		}
@@ -358,7 +427,18 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		if(isMaster())
 		{
 			handleContainers();
+			int previousEnergy = energy.getEnergyStored();
 			process();
+			int worn = oilWear.use(previousEnergy - energy.getEnergyStored(), oil.getFluidAmount());
+			if(worn > 0)
+				oil.drainInternal(worn, true);
+			// Operation already powers the panel. Charge its standby draw when no machinery spent energy.
+			panelPowered = energy.getEnergyStored() < previousEnergy;
+			if(!panelPowered && energy.use(PANEL_ENERGY))
+			{
+				panelPowered = true;
+				markDirty();
+			}
 			sync();
 		}
 	}
@@ -374,7 +454,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		pumping = false;
 		collecting = false;
 		progressed = filling;
-		noPower = outputFull = noPlates = false;
+		noPower = outputFull = noPlates = noOil = false;
 		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
 		{
 			state = STATE_DISABLED;
@@ -393,8 +473,13 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 				{
 					if(!platesReady())
 						noPlates = true;
+					else if(oil.getFluidAmount() <= 0)
+						noOil = true;
 					else
-						next(collect < 0 ? PHASE_PREPARE : PHASE_LOWER);
+					{
+						collect = -1;
+						next(PHASE_PREPARE);
+					}
 				}
 				break;
 			case PHASE_LOWER:
@@ -405,12 +490,17 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 				}
 				break;
 			case PHASE_PREPARE:
-				if(step(PREPARE_ENERGY, PREPARE_TICKS))
+				if(oil.getFluidAmount() <= 0)
+					noOil = true;
+				else if(step(PREPARE_ENERGY, PREPARE_TICKS))
 					next(PHASE_RECOVER);
 				break;
 			case PHASE_RECOVER:
-				if(step(Math.round(RECOVER_ENERGY * energyFactor()), RECOVER_TICKS))
+				if(oil.getFluidAmount() <= 0)
+					noOil = true;
+				else if(step(Math.round(RECOVER_ENERGY * energyFactor()), RECOVER_TICKS))
 				{
+					batchPlateTiers = installedPlateTiers();
 					finishPlates();
 					// The metals are on the plates: what is left is depleted effluent; it drains while they are cleaned
 					vat.setFluid(new FluidStack(INContent.fluidDepletedEffluent, vat.getFluidAmount()));
@@ -430,6 +520,8 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			state = STATE_OUTPUT_FULL;
 		else if(noPlates)
 			state = STATE_NO_PLATES;
+		else if(noOil)
+			state = STATE_NO_OIL;
 		else
 			state = phase == PHASE_FILL ? STATE_NO_INPUT : STATE_IDLE;
 		if(state != before)
@@ -487,6 +579,11 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 
 	/** 0 empty, else the plate's material tier, per plate slot. */
 	int[] plateTiers()
+	{
+		return collect >= 0 && collect < TRAY_OUT && batchPlateTiers.length == PLATES ? batchPlateTiers : installedPlateTiers();
+	}
+
+	int[] installedPlateTiers()
 	{
 		int[] t = new int[PLATES];
 		for(int i = 0; i < PLATES; i++)
@@ -625,7 +722,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.depleted.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
@@ -644,7 +741,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.inventory.getStackInSlot(SLOT_DEPOSIT).isEmpty())
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
@@ -705,21 +802,21 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	{
 		if(phase == PHASE_LOWER)
 			return 1 - smooth(t / LOWER_TICKS);
-		if(c < 0)
-			return 0;
-		return c < RAISED ? smooth(c / RAISED) : 1;
+		if(c < RAISED)
+			return smooth((c - LIFT_START) / (RAISED - LIFT_START));
+		return c < LOWER_START ? 1 : 1 - smooth((c - LOWER_START) / (LOWERED - LOWER_START));
 	}
 
 	/** How far the tray is in under the plates: 0 tucked under the controller (as modelled), 1 in. */
 	public static float tray(float c)
 	{
-		if(c < RAISED || c >= TRAY_OUT)
+		if(c < RAISED || c >= TRAY_HOME)
 			return 0;
 		if(c < TRAY_IN)
 			return smooth((c - RAISED) / (TRAY_IN - RAISED));
 		if(c < SCRAPED)
 			return 1;
-		return 1 - smooth((c - SCRAPED) / (TRAY_OUT - SCRAPED));
+		return 1 - smooth((c - SCRAPED) / (TRAY_HOME - SCRAPED));
 	}
 
 	/** How far the cleaner has gone down the plates and back: 0 at their top (as modelled), 1 at their bottom. */
@@ -729,7 +826,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			return 0;
 		if(c < CLEANED)
 			return smooth((c - TRAY_IN) / (CLEANED - TRAY_IN));
-		return 1 - smooth((c - CLEANED) / (SCRAPED - CLEANED));
+		return 1 - smooth((c - CLEANER_RETURN) / (SCRAPED - CLEANER_RETURN));
 	}
 
 	/** While the cleaner goes down scraping: where it is (0 top, 1 bottom); -1 otherwise. */
@@ -766,13 +863,13 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 
 	/**
 	 * vat, vat holds depleted effluent (0/1), depleted tank, energy, phase, phase ticks, state, redstone mode,
-	 * collect ticks + 1 (0 = platform down), collecting this tick (0/1).
+	 * collect ticks + 1 (0 = platform down), collecting this tick (0/1), insulating oil.
 	 */
 	public int[] guiValues()
 	{
 		FluidStack f = vat.getFluid();
 		return new int[]{vat.getFluidAmount(), f != null && f.getFluid() == INContent.fluidDepletedEffluent ? 1 : 0, depleted.getFluidAmount(),
-				energy.getEnergyStored(), phase, phaseTicks, state, redstoneInverted ? 1 : 0, collect + 1, collecting ? 1 : 0};
+				energy.getEnergyStored(), phase, phaseTicks, state, redstoneInverted ? 1 : 0, collect + 1, collecting ? 1 : 0, oil.getFluidAmount()};
 	}
 
 	// ---------- saving and syncing ----------
@@ -781,6 +878,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	{
 		super.readFromNBT(nbt);
 		readPart(nbt);
+		legacyLayout = nbt.getInteger("layout") < 1;
 		originalState = nbt.hasKey("originalState") ? Block.getStateById(nbt.getInteger("originalState")) : null;
 		originalNbt = nbt.hasKey("originalNbt") ? nbt.getCompoundTag("originalNbt") : null;
 		if(nbt.hasKey("machine"))
@@ -791,11 +889,14 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			inventory.deserializeNBT(inv);
 			vat.readFromNBT(m.getCompoundTag("vat"));
 			depleted.readFromNBT(m.getCompoundTag("depleted"));
+			oil.readFromNBT(m.getCompoundTag("oil"));
+			oilWear.energy = m.getInteger("oilWear");
 			energy.set(m.getInteger("energy"));
 			phase = m.getInteger("phase");
 			phaseTicks = m.getInteger("phaseTicks");
 			collect = m.hasKey("collect") ? m.getInteger("collect") : -1;
 			batchDeposits = m.getInteger("batchDeposits");
+			batchPlateTiers = m.getIntArray("batchPlateTiers");
 			// The plates only go down into a full vat
 			if(phase == PHASE_LOWER && vat.getFluidAmount() < BATCH)
 				phase = PHASE_FILL;
@@ -810,21 +911,26 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	{
 		super.writeToNBT(nbt);
 		writePart(nbt);
+		if(!legacyLayout)
+			nbt.setInteger("layout", 1);
 		if(originalState != null)
 			nbt.setInteger("originalState", Block.getStateId(originalState));
 		if(originalNbt != null)
 			nbt.setTag("originalNbt", originalNbt);
-		if(isMaster())
+		if(isMaster() || hasLegacyInventory())
 		{
 			NBTTagCompound m = new NBTTagCompound();
 			m.setTag("inventory", inventory.serializeNBT());
 			m.setTag("vat", vat.writeToNBT(new NBTTagCompound()));
 			m.setTag("depleted", depleted.writeToNBT(new NBTTagCompound()));
+			m.setTag("oil", oil.writeToNBT(new NBTTagCompound()));
+			m.setInteger("oilWear", oilWear.energy);
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("phase", phase);
 			m.setInteger("phaseTicks", phaseTicks);
 			m.setInteger("collect", collect);
 			m.setInteger("batchDeposits", batchDeposits);
+			m.setIntArray("batchPlateTiers", batchPlateTiers);
 			m.setInteger("state", state);
 			m.setBoolean("redstoneInverted", redstoneInverted);
 			nbt.setTag("machine", m);
@@ -870,12 +976,15 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	void writeClient(NBTTagCompound nbt)
 	{
 		writePart(nbt);
+		if(!legacyLayout)
+			nbt.setInteger("layout", 1);
 		if(isMaster())
 		{
 			FluidStack f = vat.getFluid();
 			nbt.setInteger("phase", phase);
 			nbt.setInteger("phaseTicks", phaseTicks);
 			nbt.setBoolean("running", state == STATE_RUNNING);
+			nbt.setBoolean("powered", panelPowered);
 			nbt.setBoolean("pumping", pumping);
 			nbt.setInteger("vat", vat.getFluidAmount());
 			nbt.setBoolean("depleted", f != null && f.getFluid() == INContent.fluidDepletedEffluent);
@@ -888,6 +997,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	void readClient(NBTTagCompound nbt)
 	{
 		readPart(nbt);
+		legacyLayout = nbt.getInteger("layout") < 1;
 		if(!nbt.hasKey("phase"))
 			return;
 		int p = nbt.getInteger("phase");
@@ -896,6 +1006,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			clientPhaseTicks = nbt.getInteger("phaseTicks");
 		clientPhase = p;
 		clientRunning = nbt.getBoolean("running");
+		clientPowered = nbt.getBoolean("powered");
 		clientPumping = nbt.getBoolean("pumping");
 		clientVat = nbt.getInteger("vat");
 		clientDepleted = nbt.getBoolean("depleted");
@@ -920,7 +1031,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		int plates = 0;
 		for(int t : tiers)
 			plates = plates * 4 + t;
-		if(phase != sentPhase || running != sentRunning || pumping != sentPumping || dep != sentDepleted || Math.abs(vat.getFluidAmount() - sentVat) >= 250
+		if(phase != sentPhase || panelPowered != sentPowered || running != sentRunning || pumping != sentPumping || dep != sentDepleted || Math.abs(vat.getFluidAmount() - sentVat) >= 250
 				|| vat.getFluidAmount() != sentVat && (vat.getFluidAmount() == 0 || vat.getFluidAmount() == BATCH)
 				|| collectChanged || collecting != sentCollecting || plates != sentPlates
 				|| world.getTotalWorldTime() % 40 == 0 && (phaseLength(phase) > 0 || collecting))
@@ -930,6 +1041,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			sentPlates = plates;
 			sentPhase = phase;
 			sentRunning = running;
+			sentPowered = panelPowered;
 			sentPumping = pumping;
 			sentDepleted = dep;
 			sentVat = vat.getFluidAmount();
@@ -947,82 +1059,16 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		// Each movement of the collect plays its clip once as it starts (not the ones long past, when the chunk loads late)
 		if(clientCollect < 0)
 			nextMove = 0;
-		else
-			while(nextMove < MOVES.length && clientCollect > MOVES[nextMove])
+		else if(clientCollecting)
+			while(nextMove < MOVES.length && clientCollect >= MOVES[nextMove])
 			{
-				if(clientCollect - MOVES[nextMove] < 10)
+				if(clientCollect - MOVES[nextMove] <= 2)
 					LoopSound.play(this, moveSound(nextMove));
 				nextMove++;
 			}
 		if(clientPhase == PHASE_LOWER && !playedLower && clientPhaseTicks < 10)
 			LoopSound.play(this, INSounds.soundMePlatformDown);
 		playedLower = clientPhase == PHASE_LOWER;
-		if(clientCollecting)
-			cleaningEffects();
-	}
-
-	// ---------- client: the cleaning's effects ----------
-	/** The plates in the master's model space (reference orientation), raised: x across, z along the vat, and y. */
-	static final float PLATES_X0 = 0.175F, PLATES_X1 = 1.05F, PLATES_Z0 = -0.375F, PLATES_Z1 = 1.625F;
-	/** The cleaner's comb, raised, at the plates' top; it goes down 1 block; the tray's floor under the plates. */
-	static final float COMB_Y = 1.97F, COMB_TRAVEL = 1.0F, TRAY_FLOOR_Y = 0.55F;
-
-	/**
-	 * While the comb goes down the plates: flakes of the deposit breaking off and falling into the tray, sparks where
-	 * it grinds and a little dust; as the tray slides back, the flakes tumbling into the chute.
-	 */
-	void cleaningEffects()
-	{
-		java.util.Random r = world.rand;
-		float sc = scraper(clientCollect);
-		int flake = net.minecraft.item.Item.getIdFromItem(INContent.itemMixedDeposit);
-		if(sc >= 0)
-		{
-			float y = COMB_Y - COMB_TRAVEL * sc;
-			for(int i = 0; i < 4; i++)
-			{
-				double[] p = toWorld(PLATES_X0 + r.nextFloat() * (PLATES_X1 - PLATES_X0), y - 0.05F, PLATES_Z0 + r.nextFloat() * (PLATES_Z1 - PLATES_Z0));
-				world.spawnParticle(net.minecraft.util.EnumParticleTypes.ITEM_CRACK, p[0], p[1], p[2], (r.nextFloat() - 0.5) * 0.04, -0.05, (r.nextFloat() - 0.5) * 0.04, flake);
-			}
-			for(int i = 0; i < 2; i++)
-			{
-				double[] p = toWorld(PLATES_X0 + r.nextFloat() * (PLATES_X1 - PLATES_X0), y, PLATES_Z0 + r.nextFloat() * (PLATES_Z1 - PLATES_Z0));
-				world.spawnParticle(net.minecraft.util.EnumParticleTypes.CRIT, p[0], p[1], p[2], (r.nextFloat() - 0.5) * 0.3, r.nextFloat() * 0.15, (r.nextFloat() - 0.5) * 0.3);
-			}
-			if(r.nextInt(3) == 0)
-			{
-				double[] p = toWorld(PLATES_X0 + r.nextFloat() * (PLATES_X1 - PLATES_X0), TRAY_FLOOR_Y + 0.1F, PLATES_Z0 + r.nextFloat() * (PLATES_Z1 - PLATES_Z0));
-				world.spawnParticle(net.minecraft.util.EnumParticleTypes.SMOKE_NORMAL, p[0], p[1], p[2], 0, 0.02, 0);
-			}
-		}
-		else if(clientCollect >= SCRAPED && clientCollect < TRAY_OUT && r.nextBoolean())
-		{
-			// The tray tips its load at the controller's end
-			double[] p = toWorld(PLATES_X1 + 0.3F + r.nextFloat() * 0.4F, TRAY_FLOOR_Y, PLATES_Z0 + r.nextFloat() * (PLATES_Z1 - PLATES_Z0));
-			world.spawnParticle(net.minecraft.util.EnumParticleTypes.ITEM_CRACK, p[0], p[1], p[2], 0.03, -0.08, 0, flake);
-		}
-	}
-
-	/** World position of a point in the master's model space: mirrored, then turned like the blockstate. */
-	double[] toWorld(float x, float y, float z)
-	{
-		double mz = mirrored ? 1 - z : z;
-		double a = Math.toRadians(-turnDegrees(facing));
-		double px = x - 0.5, pz = mz - 0.5;
-		double rx = Math.cos(a) * px + Math.sin(a) * pz, rz = -Math.sin(a) * px + Math.cos(a) * pz;
-		return new double[]{pos.getX() + rx + 0.5, pos.getY() + y, pos.getZ() + rz + 0.5};
-	}
-
-	/** The blockstate's turn: y 0 / 90 / 180 / 270 for north / east / south / west. */
-	static float turnDegrees(EnumFacing facing)
-	{
-		switch(facing)
-		{
-			case EAST: return 90;
-			case SOUTH: return 180;
-			case WEST: return 270;
-			default: return 0;
-		}
 	}
 
 	static net.minecraft.util.SoundEvent moveSound(int move)
@@ -1033,11 +1079,32 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			case 1: return INSounds.soundMeTrayIn;
 			case 2: return INSounds.soundMeCleanerDown;
 			case 3: return INSounds.soundMeCleanerUp;
-			default: return INSounds.soundMeTrayOut;
+			case 4: return INSounds.soundMeTrayOut;
+			default: return INSounds.soundMePlatformDown;
 		}
 	}
 
 	// ---------- client: sound ----------
+	/** Ticks to drain one batch. */
+	static int batchDrainTicks()
+	{
+		return BATCH / DRAIN_PER_TICK;
+	}
+
+	/** Energy of one batch: prepare, recover, the pump draining, the cleaning, the plates going back down. */
+	public static int batchEnergy(immersiveatomic.common.item.ItemElectrode plate)
+	{
+		return PREPARE_ENERGY * PREPARE_TICKS + Math.round(RECOVER_ENERGY * plate.energy) * RECOVER_TICKS
+				+ PUMP_ENERGY * batchDrainTicks() + COLLECT_ENERGY * (TRAY_OUT + LOWER_TICKS);
+	}
+
+	/** Ticks of one batch, the fill aside: prepare, recover, drain and cleaning together, the plates going down. */
+	public static int batchTicks()
+	{
+		return PREPARE_TICKS + RECOVER_TICKS + Math.max(batchDrainTicks(), TRAY_OUT)
+				+ LOWER_TICKS;
+	}
+
 	boolean isPumpPart()
 	{
 		return dx == PUMP_DX && dy == PUMP_DY && dz == PUMP_DZ;
@@ -1048,12 +1115,25 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		return dx == CABINET_DX && dy == CABINET_DY && dz == CABINET_DZ;
 	}
 
+	boolean isTransformerPart()
+	{
+		return dx == TRANSFORMER_DX && dy == TRANSFORMER_DY && dz == TRANSFORMER_DZ;
+	}
+
+	/** Client, on the master: whether the plates are under current. */
+	boolean clientCurrentOn()
+	{
+		return clientRunning && (clientPhase == PHASE_PREPARE || clientPhase == PHASE_RECOVER);
+	}
+
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */
 	@Override
 	public boolean shoudlPlaySound(String sound)
 	{
 		if(isPumpPart())
 			return pump.shouldPlay(this, sound);
+		if(isTransformerPart())
+			return transformer.shouldPlay(this, sound);
 		return isCabinetPart() && plates.shouldPlay(this, sound);
 	}
 
@@ -1065,6 +1145,8 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			pump.stop(this);
 		else if(isCabinetPart())
 			plates.stop(this);
+		else if(isTransformerPart())
+			transformer.stop(this);
 	}
 
 	/** Stop the loop when the structure comes apart or the chunk unloads. */
@@ -1086,6 +1168,6 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-3, -1, -3), pos.add(4, 5, 4)) : super.getRenderBoundingBox();
+		return isMaster() ? new AxisAlignedBB(pos.add(-4, -1, -4), pos.add(5, 7, 5)) : super.getRenderBoundingBox();
 	}
 }

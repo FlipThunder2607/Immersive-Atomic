@@ -264,7 +264,7 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 	public boolean isPartAt(EnumFacing facing, boolean mirrored, BlockPos offset)
 	{
 		int[] t = FuelLineStructure.unrotate(offset.getX(), offset.getZ(), MultiblockFuelLine.turns(facing), mirrored);
-		return structure().isPart(FuelLineStructure.MASTER_DX + t[0], FuelLineStructure.MASTER_DY + offset.getY(), FuelLineStructure.MASTER_DZ + t[1]);
+		return structure().isPart(FuelLineStructure.MASTER_DX + t[0], structure().masterDy + offset.getY(), FuelLineStructure.MASTER_DZ + t[1]);
 	}
 
 	@Override

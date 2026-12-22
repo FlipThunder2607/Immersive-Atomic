@@ -1,6 +1,7 @@
 package immersiveatomic.common.gui;
 
 import immersiveatomic.common.block.TileReconversionUnit;
+import immersiveatomic.common.block.TileMachinePart;
 import java.util.Arrays;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -161,8 +162,7 @@ public class ContainerReconversionUnit extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && tile.getWorld().getTileEntity(tile.getPos()) == tile
-				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
 	/** Shift click: machine to player; drums and modules to their slots. */

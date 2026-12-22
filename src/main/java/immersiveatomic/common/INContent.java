@@ -140,6 +140,7 @@ public class INContent
 					INRawMaterials.metalBlockItems(),
 					{itemAgglomerate, itemAgglomerateBlock, itemAgglomerateTile, itemAgglomerateBricks, itemAgglomerateStairs, itemAgglomerateSlab,
 							itemPlaster, itemPlasterTile, itemPlasterBricks, itemPlasterStairs, itemPlasterSlab},
+					INRawMaterials.chromiteBrickItems(),
 					cat(INRawMaterials.ingotItems(), new Item[]{itemNuclearGraphite, INAssembly.itemFerriteIngot}),
 					INRawMaterials.nuggetItems(),
 					cat(INRawMaterials.plateItems(), new Item[]{INAssembly.itemSiliconWafer}),
@@ -500,6 +501,7 @@ public class INContent
 		itemPlasterStairs = new ItemBlock(blockPlasterStairs).setRegistryName(blockPlasterStairs.getRegistryName());
 		itemPlasterSlab = new ItemSlab(blockPlasterSlab, blockPlasterSlab, blockPlasterSlabDouble).setRegistryName(blockPlasterSlab.getRegistryName());
 		event.getRegistry().registerAll(itemPlaster, itemPlasterTile, itemPlasterBricks, itemPlasterStairs, itemPlasterSlab);
+		INRawMaterials.buildingBlocks(event);
 		// 5. Ingots and 6. plates
 		itemDepletedUraniumIngot = item(event, "depleted_uranium_ingot");
 		INRawMaterials.ingots(event);

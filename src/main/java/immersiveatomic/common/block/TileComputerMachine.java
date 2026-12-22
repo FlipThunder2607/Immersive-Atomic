@@ -51,7 +51,7 @@ public class TileComputerMachine extends TileEntity implements MachinePartTile
 	/** What a broken part drops: the block it replaced. */
 	public ItemStack getOriginalStack()
 	{
-		return MultiblockComputer.stackFor(structure.get(dx, dy, dz)).copy();
+		return TileMachinePart.originalStack(originalState, originalNbt, MultiblockComputer.stackFor(structure.get(dx, dy, dz)));
 	}
 
 	public boolean isMaster()

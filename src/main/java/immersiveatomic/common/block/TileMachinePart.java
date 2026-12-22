@@ -1,11 +1,13 @@
 package immersiveatomic.common.block;
 
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 /**
  * What every part of a formed machine shares (15/11/2026, the code review: the machines' tiles each had the same 120 lines):
@@ -44,6 +46,35 @@ public abstract class TileMachinePart extends TileEntity implements MachinePartT
 	NBTTagCompound originalNbt;
 
 	protected abstract Layout layout();
+
+	// ---------- shared by every machine, the ones with their own base class too ----------
+	/**
+	 * The block a part replaced, as an item. From what was saved when the machine was formed: the structure may have changed
+	 * since then. The template's block only where nothing was saved (the client, very old parts).
+	 */
+	static ItemStack originalStack(IBlockState state, NBTTagCompound nbt, ItemStack template)
+	{
+		ItemStack s = state == null ? ItemStack.EMPTY : new ItemStack(state.getBlock(), 1, state.getBlock().damageDropped(state));
+		if(s.isEmpty())
+			return template.copy();
+		if(nbt != null && nbt.getInteger("slabType") == 2)   // IE's double slab
+			s.setCount(2);
+		return s;
+	}
+
+	/** The tile at pos, or null when its chunk is not loaded: World.getTileEntity would load it, and keep it loaded every tick. */
+	static TileEntity loadedTile(World world, BlockPos pos)
+	{
+		return world.isBlockLoaded(pos) ? world.getTileEntity(pos) : null;
+	}
+
+	/** Whether a player may keep the machine's interface open; {@code farthest} = blocks from the master to the machine's farthest corner. */
+	public static boolean canUse(TileEntity master, EntityPlayer player, int farthest)
+	{
+		int reach = farthest + 8;
+		return !master.isInvalid() && loadedTile(master.getWorld(), master.getPos()) == master
+				&& player.getDistanceSqToCenter(master.getPos()) <= reach * reach;
+	}
 
 	// ---------- the part ----------
 	public void setPart(int dx, int dy, int dz, EnumFacing facing, boolean mirrored)
@@ -87,7 +118,7 @@ public abstract class TileMachinePart extends TileEntity implements MachinePartT
 	/** What a broken part drops: the block it replaced. */
 	public ItemStack getOriginalStack()
 	{
-		return layout().stackFor(getPartCode()).copy();
+		return originalStack(originalState, originalNbt, layout().stackFor(getPartCode()));
 	}
 
 	public boolean isMaster()

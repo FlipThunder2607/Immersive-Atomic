@@ -17,6 +17,8 @@ the release title always carry the same version.
   drums, into green fuel pellets, and silicon into wafers, each with its die. Two modes: precise, or three times faster with a
   quarter of the product lost. The Press Actuator and Pick-and-Place modules double its pace and open the drums. Its recipes are
   open to CraftTweaker (`mods.immersiveatomic.PelletPress`).
+- **Chromite Bricks**, a refractory of chromite dust, sand and clay fired in a furnace, with stairs and a slab; a steel plate
+  makes them **Reinforced Chromite Bricks**, with a slab.
 - **Fuel die** for the Pellet Press, made with IE's molds blueprint.
 - **Immersive Petroleum**: the Reconversion Unit takes its lubricant as lubricating oil.
 
@@ -25,11 +27,22 @@ the release title always carry the same version.
 - **Filter Press**: new 9x5x6 model with the plate pack, cloths that darken as they wear, the opening carriage and its own
   sounds, and the simple interface (water and hydraulic oil in; crude solution, chemical effluent and residue out). Idle with
   power it draws 1 IF/t for its gauges and lamps.
+- **Precipitation Unit**: new 5x9x7 model and structure (145 blocks, one pump): the crystalliser with its sight glass, the raised
+  thickener and an octagonal drum filter. The solid and the liquid take the colour of the material. Selection and collision follow
+  the model. The interface shows its 16,000 mB input tank instead of the batch in the vessel, and a batch only starts with
+  all its solution and agent in.
 - **Chemical Processing Unit**: new model. Units built side by side keep the frames between them and share the recycled liquor
   down to the last millibuckets; different liquors never mix.
+- **Acheson Furnace**: new model and structure (183 blocks), a hollow furnace of reinforced chromite bricks. Its transformer
+  needs insulating oil, which wears with the energy used; without oil the furnace stops. A furnace formed before this version
+  has to be taken down and built again: empty it before updating.
+- **Filter Press**, **Electrolyzer** and **Metal Extractor**: the wiring now rests on the machine; no more copper bars in the air.
 - Main machine tanks hold 16,000 mB.
 
 ### Fixed
+- Output ports no longer load the chunk next to them, nor keep it loaded.
+- The interfaces of the Conversion Unit and the largest Enrichment Unit closed at once when opened from their far end.
+- A broken part gives back the block that was there when the machine was formed, even if the structure changed since.
 - The Acheson Furnace and the Chemical Processing Unit could refuse hydrofluoric acid registered by another mod.
 - The Reconversion Unit's two outputs were swapped: the acid now leaves by the fluid port (front) and the product by the item port
   (back), as the model shows. Pipes and conveyors on that end have to be swapped in existing worlds.

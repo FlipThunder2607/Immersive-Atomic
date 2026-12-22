@@ -84,7 +84,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 
 	// Line 1 rebalance (16/12/2026): one uranium batch of the Precipitation Unit (12 wet concentrate) in 2 min; the water
 	// driven off is condensed back to plain water (the "condensate" names below are that water)
-	public static final int WET_PER_BATCH = 12, YELLOWCAKE_PER_BATCH = 8, CONDENSATE_PER_BATCH = 1000;
+	public static final int WET_PER_BATCH = 8, YELLOWCAKE_PER_BATCH = 8, CONDENSATE_PER_BATCH = 1000;
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
 	static final int BASE_LOAD_ENERGY = 16, BASE_HEAT_ENERGY = 64, BASE_DRY_ENERGY = 16, BASE_DISCHARGE_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1800, BASE_ENERGY_CAPACITY = 16000;
 	public static int LOAD_ENERGY = BASE_LOAD_ENERGY, HEAT_ENERGY = BASE_HEAT_ENERGY, DRY_ENERGY = BASE_DRY_ENERGY, DISCHARGE_ENERGY = BASE_DISCHARGE_ENERGY, HEAT_TICKS = BASE_HEAT_TICKS, DRY_TICKS = BASE_DRY_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
@@ -573,7 +573,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.condensate.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
@@ -701,7 +701,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());

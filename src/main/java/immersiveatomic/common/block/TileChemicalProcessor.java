@@ -87,8 +87,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	// One batch (line 1 rebalance, 16/12/2026): 8000 mB of liquid, 8 solids and 4 reagent make 8000 mB; the same for every
 	// material (silica takes no reagent). Gameplay values, not real chemistry.
 	public static final int BATCH_WATER = 8000, BATCH_SOLIDS = 8, BATCH_REAGENT = 4;
-	/** Most of a batch that can be recycled liquor (half), and the reagent that saves with all of it. */
-	public static final int MAX_RECYCLED = BATCH_WATER / 2, REAGENT_SAVED = 1;
+	/** Most of a batch that can be recycled liquor (half), and the reagent that saves with all of it: chemical effluent, depleted effluent (20/12/2026). */
+	public static final int MAX_RECYCLED = BATCH_WATER / 2, REAGENT_SAVED = 1, REAGENT_SAVED_DEPLETED = 2;
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
 	static final int BASE_REACT_ENERGY = 40, BASE_PUMP_ENERGY = 16, BASE_REACT_TICKS = 640, BASE_ENERGY_CAPACITY = 16000;
 	public static int REACT_ENERGY = BASE_REACT_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, REACT_TICKS = BASE_REACT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
@@ -210,8 +210,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	static final int JOIN_CHECK_TICKS = 10, SHARE_TICKS = 4;
 	/** Its control systems, while it waits: the panel goes dark when the energy runs out. */
 	public static final int IDLE_PER_TICK = 1;
-	/** Saved with every part; goes up when the structure changes (3: 82 blocks, 08/12/2026). A part of an older one comes apart by itself. */
-	static final int LAYOUT_VERSION = 3;
+	/** Saved with every part; goes up when the structure changes (3: 82 blocks, 08/12/2026; 4: 84, the motor on the lid, 17/12/2026). A part of an older one comes apart by itself. */
+	static final int LAYOUT_VERSION = 4;
 	boolean oldLayout;
 	/** IE convention: a redstone signal stops the machine; hammering the redstone port inverts that. */
 	boolean redstoneInverted;
@@ -288,22 +288,19 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return fluid != null && (fluid.getFluid() == INContent.fluidEffluent || fluid.getFluid() == INContent.fluidDepletedEffluent);
 	}
 
-	/** Reagent for a batch taking this much of this recycled liquor. */
+	/** Reagent for a batch taking this much of this recycled liquor: the full half saves the most, less saves less. */
 	public static int reagentFor(int recycled, FluidStack liquor)
 	{
-		return reagentFor(savesReagent(liquor) ? recycled : 0);
+		if(!savesReagent(liquor))
+			return BATCH_REAGENT;
+		int saved = liquor.getFluid() == INContent.fluidDepletedEffluent ? REAGENT_SAVED_DEPLETED : REAGENT_SAVED;
+		return BATCH_REAGENT - Math.round(saved * recycled / (float)MAX_RECYCLED);
 	}
 
 	/** Recycled liquor a batch would take now: what the tank holds, up to half the batch. */
 	public static int recycledShare(int inTank)
 	{
 		return Math.min(MAX_RECYCLED, inTank);   // the last few mB too, or a remainder would block another liquor for good
-	}
-
-	/** Reagent for a batch with this much recycled liquor: the full half saves REAGENT_SAVED, less saves less. */
-	public static int reagentFor(int recycled)
-	{
-		return BATCH_REAGENT - Math.round(REAGENT_SAVED * recycled / (float)MAX_RECYCLED);
 	}
 
 	/**
@@ -515,11 +512,6 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			if(i == id)
 				return true;
 		return false;
-	}
-
-	public ItemStack getOriginalStack()
-	{
-		return MultiblockChemicalProcessor.stackFor(getPartCode());
 	}
 
 	@Override
@@ -812,8 +804,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		return clientRunning && clientPhase == PHASE_REACT;
 	}
 
-	/** The stack's mouth, in template blocks from the trigger block's corner. */
-	static final double STACK_X = 0.5, STACK_Y = 6.06, STACK_Z = 0.45;
+	/** The stack's mouth, in template blocks from the trigger block's corner (boca-da-chamine in processamento-definitivo; the model's highest part is the motor). */
+	static final double STACK_X = .5, STACK_Y = 6.06, STACK_Z = .45;
 
 	/** Every machine has its stack, in a row too: it steams while its own batch reacts. */
 	void steam()
@@ -938,7 +930,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.slurry.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());

@@ -8,6 +8,8 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -104,9 +106,15 @@ public class AchesonInventoryTest
 		expect(tile.actives, 0, "items running without coke");
 		expect(tile.progress[5], CYCLE_TICKS / 2, "progress of a stopped item");
 		expect(tile.guiValues()[4 + 5], BAR / 2, "bar of a stopped item");
+		// The oil, as the save and the interface carry it (a stand-in fluid: ours is not registered in this test)
+		tile.oil.setFluid(new FluidStack(FluidRegistry.WATER, 900));
+		tile.oilWear.energy = 700;
+		expect(tile.guiValues()[4 + COKE], 900, "oil in the interface");
 		TileAchesonFurnace loaded = new Master();
 		loaded.readFromNBT(tile.writeToNBT(new NBTTagCompound()));
 		loaded.plan();
+		expect(loaded.oil.getFluidAmount(), 900, "oil after a reload");
+		expect(loaded.oilWear.energy, 700, "oil wear after a reload");
 		expect(loaded.progress[5], CYCLE_TICKS / 2, "progress after a reload");
 	}
 

@@ -14,6 +14,7 @@ import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsAll;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIESlab;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
+import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileChemicalProcessor;
@@ -49,7 +50,8 @@ public class MultiblockChemicalProcessor implements IMultiblock
 			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
 			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
 			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
-			case 'P': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
+			case 'P': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.FLUID_PUMP.getMeta());
+			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
 			case 'Q': return new ItemStack(INContent.blockEngineering[4]);
 			default: return ItemStack.EMPTY;
 		}
@@ -59,6 +61,12 @@ public class MultiblockChemicalProcessor implements IMultiblock
 	static int slabTypeFor(char c)
 	{
 		return c == 'b' ? 0 : -1;
+	}
+
+	/** The pump is one item placed as two blocks (the upper one is IE's dummy half). */
+	static boolean isPumpTop(int dx, int dy, int dz)
+	{
+		return get(dx, dy, dz) == 'P' && get(dx, dy - 1, dz) == 'P';
 	}
 
 	/** The block state a structure code stands for, or null for air. */
@@ -129,7 +137,7 @@ public class MultiblockChemicalProcessor implements IMultiblock
 					if(!isPart(dx, dy, dz))
 						continue;
 					BlockPos partPos = toWorld(pos, facing, mirror, dx, dy, dz);
-					// Keep the replaced block exactly (slab half, pipe contents) to put it back on disassembly
+					// Keep the replaced block exactly (slab half, pump half, pipe contents) to put it back on disassembly
 					IBlockState original = world.getBlockState(partPos);
 					TileEntity originalTile = world.getTileEntity(partPos);
 					NBTTagCompound originalNbt = originalTile != null ? originalTile.writeToNBT(new NBTTagCompound()) : null;
@@ -175,10 +183,24 @@ public class MultiblockChemicalProcessor implements IMultiblock
 
 	/**
 	 * Puts the original blocks back, except at {@code broken} (the part being removed).
-	 * Only parts still formed are restored, so a partly broken structure does not duplicate blocks.
+	 * Only parts still formed are restored, so a partly broken structure does not duplicate blocks. When the broken
+	 * part is half of the pump, the other half is cleared too, since the broken half already drops it.
 	 */
 	public static void disassemble(World world, BlockPos trigger, EnumFacing facing, boolean mirror, BlockPos broken)
 	{
+		BlockPos pumpOther = null;
+		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
+			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+					if(isPumpTop(dx, dy, dz))
+					{
+						BlockPos top = toWorld(trigger, facing, mirror, dx, dy, dz);
+						if(broken.equals(top))
+							pumpOther = top.down();
+						else if(broken.equals(top.down()))
+							pumpOther = top;
+					}
+
 		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
 			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
 				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
@@ -193,6 +215,12 @@ public class MultiblockChemicalProcessor implements IMultiblock
 					NBTTagCompound originalNbt = te instanceof TileChemicalProcessor ? ((TileChemicalProcessor)te).getOriginalNbt() : null;
 					if(original == null)
 						original = stateFor(get(dx, dy, dz));
+					// A machine formed before 20/12/2026 has a scaffolding and a generator there instead of the pump
+					if(partPos.equals(pumpOther) && original.getBlock() == IEContent.blockMetalDevice0)
+					{
+						world.setBlockState(partPos, net.minecraft.init.Blocks.AIR.getDefaultState());
+						continue;
+					}
 					restore(world, partPos, original, originalNbt);
 				}
 	}
@@ -215,7 +243,7 @@ public class MultiblockChemicalProcessor implements IMultiblock
 
 	static ItemStack[][][] manualStructure;
 
-	/** structure[h][l][w]: h = layer from the bottom, l = row (dz), w = column (dx). */
+	/** structure[h][l][w]: h = layer from the bottom, l = row (dz), w = column (dx). The pump shows once. */
 	@Override
 	public ItemStack[][][] getStructureManual()
 	{
@@ -225,7 +253,7 @@ public class MultiblockChemicalProcessor implements IMultiblock
 			for(int dy = MIN_DY; dy <= MAX_DY; dy++)
 				for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
 					for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = stackFor(get(dx, dy, dz));
+						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = isPumpTop(dx, dy, dz) ? ItemStack.EMPTY : stackFor(get(dx, dy, dz));
 		}
 		return manualStructure;
 	}
@@ -246,8 +274,8 @@ public class MultiblockChemicalProcessor implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "ISbsFlHRGQP".toCharArray())
-				counts.put(c, count(c));
+			for(char c : "ISbsFlHRGQPp".toCharArray())
+				counts.put(c, c == 'P' ? count(c) / 2 : count(c));
 			counts.values().removeIf(v -> v <= 0);  // codes the build no longer uses
 			materials = new IngredientStack[counts.size()];
 			int i = 0;

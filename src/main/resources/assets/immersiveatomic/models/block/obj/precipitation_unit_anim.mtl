@@ -1,3 +1,12 @@
-newmtl storage_steel
-map_Kd #storage_steel
+newmtl espessador_vidro_cristais
+map_Kd #espessador_vidro_cristais
+
+newmtl filtro_rolante
+map_Kd #filtro_rolante
+
+newmtl precipitation_unit_processamento_atlas
+map_Kd #precipitation_unit_processamento_atlas
+
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
 

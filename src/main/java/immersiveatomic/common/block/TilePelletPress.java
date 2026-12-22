@@ -536,7 +536,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 	{
 		TilePelletPress m = getMaster();
 		EnumFacing face = portWorldFace();
-		TileEntity te = m == null || face == null ? null : world.getTileEntity(pos.offset(face));
+		TileEntity te = m == null || face == null ? null : loadedTile(world, pos.offset(face));
 		IItemHandler chest = te == null ? null : te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
 		if(chest == null)
 			return;

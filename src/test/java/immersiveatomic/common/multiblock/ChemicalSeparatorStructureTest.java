@@ -7,10 +7,10 @@ public class ChemicalSeparatorStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (x200..204, y4..7, z425..431)
+		// Counts read from the dev world build (save "Saa S", x401..406, y4..8, z1265..1273, 20/12/2026)
 		expect(count('s'), 17, "steel scaffolding");
 		expect(count('l'), 4, "light engineering");
-		expect(count('H'), 5, "heavy engineering");
+		expect(count('H'), 7, "heavy engineering");
 		expect(count('R'), 1, "redstone engineering");
 		expect(count('G'), 2, "generators");
 		expect(count('S'), 46, "steel sheetmetal");
@@ -21,7 +21,7 @@ public class ChemicalSeparatorStructureTest
 		expect(count('P'), 4, "fluid pump halves");
 		expect(count('p'), 12, "fluid pipes");
 		expect(count('Q'), 3, "chemical engineering");
-		expect(totalParts(), 157, "total parts");
+		expect(totalParts(), 159, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'S', "master is the middle base sheetmetal");

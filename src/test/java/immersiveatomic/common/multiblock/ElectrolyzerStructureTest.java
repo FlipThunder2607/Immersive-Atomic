@@ -7,25 +7,33 @@ public class ElectrolyzerStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build ("Saa S", x388..392, y4..8, z1246..1254, 18/11)
-		expect(count('S'), 45, "steel sheetmetal");
-		expect(count('c'), 28, "HV capacitors");
-		expect(count('s'), 18, "steel scaffolding");
-		expect(count('p'), 18, "fluid pipes");
-		expect(count('Q'), 16, "chemical engineering");
-		expect(count('B'), 11, "metal barrels");
+		// Counts read from the dev world build ("Saa S", x388..392, y4..8, z1246..1254, 21/12)
+		expect(count('S'), 47, "steel sheetmetal");
+		expect(count('C'), 24, "copper sheetmetal");
+		expect(count('c'), 24, "HV capacitors");
+		expect(count('s'), 17, "steel scaffolding");
+		expect(count('I'), 17, "iron sheetmetal");
+		expect(count('p'), 16, "fluid pipes");
+		expect(count('G'), 12, "generators");
 		expect(count('H'), 5, "heavy engineering");
-		expect(count('A'), 2, "aluminium sheetmetal");
-		expect(count('G'), 2, "generators");
-		expect(count('l'), 1, "light engineering");
+		expect(count('i'), 4, "iron sheetmetal slabs");
+		expect(count('r'), 4, "radiators");
+		expect(count('Q'), 3, "chemical engineering");
+		expect(count('l'), 2, "light engineering");
 		expect(count('R'), 1, "redstone engineering");
-		expect(totalParts(), 147, "total parts");
+		expect(totalParts(), 176, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'Q', "master is the battery's middle (chemical engineering)");
+		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'C', "master is the batteries' middle (copper sheetmetal)");
 		expect(portAt(-3, -1, 0), PORT_WATER, "water port");
 		expect(get(-3, -1, 0), 'l', "water on light engineering");
 		expect(portFace(-3, -1, 0)[1], -1, "water on the north face");
+		expect(portAt(-1, -1, 0), PORT_OIL, "oil port");
+		expect(get(-1, -1, 0), 'l', "oil on light engineering");
+		expect(portFace(-1, -1, 0)[1], -1, "oil on the north face");
+		expect(portAt(0, -1, 4), PORT_HEAVY_WATER, "heavy water port");
+		expect(get(0, -1, 4), 'Q', "heavy water on chemical engineering");
+		expect(portFace(0, -1, 4)[0], 1, "heavy water on the back (east) face");
 		expect(portAt(-3, -1, 8), PORT_OXYGEN, "oxygen port");
 		expect(get(-3, -1, 8), 'Q', "oxygen on chemical engineering");
 		expect(portFace(-3, -1, 8)[1], 1, "oxygen on the south face");

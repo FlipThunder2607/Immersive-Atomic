@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "immersiveatomic:chromite_bricks"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:chromite_brick_stairs",
+    "count": 4
+  }
+}

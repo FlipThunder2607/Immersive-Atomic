@@ -21,7 +21,8 @@ import net.minecraft.world.World;
 
 /**
  * A sheet metal slab, as IE's: the half block (bottom or top) and the double slab two of them make, which drops them
- * back. One per metal (INRawMaterials.Metal); the double finds its half through 'half', set once both exist.
+ * back. One per metal (INRawMaterials.Metal), and the chromite bricks'; the double finds its half through 'half', set once
+ * both exist.
  */
 public abstract class BlockSheetmetalSlab extends BlockSlab
 {
@@ -40,12 +41,12 @@ public abstract class BlockSheetmetalSlab extends BlockSlab
 	/** The half slab this block drops (itself for the half). */
 	public BlockSheetmetalSlab half;
 
-	BlockSheetmetalSlab(String name, String translation)
+	BlockSheetmetalSlab(String name, String translation, Material material, SoundType sound)
 	{
-		super(Material.IRON);
+		super(material);
 		setHardness(3f);
 		setResistance(10f);
-		setSoundType(SoundType.METAL);
+		setSoundType(sound);
 		setHarvestLevel("pickaxe", 1);
 		setRegistryName(ImmersiveAtomic.MODID, name);
 		setTranslationKey(ImmersiveAtomic.MODID + "." + translation);
@@ -113,7 +114,12 @@ public abstract class BlockSheetmetalSlab extends BlockSlab
 	{
 		public Half(String metal)
 		{
-			super(metal + "_sheetmetal_slab", metal + "_sheetmetal_slab");
+			this(metal + "_sheetmetal_slab", Material.IRON, SoundType.METAL);
+		}
+
+		public Half(String name, Material material, SoundType sound)
+		{
+			super(name, name, material, sound);
 		}
 
 		@Override
@@ -127,7 +133,12 @@ public abstract class BlockSheetmetalSlab extends BlockSlab
 	{
 		public Double(String metal)
 		{
-			super(metal + "_sheetmetal_slab_double", metal + "_sheetmetal_slab");
+			this(metal + "_sheetmetal_slab", Material.IRON, SoundType.METAL);
+		}
+
+		public Double(String name, Material material, SoundType sound)
+		{
+			super(name + "_double", name, material, sound);
 		}
 
 		@Override

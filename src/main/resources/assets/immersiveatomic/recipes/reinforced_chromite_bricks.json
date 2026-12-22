@@ -1,0 +1,19 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "P",
+    "B"
+  ],
+  "key": {
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "plateSteel"
+    },
+    "B": {
+      "item": "immersiveatomic:chromite_bricks"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:reinforced_chromite_bricks"
+  }
+}

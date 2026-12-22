@@ -1,6 +1,10 @@
 package immersiveatomic.client.jei;
 
+import java.util.Arrays;
+
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileMetalExtractor;
 import immersiveatomic.common.item.ItemElectrode;
 import mezz.jei.api.ingredients.IIngredients;
@@ -33,35 +37,16 @@ public class MetalExtractorRecipe implements IRecipeWrapper
 	{
 		// The plates are worn, not used up: listed so they show the machine among their uses
 		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(plate, TileMetalExtractor.PLATES));
-		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidEffluent, TileMetalExtractor.BATCH));
+		ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(INContent.fluidEffluent, TileMetalExtractor.BATCH),
+				new FluidStack(INPlantFluids.insulatingOil, OilWear.perCycle(TileMetalExtractor.batchEnergy(plate)))));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidDepletedEffluent, TileMetalExtractor.BATCH));
 		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemMixedDeposit, deposits()));
 	}
 
-	/** Energy and time of the batch, for its plates, beside the plates' slot (MetalExtractorCategory). */
+	/** The plaque: one batch's time and IF per tick, for its plates (MetalExtractorCategory). */
 	@Override
 	public void drawInfo(net.minecraft.client.Minecraft mc, int width, int height, int mouseX, int mouseY)
 	{
-		JeiGraphite.text(mc, energy() + " IF   " + ticks() / 20 + " s", MetalExtractorCategory.TEXT_X, MetalExtractorCategory.TEXT_Y, width - MetalExtractorCategory.TEXT_X);
-	}
-
-	/** Ticks to drain one batch. */
-	static int drainTicks()
-	{
-		return TileMetalExtractor.BATCH / TileMetalExtractor.DRAIN_PER_TICK;
-	}
-
-	/** Energy of one batch: prepare, recover, the pump draining, the cleaning, the plates going back down. */
-	public int energy()
-	{
-		return TileMetalExtractor.PREPARE_ENERGY * TileMetalExtractor.PREPARE_TICKS + Math.round(TileMetalExtractor.RECOVER_ENERGY * plate.energy) * TileMetalExtractor.RECOVER_TICKS
-				+ TileMetalExtractor.PUMP_ENERGY * drainTicks() + TileMetalExtractor.COLLECT_ENERGY * (TileMetalExtractor.TRAY_OUT + TileMetalExtractor.LOWER_TICKS);
-	}
-
-	/** Ticks of one batch, the fill aside: prepare, recover, drain and cleaning together, the plates going down. */
-	public static int ticks()
-	{
-		return TileMetalExtractor.PREPARE_TICKS + TileMetalExtractor.RECOVER_TICKS + Math.max(drainTicks(), TileMetalExtractor.TRAY_OUT)
-				+ TileMetalExtractor.LOWER_TICKS;
+		JeiGraphite.info(mc, MetalExtractorCategory.W, TileMetalExtractor.batchTicks(), Math.round(TileMetalExtractor.batchEnergy(plate) / (float)TileMetalExtractor.batchTicks()));
 	}
 }

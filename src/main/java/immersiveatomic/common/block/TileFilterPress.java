@@ -89,7 +89,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 
 	// Gameplay values (provisional), the step lengths follow the length of each step's sound
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 24, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 600, BASE_ENERGY_CAPACITY = 32000;
+	static final int BASE_PUMP_ENERGY = 32, BASE_ACTUATOR_ENERGY = 36, BASE_FILTER_ENERGY = 8, BASE_PRESSURIZE_TICKS = 100, BASE_FILTER_TICKS = 600, BASE_ENERGY_CAPACITY = 32000;
 	public static int PUMP_ENERGY = BASE_PUMP_ENERGY, ACTUATOR_ENERGY = BASE_ACTUATOR_ENERGY, FILTER_ENERGY = BASE_FILTER_ENERGY, PRESSURIZE_TICKS = BASE_PRESSURIZE_TICKS, FILTER_TICKS = BASE_FILTER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
@@ -104,12 +104,12 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	}
 
 	/**
-	 * The hydraulic unit moves the plates: with water (basic) they close and open in CLOSE_TICKS, with hydraulic oil in
-	 * OIL_MOVE_TICKS; each closing uses (leaks) some of the fluid. Only the moving changes, the rest of the cycle does not.
+	 * The hydraulic unit moves the plates: with hydraulic oil in OIL_MOVE_TICKS; water only stands in for it (the oil's own
+	 * phosphoric acid comes from this press): CLOSE_TICKS, more leaks and energy, and a weaker squeeze that filters slower.
 	 */
-	public static final int CLOSE_TICKS = 60, OIL_MOVE_TICKS = 30, RELEASE_TICKS = 40, FALL_TICKS = 60;
-	public static final int WATER_PER_CLOSE = 50, OIL_PER_CLOSE = 5, OIL_ACTUATOR_DIVISOR = 2;
-	/** With water: the plates are apart after OPEN_MOVE_TICKS, the solids fall until OPEN_TICKS (JEI shows the water times). */
+	public static final int CLOSE_TICKS = 120, OIL_MOVE_TICKS = 30, RELEASE_TICKS = 40, FALL_TICKS = 60;
+	public static final int WATER_PER_CLOSE = 100, OIL_PER_CLOSE = 5, OIL_ACTUATOR_DIVISOR = 3;
+	/** With water: the plates are apart after OPEN_MOVE_TICKS, the solids fall until OPEN_TICKS. */
 	public static final int OPEN_MOVE_TICKS = CLOSE_TICKS, OPEN_TICKS = OPEN_MOVE_TICKS + FALL_TICKS;
 	/** One batch is one Chemical Processor batch, in about the same time (line 1 rebalance, 16/12/2026): 8000 -> 6000 + 2. */
 	public static final int BATCH = 8000, SOLUTION_PER_BATCH = 6000, RESIDUE_PER_BATCH = 2;
@@ -259,6 +259,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	/** Wear of each filter, 0 new .. ItemFilter.LIFE spent: the cloth of its plate darkens with it. */
 	public int[] clientWear = new int[FILTERS];
 	public boolean clientPumping, clientOil;
+	/** Server: this batch was closed with hydraulic oil (water otherwise). */
+	boolean closedWithOil;
 	/** Hydraulic unit as the client sees it: 0 empty, 1 water (it leaks), 2 oil. */
 	public int clientHydraulic;
 	/** Cloths in the cabinet as the client sees them: usable spares (shown on top) and spent ones (below). */
@@ -370,11 +372,6 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		{
 			return false;
 		}
-	}
-
-	public ItemStack getOriginalStack()
-	{
-		return MultiblockFilterPress.stackFor(getPartCode());
 	}
 
 	@Override
@@ -526,6 +523,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 					state = STATE_NO_HYDRAULIC;
 				else
 				{
+					closedWithOil = isHydraulicOil();
 					hydraulic.drainInternal(perClose(), true);
 					next(PHASE_CLOSING);
 				}
@@ -628,15 +626,36 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 				&& canOutput(SLOT_RESIDUE, solidOf(batchFeed, 1));
 	}
 
+	/** Ticks of one batch once the machine is running (the pump works during the previous batch): JEI and the manual. */
+	public static int batchTicks(boolean oil)
+	{
+		return 2 * (oil ? OIL_MOVE_TICKS : CLOSE_TICKS) + (oil ? FILTER_TICKS : waterFilterTicks()) + FALL_TICKS;
+	}
+
+	/** Energy of one batch: pump, both actuator strokes, filtering. */
+	public static int batchEnergy(boolean oil)
+	{
+		return PUMP_ENERGY * PRESSURIZE_TICKS + (oil ? ACTUATOR_ENERGY / OIL_ACTUATOR_DIVISOR : ACTUATOR_ENERGY) * 2 * (oil ? OIL_MOVE_TICKS : CLOSE_TICKS)
+				+ FILTER_ENERGY * (oil ? FILTER_TICKS : waterFilterTicks());
+	}
+
+	/** Filtering time of a batch closed with water, clean cloths. */
+	public static int waterFilterTicks()
+	{
+		return FILTER_TICKS * 3 / 2;
+	}
+
 	/** Filtering slows as the cloths clog past their wash, up to twice as slow. */
 	int filterTicks()
 	{
-		return FILTER_TICKS + FILTER_TICKS * Math.min(WASH_EVERY, Math.max(0, clog - WASH_EVERY)) / WASH_EVERY;
+		int base = oil() ? FILTER_TICKS : waterFilterTicks();
+		return base + base * Math.min(WASH_EVERY, Math.max(0, clog - WASH_EVERY)) / WASH_EVERY;
 	}
 
+	/** The batch keeps the fluid it was closed with, whatever happens to the tank meanwhile. */
 	boolean oil()
 	{
-		return isHydraulicOil();
+		return phase == PHASE_OPEN ? isHydraulicOil() : closedWithOil;
 	}
 
 	/** Usable spares and spent cloths in the cabinet, packed (spares * 256 + spent). */
@@ -656,7 +675,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 
 	int hydraulicKind()
 	{
-		return hydraulic.getFluidAmount() <= 0 ? 0 : oil() ? 2 : 1;
+		return hydraulic.getFluidAmount() <= 0 ? 0 : isHydraulicOil() ? 2 : 1;
 	}
 
 	int moveTicks()
@@ -813,7 +832,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		EnumFacing face = portWorldFace();
 		if(face == null || tank.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
@@ -832,7 +851,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.inventory.getStackInSlot(SLOT_RESIDUE).isEmpty())
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
@@ -850,7 +869,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
@@ -1038,11 +1057,11 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		if(clientPhase != playedPhase)
 		{
 			if(clientPhase == PHASE_CLOSING)
-				playOnce(clientOil ? INSounds.soundFpCloseOil : INSounds.soundFpClose);
+				playOnce(clientOil ? INSounds.soundFpCloseOil : INSounds.soundFpClose, clientOil ? 1 : WATER_PITCH);
 			else if(clientPhase == PHASE_FILTERING)
-				playOnce(INSounds.soundFpRelease);
+				playOnce(INSounds.soundFpRelease, 1);
 			else if(clientPhase == PHASE_OPENING)
-				playOnce(clientOil ? INSounds.soundFpCloseOil : INSounds.soundFpOpen);
+				playOnce(clientOil ? INSounds.soundFpCloseOil : INSounds.soundFpOpen, clientOil ? 1 : WATER_PITCH);
 			playedPhase = clientPhase;
 		}
 		if(filterLoopOn())
@@ -1141,9 +1160,12 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		return clientPhase == PHASE_FILTERING && clientRunning && !isInvalid();
 	}
 
-	void playOnce(SoundEvent sound)
+	/** The close and open sounds last 3 s: at half speed they cover the 6 s stroke of CLOSE_TICKS. */
+	static final float WATER_PITCH = .5F;
+
+	void playOnce(SoundEvent sound, float pitch)
 	{
-		world.playSound(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, sound, SoundCategory.BLOCKS, 1, 1, false);
+		world.playSound(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, sound, SoundCategory.BLOCKS, 1, pitch, false);
 	}
 
 	@Override
@@ -1297,6 +1319,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			energy.set(m.getInteger("energy"));
 			pumpTicks = m.getInteger("pumpTicks");
 			phase = m.getInteger("phase");
+			closedWithOil = m.getBoolean("closedWithOil");
 			phaseTicks = m.getInteger("phaseTicks");
 			if(phase == PHASE_RELEASE)
 				phase = PHASE_FILTERING;
@@ -1334,6 +1357,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("pumpTicks", pumpTicks);
 			m.setInteger("phase", phase);
+			m.setBoolean("closedWithOil", closedWithOil);
 			m.setInteger("phaseTicks", phaseTicks);
 			m.setInteger("inPlates", inPlates);
 			m.setInteger("solutionGiven", solutionGiven);
@@ -1395,6 +1419,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			nbt.setBoolean("running", state == STATE_RUNNING);
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
 			nbt.setInteger("hydraulic", hydraulicKind());
+			nbt.setBoolean("oil", oil());
 			nbt.setInteger("cabinet", cabinetKey());
 			FluidTank[] tanks = windowTanks();
 			for(int i = 0; i < tanks.length; i++)
@@ -1421,7 +1446,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		clientRunning = nbt.getBoolean("running");
 		clientPowered = nbt.getBoolean("powered");
 		clientHydraulic = nbt.getInteger("hydraulic");
-		clientOil = clientHydraulic == 2;
+		clientOil = nbt.getBoolean("oil");
 		int cabinet = nbt.getInteger("cabinet");
 		clientSpares = cabinet / 256;
 		clientSpent = cabinet % 256;

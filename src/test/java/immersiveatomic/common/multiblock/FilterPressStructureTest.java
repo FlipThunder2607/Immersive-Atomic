@@ -7,22 +7,22 @@ public class FilterPressStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (save "Saa S", x401..405, y4..9, z1253..1261, 14/12/2026)
+		// Counts read from the dev world build (save "Saa S", x401..405, y4..9, z1253..1261, 20/12/2026)
 		expect(count('l'), 12, "light engineering");
 		expect(count('s'), 14, "steel scaffolding");
-		expect(count('H'), 5, "heavy engineering");
+		expect(count('H'), 6, "heavy engineering");
 		expect(count('I'), 6, "iron sheetmetal");
 		expect(count('a'), 16, "steel scaffolding slabs");
-		expect(count('S'), 28, "steel sheetmetal");
+		expect(count('S'), 30, "steel sheetmetal");
 		expect(count('T'), 6, "steel blocks");
 		expect(count('C'), 7, "conveyor belts");
 		expect(count('P'), 2, "fluid pump halves");
 		expect(count('G'), 1, "generators");
-		expect(count('F'), 48, "steel fences");
+		expect(count('F'), 46, "steel fences");
 		expect(count('R'), 1, "redstone engineering");
 		expect(count('Q'), 4, "chemical engineering");
-		expect(count('p'), 11, "fluid pipes");
-		expect(totalParts(), 161, "total parts");
+		expect(count('p'), 12, "fluid pipes");
+		expect(totalParts(), 163, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'S', "master is the base sheetmetal under the plates");

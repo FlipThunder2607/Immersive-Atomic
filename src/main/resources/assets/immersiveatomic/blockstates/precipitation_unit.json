@@ -6,24 +6,26 @@
       "ambient": false
     },
     "textures": {
-      "#arc_furnace_inactive": "immersiveengineering:models/arc_furnace_inactive",
-      "#base_handrail": "immersiveatomic:blocks/base_handrail",
-      "#base_plate_in": "immersiveatomic:blocks/base_plate_in",
-      "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+      "#acheson_steel": "immersiveatomic:blocks/acheson_steel",
+      "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+      "#common_pipes": "immersiveatomic:blocks/common_pipes",
+      "#espessador_vidro_cristais": "immersiveatomic:blocks/espessador_vidro_cristais",
+      "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
+      "#filtro_rolante": "immersiveatomic:blocks/filtro_rolante",
+      "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
       "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
-      "#metal_multiblock_arc_furnace": "immersiveengineering:blocks/metal_multiblock_arc_furnace",
-      "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
-      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
-      "#precipitation_tank_wall": "immersiveatomic:blocks/precipitation_tank_wall",
-      "#precipitation_tank_window": "immersiveatomic:blocks/precipitation_tank_window",
+      "#precipitation_port_details": "immersiveatomic:blocks/precipitation_port_details",
+      "#precipitation_unit_processamento_atlas": "immersiveatomic:blocks/precipitation_unit_processamento_atlas",
+      "#precipitation_unit_v2": "immersiveatomic:blocks/precipitation_unit_v2",
+      "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
       "#storage_steel": "immersiveengineering:blocks/storage_steel",
-      "#storage_uranium_top": "immersiveengineering:blocks/storage_uranium_top",
+      "#suporte_motores": "immersiveatomic:blocks/suporte_motores",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
   },
   "variants": {
     "facing=east,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 90
     },
     "facing=east,master=false,mirrored=true": {
@@ -31,7 +33,7 @@
       "y": 90
     },
     "facing=east,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 90
     },
     "facing=east,master=true,mirrored=true": {
@@ -39,7 +41,7 @@
       "y": 90
     },
     "facing=north,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 0
     },
     "facing=north,master=false,mirrored=true": {
@@ -47,7 +49,7 @@
       "y": 0
     },
     "facing=north,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 0
     },
     "facing=north,master=true,mirrored=true": {
@@ -55,7 +57,7 @@
       "y": 0
     },
     "facing=south,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 180
     },
     "facing=south,master=false,mirrored=true": {
@@ -63,7 +65,7 @@
       "y": 180
     },
     "facing=south,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 180
     },
     "facing=south,master=true,mirrored=true": {
@@ -71,7 +73,7 @@
       "y": 180
     },
     "facing=west,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 270
     },
     "facing=west,master=false,mirrored=true": {
@@ -79,7 +81,7 @@
       "y": 270
     },
     "facing=west,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/precipitation_unit_item.obj",
+      "model": "immersiveatomic:obj/precipitation_unit.obj",
       "y": 270
     },
     "facing=west,master=true,mirrored=true": {
@@ -92,11 +94,11 @@
         "transform": {
           "gui": {
             "translation": [
-              0.1413,
-              -0.0689,
-              0.1193
+              0.1697,
+              -0.0936,
+              0.1419
             ],
-            "scale": 0.1004,
+            "scale": 0.08,
             "rotation": [
               {
                 "x": 30
@@ -110,19 +112,19 @@
           },
           "ground": {
             "translation": [
-              -0.0018,
               -0.0,
-              -0.1431
+              -0.0074,
+              -0.174
             ],
-            "scale": 0.0728
+            "scale": 0.058
           },
           "fixed": {
             "translation": [
-              0.003,
               -0.0,
-              0.233
+              -0.012,
+              0.2835
             ],
-            "scale": 0.1186,
+            "scale": 0.0945,
             "post-rotation": [
               {
                 "y": 180
@@ -131,11 +133,11 @@
           },
           "thirdperson_righthand": {
             "translation": [
-              -0.0901,
-              0.0848,
-              -0.0227
+              -0.1082,
+              0.1028,
+              -0.0343
             ],
-            "scale": 0.064,
+            "scale": 0.051,
             "rotation": [
               {
                 "x": 75
@@ -149,11 +151,11 @@
           },
           "thirdperson_lefthand": {
             "translation": [
-              -0.0901,
-              0.0848,
-              -0.0227
+              -0.1082,
+              0.1028,
+              -0.0343
             ],
-            "scale": 0.064,
+            "scale": 0.051,
             "rotation": [
               {
                 "x": 75
@@ -167,11 +169,11 @@
           },
           "firstperson_righthand": {
             "translation": [
-              -0.1024,
-              -0.0,
-              -0.0999
+              -0.123,
+              -0.0074,
+              -0.123
             ],
-            "scale": 0.0728,
+            "scale": 0.058,
             "post-rotation": [
               {
                 "y": 45
@@ -180,11 +182,11 @@
           },
           "firstperson_lefthand": {
             "translation": [
-              0.1024,
-              -0.0,
-              0.0999
+              0.123,
+              -0.0074,
+              0.123
             ],
-            "scale": 0.0728,
+            "scale": 0.058,
             "post-rotation": [
               {
                 "y": 225

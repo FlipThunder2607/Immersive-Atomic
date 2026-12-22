@@ -89,6 +89,22 @@ public class BlockMetalExtractor extends Block implements MachinePartBlock
 		return new TileMetalExtractor();
 	}
 
+	/** Restoring an obsolete part must not disassemble neighbouring parts using the new footprint. */
+	static void restoreOldPart(World world, BlockPos pos, IBlockState restored)
+	{
+		boolean previous = disassembling;
+		disassembling = true;
+		try
+		{
+			world.removeTileEntity(pos);
+			world.setBlockState(pos, restored, 3);
+		}
+		finally
+		{
+			disassembling = previous;
+		}
+	}
+
 	@Override
 	public void breakBlock(World world, BlockPos pos, IBlockState state)
 	{
@@ -96,6 +112,13 @@ public class BlockMetalExtractor extends Block implements MachinePartBlock
 		if(!disassembling && !world.isRemote && te instanceof TileMetalExtractor)
 		{
 			TileMetalExtractor part = (TileMetalExtractor)te;
+			if(part.legacyLayout)
+			{
+				if(part.hasLegacyInventory())
+					part.dropContents();
+				super.breakBlock(world, pos, state);
+				return;
+			}
 			TileMetalExtractor master = part.getMaster();
 			if(master != null)
 				master.dropContents();

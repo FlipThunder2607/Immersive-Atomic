@@ -524,7 +524,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	{
 		TileReconversionUnit m = getMaster();
 		EnumFacing face = portWorldFace();
-		TileEntity te = m == null || face == null ? null : world.getTileEntity(pos.offset(face));
+		TileEntity te = m == null || face == null ? null : loadedTile(world, pos.offset(face));
 		IItemHandler chest = te == null ? null : te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
 		if(chest == null)
 			return;
@@ -769,7 +769,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.hf.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		IFluidHandler target = out == null ? null : out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
 		if(target == null)
 			return;

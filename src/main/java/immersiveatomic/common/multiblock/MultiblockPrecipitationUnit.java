@@ -21,6 +21,7 @@ import immersiveatomic.common.block.TilePrecipitationUnit;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -49,6 +50,7 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
 			case 'r': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RADIATOR.getMeta());
 			case 'B': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.BARREL.getMeta());
+			case 'P': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.FLUID_PUMP.getMeta());
 			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
 			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
@@ -75,6 +77,12 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 			case 'D': return 2;
 			default: return -1;
 		}
+	}
+
+	/** Each pump is one item placed as two blocks (the upper one is IE's dummy half). */
+	static boolean isPumpTop(int dx, int dy, int dz)
+	{
+		return get(dx, dy, dz) == 'P' && get(dx, dy - 1, dz) == 'P';
 	}
 
 	/** The block state a structure code stands for, or null for air. */
@@ -114,19 +122,22 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 	@Override
 	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
 	{
-		// The front is the trigger's WEST face in the reference orientation (facing NORTH)
-		if(side.getAxis() == EnumFacing.Axis.Y)
-			side = player.getHorizontalFacing().getOpposite();
-		EnumFacing facing = side.rotateY();
-
+		// The trigger sits on the back; every turn is tried, the face the hammer hit first
+		EnumFacing preferred = side.getAxis().isHorizontal() ? side.rotateY() : player.getHorizontalFacing().getOpposite().rotateY();
+		EnumFacing facing = null;
 		boolean mirror = false;
-		boolean ok = structureCheck(world, pos, facing, false);
-		if(!ok)
+		for(int turn = 0; turn < 4 && facing == null; turn++)
 		{
-			mirror = true;
-			ok = structureCheck(world, pos, facing, true);
+			EnumFacing candidate = EnumFacing.byHorizontalIndex((preferred.getHorizontalIndex() + turn) & 3);
+			if(structureCheck(world, pos, candidate, false))
+				facing = candidate;
+			else if(structureCheck(world, pos, candidate, true))
+			{
+				facing = candidate;
+				mirror = true;
+			}
 		}
-		if(!ok)
+		if(facing == null)
 			return false;
 		// The client only confirms the hammer use; the server places the parts and syncs them
 		if(world.isRemote)
@@ -143,7 +154,8 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 					if(!isPart(dx, dy, dz))
 						continue;
 					BlockPos partPos = toWorld(pos, facing, mirror, dx, dy, dz);
-					// Keep the replaced block exactly (slab half, barrel contents) to put it back on disassembly
+					// Keep the replaced block exactly (slab half, pump half) to put it back on disassembly; without the
+					// removeTileEntity the pumps would break their other half
 					IBlockState original = world.getBlockState(partPos);
 					TileEntity originalTile = world.getTileEntity(partPos);
 					NBTTagCompound originalNbt = originalTile != null ? originalTile.writeToNBT(new NBTTagCompound()) : null;
@@ -189,10 +201,24 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 
 	/**
 	 * Puts the original blocks back, except at {@code broken} (the part being removed).
-	 * Only parts still formed are restored, so a partly broken structure does not duplicate blocks.
+	 * Only parts still formed are restored, so a partly broken structure does not duplicate blocks. When the broken
+	 * part is half of a pump, the other half of that pump is cleared too, since the broken half already drops it.
 	 */
 	public static void disassemble(World world, BlockPos trigger, EnumFacing facing, boolean mirror, BlockPos broken)
 	{
+		BlockPos pumpOther = null;
+		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
+			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
+					if(isPumpTop(dx, dy, dz))
+					{
+						BlockPos top = toWorld(trigger, facing, mirror, dx, dy, dz);
+						if(broken.equals(top))
+							pumpOther = top.down();
+						else if(broken.equals(top.down()))
+							pumpOther = top;
+					}
+
 		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
 			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
 				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
@@ -202,6 +228,11 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
 					if(partPos.equals(broken) || world.getBlockState(partPos).getBlock() != INContent.blockPrecipitationUnit)
 						continue;
+					if(partPos.equals(pumpOther))
+					{
+						world.setBlockState(partPos, Blocks.AIR.getDefaultState());
+						continue;
+					}
 					TileEntity te = world.getTileEntity(partPos);
 					IBlockState original = te instanceof TilePrecipitationUnit ? ((TilePrecipitationUnit)te).getOriginalState() : null;
 					NBTTagCompound originalNbt = te instanceof TilePrecipitationUnit ? ((TilePrecipitationUnit)te).getOriginalNbt() : null;
@@ -237,7 +268,7 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 			for(int dy = MIN_DY; dy <= MAX_DY; dy++)
 				for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
 					for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = stackFor(get(dx, dy, dz));
+						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = isPumpTop(dx, dy, dz) ? ItemStack.EMPTY : stackFor(get(dx, dy, dz));
 		}
 		return manualStructure;
 	}
@@ -270,6 +301,7 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 			counts.put('b', count('b') + count('U'));
 			counts.put('G', count('G'));
 			counts.put('r', count('r'));
+			counts.put('P', count('P') / 2);
 			counts.put('p', count('p'));
 			counts.put('R', count('R'));
 			counts.put('Q', count('Q'));
@@ -297,7 +329,7 @@ public class MultiblockPrecipitationUnit implements IMultiblock
 	@Override
 	public float getManualScale()
 	{
-		return 11;
+		return 7;
 	}
 
 	@Override

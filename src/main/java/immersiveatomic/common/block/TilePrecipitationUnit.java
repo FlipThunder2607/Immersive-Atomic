@@ -79,7 +79,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 
 	// Line 1 rebalance (16/12/2026): an 8000 mB batch in the agitated vessel, fed from a 16000 mB storage tank; 4 agents
 	// (boron: none), 6000 mB of liquid out, 2 min a batch.
-	public static final int BATCH_SOLUTION = 8000, AGENT_PER_BATCH = 4, CONCENTRATE_PER_BATCH = 12, EFFLUENT_PER_BATCH = 6000;
+	public static final int BATCH_SOLUTION = 8000, AGENT_PER_BATCH = 4, CONCENTRATE_PER_BATCH = 8, EFFLUENT_PER_BATCH = 6000;
 	public static final int STORAGE_CAPACITY = 16000, FEED_PER_TICK = 100;
 	/**
 	 * The materials it precipitates (15/11/2026, line 3's raw materials in the nuclear scale): the uranium's purified solution
@@ -88,8 +88,8 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	 * takes another once it is empty. The effluent is the same chemical effluent for all (provisional amounts).
 	 */
 	public static final int MAT_URANIUM = 0, MAT_ZIRCONIUM = 1, MAT_HAFNIUM = 2, MAT_BORON = 3, MAT_SILICA = 4, MATERIALS = 5;
-	/** Per batch; silica (15/11/2026): the fluorosilicic acid neutralised, the pure silica settles (6 make one silicon). */
-	public static final int[] PRODUCT_PER_BATCH = {CONCENTRATE_PER_BATCH, 16, 1, 8, 8};
+	/** Per batch, in MAT_* order (20/12/2026); the hafnium needs four batches of the separation to fill one; silica (15/11/2026): the fluorosilicic acid neutralised, the pure silica settles (6 make one silicon). */
+	public static final int[] PRODUCT_PER_BATCH = {CONCENTRATE_PER_BATCH, 3, 4, 6, 6};
 
 	/** The boric acid crystallises as the solution cools: no agent. */
 	public static int agentFor(int material)
@@ -120,13 +120,13 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	}
 
 	/**
-	 * The liquid a batch leaves (16/12/2026): uranium and zirconium came through the stripping solution, so their liquid is
-	 * the precipitation liquor (back to stripping solution in IE's Mixer); hafnium, boron and silica never met it and
+	 * The liquid a batch leaves (16/12/2026): uranium and hafnium came through the stripping solution, so their liquid is
+	 * the precipitation liquor (back to stripping solution in IE's Mixer); zirconium, boron and silica never met it and
 	 * leave chemical effluent, or the liquor would make stripping solution out of nothing.
 	 */
 	public static Fluid outputOf(int material)
 	{
-		return material == MAT_URANIUM || material == MAT_ZIRCONIUM ? INContent.fluidPrecipitationLiquor : INContent.fluidEffluent;
+		return material == MAT_URANIUM || material == MAT_HAFNIUM ? INContent.fluidPrecipitationLiquor : INContent.fluidEffluent;
 	}
 
 	/** The material of a solution, or -1 for anything else. */
@@ -139,7 +139,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	}
 	/** Room for a whole batch's effluent and some more, like the Metal Extractor's depleted effluent tank. */
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_PRECIPITATE_ENERGY = 32, BASE_DEWATER_ENERGY = 16, BASE_PRECIPITATE_TICKS = 1600, BASE_DEWATER_TICKS = 800, BASE_ENERGY_CAPACITY = 16000;
+	static final int BASE_PRECIPITATE_ENERGY = 32, BASE_DEWATER_ENERGY = 16, BASE_PRECIPITATE_TICKS = 1600, BASE_DEWATER_TICKS = 800, BASE_ENERGY_CAPACITY = 32000;
 	public static int PRECIPITATE_ENERGY = BASE_PRECIPITATE_ENERGY, DEWATER_ENERGY = BASE_DEWATER_ENERGY, PRECIPITATE_TICKS = BASE_PRECIPITATE_TICKS, DEWATER_TICKS = BASE_DEWATER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(double energy, double time)
@@ -153,8 +153,6 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 
 	public static final int EFFLUENT_CAPACITY = 16000;
 	public static final int PUSH_PER_TICK = 100;
-	/** Pipes and buckets fill in spurts: the filling counts as running this long after the level last rose. */
-	static final int FILL_GRACE = 20;
 	public static final int PHASE_FILL = 0, PHASE_PRECIPITATE = 1, PHASE_DEWATER = 2;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int SLOT_AGENT = 0, SLOT_CONCENTRATE = 1, SLOT_SOLUTION_IN = 2, SLOT_SOLUTION_OUT = 3, SLOT_EFFLUENT_IN = 4, SLOT_EFFLUENT_OUT = 5,
@@ -196,11 +194,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			markDirty();
 		}
 	};
-	/**
-	 * The agitated tank, the machine's only input tank: the solution port and the buckets fill it with one batch of
-	 * purified solution, only while it fills; after that it holds the slurry until the screw empties it.
-	 */
-	/** The storage tank the solution port and the buckets fill; it feeds the vessel one batch at a time. */
+	/** The input tank, the one the interface shows: the solution port fills it and each batch takes its solution from it. */
 	final FluidTank storage = new FluidTank(STORAGE_CAPACITY)
 	{
 		@Override
@@ -215,6 +209,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			markDirty();
 		}
 	};
+	/** The batch inside the agitated vessel, seen only on the model: the interface shows just the input and output tanks. */
 	final FluidTank mixer = new FluidTank(BATCH_SOLUTION)
 	{
 		@Override
@@ -251,26 +246,37 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	/** What happened this tick, for the state. */
 	boolean progressed, noPower, outputFull, noInput;
 	boolean redstoneInverted;
-	/** Tank level last tick, to tell when it is filling; ticks since it last rose. */
-	int lastMixer, sinceFilled = FILL_GRACE;
 	int sentPhase = -1, sentMixer = -1;
-	boolean sentRunning;
+	boolean sentRunning, sentPowered;
 
 	// ---------- client ----------
 	public int clientPhase = PHASE_FILL, clientPhaseTicks, clientMixer, clientMaterial;
-	public boolean clientRunning;
-	/** The agitator: its turn in degrees and its speed (0 stopped .. 1 full), easing up and down; the level shown, easing. */
-	public float rotorAngle, rotorSpeed, shownLevel, shownAt;
-	/** Full speed: 90 rpm. */
-	public static final float ROTOR_DEGREES_PER_TICK = 27;
-	/** The agitator turns from its motor on the tank's lid (the generator); the screw sounds from its ramp. */
-	static final int AGITATOR_DX = 2, AGITATOR_DY = 3, AGITATOR_DZ = -5, SCREW_DX = 2, SCREW_DY = 1, SCREW_DZ = -1;
-	/** The loops come in as the starts end: the CS mixer's start is 4.5 s, the screw's 1.6 s. */
-	static final int AGITATOR_LOOP_DELAY = 90, SCREW_LOOP_DELAY = 30;
-	final LoopSound agitator = new LoopSound(() -> INSounds.soundCsMixerStart, () -> INSounds.soundCsMixerLoop, () -> INSounds.soundCsMixerStop,
+	public boolean clientRunning, clientPowered;   // powered: the panel's red LED
+	/**
+	 * The moving parts: their turn in degrees and speed (0 stopped .. 1 full), easing up and down; the level shown, easing.
+	 * The agitator while the batch precipitates, the thickener's rake while the machine runs, the drum filter while it
+	 * dewaters.
+	 */
+	public float rotorAngle, rotorSpeed, rakeAngle, rakeSpeed, drumAngle, drumSpeed, shownLevel, shownAt;
+	/** Full speeds, as in the model's animation: agitator 30 rpm, rake one turn in 8 s, drum one turn in 16 s. */
+	public static final float ROTOR_DEGREES_PER_TICK = 9, RAKE_DEGREES_PER_TICK = 2.25F, DRUM_DEGREES_PER_TICK = 1.125F;
+	/**
+	 * Where each sound comes from (sons_precipitacao_v3.py): the agitator's motor on the tank's lid, the filtrate pump
+	 * beside the drum filter, the drum filter (the rake is silent).
+	 */
+	static final int AGITATOR_DX = -2, AGITATOR_DY = 5, AGITATOR_DZ = -6, PUMP_DX = 0, PUMP_DY = 0, PUMP_DZ = -1, DRUM_DX = -2, DRUM_DY = 0, DRUM_DZ = 0;
+	/** The loops come in as the starts end (3.0 s, 3.0 s, 3.4 s; sons_precipitacao_v3.py). */
+	static final int AGITATOR_LOOP_DELAY = 59, PUMP_LOOP_DELAY = 61, DRUM_LOOP_DELAY = 68;
+	/** How long the pump runs at the start of the dewatering, drawing the liquor off the drum filter. */
+	static final int PUMP_TICKS = 160;
+	/** Drawn while formed and not working (standby: panel, controls), RF per tick. */
+	public static final int IDLE_ENERGY = 1;
+	final LoopSound agitator = new LoopSound(() -> INSounds.soundPuAgitatorStart, () -> INSounds.soundPuAgitatorLoop, () -> INSounds.soundPuAgitatorStop,
 			AGITATOR_LOOP_DELAY);
-	final LoopSound screw = new LoopSound(() -> INSounds.soundPuScrewStart, () -> INSounds.soundPuScrewLoop, () -> INSounds.soundPuScrewStop,
-			SCREW_LOOP_DELAY);
+	final LoopSound pump = new LoopSound(() -> INSounds.soundPuPumpStart, () -> INSounds.soundPuPumpLoop, () -> INSounds.soundPuPumpStop,
+			PUMP_LOOP_DELAY);
+	final LoopSound drum = new LoopSound(() -> INSounds.soundPuDrumStart, () -> INSounds.soundPuDrumLoop, () -> INSounds.soundPuDrumStop,
+			DRUM_LOOP_DELAY);
 
 	public TilePrecipitationUnit()
 	{
@@ -332,15 +338,6 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 
 	final ItemPort agentPort = new ItemPort(SLOT_AGENT, true), concentratePort = new ItemPort(SLOT_CONCENTRATE, false);
 
-	/** What a broken part drops: the block it replaced (a double slab is two slabs). */
-	public ItemStack getOriginalStack()
-	{
-		ItemStack s = MultiblockPrecipitationUnit.stackFor(getPartCode()).copy();
-		if(getPartCode() == 'D')
-			s.setCount(2);
-		return s;
-	}
-
 	@Override
 	public String boundsName()
 	{
@@ -396,17 +393,19 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	public void update()
 	{
 		// parts with nothing to do on this side leave the tick list (TickRetire): the master, the output ports and the animated parts stay
-		if(TickRetire.idle(this, world.isRemote ? isMaster() || isAgitatorPart() || isScrewPart() : isMaster() || getPort() == PrecipitationUnitStructure.PORT_EFFLUENT || getPort() == PrecipitationUnitStructure.PORT_CONCENTRATE))
+		if(TickRetire.idle(this, world.isRemote ? isMaster() || isAgitatorPart() || isPumpPart() || isDrumPart() : isMaster() || getPort() == PrecipitationUnitStructure.PORT_EFFLUENT || getPort() == PrecipitationUnitStructure.PORT_CONCENTRATE))
 			return;
 		if(world.isRemote)
 		{
 			if(isMaster())
 				updateClient();
-			TilePrecipitationUnit m = isAgitatorPart() || isScrewPart() ? getMaster() : null;
+			TilePrecipitationUnit m = isAgitatorPart() || isPumpPart() || isDrumPart() ? getMaster() : null;
 			if(isAgitatorPart())
 				agitator.update(this, m != null && m.clientRunning && m.clientPhase == PHASE_PRECIPITATE);
-			else if(isScrewPart())
-				screw.update(this, m != null && m.clientRunning && m.clientPhase == PHASE_DEWATER);
+			else if(isPumpPart())   // the pump draws the liquor off as the dewatering starts
+				pump.update(this, m != null && m.clientRunning && m.clientPhase == PHASE_DEWATER && m.clientPhaseTicks < PUMP_TICKS);
+			else if(isDrumPart())
+				drum.update(this, m != null && m.clientRunning && m.clientPhase == PHASE_DEWATER);
 			return;
 		}
 		int port = getPort();
@@ -426,12 +425,11 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	void process()
 	{
 		int before = state;
-		sinceFilled = mixer.getFluidAmount() > lastMixer ? 0 : Math.min(FILL_GRACE, sinceFilled + 1);
-		lastMixer = mixer.getFluidAmount();
 		progressed = noPower = outputFull = noInput = false;
 		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
 		{
 			state = STATE_DISABLED;
+			energy.use(IDLE_ENERGY);
 			if(state != before)
 				markDirty();
 			return;
@@ -459,22 +457,32 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			state = STATE_NO_INPUT;
 		else
 			state = STATE_IDLE;
+		if(state != STATE_RUNNING)
+			energy.use(IDLE_ENERGY);   // standby
 		if(state != before)
 			markDirty();
 	}
 
-	/** The port fills the tank by its own pressure; once a batch is in, the agent is dosed and the precipitation starts. */
+	/**
+	 * A batch only starts with all its solution in the input tank and its agent in the slot; the solution then runs into
+	 * the vessel, the agent is dosed and the precipitation starts.
+	 */
 	void fill()
 	{
 		FluidStack next = storage.getFluid();
+		if(mixer.getFluidAmount() == 0 && (next == null || next.amount < BATCH_SOLUTION
+				|| inventory.getStackInSlot(SLOT_AGENT).getCount() < agentFor(materialOf(next.getFluid()))))
+		{
+			noInput = true;
+			return;
+		}
+		int before = mixer.getFluidAmount();
 		if(next != null && mixer.getFluidAmount() < BATCH_SOLUTION && (mixer.getFluid() == null || mixer.getFluid().isFluidEqual(next)))
 			mixer.fillInternal(storage.drainInternal(Math.min(FEED_PER_TICK, BATCH_SOLUTION - mixer.getFluidAmount()), true), true);
 		if(mixer.getFluidAmount() < BATCH_SOLUTION)
 		{
-			if(sinceFilled < FILL_GRACE)
-				progressed = true;
-			else
-				noInput = true;
+			progressed = mixer.getFluidAmount() > before;
+			noInput = !progressed;
 			return;
 		}
 		int batch = Math.max(MAT_URANIUM, materialOf(mixer.getFluid() == null ? null : mixer.getFluid().getFluid()));
@@ -606,7 +614,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.effluent.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
@@ -625,7 +633,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		EnumFacing face = portWorldFace();
 		if(m == null || face == null || m.inventory.getStackInSlot(SLOT_CONCENTRATE).isEmpty())
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
@@ -677,11 +685,11 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		return inventory;
 	}
 
-	/** agitated tank, output tank, energy, phase, phase ticks, state, redstone mode, material shown, output is effluent. */
+	/** input tank, output tank, energy, phase, phase ticks, state, redstone mode, material in the input tank, output is effluent. */
 	public int[] guiValues()
 	{
-		return new int[]{mixer.getFluidAmount(), effluent.getFluidAmount(), energy.getEnergyStored(), phase, phaseTicks, state,
-				redstoneInverted ? 1 : 0, shownMaterial(), effluent.getFluid() != null && effluent.getFluid().getFluid() == INContent.fluidEffluent ? 1 : 0};
+		return new int[]{storage.getFluidAmount(), effluent.getFluidAmount(), energy.getEnergyStored(), phase, phaseTicks, state,
+				redstoneInverted ? 1 : 0, storage.getFluid() == null ? 0 : Math.max(0, materialOf(storage.getFluid().getFluid())), effluent.getFluid() != null && effluent.getFluid().getFluid() == INContent.fluidEffluent ? 1 : 0};
 	}
 
 	// ---------- saving and syncing ----------
@@ -707,7 +715,6 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
 			material = m.getInteger("material");   // absent in machines from before: 0, the uranium
-			lastMixer = mixer.getFluidAmount();
 		}
 	}
 
@@ -781,6 +788,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			nbt.setInteger("phase", phase);
 			nbt.setInteger("phaseTicks", phaseTicks);
 			nbt.setBoolean("running", state == STATE_RUNNING);
+			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
 			nbt.setInteger("mixer", mixer.getFluidAmount());
 			nbt.setInteger("material", shownMaterial());
 		}
@@ -804,6 +812,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 				clientPhaseTicks = nbt.getInteger("phaseTicks");
 			clientPhase = p;
 			clientRunning = nbt.getBoolean("running");
+			clientPowered = nbt.getBoolean("powered");
 			clientMixer = nbt.getInteger("mixer");
 			clientMaterial = nbt.getInteger("material");
 		}
@@ -815,14 +824,15 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	 */
 	void sync()
 	{
-		boolean running = state == STATE_RUNNING;
+		boolean running = state == STATE_RUNNING, powered = energy.getEnergyStored() > 0;
 		int level = mixer.getFluidAmount();
-		if(phase != sentPhase || running != sentRunning || Math.abs(level - sentMixer) >= 100
+		if(phase != sentPhase || running != sentRunning || powered != sentPowered || Math.abs(level - sentMixer) >= 100
 				|| level != sentMixer && (level == 0 || level == BATCH_SOLUTION)
 				|| world.getTotalWorldTime() % 40 == 0 && phase != PHASE_FILL && running)
 		{
 			sentPhase = phase;
 			sentRunning = running;
+			sentPowered = powered;
 			sentMixer = level;
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
@@ -848,9 +858,19 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		if(clientRunning && clientPhaseTicks < phaseLength(clientPhase))
 			clientPhaseTicks++;
-		float target = clientRunning && clientPhase == PHASE_PRECIPITATE ? 1 : 0;
-		rotorSpeed += Math.signum(target - rotorSpeed) * Math.min(Math.abs(target - rotorSpeed), 0.025F);
+		rotorSpeed = ease(rotorSpeed, clientRunning && clientPhase == PHASE_PRECIPITATE);
 		rotorAngle = (rotorAngle + rotorSpeed * ROTOR_DEGREES_PER_TICK) % 360;
+		rakeSpeed = ease(rakeSpeed, clientRunning && clientPhase == PHASE_DEWATER);   // only with pulp in the thickener
+		rakeAngle = (rakeAngle + rakeSpeed * RAKE_DEGREES_PER_TICK) % 360;
+		drumSpeed = ease(drumSpeed, clientRunning && clientPhase == PHASE_DEWATER);
+		drumAngle = (drumAngle + drumSpeed * DRUM_DEGREES_PER_TICK) % 360;
+	}
+
+	/** One tick of spinning up (on) or down, about 2 s from stopped to full speed. */
+	static float ease(float speed, boolean on)
+	{
+		float target = on ? 1 : 0;
+		return speed + Math.signum(target - speed) * Math.min(Math.abs(target - speed), 0.025F);
 	}
 
 	// ---------- client: sound ----------
@@ -859,9 +879,14 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		return dx == AGITATOR_DX && dy == AGITATOR_DY && dz == AGITATOR_DZ;
 	}
 
-	boolean isScrewPart()
+	boolean isPumpPart()
 	{
-		return dx == SCREW_DX && dy == SCREW_DY && dz == SCREW_DZ;
+		return dx == PUMP_DX && dy == PUMP_DY && dz == PUMP_DZ;
+	}
+
+	boolean isDrumPart()
+	{
+		return dx == DRUM_DX && dy == DRUM_DY && dz == DRUM_DZ;
 	}
 
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */
@@ -870,7 +895,9 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		if(isAgitatorPart())
 			return agitator.shouldPlay(this, sound);
-		return isScrewPart() && screw.shouldPlay(this, sound);
+		if(isDrumPart())
+			return drum.shouldPlay(this, sound);
+		return isPumpPart() && pump.shouldPlay(this, sound);
 	}
 
 	void stopSound()
@@ -879,8 +906,10 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			return;
 		if(isAgitatorPart())
 			agitator.stop(this);
-		else if(isScrewPart())
-			screw.stop(this);
+		else if(isPumpPart())
+			pump.stop(this);
+		else if(isDrumPart())
+			drum.stop(this);
 	}
 
 	/** Stop the loop when the structure comes apart or the chunk unloads. */
@@ -899,12 +928,12 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	}
 
 	/**
-	 * The master draws the whole machine (any turn of the structure): it stands near one end, so the structure reaches
-	 * 5 blocks from it one way, 2 down to the floor and 3 up to the motor.
+	 * The master draws the whole machine (any turn of the structure): it stands at the north end, so the structure
+	 * reaches 7 blocks from it one way, 3 down to the floor and 4 up to the agitator's motor.
 	 */
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-5, -2, -5), pos.add(6, 4, 6)) : super.getRenderBoundingBox();
+		return isMaster() ? new AxisAlignedBB(pos.add(-7, -3, -7), pos.add(8, 5, 8)) : super.getRenderBoundingBox();
 	}
 }

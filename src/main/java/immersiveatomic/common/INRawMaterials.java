@@ -7,9 +7,12 @@ import blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe;
 import blusunrize.immersiveengineering.api.crafting.CrusherRecipe;
 import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.common.block.BlockChromiteStairs;
 import immersiveatomic.common.block.BlockINOre;
 import immersiveatomic.common.block.BlockSheetmetalSlab;
 import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemSlab;
@@ -63,6 +66,11 @@ public final class INRawMaterials
 	public static Block zirconOreGranite, zirconOreSand, boraxOreTerracotta, boraxOreSand, tinOre, chromiteOre;
 	public static Item itemZirconOreGranite, itemZirconOreSand, itemBoraxOreTerracotta, itemBoraxOreSand, itemTinOre, itemChromiteOre;
 	public static Item itemTinDust, itemChromiteDust;
+	/** The Acheson Furnace's refractory: chromite dust, sand and clay, fired in a furnace; four bricks make the block. */
+	public static Item itemRawChromiteBrick, itemChromiteBrick;
+	public static Block chromiteBricks, chromiteBrickStairs, reinforcedChromiteBricks;
+	public static BlockSheetmetalSlab chromiteBrickSlab, chromiteBrickSlabDouble, reinforcedChromiteBrickSlab, reinforcedChromiteBrickSlabDouble;
+	public static Item itemChromiteBricks, itemChromiteBrickStairs, itemChromiteBrickSlab, itemReinforcedChromiteBricks, itemReinforcedChromiteBrickSlab;
 	public static Item itemZirconDust, itemBoraxDust, itemZirconiumPrecipitate, itemHafniumPrecipitate, itemBoricAcid, itemBoronCarbide;
 	public static Fluid fluidZirconiumSolution, fluidZirconiumSolutionPurified, fluidHafniumSolution, fluidBoricAcidSolution, fluidFluorosilicicAcid;
 
@@ -95,6 +103,18 @@ public final class INRawMaterials
 		tinOre = new BlockINOre("tin_ore", BlockINOre.Ground.STONE);
 		chromiteOre = new BlockINOre("chromite_ore", BlockINOre.Ground.STONE);
 		event.getRegistry().registerAll(zirconOreGranite, zirconOreSand, boraxOreTerracotta, boraxOreSand, tinOre, chromiteOre);
+		// provisional hardness, near IE's blast brick
+		chromiteBricks = brickBlock("chromite_bricks", 20f);
+		chromiteBrickStairs = new BlockChromiteStairs(chromiteBricks.getDefaultState());
+		reinforcedChromiteBricks = brickBlock("reinforced_chromite_bricks", 40f);
+		chromiteBrickSlab = new BlockSheetmetalSlab.Half("chromite_brick_slab", Material.ROCK, SoundType.STONE);
+		chromiteBrickSlabDouble = new BlockSheetmetalSlab.Double("chromite_brick_slab", Material.ROCK, SoundType.STONE);
+		chromiteBrickSlabDouble.half = chromiteBrickSlab;
+		reinforcedChromiteBrickSlab = new BlockSheetmetalSlab.Half("reinforced_chromite_brick_slab", Material.ROCK, SoundType.STONE);
+		reinforcedChromiteBrickSlabDouble = new BlockSheetmetalSlab.Double("reinforced_chromite_brick_slab", Material.ROCK, SoundType.STONE);
+		reinforcedChromiteBrickSlabDouble.half = reinforcedChromiteBrickSlab;
+		event.getRegistry().registerAll(chromiteBricks, chromiteBrickStairs, chromiteBrickSlab, chromiteBrickSlabDouble,
+				reinforcedChromiteBricks, reinforcedChromiteBrickSlab, reinforcedChromiteBrickSlabDouble);
 		for(Metal m : Metal.values())
 		{
 			if(!m.family)
@@ -106,6 +126,21 @@ public final class INRawMaterials
 			m.slabDouble.half = m.slab;
 			event.getRegistry().registerAll(m.storage, m.sheetmetal, m.slab, m.slabDouble);
 		}
+	}
+
+	static Block brickBlock(String name, float resistance)
+	{
+		Block b = new Block(Material.ROCK).setHardness(3f).setResistance(resistance).setRegistryName(ImmersiveAtomic.MODID, name)
+				.setTranslationKey(ImmersiveAtomic.MODID + "." + name).setCreativeTab(INContent.TAB);
+		b.setHarvestLevel("pickaxe", 1);
+		return b;
+	}
+
+	static Item slab(RegistryEvent.Register<Item> event, BlockSheetmetalSlab half, BlockSheetmetalSlab full)
+	{
+		Item i = new ItemSlab(half, half, full).setRegistryName(half.getRegistryName());
+		event.getRegistry().register(i);
+		return i;
 	}
 
 	static Item block(RegistryEvent.Register<Item> event, Block b)
@@ -146,6 +181,15 @@ public final class INRawMaterials
 		}
 	}
 
+	static void buildingBlocks(RegistryEvent.Register<Item> event)
+	{
+		itemChromiteBricks = block(event, chromiteBricks);
+		itemChromiteBrickStairs = block(event, chromiteBrickStairs);
+		itemChromiteBrickSlab = slab(event, chromiteBrickSlab, chromiteBrickSlabDouble);
+		itemReinforcedChromiteBricks = block(event, reinforcedChromiteBricks);
+		itemReinforcedChromiteBrickSlab = slab(event, reinforcedChromiteBrickSlab, reinforcedChromiteBrickSlabDouble);
+	}
+
 	/** After the depleted uranium ingot exists (its family reuses it). */
 	static void ingots(RegistryEvent.Register<Item> event)
 	{
@@ -173,6 +217,8 @@ public final class INRawMaterials
 		itemBoraxDust = INContent.item(event, "borax_dust");
 		itemTinDust = INContent.item(event, "tin_dust");
 		itemChromiteDust = INContent.item(event, "chromite_dust");
+		itemRawChromiteBrick = INContent.item(event, "raw_chromite_brick");
+		itemChromiteBrick = INContent.item(event, "chromite_brick");
 		itemBoricAcid = INContent.item(event, "boric_acid");
 		itemBoronCarbide = INContent.item(event, "boron_carbide");
 	}
@@ -233,6 +279,12 @@ public final class INRawMaterials
 		return new Item[]{itemZirconDust, itemBoraxDust, itemTinDust, itemChromiteDust, itemBoricAcid, itemBoronCarbide};
 	}
 
+	public static Item[] chromiteBrickItems()
+	{
+		return new Item[]{itemRawChromiteBrick, itemChromiteBrick, itemChromiteBricks, itemChromiteBrickStairs, itemChromiteBrickSlab,
+				itemReinforcedChromiteBricks, itemReinforcedChromiteBrickSlab};
+	}
+
 	public static Item[] precipitateItems()
 	{
 		return new Item[]{itemZirconiumPrecipitate, itemHafniumPrecipitate};
@@ -242,7 +294,7 @@ public final class INRawMaterials
 	static Item[] creativeGroup()
 	{
 		List<Item> l = new ArrayList<>();
-		for(Item[] g : new Item[][]{oreItems(), metalBlockItems(), ingotItems(), nuggetItems(), plateItems(), dustItems(), precipitateItems()})
+		for(Item[] g : new Item[][]{oreItems(), metalBlockItems(), ingotItems(), nuggetItems(), plateItems(), dustItems(), chromiteBrickItems(), precipitateItems()})
 			l.addAll(java.util.Arrays.asList(g));
 		return l.toArray(new Item[0]);
 	}
@@ -265,7 +317,7 @@ public final class INRawMaterials
 		return new Item[]{itemZirconOreGranite, itemZirconOreSand, itemZirconDust, itemBoraxOreTerracotta, itemBoraxOreSand, itemBoraxDust,
 				Metal.ZIRCONIUM.ingot, Metal.ZIRCONIUM_NUCLEAR.ingot, Metal.HAFNIUM.ingot, Metal.FERROBORON.ingot,
 				itemZirconiumPrecipitate, itemHafniumPrecipitate, itemBoricAcid, itemBoronCarbide,
-				itemTinOre, itemTinDust, itemChromiteOre, itemChromiteDust, Metal.TIN.ingot, Metal.FERROCHROME.ingot, Metal.STAINLESS_STEEL.ingot,
+				itemTinOre, itemTinDust, itemChromiteOre, itemChromiteDust, itemRawChromiteBrick, itemChromiteBrick, itemChromiteBricks, itemReinforcedChromiteBricks, Metal.TIN.ingot, Metal.FERROCHROME.ingot, Metal.STAINLESS_STEEL.ingot,
 				Metal.BORATED_STEEL.ingot, Metal.ZIRCALOY.ingot,
 				INFuel.itemEnrichedUraniumDioxide, INFuel.itemPowderDrum, INFuel.itemEnrichedPowderDrum, INFuel.itemGreenPellet, INFuel.itemSinteredPellet, INFuel.itemZircaloyTube, INFuel.itemFuelRod,
 				INFuel.itemFuelElement, INFuel.itemMoldTube, INFuel.itemHafniumControlRod};
@@ -342,6 +394,7 @@ public final class INRawMaterials
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.ZIRCONIUM.ingot, 2), "oreZircon", slag, ARC_TICKS * 2, ARC_ENERGY);
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.ZIRCONIUM.ingot), "dustZircon", ItemStack.EMPTY, ARC_TICKS, ARC_ENERGY);
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.FERROBORON.ingot), "dustBorax", slag, ARC_TICKS, ARC_ENERGY, "ingotIron", "dustCoke");
+		GameRegistry.addSmelting(itemRawChromiteBrick, new ItemStack(itemChromiteBrick), .3F);
 		// tin as IE's metals; chromite reduced with coke into ferrochrome (the chromite brings its own iron)
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.TIN.ingot, 2), "oreTin", slag, ARC_TICKS * 2, ARC_ENERGY);
 		ArcFurnaceRecipe.addRecipe(new ItemStack(Metal.TIN.ingot), "dustTin", ItemStack.EMPTY, ARC_TICKS, ARC_ENERGY);

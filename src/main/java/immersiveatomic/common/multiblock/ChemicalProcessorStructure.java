@@ -1,9 +1,10 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Chemical Processing Unit, block by block: 4 wide x 4 deep x 6 high, 82 blocks (08/12/2026). On a scaffolding and steel
+ * Chemical Processing Unit, block by block: 4 wide x 4 deep x 7 high, 84 blocks (17/12/2026: the agitator's motor, two
+ * generators, stands on the lid). On a scaffolding and steel
  * sheetmetal floor: the reactor (iron sheetmetal) between its portal's legs (steel fences), the agitator's motor on its
- * lid, the slurry pump (generator) and the instrument panel (heavy engineering) at the front, the bucket elevator (steel
+ * lid, the slurry pump (IE fluid pump) and the instrument panel (heavy engineering) at the front, the bucket elevator (steel
  * sheetmetal) and the electric cabinet (redstone and heavy engineering) at the back, the vapour header (fluid pipes) above.
  *
  * Offsets are relative to the trigger (redstone engineering block, the cabinet's foot at the back right, one block above
@@ -17,7 +18,7 @@ package immersiveatomic.common.multiblock;
 public final class ChemicalProcessorStructure
 {
 	public static final int MIN_DX = -3, MAX_DX = 0;
-	public static final int MIN_DY = -1, MAX_DY = 4;
+	public static final int MIN_DY = -1, MAX_DY = 5;
 	public static final int MIN_DZ = -3, MAX_DZ = 0;
 	public static final int WIDTH = MAX_DZ - MIN_DZ + 1;
 
@@ -27,18 +28,18 @@ public final class ChemicalProcessorStructure
 	/**
 	 * s steel scaffolding, S steel sheetmetal, b its slab (lower half), I iron sheetmetal, F steel fence, l light
 	 * engineering, H heavy engineering, R redstone engineering (trigger), G generator, Q chemical engineering, P fluid
-	 * pipe, . air (not checked).
+	 * pump (either half), p fluid pipe, . air (not checked).
 	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the left side.
-	 * Read from the build in the world "Saa S", x401..404, y4..9, z1246..1249.
+	 * Read from the build in the world "Saa S", x401..404, y4..10, z1246..1249 (20/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
-					"sQls",
+					"PQls",
 					"QSSl",
 					"sSSl",
 					"ssss"},
 			{ // y 5
-					"GFFS",
+					"PFFS",
 					"IIIb",
 					"IIIb",
 					"HFFR"},
@@ -59,9 +60,14 @@ public final class ChemicalProcessorStructure
 					".FF."},
 			{ // y 9
 					"bbbS",
-					"bllP",
-					"blGP",
-					"bbbP"},
+					"bllp",
+					"bllp",
+					"bbbp"},
+			{ // y 10
+					"....",
+					".G..",
+					".G..",
+					"...."},
 	};
 
 	public static final char TRIGGER = 'R';

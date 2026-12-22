@@ -98,10 +98,11 @@ public final class INSounds
 	public static SoundEvent soundPumpStart, soundPumpLoop, soundPumpStop;
 
 	/** Metal Extractor: the plates energised (start, loop, stop); one clip per movement of the platform and the tray. */
-	public static SoundEvent soundMePlatesStart, soundMePlatesLoop, soundMePlatesStop, soundMePlatformUp, soundMePlatformDown, soundMeTrayIn, soundMeTrayOut, soundMeCleanerDown, soundMeCleanerUp;
+	public static SoundEvent soundMePlatesStart, soundMePlatesLoop, soundMePlatesStop, soundMeTransformerStart, soundMeTransformerLoop, soundMeTransformerStop, soundMePlatformUp, soundMePlatformDown, soundMeTrayIn, soundMeTrayOut, soundMeCleanerDown, soundMeCleanerUp;
 
 	/** Precipitation Unit: the screw dewaterer dragging the slurry up (start, loop, stop); its agitator is the CS mixer. */
-	public static SoundEvent soundPuScrewStart, soundPuScrewLoop, soundPuScrewStop;
+	public static SoundEvent soundPuAgitatorStart, soundPuAgitatorLoop, soundPuAgitatorStop, soundPuPumpStart, soundPuPumpLoop, soundPuPumpStop,
+			soundPuDrumStart, soundPuDrumLoop, soundPuDrumStop;
 
 	/** The Industrial Dryer's steps: load (rotary valve), heat (heaters, loop), dry (paddles, loop), discharge (valve). */
 	/** The Sulfuric Acid Unit: the burner with its blower, the acid pump, and the steam drum's relief valve venting. */
@@ -150,15 +151,24 @@ public final class INSounds
 		soundMePlatesStart = sound(event, "metal_extractor_plates_start");
 		soundMePlatesLoop = sound(event, "metal_extractor_plates_loop");
 		soundMePlatesStop = sound(event, "metal_extractor_plates_stop");
+		soundMeTransformerStart = sound(event, "metal_extractor_transformer_start");
+		soundMeTransformerLoop = sound(event, "metal_extractor_transformer_loop");
+		soundMeTransformerStop = sound(event, "metal_extractor_transformer_stop");
 		soundMePlatformUp = sound(event, "metal_extractor_platform_up");
 		soundMePlatformDown = sound(event, "metal_extractor_platform_down");
 		soundMeTrayIn = sound(event, "metal_extractor_tray_in");
 		soundMeTrayOut = sound(event, "metal_extractor_tray_out");
 		soundMeCleanerDown = sound(event, "metal_extractor_cleaner_down");
 		soundMeCleanerUp = sound(event, "metal_extractor_cleaner_up");
-		soundPuScrewStart = sound(event, "precipitation_screw_start");
-		soundPuScrewLoop = sound(event, "precipitation_screw_loop");
-		soundPuScrewStop = sound(event, "precipitation_screw_stop");
+		soundPuAgitatorStart = sound(event, "precipitation_agitator_start");
+		soundPuAgitatorLoop = sound(event, "precipitation_agitator_loop");
+		soundPuAgitatorStop = sound(event, "precipitation_agitator_stop");
+		soundPuPumpStart = sound(event, "precipitation_pump_start");
+		soundPuPumpLoop = sound(event, "precipitation_pump_loop");
+		soundPuPumpStop = sound(event, "precipitation_pump_stop");
+		soundPuDrumStart = sound(event, "precipitation_drum_start");
+		soundPuDrumLoop = sound(event, "precipitation_drum_loop");
+		soundPuDrumStop = sound(event, "precipitation_drum_stop");
 		soundDryerLoad = sound(event, "industrial_dryer_load");
 		soundDryerHeatStart = sound(event, "industrial_dryer_heat_start");
 		soundDryerHeatLoop = sound(event, "industrial_dryer_heat_loop");

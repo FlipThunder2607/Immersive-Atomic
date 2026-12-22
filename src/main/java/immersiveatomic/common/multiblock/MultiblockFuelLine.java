@@ -17,6 +17,8 @@ import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecor
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INRawMaterials;
+import immersiveatomic.common.block.BlockSheetmetalSlab;
 import immersiveatomic.common.block.TileFuelLine;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -99,8 +101,8 @@ public class MultiblockFuelLine implements IMultiblock
 				case 'T': return stackFor('S');
 				case 'U': return stackFor('H');
 				case 'Q': return new ItemStack(INContent.blockEngineering[4]);
-				case 'L': return new ItemStack(IEContent.blockStoneDecoration, 1, 2);
-				case 'm': return new ItemStack(IEContent.blockStoneDecorationSlabs, 1, 2);
+				case 'L': return new ItemStack(INRawMaterials.reinforcedChromiteBricks);
+				case 'm': return new ItemStack(INRawMaterials.reinforcedChromiteBrickSlab);
 				case 'K': return new ItemStack(IEContent.blockStoneDecoration, 1, 3);
 				default: break;
 			}
@@ -211,7 +213,7 @@ public class MultiblockFuelLine implements IMultiblock
 					if(actual.getBlock() != expected.getBlock())
 						return false;
 					// the conveyor is taken in any direction; slabs as they are (either half)
-					if(c != 'v' && actual.getBlock().getMetaFromState(actual) != expected.getBlock().getMetaFromState(expected))
+					if(c != 'v' && !(actual.getBlock() instanceof BlockSheetmetalSlab) && actual.getBlock().getMetaFromState(actual) != expected.getBlock().getMetaFromState(expected))
 						return false;
 				}
 		return true;
@@ -333,6 +335,6 @@ public class MultiblockFuelLine implements IMultiblock
 	public void renderFormedStructure()
 	{
 		ItemStack item = new ItemStack(structure == FuelLineStructure.ACHESON ? INContent.itemAchesonFurnace : INContent.itemReconversionUnit);
-		immersiveatomic.client.FormedPreview.render(item, MASTER_DX - structure.minDx, MASTER_DY - structure.minDy, MASTER_DZ - MIN_DZ, MAX_DX - structure.minDx + 1);
+		immersiveatomic.client.FormedPreview.render(item, MASTER_DX - structure.minDx, structure.masterDy - structure.minDy, MASTER_DZ - MIN_DZ, MAX_DX - structure.minDx + 1);
 	}
 }

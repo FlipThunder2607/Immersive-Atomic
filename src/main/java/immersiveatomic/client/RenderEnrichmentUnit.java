@@ -23,7 +23,7 @@ public class RenderEnrichmentUnit extends TileEntitySpecialRenderer<TileEnrichme
 		EMISSIVE.put("#conversion_led_red_off", "immersiveatomic:blocks/common_lamp_red");
 		EMISSIVE.put("#conversion_led_green_off", "immersiveatomic:blocks/common_lamp_green");
 		for(int i = 0; i < MACHINES.length; i++)
-			GLOW[i] = new GlowLayer(MACHINES[i], LIGHTS, EMISSIVE);
+			GLOW[i] = new GlowLayer(MACHINES[i], LIGHTS, EMISSIVE).coplanar();
 	}
 
 	/** Called from ModelBakeEvent. */

@@ -138,7 +138,7 @@ public class SlicedMachineModel implements IBakedModel
 		return new BlockPos(MathHelper.floor(x / 4 - f.getXOffset() * n), MathHelper.floor(y / 4 - f.getYOffset() * n), MathHelper.floor(z / 4 - f.getZOffset() * n));
 	}
 
-	static BakedQuad moved(BakedQuad q, int dx, int dy, int dz)
+	static BakedQuad moved(BakedQuad q, float dx, float dy, float dz)
 	{
 		int[] data = q.getVertexData().clone();
 		VertexFormat format = q.getFormat();

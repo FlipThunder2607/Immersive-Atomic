@@ -12,7 +12,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileChemicalSeparator;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -89,7 +88,7 @@ public class RenderChemicalSeparator extends TileEntitySpecialRenderer<TileChemi
 	/** The control panel's two LEDs, as on the other line 1 machines: green while it works, red while it is stopped with power
 	 * (redstone, waiting for input, an output full); both off without power. Its two gauges are backlit while powered. */
 	static final GlowLayer GLOW = new GlowLayer("chemical_separator", new String[]{"led_red", "led_green", "gauge_1", "gauge_2"},
-			com.google.common.collect.ImmutableMap.of("#separacao_atlas", "immersiveatomic:blocks/chemical_separator_led_emissive"));
+			com.google.common.collect.ImmutableMap.of("#separacao_atlas", "immersiveatomic:blocks/chemical_separator_led_emissive")).offsetPanelFaces();
 
 	/** Layers drawn over the base one sit a little further in front, so they never fight with it. */
 	static final float STEP = 0.0008F;
@@ -149,7 +148,7 @@ public class RenderChemicalSeparator extends TileEntitySpecialRenderer<TileChemi
 			fill(b, 1);
 		for(int i = 0; i < 2; i++)
 			if(te.mixerLevel[i] > 0.002F)
-				mixer(i, te.mixerLevel[i], te.mixerBlend[i]);
+				mixer(i, te.mixerLevel[i], te.mixerBlend[i], (i == 0 ? te.clientSettlerA : te.clientSettlerB)[4]);
 		GlStateManager.disableBlend();
 		GlStateManager.enableLighting();
 		GlStateManager.enableCull();
@@ -179,15 +178,15 @@ public class RenderChemicalSeparator extends TileEntitySpecialRenderer<TileChemi
 	}
 
 	/** The liquid in mixer i: its four sides just inside the walls and its surface; the solvent stirred in over it. */
-	static void mixer(int i, float level, float blend)
+	static void mixer(int i, float level, float blend, int material)
 	{
 		float top = MIXER_Y0 + (MIXER_Y1 - MIXER_Y0) * MIXER_FULL * level;
-		Fluid water = i == 0 ? INContent.fluidCrudeSolution : INContent.fluidStrippingSolution;
+		Fluid water = i == 0 ? TileChemicalSeparator.crudeOf(material) : TileChemicalSeparator.strippingOf(material);
 		int tint = i == 0 ? 0xffffff : 0xffb04a;   // the solvent: clear in A, amber (loaded) in B
 		float[] xs = MIXER_X[i];
 		box(water, xs, top, 0, 0xffffff, 0.85F);
 		if(blend > 0.01F)   // a layer of its own just outside the solution: on the same planes the two fought in stripes
-			box(INContent.fluidSolvent, xs, top, SOLVENT_OUT, tint, 0.56F * blend);
+			box(TileChemicalSeparator.solventOf(material), xs, top, SOLVENT_OUT, tint, 0.56F * blend);
 	}
 
 	/** How far the stirred-in solvent is drawn outside the solution (still inside the walls and clear of the liners). */
@@ -243,13 +242,13 @@ public class RenderChemicalSeparator extends TileEntitySpecialRenderer<TileChemi
 		{
 			// Emulsion: the water phase with the solvent stirred through it
 			front(l.inBottom, wx, zs, bottom, bottom + l.mixed, 0xffffff, 1);
-			front(INContent.fluidSolvent, wx + step, zs, bottom, bottom + l.mixed, l.inTopTint & 0xffffff, 0.56F);
+			front(l.inTop, wx + step, zs, bottom, bottom + l.mixed, l.inTopTint & 0xffffff, 0.56F);
 		}
 		if(l.clearTop > 0.001F)
-			front(INContent.fluidSolvent, wx, zs, top - l.clearTop, top, l.outTopTint & 0xffffff, 1);
+			front(l.outTop, wx, zs, top - l.clearTop, top, l.outTopTint & 0xffffff, 1);
 		// Surface: what floats on top (the mixture while it is still cloudy)
 		if(l.clearTop > 0.001F)
-			surface(INContent.fluidSolvent, top, x0, x1, zs, l.outTopTint & 0xffffff, 1);
+			surface(l.outTop, top, x0, x1, zs, l.outTopTint & 0xffffff, 1);
 		else if(l.mixed > 0.001F)
 			surface(l.inBottom, top, x0, x1, zs, 0xffffff, 1);
 		else

@@ -34,8 +34,8 @@ public class FuelLineStructureTest
 		expect(press.portAt(-1, 0, 8), press.portAt(-1, 1, 2), "press: one way out");
 		expect(press.portAt(0, 0, 5), PORT_FLUID, "press oil port");
 		expect(press.portAt(0, 0, 7), PORT_MODULES, "press module port");
-		expect(ACHESON.totalParts(), 193, "Acheson parts");
-		expect(ACHESON.count('l'), 4, "Acheson light engineering blocks");
+		expect(ACHESON.totalParts(), 183, "Acheson parts");
+		expect(ACHESON.count('l'), 5, "Acheson light engineering blocks");
 		expect(ACHESON.get(-3, -1, 0), 'l', "Acheson north-base light engineering west");
 		expect(ACHESON.get(-1, -1, 0), 'l', "Acheson north-base light engineering east");
 		expect(ACHESON.get(0, 3, 1), '.', "Acheson external power supply is not a formed part");
@@ -44,13 +44,17 @@ public class FuelLineStructureTest
 		expect(ACHESON.portAt(-1, -1, 0), PORT_SUPPLY_IN, "Acheson supply inlet");
 		expect(ACHESON.portAt(-3, -1, 8), PORT_ITEM_OUT, "Acheson product outlet");
 		expect(ACHESON.portAt(-1, -1, 8), PORT_BYPRODUCT_OUT, "Acheson by-product outlet");
+		expect(ACHESON.count('L'), 36, "Acheson reinforced bricks");
+		expect(ACHESON.count('m'), 28, "Acheson reinforced brick slabs");
+		expect(ACHESON.get(-2, 1, 3), '.', "Acheson hollow");
 		expect(ACHESON.portAt(0, -1, 7), PORT_FLUID, "Acheson acid inlet");
+		expect(ACHESON.portAt(0, -1, 3), PORT_OIL, "Acheson insulating oil inlet");
 		for(FuelLineStructure s : ALL)
 		{
 			if(s != r && s != press && s != ACHESON)
 				expect(s.maxDz, 6, s.name + " length");
 			expect(s.get(0, 0, 0), TRIGGER, s.name + " trigger");
-			if(!s.isPart(MASTER_DX, MASTER_DY, MASTER_DZ) || s.portAt(MASTER_DX, MASTER_DY, MASTER_DZ) != PORT_NONE)
+			if(!s.isPart(MASTER_DX, s.masterDy, MASTER_DZ) || s.portAt(MASTER_DX, s.masterDy, MASTER_DZ) != PORT_NONE)
 				throw new AssertionError(s.name + " master");
 			for(String[] layer : s.layers)
 			{

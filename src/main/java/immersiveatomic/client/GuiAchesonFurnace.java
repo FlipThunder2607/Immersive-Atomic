@@ -18,6 +18,7 @@ import net.minecraftforge.fluids.FluidTank;
 /**
  * The Acheson Furnace's interface (07/12/2026, the user's choice): laid out as IE's Arc Furnace, in the mod's graphite finish.
  * The sheet (ferramentas/gui_acheson_arco.py --jogo, same numbers) is our art only; IE's cell insides and tank are drawn here.
+ * The transformer's insulating oil has its well under the energy's, level with the outputs.
  * Beside each material slot with something to run, its heat bar: dark red as the bed warms, then its item's progress.
  */
 public class GuiAchesonFurnace extends GuiStandard
@@ -111,6 +112,10 @@ public class GuiAchesonFurnace extends GuiStandard
 
 	@Override protected int slotY(int slot) { return ContainerAchesonFurnace.Y[slot] - 2; }
 	@Override protected int tankY() { return TOP; }
+	@Override protected FluidTank[] wells() { return new FluidTank[]{container.oil}; }
+	@Override protected int wellX(int well) { return 157; }
+	@Override protected int wellY() { return 78; }
+	@Override protected int wellHeight() { return 37; }
 	@Override protected int energyX() { return 157; }
 	@Override protected int energyY() { return TOP; }
 	@Override protected FluidTank[] tanks() { return new FluidTank[]{container.acid}; }

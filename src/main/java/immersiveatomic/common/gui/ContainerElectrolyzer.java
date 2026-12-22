@@ -1,7 +1,9 @@
 package immersiveatomic.common.gui;
 
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
 import immersiveatomic.common.block.TileElectrolyzer;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -13,10 +15,8 @@ import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * Interface of the Electrolyzer, in the interface standard (01/11), 322 x 239: the water column at the left, the
- * machine drawn in the middle, the hydrogen and oxygen columns at the right; IE's inventory panel centred under it. The
- * tanks, energy, the cycle's progress, state, redstone mode and the oxygen valve's venting go to the client as window
- * properties (all below 32767). The hammer on the redstone port inverts the mode (no button).
+ * Interface of the Electrolyzer (GuiElectrolyzer): the tanks, the insulating oil, energy, the cycle's progress, state,
+ * redstone mode and the oxygen valve's venting go to the client as window properties (all below 32767). The hammer on the redstone port inverts the mode (no button).
  */
 public class ContainerElectrolyzer extends Container
 {
@@ -33,9 +33,11 @@ public class ContainerElectrolyzer extends Container
 	public final FluidTank water = new FluidTank(TileElectrolyzer.WATER_CAPACITY);
 	public final FluidTank h2 = new FluidTank(TileElectrolyzer.H2_CAPACITY);
 	public final FluidTank o2 = new FluidTank(TileElectrolyzer.O2_CAPACITY);
+	public final FluidTank heavyWater = new FluidTank(TileElectrolyzer.HEAVY_WATER_CAPACITY);
+	public final FluidTank oil = new FluidTank(TileElectrolyzer.OIL_CAPACITY);
 	public int energy, progress, state, venting, waterAmount;
 	public boolean redstoneInverted, steam;
-	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
+	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 	public ContainerElectrolyzer(InventoryPlayer playerInv, TileElectrolyzer tile)
 	{
@@ -87,6 +89,8 @@ public class ContainerElectrolyzer extends Container
 			case 6: state = data; break;
 			case 7: redstoneInverted = data != 0; break;
 			case 8: venting = data; break;
+			case 9: oil.setFluid(data > 0 ? new FluidStack(INPlantFluids.insulatingOil, data) : null); break;
+			case 10: heavyWater.setFluid(data > 0 ? new FluidStack(INPlantFluids.heavyWater, data) : null); break;
 		}
 		net.minecraftforge.fluids.Fluid f = steam ? INContent.fluidSteam : net.minecraftforge.fluids.FluidRegistry.WATER;
 		water.setFluid(waterAmount > 0 ? new FluidStack(f, waterAmount) : null);
@@ -105,8 +109,7 @@ public class ContainerElectrolyzer extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && tile.getWorld().getTileEntity(tile.getPos()) == tile
-				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
 	/** Shift click: machine to player; player to the first machine slot that takes the item. */

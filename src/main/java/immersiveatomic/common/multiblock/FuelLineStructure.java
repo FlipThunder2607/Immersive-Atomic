@@ -27,7 +27,9 @@ public final class FuelLineStructure
 			/** Modules both ways (the grey port): new ones in, worn ones out. */
 			PORT_MODULES = 12,
 			/** The Acheson Furnace's supplies (coke), apart from its materials. */
-			PORT_SUPPLY_IN = 13;
+			PORT_SUPPLY_IN = 13,
+			/** The transformer's insulating oil, apart from the process fluids. */
+			PORT_OIL = 14;
 
 	/** Ports shared by the three (the base): dx, dy, dz, port, face dx, face dz ({0, 0} = every side). */
 	static final int[][] PORTS = {
@@ -135,30 +137,34 @@ public final class FuelLineStructure
 			{"...H", "YPP.", "YPP.", "YPP.", "YPP.", "YPP.", "...H"},
 			{"....", "brb.", "brb.", "brb.", "brb.", "brb.", "...."}}, STATION_PORTS);
 
-	/** In registration order: the index is the kind a part keeps in its NBT. */
+	/**
+	 * The Acheson Furnace (22/12/2026, "Saa S" x380..384 y4..9 z1270..1278): the furnace's walls of our reinforced chromite bricks (L), with
+	 * slabs of them (m) as its floor and rim, hollow under the coke bed. The insulating oil goes in at the back's light engineering block.
+	 */
 	public static final FuelLineStructure ACHESON = new FuelLineStructure("acheson_furnace", new String[][]{
-			{"slSls", "sSSSs", "sSSSs", "sSSSs", "sSSSs", "sSSSu", "sSSSs", "sSSSQ", "slSls"},
-			{".TT.R", "LLLLU", "LLLLG", "LLLLG", "LLLLG", "LLLLu", "LLLLp", "LLLLA", ".TT.."},
-			{".UU.U", "LLLLU", "LLLLG", "LLLLG", "LLLLG", "LLLLp", "LLLL.", "LLLLA", ".UU.."},
-			{"....U", "mmmmU", "mKKm.", "mKKm.", "mKKm.", "mKKm.", "mKKm.", "mmmmA", "....."},
-			{".....", "bbbb.", "bSSb.", "bSSb.", "bSSb.", "bSSb.", "bSSb.", "bbbbA", "....."},
+			{"slSls", "sSSSs", "sSSSs", "sSSSl", "sSSSs", "sSSSu", "sSSSs", "sSSSQ", "slSls"},
+			{".TT.R", "LLLLU", "LmmLG", "LmmLG", "LmmLG", "LmmLu", "LmmLp", "LLLLS", ".TT.."},
+			{".UU.U", "LLLLU", "L..LG", "L..LG", "L..LG", "L..Lp", "L..L.", "LLLLS", ".UU.."},
+			{"....U", "mmmmU", "mKKm.", "mKKm.", "mKKm.", "mKKm.", "mKKm.", "mmmmS", "....."},
+			{".....", "bbbb.", "bSSb.", "bSSb.", "bSSb.", "bSSb.", "bSSb.", "bbbbS", "....."},
 			{".....", ".....", ".p...", ".p...", ".p...", ".p...", ".p...", ".pppp", "....."}},
 			new int[][]{{-3, -1, 0, PORT_ITEM_IN, 0, -1}, {-1, -1, 0, PORT_SUPPLY_IN, 0, -1}, {-3, -1, 8, PORT_ITEM_OUT, 0, 1}, {-1, -1, 8, PORT_BYPRODUCT_OUT, 0, 1},
-					{0,-1,7,PORT_FLUID,1,0}, {0,2,1,PORT_ENERGY,0,0}, {0,0,0,PORT_REDSTONE,0,0}},
-			-4, -1);
+					{0,-1,7,PORT_FLUID,1,0}, {0,-1,3,PORT_OIL,1,0}, {0,2,1,PORT_ENERGY,0,0}, {0,0,0,PORT_REDSTONE,0,0}},
+			-4, -1, 0);
 
+	/** In registration order: the index is the kind a part keeps in its NBT. */
 	public static final FuelLineStructure[] ALL = {RECONVERSION, PELLET_PRESS, SINTERING, ASSEMBLY_STATION, ACHESON};
 
 	public static final int MIN_DX = -3, MAX_DX = 0, MIN_DY = 0, MIN_DZ = 0;
-	/** Master part: the back middle row's block over the base, in the middle (the same in the three). */
-	public static final int MASTER_DX = -2, MASTER_DY = 1, MASTER_DZ = 3;
+	/** Master part: the back middle row's block over the base, in the middle; the height is each machine's ({@link #masterDy}). */
+	public static final int MASTER_DX = -2, MASTER_DZ = 3;
 	public static final char TRIGGER = 'R';
 
 	/** The machine's registry name (block, model, hit boxes). */
 	public final String name;
 	final String[][] layers;
 	final int[][] ports;
-	public final int minDx, minDy, maxDy, maxDz;
+	public final int minDx, minDy, maxDy, maxDz, masterDy;
 
 	FuelLineStructure(String name, String[][] layers)
 	{
@@ -167,16 +173,17 @@ public final class FuelLineStructure
 
 	FuelLineStructure(String name, String[][] layers, int[][] ports)
 	{
-		this(name, layers, ports, MIN_DX, MIN_DY);
+		this(name, layers, ports, MIN_DX, MIN_DY, 1);
 	}
 
-	FuelLineStructure(String name, String[][] layers, int[][] ports, int minDx, int minDy)
+	FuelLineStructure(String name, String[][] layers, int[][] ports, int minDx, int minDy, int masterDy)
 	{
 		this.name = name;
 		this.layers = layers;
 		this.ports = ports;
 		this.minDx = minDx;
 		this.minDy = minDy;
+		this.masterDy = masterDy;
 		this.maxDy = minDy + layers.length - 1;
 		this.maxDz = MIN_DZ + layers[0].length - 1;
 	}

@@ -1,9 +1,12 @@
 package immersiveatomic.client.jei;
 
 import java.util.Arrays;
+import java.util.Collections;
 
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
 import immersiveatomic.common.block.TileFilterPress;
+import mezz.jei.api.gui.IGuiIngredient;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
 import mezz.jei.api.recipe.IRecipeWrapper;
@@ -21,6 +24,8 @@ public class FilterPressRecipe implements IRecipeWrapper
 {
 	public static final int SLURRY = 0, SLUDGE = 1, WASH = 2, CLAY_OIL = 3, PHOSPHORIC = 4;
 	final int kind;
+	/** The page's hydraulic well: the plaque follows the fluid it shows (oil and water take turns). */
+	IGuiIngredient<FluidStack> hydraulic;
 
 	public FilterPressRecipe(int kind)
 	{
@@ -34,7 +39,8 @@ public class FilterPressRecipe implements IRecipeWrapper
 				: kind == PHOSPHORIC ? TileFilterPress.FEED_PHOSPHORIC : TileFilterPress.FEED_SLURRY;
 		// The cloths are worn, not used up: listed so they show the machine among their uses
 		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemFilter));
-		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(TileFilterPress.feedFluid(feed), TileFilterPress.BATCH));
+		ingredients.setInputLists(VanillaTypes.FLUID, Arrays.asList(Collections.singletonList(new FluidStack(TileFilterPress.feedFluid(feed), TileFilterPress.BATCH)),
+				Arrays.asList(new FluidStack(INPlantFluids.hydraulicOil, TileFilterPress.OIL_PER_CLOSE), new FluidStack(FluidRegistry.WATER, TileFilterPress.WATER_PER_CLOSE))));
 		ingredients.setOutput(VanillaTypes.ITEM, TileFilterPress.solidOf(feed, TileFilterPress.RESIDUE_PER_BATCH));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TileFilterPress.liquidOf(feed), TileFilterPress.SOLUTION_PER_BATCH));
 	}
@@ -43,19 +49,8 @@ public class FilterPressRecipe implements IRecipeWrapper
 	public void drawInfo(Minecraft mc, int w, int h, int mx, int my)
 	{
 		FilterPressCategory.clothSlot(mc);
-		JeiGraphite.info(mc, FilterPressCategory.W, ticks(), Math.round(energy() / (float)ticks()));
-	}
-
-	/** Energy of one batch: pump, both actuator strokes, filtering. */
-	public static int energy()
-	{
-		return TileFilterPress.PUMP_ENERGY * TileFilterPress.PRESSURIZE_TICKS + TileFilterPress.ACTUATOR_ENERGY * (TileFilterPress.CLOSE_TICKS + TileFilterPress.OPEN_MOVE_TICKS)
-				+ TileFilterPress.FILTER_ENERGY * TileFilterPress.FILTER_TICKS;
-	}
-
-	/** Ticks of one batch once the machine is running (the pump works during the previous batch). */
-	public static int ticks()
-	{
-		return TileFilterPress.CLOSE_TICKS + TileFilterPress.FILTER_TICKS + TileFilterPress.OPEN_TICKS;
+		FluidStack shown = hydraulic == null ? null : hydraulic.getDisplayedIngredient();
+		boolean oil = shown == null || shown.getFluid() != FluidRegistry.WATER;
+		JeiGraphite.info(mc, FilterPressCategory.W, TileFilterPress.batchTicks(oil), Math.round(TileFilterPress.batchEnergy(oil) / (float)TileFilterPress.batchTicks(oil)));
 	}
 }

@@ -575,7 +575,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		FluidTank tank = port == SulfuricAcidUnitStructure.PORT_ACID ? m.acid : m.steam;
 		if(tank.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());

@@ -14,7 +14,7 @@ public final class INPlantFluids
 	public static Fluid castorOil, hydraulicOil, lubricatingOil, insulatingOil, phosphoricAcid, cresol, tricresylPhosphate;
 	public static Fluid causticSoda, dephenolizedCreosote, clayOilSlurry, phosphoricSlurry;
 	public static Fluid hydrogenatedCastorOil, thickenerSoap, degummedOil, neutralOil, bleachedOil;
-	public static Fluid superheatedSteam, distilledWater, warmWater, compressedAir;
+	public static Fluid superheatedSteam, distilledWater, heavyWater, warmWater, compressedAir;
 
 	private INPlantFluids()
 	{
@@ -45,10 +45,11 @@ public final class INPlantFluids
 		bleachedOil = INContent.fluid("bleached_oil", 940, 4000);
 		superheatedSteam = INContent.fluid("superheated_steam", -150, 150);
 		distilledWater = INContent.fluid("distilled_water", 1000, 1000);
+		heavyWater = INContent.fluid("heavy_water", 1110, 1250);		// a trace out of the Electrolyzer, for the planned heavy water reactor
 		warmWater = INContent.fluid("warm_water", 990, 900);
 		compressedAir = INContent.fluid("compressed_air", -50, 100);
 		return new Fluid[]{chlorine, liquidSodium, castorOil, hydraulicOil,
-				lubricatingOil, insulatingOil, phosphoricAcid, cresol, tricresylPhosphate, causticSoda, dephenolizedCreosote, clayOilSlurry, phosphoricSlurry, superheatedSteam, distilledWater, warmWater, compressedAir,
+				lubricatingOil, insulatingOil, phosphoricAcid, cresol, tricresylPhosphate, causticSoda, dephenolizedCreosote, clayOilSlurry, phosphoricSlurry, superheatedSteam, distilledWater, heavyWater, warmWater, compressedAir,
 				hydrogenatedCastorOil, thickenerSoap, degummedOil, neutralOil, bleachedOil};
 	}
 }

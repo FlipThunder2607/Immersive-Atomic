@@ -1,0 +1,8 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "immersiveatomic:blocks/chromite_bricks",
+    "top": "immersiveatomic:blocks/chromite_bricks",
+    "side": "immersiveatomic:blocks/chromite_bricks"
+  }
+}

@@ -179,8 +179,8 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 	/** The manometers' glass, backlit while powered, and the control panel's two LEDs (red stopped, green working), as on the other machines. */
 	static final GlowLayer GLOW = new GlowLayer("filter_press", new String[]{"gauges", "led_red", "led_green"}, ImmutableMap.of(
 			"#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive",
-			"#filter_press_atomic_control_panel", "immersiveatomic:blocks/filter_press_led_red_emissive",
-			"#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive"));
+			"#atomic_control_panel", "immersiveatomic:blocks/filter_press_led_red_emissive",
+			"#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive")).offsetPanelFaces();
 
 	/** The master's packed light, read once per frame for every part. */
 	int light;

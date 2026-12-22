@@ -55,7 +55,7 @@ public class INJeiPlugin implements IModPlugin
 		return f == INContent.fluidSolvent || f == INContent.fluidStrippingSolution || f == INContent.fluidPurifiedSolution || f == INContent.fluidEffluent
 				|| f == INContent.fluidSludge || f == INContent.fluidDepletedEffluent
 				|| f == INContent.fluidSulfuricAcid || f == INContent.fluidSteam || f == INContent.fluidHydrofluoricAcid
-				|| f == INContent.fluidHydrogen || f == INContent.fluidOxygen || f == INContent.fluidUF6 || f == INContent.fluidFluorinatedEffluent
+				|| f == INContent.fluidHydrogen || f == INContent.fluidOxygen || f == immersiveatomic.common.INPlantFluids.heavyWater || f == INContent.fluidUF6 || f == INContent.fluidFluorinatedEffluent
 				|| f == INContent.fluidUF6Low || f == INContent.fluidUF6Medium || f == INContent.fluidUF6High || f == INContent.fluidUF6VeryHigh || f == INContent.fluidUF6Depleted;
 	}
 
@@ -65,7 +65,7 @@ public class INJeiPlugin implements IModPlugin
 		// JEI lists every registered item, in a creative tab or not
 		for(Item item : immersiveatomic.common.INRelease.hiddenItems())
 			registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(item));
-		registry.addRecipes(java.util.Arrays.asList(new ChemicalProcessorRecipe(false), new ChemicalProcessorRecipe(true),
+		registry.addRecipes(java.util.Arrays.asList(new ChemicalProcessorRecipe(false), new ChemicalProcessorRecipe(true), new ChemicalProcessorRecipe(true, true),
 				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_ZIRCONIUM),
 				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_BORON),
 				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SILICA),
@@ -85,7 +85,8 @@ public class INJeiPlugin implements IModPlugin
 		registry.addRecipeCatalyst(press, FilterPressCategory.UID);
 		registry.addRecipeClickArea(GuiFilterPress.class, GuiFilterPress.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, FilterPressCategory.UID);
 		registry.addIngredientInfo(press, VanillaTypes.ITEM, "jei.immersiveatomic.filter_press.info");
-		registry.addRecipes(java.util.Arrays.asList(new ChemicalSeparatorRecipe(), new ChemicalSeparatorRecipe(immersiveatomic.common.block.TileChemicalSeparator.MAT_ZIRCONIUM)),
+		registry.addRecipes(java.util.Arrays.asList(new ChemicalSeparatorRecipe(), new ChemicalSeparatorRecipe(immersiveatomic.common.block.TileChemicalSeparator.MAT_ZIRCONIUM),
+				new ChemicalSeparatorRecipe(immersiveatomic.common.block.TileChemicalSeparator.MAT_CRESOL)),
 				ChemicalSeparatorCategory.UID);
 		ItemStack separator = new ItemStack(INContent.itemChemicalSeparator);
 		registry.addRecipeCatalyst(separator, ChemicalSeparatorCategory.UID);
@@ -96,7 +97,7 @@ public class INJeiPlugin implements IModPlugin
 		ItemStack extractor = new ItemStack(INContent.itemMetalExtractor);
 		registry.addRecipeCatalyst(extractor, MetalExtractorCategory.UID);
 		// Clicking the vat of the interface shows the recipe
-		registry.addRecipeClickArea(GuiMetalExtractor.class, GuiMetalExtractor.VAT_X, GuiMetalExtractor.VAT_Y, GuiMetalExtractor.VAT_W, GuiMetalExtractor.VAT_H, MetalExtractorCategory.UID);
+		registry.addRecipeClickArea(GuiMetalExtractor.class, GuiMetalExtractor.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, MetalExtractorCategory.UID);
 		registry.addIngredientInfo(extractor, VanillaTypes.ITEM, "jei.immersiveatomic.metal_extractor.info");
 		java.util.List<PrecipitationUnitRecipe> precipitationRecipes = new java.util.ArrayList<>();
 		for(int m = 0; m < immersiveatomic.common.block.TilePrecipitationUnit.MATERIALS; m++)
@@ -105,8 +106,7 @@ public class INJeiPlugin implements IModPlugin
 		ItemStack precipitation = new ItemStack(INContent.itemPrecipitationUnit);
 		registry.addRecipeCatalyst(precipitation, PrecipitationUnitCategory.UID);
 		// Clicking the agitated tank of the interface shows the recipe
-		registry.addRecipeClickArea(GuiPrecipitationUnit.class, GuiPrecipitationUnit.MIXER_X, GuiPrecipitationUnit.MIXER_Y, GuiPrecipitationUnit.MIXER_W,
-				GuiPrecipitationUnit.MIXER_H, PrecipitationUnitCategory.UID);
+		registry.addRecipeClickArea(GuiPrecipitationUnit.class, GuiPrecipitationUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, PrecipitationUnitCategory.UID);
 		registry.addIngredientInfo(precipitation, VanillaTypes.ITEM, "jei.immersiveatomic.precipitation_unit.info");
 		registry.addRecipes(Collections.singletonList(new IndustrialDryerRecipe()), IndustrialDryerCategory.UID);
 		registry.addRecipes(INWorkbenchCategory.recipes(), INWorkbenchCategory.UID);

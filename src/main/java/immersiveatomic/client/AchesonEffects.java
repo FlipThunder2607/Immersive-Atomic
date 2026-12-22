@@ -17,7 +17,7 @@ import net.minecraft.world.World;
  */
 public final class AchesonEffects
 {
-	static final double RANGE = 48, BED_X = 4.8, HOOD_Y = 8.3, MIDDLE_Z = -1, COLLAR_X = 6.2, COLLAR_Y = 3.7;
+	static final double RANGE = 48, BED_X = 4.8, HOOD_Y = 8.3, MIDDLE_Z = -1, COLLAR_X = 8.3, COLLAR_Y = 3.8;
 
 	private AchesonEffects()
 	{

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "immersiveatomic:reinforced_chromite_bricks"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:reinforced_chromite_brick_slab",
+    "count": 6,
+    "data": 0
+  }
+}

@@ -106,10 +106,54 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return material == MAT_ZIRCONIUM ? 8000 : 6000;
 	}
 
-	/** Solvent lost per stripping batch (carried away in the water, evaporated). */
+	/** Cresol (16/12/2026): 6000 creosote + 1500 caustic soda -> 5000 dephenolized creosote + 2500 soda with the phenols. */
+	public static int aSolvent(int material)
+	{
+		return material == MAT_CRESOL ? 1500 : A_SOLVENT;
+	}
+
+	public static int effluentAmount(int material)
+	{
+		return material == MAT_CRESOL ? 5000 : aAqueous(material);
+	}
+
+	/** ... then 2500 of that soda + 1500 sulfuric acid -> 1000 cresol; the 3000 of water with sodium sulfate are lost. */
+	public static int bSolvent(int material)
+	{
+		return material == MAT_CRESOL ? 2500 : B_SOLVENT;
+	}
+
+	public static int bAqueous(int material)
+	{
+		return material == MAT_CRESOL ? 1500 : B_AQUEOUS;
+	}
+
+	public static int purifiedAmount(int material)
+	{
+		return material == MAT_CRESOL ? 1000 : B_AQUEOUS;
+	}
+
+	/** Solvent lost per batch (carried away in the water, evaporated); the cresol's caustic soda is all used up. */
+	/** Mixing both batches, then the pumps draining both settlers (each drains its two layers at once). */
+	public static int batchEnergy(int material)
+	{
+		int mixA = A_FILL_TICKS;
+		int mixB = bSolvent(material) / B_SOLVENT_RATE;
+		int drainA = Math.max(effluentAmount(material), bSolvent(material)) / DRAIN_PER_TICK;
+		int drainB = Math.max(purifiedAmount(material), bSolvent(material)) / DRAIN_PER_TICK;
+		return (mixA + mixB) * MIXER_ENERGY + (drainA + drainB) * PUMP_ENERGY;
+	}
+
+	/** One settler's round: filling, settling, draining (the two stages run side by side). */
+	public static int batchTicks(int material)
+	{
+		return A_FILL_TICKS + SETTLE_TICKS
+				+ Math.max(effluentAmount(material), bSolvent(material)) / DRAIN_PER_TICK;
+	}
+
 	public static int solventLoss(int material)
 	{
-		return material == MAT_ZIRCONIUM ? 200 : 150;
+		return material == MAT_CRESOL ? aSolvent(material) : material == MAT_ZIRCONIUM ? 200 : 150;
 	}
 	/**
 	 * The solvent reservoir is a surge tank: the solvent port only tops it up to MAKEUP_LEVEL (one batch of mixer A), the
@@ -125,6 +169,11 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	{
 		return (aAqueous(material) + A_FILL_TICKS - 1) / A_FILL_TICKS;
 	}
+
+	public static int aSolventRate(int material)
+	{
+		return material == MAT_CRESOL ? 5 : A_SOLVENT_RATE;
+	}
 	public static final int DRAIN_PER_TICK = 100, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int PHASE_FILL = 0, PHASE_SETTLE = 1, PHASE_DRAIN = 2;
@@ -137,33 +186,48 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	// ---------- master only ----------
 	/**
 	 * The materials it separates (15/11/2026): the uranium's crude solution as always (chemical effluent and purified
-	 * uranium solution out), and the zirconium solution straight from the Chemical Processor: the hafnium leaves settler A by the effluent
-	 * port as the hafnium solution, the zirconium comes out of settler B as the purified zirconium solution. Each settler
+	 * uranium solution out), and the zirconium solution straight from the Chemical Processor: the solvent takes the hafnium, which is
+	 * little, and settler B gives it as the hafnium solution; the zirconium stays in the water and leaves settler A by the
+	 * effluent port as the purified zirconium solution (20/12/2026). Each settler
 	 * and the loaded solvent line keep their batch's material, so two materials never meet; same solvent and stripping
-	 * solution for both.
+	 * solution for both. The cresol (20/12/2026) takes the same two steps with liquids of its own: caustic soda by the
+	 * solvent port, sulfuric acid by the stripping port.
 	 */
-	public static final int MAT_URANIUM = 0, MAT_ZIRCONIUM = 1, MATERIALS = 2;
+	public static final int MAT_URANIUM = 0, MAT_ZIRCONIUM = 1, MAT_CRESOL = 2, MATERIALS = 3;
 
 	public static Fluid crudeOf(int m)
 	{
-		return m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolution : INContent.fluidCrudeSolution;
+		return m == MAT_CRESOL ? net.minecraftforge.fluids.FluidRegistry.getFluid("creosote")
+				: m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolution : INContent.fluidCrudeSolution;
 	}
 
 	public static Fluid effluentOf(int m)
 	{
-		return m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidHafniumSolution : INContent.fluidEffluent;
+		return m == MAT_CRESOL ? immersiveatomic.common.INPlantFluids.dephenolizedCreosote
+				: m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolutionPurified : INContent.fluidEffluent;
 	}
 
 	public static Fluid purifiedOf(int m)
 	{
-		return m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolutionPurified : INContent.fluidPurifiedSolution;
+		return m == MAT_CRESOL ? immersiveatomic.common.INPlantFluids.cresol
+				: m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidHafniumSolution : INContent.fluidPurifiedSolution;
 	}
 
-	/** The material of a fluid in one of the three roles (crude, effluent, purified), or -1. */
+	public static Fluid solventOf(int m)
+	{
+		return m == MAT_CRESOL ? immersiveatomic.common.INPlantFluids.causticSoda : INContent.fluidSolvent;
+	}
+
+	public static Fluid strippingOf(int m)
+	{
+		return m == MAT_CRESOL ? INContent.fluidSulfuricAcid : INContent.fluidStrippingSolution;
+	}
+
+	/** The (first) material of a fluid in one of the roles (crude, solvent, stripping, effluent, purified), or -1. */
 	public static int materialOf(Fluid f, java.util.function.IntFunction<Fluid> role)
 	{
 		for(int m = 0; m < MATERIALS; m++)
-			if(f != null && f == role.apply(m))
+			if(f != null && INContent.isFluid(f, role.apply(m)))
 				return m;
 		return -1;
 	}
@@ -173,12 +237,36 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return t.getFluid() == null ? 0 : Math.max(0, materialOf(t.getFluid().getFluid(), role));
 	}
 
+	/** Uranium and zirconium share their liquids and can follow one another; the cresol shares none with them. */
+	static boolean sameLiquids(int a, int b)
+	{
+		return a == MAT_CRESOL == (b == MAT_CRESOL);
+	}
+
+	/** A material whose liquids are inside (any input tank, the loaded line, a settler), or -1 when all are empty. */
+	int held()
+	{
+		for(Settler s : new Settler[]{settlerA, settlerB})
+			if(s.total() > 0)
+				return s.material;
+		return loaded.getFluidAmount() > 0 ? loadedMaterial : crude.getFluidAmount() > 0 ? materialIn(crude, TileChemicalSeparator::crudeOf)
+				: solvent.getFluidAmount() > 0 ? materialIn(solvent, TileChemicalSeparator::solventOf)
+				: stripping.getFluidAmount() > 0 ? materialIn(stripping, TileChemicalSeparator::strippingOf) : -1;
+	}
+
+	/** The first liquid in chooses the process: the other inputs then refuse what is not of it. */
+	boolean accepts(FluidStack f, java.util.function.IntFunction<Fluid> role)
+	{
+		int m = f == null ? -1 : materialOf(f.getFluid(), role), held = held();
+		return m >= 0 && (held < 0 || sameLiquids(m, held));
+	}
+
 	final FluidTank crude = new FluidTank(TANK_CAPACITY)
 	{
 		@Override
 		public boolean canFillFluidType(FluidStack f)
 		{
-			return f != null && materialOf(f.getFluid(), TileChemicalSeparator::crudeOf) >= 0;
+			return accepts(f, TileChemicalSeparator::crudeOf);
 		}
 
 		@Override
@@ -189,14 +277,14 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	};
 	/** The material of the solvent waiting in the loaded line (MAT_*). */
 	int loadedMaterial = MAT_URANIUM;
-	final FluidTank stripping = input(TANK_CAPACITY, () -> INContent.fluidStrippingSolution);
+	final FluidTank stripping = input(TANK_CAPACITY, TileChemicalSeparator::strippingOf);
 	/** Solvent reservoir: the initial charge, the top-ups (up to MAKEUP_LEVEL) and the clean solvent coming back from settler B. */
 	final FluidTank solvent = new FluidTank(SOLVENT_CAPACITY)
 	{
 		@Override
 		public boolean canFillFluidType(FluidStack f)
 		{
-			return f != null && f.getFluid() == INContent.fluidSolvent;
+			return accepts(f, TileChemicalSeparator::solventOf);
 		}
 
 		/** From outside (the solvent port) only up to the make-up level; the return from settler B uses fillInternal. */
@@ -236,7 +324,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			switch(slot)
 			{
 				case SLOT_CRUDE_IN: return held != null && materialOf(held.getFluid(), TileChemicalSeparator::crudeOf) >= 0;
-				case SLOT_STRIPPING_IN: return held != null && held.getFluid() == INContent.fluidStrippingSolution;
+				case SLOT_STRIPPING_IN: return held != null && materialOf(held.getFluid(), TileChemicalSeparator::strippingOf) >= 0;
 				case SLOT_EFFLUENT_IN: return FluidUtil.getFluidHandler(stack) != null && (held == null || materialOf(held.getFluid(), TileChemicalSeparator::effluentOf) >= 0);
 				case SLOT_PURIFIED_IN: return FluidUtil.getFluidHandler(stack) != null && (held == null || materialOf(held.getFluid(), TileChemicalSeparator::purifiedOf) >= 0);
 				default: return false; // outputs only take what the machine puts there
@@ -263,8 +351,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	/** What the client last got for the windows of the model. */
 	int sentWindows = Integer.MIN_VALUE;
 
-	// ---------- client only: the settlers seen through the windows of the model, {phase, ticks, top, bottom} ----------
-	public int[] clientSettlerA = new int[4], clientSettlerB = new int[4];
+	// ---------- client only: the settlers seen through the windows of the model, {phase, ticks, top, bottom, material} ----------
+	public int[] clientSettlerA = new int[5], clientSettlerB = new int[5];
 	/** What moved last tick, as the bits of {@link #moving()}. */
 	public int clientMoving;
 	/** The master's state (STATE_*), for the panel's LEDs. */
@@ -326,14 +414,14 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		}
 	}
 
-	FluidTank input(int capacity, java.util.function.Supplier<Fluid> accepted)
+	FluidTank input(int capacity, java.util.function.IntFunction<Fluid> role)
 	{
 		FluidTank t = new FluidTank(capacity)
 		{
 			@Override
 			public boolean canFillFluidType(FluidStack f)
 			{
-				return f != null && f.getFluid() == accepted.get();
+				return accepts(f, role);
 			}
 
 			@Override
@@ -360,11 +448,6 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return t;
 	}
 
-
-	public ItemStack getOriginalStack()
-	{
-		return MultiblockChemicalSeparator.stackFor(getPartCode());
-	}
 
 	@Override
 	public String boundsName()
@@ -440,6 +523,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 					mixerSpeed[i] += (((clientMoving & (i == 0 ? MOVE_MIXER_A : MOVE_MIXER_B)) != 0 ? 1 : 0) - mixerSpeed[i]) * 0.05F;
 					mixerAngle[i] = (mixerAngle[i] + mixerSpeed[i] * MIXER_DEGREES_PER_TICK) % 360;
 				}
+			if(isMaster())
+				steam();
 			int bits = soundBits();
 			if(bits != 0)
 			{
@@ -486,7 +571,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			int inTank = crude.getFluid() == null ? -1 : materialOf(crude.getFluid().getFluid(), TileChemicalSeparator::crudeOf);
 			if(a.bottom == 0 && a.top == 0 && inTank >= 0)
 				a.material = inTank;
-			int needAq = Math.min(aAqueousRate(a.material), aAqueous(a.material) - a.bottom), needSol = Math.min(A_SOLVENT_RATE, A_SOLVENT - a.top);
+			int needAq = Math.min(aAqueousRate(a.material), aAqueous(a.material) - a.bottom), needSol = Math.min(aSolventRate(a.material), aSolvent(a.material) - a.top);
 			if(inTank == a.material && crude.getFluidAmount() >= needAq && solvent.getFluidAmount() >= needSol)
 			{
 				if(energy.use(MIXER_ENERGY))
@@ -496,8 +581,13 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 					a.bottom += needAq;
 					a.top += needSol;
 					mixingA = true;
-					if(a.bottom >= aAqueous(a.material) && a.top >= A_SOLVENT)
+					if(a.bottom >= aAqueous(a.material) && a.top >= aSolvent(a.material))
+					{
+						// what each layer holds once settled (the cresol's phenols go over to the soda)
+						a.bottom = effluentAmount(a.material);
+						a.top = bSolvent(a.material);
 						next(a, PHASE_SETTLE);
+					}
 				}
 				else
 					noPower = true;
@@ -512,7 +602,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		{
 			// the loaded line takes this batch's solvent only if it holds nothing of another material
 			int[] moved = loaded.getFluidAmount() > 0 && loadedMaterial != a.material ? new int[]{0, 0}
-					: drain(a, effluent, effluentOf(a.material), loaded, INContent.fluidSolvent);
+					: drain(a, effluent, effluentOf(a.material), loaded, solventOf(a.material));
 			if(moved != null && moved[1] > 0)
 				loadedMaterial = a.material;
 			if(moved == null)
@@ -529,9 +619,11 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		Settler b = settlerB;
 		if(b.phase == PHASE_FILL)
 		{
-			int needSol = Math.min(B_SOLVENT_RATE, B_SOLVENT - b.top), needAq = Math.min(B_AQUEOUS_RATE, B_AQUEOUS - b.bottom);
+			int needSol, needAq;
 			if(b.bottom == 0 && b.top == 0 && loaded.getFluidAmount() > 0)
 				b.material = loadedMaterial;
+			needSol = Math.min(B_SOLVENT_RATE, bSolvent(b.material) - b.top);
+			needAq = Math.min(B_AQUEOUS_RATE, bAqueous(b.material) - b.bottom);
 			if(loadedMaterial == b.material && loaded.getFluidAmount() >= needSol && stripping.getFluidAmount() >= needAq)
 			{
 				if(energy.use(MIXER_ENERGY))
@@ -541,10 +633,14 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 					b.top += needSol;
 					b.bottom += needAq;
 					mixingB = true;
-					if(b.top >= B_SOLVENT && b.bottom >= B_AQUEOUS)
+					if(b.top >= bSolvent(b.material) && b.bottom >= bAqueous(b.material))
 					{
-						// The solvent lost by the batch (carried away in the water, evaporated)
-						b.top -= solventLoss(b.material);
+						// The solvent lost by the batch (carried away in the water, evaporated); for the cresol what is over it is water
+						if(b.material == MAT_CRESOL)
+							b.top += b.bottom - purifiedAmount(b.material);
+						else
+							b.top -= solventLoss(b.material);
+						b.bottom = purifiedAmount(b.material);
 						next(b, PHASE_SETTLE);
 					}
 				}
@@ -559,7 +655,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		}
 		else
 		{
-			int[] moved = drain(b, purified, purifiedOf(b.material), solvent, INContent.fluidSolvent);
+			int[] moved = drain(b, purified, purifiedOf(b.material), b.material == MAT_CRESOL ? null : solvent, solventOf(b.material));
 			if(moved == null)
 				noPower = true;
 			else
@@ -610,9 +706,25 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return mixingA || mixingB || flowLoaded || flowClean || flowEffluent || flowPurified;
 	}
 
+	/** The exhaust stack's mouth, in reference blocks from the master block's corner (separacao-definitivo, 17/12/2026). */
+	static final double STACK_X = 1.0, STACK_Y = 4.85, STACK_Z = 1.125;
+
+	/** A faint vapour from the stack while a settler settles (client). */
+	void steam()
+	{
+		java.util.Random r = world.rand;
+		if(clientSettlerA[0] != PHASE_SETTLE && clientSettlerB[0] != PHASE_SETTLE || r.nextInt(10) != 0)
+			return;
+		int turns = immersiveatomic.common.multiblock.MultiblockChemicalSeparator.turns(getFacing());
+		int[] ex = ChemicalSeparatorStructure.rotate(1, 0, turns, isMirrored()), ez = ChemicalSeparatorStructure.rotate(0, 1, turns, isMirrored());
+		double u = STACK_X - .5 + (r.nextDouble() - .5) * .15, v = STACK_Z - .5 + (r.nextDouble() - .5) * .15;
+		world.spawnParticle(net.minecraft.util.EnumParticleTypes.CLOUD, pos.getX() + .5 + ex[0] * u + ez[0] * v, pos.getY() + STACK_Y,
+				pos.getZ() + .5 + ex[1] * u + ez[1] * v, 0, .015 + r.nextDouble() * .015, 0);
+	}
+
 	static int[] settlerArray(Settler s)
 	{
-		return new int[]{s.phase, s.ticks, s.top, s.bottom};
+		return new int[]{s.phase, s.ticks, s.top, s.bottom, s.material};
 	}
 
 	void next(Settler s, int phase)
@@ -623,14 +735,14 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 
 	/**
 	 * Draining a settled basin: the bottom layer to its tank, the top layer to its line, both at once as far as they
-	 * have room. Returns {bottom moved, top moved}, or null without power. Empty, the basin fills again.
+	 * have room (a top layer without a line, null, is thrown away). Returns {bottom moved, top moved}, or null without power. Empty, the basin fills again.
 	 */
 	int[] drain(Settler s, FluidTank bottomTo, Fluid bottomFluid, FluidTank topTo, Fluid topFluid)
 	{
 		if(!energy.use(PUMP_ENERGY))
 			return null;
 		int down = s.bottom > 0 ? bottomTo.fillInternal(new FluidStack(bottomFluid, Math.min(DRAIN_PER_TICK, s.bottom)), true) : 0;
-		int up = s.top > 0 ? topTo.fillInternal(new FluidStack(topFluid, Math.min(DRAIN_PER_TICK, s.top)), true) : 0;
+		int up = topTo == null ? Math.min(DRAIN_PER_TICK, s.top) : s.top > 0 ? topTo.fillInternal(new FluidStack(topFluid, Math.min(DRAIN_PER_TICK, s.top)), true) : 0;
 		s.bottom -= down;
 		s.top -= up;
 		if(s.total() == 0)
@@ -707,7 +819,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		FluidTank tank = m == null ? null : portTank(m);
 		if(tank == null || face == null || tank.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
@@ -763,7 +875,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	/**
 	 * Everything the interface shows, as small ints (window properties): the six tanks, energy, state, redstone mode,
 	 * both settlers (phase, ticks, top, bottom), and what moved this tick (bits: mixer A, mixer B, loaded line, clean line,
-	 * effluent outlet, purified outlet).
+	 * effluent outlet, purified outlet), then the materials.
 	 */
 	public int[] guiValues()
 	{
@@ -771,7 +883,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 				purified.getFluidAmount(), loaded.getFluidAmount(), energy.getEnergyStored(), state, redstoneInverted ? 1 : 0,
 				settlerA.phase, settlerA.ticks, settlerA.top, settlerA.bottom, settlerB.phase, settlerB.ticks, settlerB.top, settlerB.bottom,
 				moving(), materialIn(crude, TileChemicalSeparator::crudeOf), materialIn(effluent, TileChemicalSeparator::effluentOf),
-				materialIn(purified, TileChemicalSeparator::purifiedOf), settlerA.material, settlerB.material};
+				materialIn(purified, TileChemicalSeparator::purifiedOf), settlerA.material, settlerB.material,
+				materialIn(stripping, TileChemicalSeparator::strippingOf), materialIn(solvent, TileChemicalSeparator::solventOf)};
 	}
 
 	// ---------- saving and syncing ----------
@@ -884,9 +997,9 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	void readClient(NBTTagCompound nbt)
 	{
 		readPart(nbt);
-		if(nbt.getIntArray("settlerA").length == 4)
+		if(nbt.getIntArray("settlerA").length == 5)
 			clientSettlerA = nbt.getIntArray("settlerA");
-		if(nbt.getIntArray("settlerB").length == 4)
+		if(nbt.getIntArray("settlerB").length == 5)
 			clientSettlerB = nbt.getIntArray("settlerB");
 		clientMoving = nbt.getInteger("moving");
 		clientState = nbt.getInteger("state");

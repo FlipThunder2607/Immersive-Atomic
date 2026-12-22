@@ -3,7 +3,9 @@ package immersiveatomic.common.gui;
 import java.util.Arrays;
 
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
 import immersiveatomic.common.block.TileAchesonFurnace;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -40,7 +42,7 @@ public class ContainerAchesonFurnace extends Container
 	}
 	private final TileAchesonFurnace tile;
 	private final int[] sent = new int[TileAchesonFurnace.GUI_VALUES];
-	public final FluidTank acid = new FluidTank(TileAchesonFurnace.ACID_CAPACITY);
+	public final FluidTank acid = new FluidTank(TileAchesonFurnace.ACID_CAPACITY), oil = new FluidTank(TileAchesonFurnace.OIL_CAPACITY);
 	/** See TileAchesonFurnace.guiValues. */
 	public int energy, heat;
 	public boolean autoSpread;
@@ -83,7 +85,8 @@ public class ContainerAchesonFurnace extends Container
 		else if(id == 1) energy = value & 0xffff;          // sent as a short
 		else if(id == 2) heat = value;
 		else if(id - 3 < progress.length) progress[id - 3] = value;
-		else autoSpread = value != 0;
+		else if(id == 3 + progress.length) autoSpread = value != 0;
+		else oil.setFluid(value > 0 ? new FluidStack(INPlantFluids.insulatingOil, value) : null);
 	}
 
 	@Override
@@ -101,8 +104,7 @@ public class ContainerAchesonFurnace extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && tile.getWorld().getTileEntity(tile.getPos()) == tile
-				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
 	@Override

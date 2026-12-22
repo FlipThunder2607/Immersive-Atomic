@@ -6,15 +6,7 @@
       "ambient": false
     },
     "textures": {
-      "#chemical_processing_sheet": "immersiveatomic:blocks/chemical_processing_sheet",
-      "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
-      "#common_pipes": "immersiveatomic:blocks/common_pipes",
-      "#crusher": "immersiveengineering:models/crusher",
-      "#metal_device0_fluid_pump_top": "immersiveengineering:blocks/metal_device0_fluid_pump_top",
-      "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
-      "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
-      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
-      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "#processamento_atlas": "immersiveatomic:blocks/processamento_atlas",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
   },

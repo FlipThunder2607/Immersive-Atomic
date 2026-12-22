@@ -8,9 +8,11 @@ import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerIn
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
 import immersiveatomic.common.AchesonRecipe;
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
 import immersiveatomic.common.INRecipes;
 import immersiveatomic.common.INSounds;
 import immersiveatomic.common.MachineSettings;
+import immersiveatomic.common.OilWear;
 import immersiveatomic.common.multiblock.FuelLineStructure;
 import immersiveatomic.common.multiblock.MultiblockFuelLine;
 import net.minecraft.block.Block;
@@ -47,7 +49,8 @@ import static immersiveatomic.common.multiblock.FuelLineStructure.*;
  * in IE's Arc Furnace: one of material and one coke dust make one product (the user, 07/12/2026). Each item draws
  * its own power. The material spreads itself over the slots ({@link #spread}) unless the player turns that off.
  * Without work the bed cools slowly, so going on soon after costs little. The electrodes wear by the tick of work, however many
- * items run. Ports, seen from the front: material in and product out at the front, supplies (coke) in and
+ * items run. The transformer stands in insulating oil, which wears with the energy used ({@link OilWear}): without oil the furnace
+ * stops. Ports, seen from the front: material in and product out at the front, supplies (coke) in and
  * by-product (IE's slag) out at the back.
  */
 public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHammerInteraction, ISoundTile
@@ -60,12 +63,12 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	/** Its control systems while it waits: the panels go dark when the power runs out. */
 	public static final int IDLE_PER_TICK = 1;
 	/** Cold to hot; cooling takes COOLING times as long. */
-	public static final int ACID_CAPACITY = 16000, HEAT_TICKS = 160, COOLING = 3;
+	public static final int ACID_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAT_TICKS = 160, COOLING = 3;
 	/** The electrodes' wear is written once every WEAR_STEP ticks of work; a gap in the power shorter than RUN_HOLD does not flicker the lights. */
 	static final int WEAR_STEP = 20, RUN_HOLD = 10, PUSH_EVERY = 8;
 	static final int TRANSFORMER = 0, ARC = 1, BED = 2, DRAUGHT = 3, PUMP = 4;
 	/** Where each sound plays: the part's dx, dy, dz and the index in INSounds.soundAcheson. */
-	static final int[][] SOUND_PARTS = {{0, 0, 3, TRANSFORMER}, {-2, 0, 1, ARC}, {-2, 0, 7, ARC}, {-2, 1, 3, BED}, {0, 2, 7, DRAUGHT}, {0, 0, 5, PUMP}};
+	static final int[][] SOUND_PARTS = {{0, 0, 3, TRANSFORMER}, {-2, 0, 1, ARC}, {-2, 0, 7, ARC}, {-2, 2, 3, BED}, {0, 2, 7, DRAUGHT}, {0, 0, 5, PUMP}};
 	/** From this heat on the current sparks at the electrodes. */
 	public static final float ARC_HEAT = .6F;
 
@@ -184,6 +187,16 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		}
 		@Override protected void onContentsChanged() { changed = true; markDirty(); }
 	};
+	/** The transformer's insulating oil. */
+	final FluidTank oil = new FluidTank(OIL_CAPACITY)
+	{
+		@Override public boolean canFillFluidType(FluidStack stack)
+		{
+			return stack != null && stack.getFluid() == INPlantFluids.insulatingOil;
+		}
+		@Override protected void onContentsChanged() { markDirty(); }
+	};
+	final OilWear oilWear = new OilWear();
 	private final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** The items or the acid changed since the batches were planned. */
 	boolean changed = true;
@@ -208,6 +221,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	{
 		super(FuelLineStructure.ACHESON.kind());
 		acid.setCanDrain(false);
+		oil.setCanDrain(false);
 	}
 
 	public ItemStackHandler getInventory() { return inventory; }
@@ -225,7 +239,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			return port == PORT_ENERGY && (side == null || side == EnumFacing.UP);
 		if(side != null && side != portWorldFace())
 			return false;
-		return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY && port == PORT_FLUID
+		return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY && (port == PORT_FLUID || port == PORT_OIL)
 				|| capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && itemPort(port) != null;
 	}
 
@@ -249,7 +263,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		if(capability == CapabilityEnergy.ENERGY)
 			return CapabilityEnergy.ENERGY.cast(master.energy);
 		if(capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(master.acid);
+			return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(getPort() == PORT_OIL ? master.oil : master.acid);
 		return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(master.itemPort(getPort()));
 	}
 
@@ -264,7 +278,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		int slot = 0;
 		while(slot < from.getSlots() && from.getStackInSlot(slot).isEmpty())
 			slot++;
-		TileEntity out = slot < from.getSlots() ? world.getTileEntity(pos.offset(face)) : null;
+		TileEntity out = slot < from.getSlots() ? loadedTile(world, pos.offset(face)) : null;
 		IItemHandler target = out == null ? null : out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
 		if(target == null)
 			return;
@@ -484,12 +498,23 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			carbide = !graphite;
 	}
 
+	/** Draws a tick's current through the transformer, which wears its oil. */
+	private boolean current()
+	{
+		if(!energy.use(ENERGY_PER_TICK))
+			return false;
+		int worn = oilWear.use(ENERGY_PER_TICK, oil.getFluidAmount());
+		if(worn > 0)
+			oil.drainInternal(worn, true);
+		return true;
+	}
+
 	/** One tick of current: heats the bed, or moves on every item there is power for. False when there was none. */
 	boolean work()
 	{
 		if(heat < HEAT_TICKS)
 		{
-			if(!energy.use(ENERGY_PER_TICK))
+			if(!current())
 				return false;
 			heat++;
 			return true;
@@ -498,7 +523,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		for(int i = 0; i < COKE; i++)
 			if(active[i])
 			{
-				if(!energy.use(ENERGY_PER_TICK))
+				if(!current())
 					break;
 				worked = true;
 				if(++progress[i] >= CYCLE_TICKS)
@@ -546,7 +571,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			changed = false;
 			plan();
 		}
-		if(actives > 0 && electrode(LEFT) && electrode(RIGHT) && world.isBlockPowered(getTriggerPos()) == redstoneInverted && work())
+		if(actives > 0 && electrode(LEFT) && electrode(RIGHT) && oil.getFluidAmount() > 0 && world.isBlockPowered(getTriggerPos()) == redstoneInverted && work())
 		{
 			hold = RUN_HOLD;
 			if(++worked >= WEAR_STEP)
@@ -718,9 +743,9 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 
 	/** The heat bars' height in the interface, in pixels. */
 	public static final int BAR = 16;
-	public static final int GUI_VALUES = 4 + COKE;
+	public static final int GUI_VALUES = 5 + COKE;
 
-	/** Acid, energy, heat (pixels of the bar); then each slot's progress in pixels, -1 when it has nothing under way (an item that had to stop keeps its bar); last, whether the material spreads itself. */
+	/** Acid, energy, heat (pixels of the bar); then each slot's progress in pixels, -1 when it has nothing under way (an item that had to stop keeps its bar); then whether the material spreads itself; last, the oil. */
 	public int[] guiValues()
 	{
 		int[] v = new int[GUI_VALUES];
@@ -728,6 +753,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		v[1] = energy.getEnergyStored();
 		v[2] = BAR * heat / HEAT_TICKS;
 		v[3 + COKE] = autoSpread ? 1 : 0;
+		v[4 + COKE] = oil.getFluidAmount();
 		for(int i = 0; i < COKE; i++)
 			v[3 + i] = active[i] || progress[i] > 0 ? BAR * progress[i] / CYCLE_TICKS : -1;
 		return v;
@@ -747,6 +773,8 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		{
 			nbt.setTag("inventory", inventory.serializeNBT());
 			nbt.setTag("acid", acid.writeToNBT(new NBTTagCompound()));
+			nbt.setTag("oil", oil.writeToNBT(new NBTTagCompound()));
+			nbt.setInteger("oilWear", oilWear.energy);
 			nbt.setInteger("energy", energy.getEnergyStored());
 			nbt.setIntArray("batches", progress.clone());
 			nbt.setBoolean("carbide", carbide);
@@ -767,6 +795,8 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			saved.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(saved);
 			acid.readFromNBT(nbt.getCompoundTag("acid"));
+			oil.readFromNBT(nbt.getCompoundTag("oil"));
+			oilWear.energy = nbt.getInteger("oilWear");
 			energy.set(nbt.getInteger("energy"));
 			int[] batches = nbt.getIntArray("batches");
 			for(int i = 0; i < COKE; i++)

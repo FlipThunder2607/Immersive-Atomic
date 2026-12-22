@@ -249,7 +249,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 
 	public ItemStack getOriginalStack()
 	{
-		return stackOf(getPartCode()).copy();
+		return TileMachinePart.originalStack(originalState, originalNbt, stackOf(getPartCode()));
 	}
 
 	public boolean isMaster()
@@ -568,7 +568,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 		FluidTank tank = m.portTank(getPort());
 		if(tank.getFluidAmount() <= 0)
 			return;
-		TileEntity out = world.getTileEntity(pos.offset(face));
+		TileEntity out = TileMachinePart.loadedTile(world, pos.offset(face));
 		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
 			return;
 		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());

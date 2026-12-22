@@ -1,27 +1,3 @@
-newmtl chemical_processing_sheet
-map_Kd #chemical_processing_sheet
-
-newmtl common_cables_worn
-map_Kd #common_cables_worn
-
-newmtl common_pipes
-map_Kd #common_pipes
-
-newmtl crusher
-map_Kd #crusher
-
-newmtl metal_device0_fluid_pump_top
-map_Kd #metal_device0_fluid_pump_top
-
-newmtl metal_multiblock_excavator
-map_Kd #metal_multiblock_excavator
-
-newmtl metal_multiblock_mixer
-map_Kd #metal_multiblock_mixer
-
-newmtl metal_multiblock_refinery
-map_Kd #metal_multiblock_refinery
-
-newmtl storage_steel
-map_Kd #storage_steel
+newmtl processamento_atlas
+map_Kd #processamento_atlas
 

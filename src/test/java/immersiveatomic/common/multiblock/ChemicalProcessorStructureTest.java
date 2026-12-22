@@ -13,16 +13,18 @@ public class ChemicalProcessorStructureTest
 		// Counts read from the dev world build (x401..404, y4..9, z1246..1249)
 		expect(count('F'), 16, "steel fences");
 		expect(count('I'), 24, "iron sheetmetal");
-		expect(count('s'), 7, "steel scaffolding");
+		expect(count('s'), 6, "steel scaffolding");
 		expect(count('S'), 9, "steel sheetmetal");
 		expect(count('b'), 10, "steel sheetmetal slabs");
-		expect(count('l'), 6, "light engineering");
+		expect(count('l'), 7, "light engineering");
 		expect(count('H'), 2, "heavy engineering");
 		expect(count('G'), 2, "generators");
-		expect(count('P'), 3, "fluid pipes");
+		expect(count('P'), 2, "one pump, two halves");
+		expect(count('p'), 3, "fluid pipes");
+		expect(get(-3, 0, -3), 'P', "pump at the left front corner");
 		expect(count('Q'), 2, "chemical engineering");
 		expect(count('R'), 1, "redstone engineering");
-		expect(totalParts(), 82, "total parts");
+		expect(totalParts(), 84, "total parts");
 
 		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'I', "master is a block of the reactor");

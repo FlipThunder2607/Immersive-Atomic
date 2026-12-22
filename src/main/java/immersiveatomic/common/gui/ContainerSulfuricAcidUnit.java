@@ -2,6 +2,7 @@ package immersiveatomic.common.gui;
 
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileSulfuricAcidUnit;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -109,8 +110,7 @@ public class ContainerSulfuricAcidUnit extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && tile.getWorld().getTileEntity(tile.getPos()) == tile
-				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
 	/** Shift click: machine to player; player to the first machine slot that takes the item. */

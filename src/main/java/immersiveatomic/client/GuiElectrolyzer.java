@@ -5,12 +5,12 @@ import immersiveatomic.common.gui.ContainerElectrolyzer;
 import net.minecraftforge.fluids.FluidTank;
 
 /**
- * Interface of the Electrolyzer in THE standard (05/12/2026, GuiStandard): water (or steam) | arrow | hydrogen, oxygen |
- * energy. Pipes only (line 2): no container slots.
+ * Interface of the Electrolyzer in THE standard (GuiStandard, gui_padrao.py electrolyzer): the insulating oil in a slim well at
+ * the left, water (or steam) | arrow | hydrogen, oxygen, heavy water | energy. Pipes only (line 2): no container slots.
  */
 public class GuiElectrolyzer extends GuiStandard
 {
-	static final int[] TANK_X = {27, 80, 104};
+	static final int[] TANK_X = {27, 80, 104, 128};
 	/** The arrow; also JEI's click area. */
 	public static final int ARROW_X = 54;
 
@@ -25,7 +25,13 @@ public class GuiElectrolyzer extends GuiStandard
 	@Override
 	protected FluidTank[] tanks()
 	{
-		return new FluidTank[]{container.water, container.h2, container.o2};
+		return new FluidTank[]{container.water, container.h2, container.o2, container.heavyWater};
+	}
+
+	@Override
+	protected FluidTank[] wells()
+	{
+		return new FluidTank[]{container.oil};
 	}
 
 	@Override

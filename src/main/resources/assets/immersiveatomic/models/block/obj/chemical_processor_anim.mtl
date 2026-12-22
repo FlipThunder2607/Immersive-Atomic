@@ -1,15 +1,3 @@
-newmtl chemical_processing_sheet
-map_Kd #chemical_processing_sheet
-
-newmtl common_pipes
-map_Kd #common_pipes
-
-newmtl metal_multiblock_mixer
-map_Kd #metal_multiblock_mixer
-
-newmtl metal_multiblock_refinery
-map_Kd #metal_multiblock_refinery
-
-newmtl storage_steel
-map_Kd #storage_steel
+newmtl processamento_atlas
+map_Kd #processamento_atlas
 

@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.2-dev.53"
+version = "0.2.2-dev.86"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -55,11 +55,21 @@ jar {
     // for IE's manual and the projector): leaving those out left five machines without a model in the manual
     def usedByBlockstates = fileTree('src/main/resources/assets/immersiveatomic/blockstates').files.collect { it.getText('UTF-8') }.join(' ')
     exclude { it.path.endsWith('_item.obj') && !usedByBlockstates.contains('obj/' + it.name) }
+    // unused-textures.txt: textures nothing in the game draws. One that a JSON or a class names again goes back in
+    def references = (fileTree('src/main/resources').matching { include '**/*.json' }.files + fileTree('src/main/java').files)
+            .collect { it.getText('UTF-8') }.join(' ')
+    def unused = file('unused-textures.txt').readLines('UTF-8').findAll { it && !it.startsWith('#') }
+            .findAll { !(references =~ /(?<![A-Za-z0-9_])${it.tokenize('/').last()}(?![A-Za-z0-9_])/).find() }
+            .collect { "assets/immersiveatomic/textures/${it}.png".toString() } as Set
+    exclude { unused.contains(it.path) }
 }
 
 processResources {
     inputs.property "version", project.version
     inputs.property "mcversion", project.minecraft.version
+
+    // Made from the normal OBJ as the game loads it (MachineObjLoader); objMirrorTest checks they match
+    exclude '**/*_mirrored.obj', '**/*_mirrored.mtl'
 
     from(sourceSets.main.resources.srcDirs) {
         include 'mcmod.info'
@@ -206,8 +216,39 @@ task pressLotTest(type: JavaExec, dependsOn: testClasses) {
 }
 check.dependsOn pressLotTest
 
+task separatorBatchTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.SeparatorBatchTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn separatorBatchTest
+
+task oilWearTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.OilWearTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn oilWearTest
+
+task objMirrorTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.client.ObjMirrorTest'
+    args 'src/main/resources/assets/immersiveatomic/models'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn objMirrorTest
+
 task achesonInventoryTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.block.AchesonInventoryTest'
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn achesonInventoryTest
+
+task precipitationBatchTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.block.PrecipitationBatchTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn precipitationBatchTest
+
+task machinePartTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.block.MachinePartTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn machinePartTest

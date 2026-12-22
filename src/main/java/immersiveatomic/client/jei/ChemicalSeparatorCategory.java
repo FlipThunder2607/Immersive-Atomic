@@ -91,7 +91,7 @@ public class ChemicalSeparatorCategory implements IRecipeCategory<ChemicalSepara
 		int cap = TileChemicalSeparator.TANK_CAPACITY;
 		fluids.init(0, true, IN_X[0] + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(1, true, IN_X[1] + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
-		fluids.init(2, true, WELL_X + 2, TANK_Y + 3, 7, 46, 1000, false, null);   // the solvent lost per batch (make-up)
+		fluids.init(2, true, WELL_X + 2, TANK_Y + 3, 7, 46, Math.max(1000, TileChemicalSeparator.solventLoss(recipe.material)), false, null);   // the solvent lost per batch (make-up)
 		fluids.init(3, false, OUT_X[0] + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(4, false, OUT_X[1] + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.set(ingredients);

@@ -19,26 +19,26 @@ import net.minecraftforge.oredict.OreDictionary;
  */
 public class ChemicalProcessorRecipe implements IRecipeWrapper
 {
-	/** Half the batch recycled liquor; that liquor is the process condensate. */
-	final boolean recycled, condensate;
+	/** Half the batch recycled liquor; that liquor is the depleted effluent, not the chemical one. */
+	final boolean recycled, depleted;
 
 	public ChemicalProcessorRecipe(boolean recycled)
 	{
 		this(recycled, false);
 	}
 
-	public ChemicalProcessorRecipe(boolean recycled, boolean condensate)
+	public ChemicalProcessorRecipe(boolean recycled, boolean depleted)
 	{
-		this(recycled, condensate, TileChemicalProcessor.MAT_URANIUM);
+		this(recycled, depleted, TileChemicalProcessor.MAT_URANIUM);
 	}
 
 	/** TileChemicalProcessor.MAT_*: the uranium's pages, and one page (all water) for zircon and for borax. */
 	final int material;
 
-	public ChemicalProcessorRecipe(boolean recycled, boolean condensate, int material)
+	public ChemicalProcessorRecipe(boolean recycled, boolean depleted, int material)
 	{
-		this.recycled = recycled || condensate;
-		this.condensate = condensate;
+		this.recycled = recycled;
+		this.depleted = depleted;
 		this.material = material;
 	}
 
@@ -70,6 +70,7 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 			return;
 		}
 		int share = recycled ? TileChemicalProcessor.MAX_RECYCLED : 0;
+		FluidStack liquor = recycled ? new FluidStack(depleted ? INContent.fluidDepletedEffluent : INContent.fluidEffluent, share) : null;
 		java.util.List<ItemStack> uranium = new java.util.ArrayList<>();
 		String dust = material == TileChemicalProcessor.MAT_ZIRCONIUM ? "dustZircon" : material == TileChemicalProcessor.MAT_BORON ? "dustBorax"
 				: material == TileChemicalProcessor.MAT_SILICA ? "dustQuartz" : "dustUranium";
@@ -83,10 +84,10 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 			uranium.add(new ItemStack(INContent.itemFluorinationAsh, TileChemicalProcessor.BATCH_SOLIDS));
 		boolean acid = material == TileChemicalProcessor.MAT_SILICA;     // quartz in hydrofluoric acid: no reagent
 		ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(uranium, acid ? Collections.<ItemStack>emptyList()
-				: Collections.singletonList(new ItemStack(INContent.itemReagent, TileChemicalProcessor.reagentFor(condensate ? 0 : share)))));
+				: Collections.singletonList(new ItemStack(INContent.itemReagent, TileChemicalProcessor.reagentFor(share, liquor)))));
 		if(recycled)
 			ingredients.setInputLists(VanillaTypes.FLUID, Arrays.asList(Collections.singletonList(new FluidStack(FluidRegistry.WATER, TileChemicalProcessor.BATCH_WATER - share)),
-					Arrays.asList(new FluidStack(INContent.fluidEffluent, share), new FluidStack(INContent.fluidDepletedEffluent, share))));
+					Collections.singletonList(liquor)));
 		else
 			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(TileChemicalProcessor.liquidOf(material), TileChemicalProcessor.BATCH_WATER));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TileChemicalProcessor.outputOf(material), TileChemicalProcessor.BATCH_WATER));

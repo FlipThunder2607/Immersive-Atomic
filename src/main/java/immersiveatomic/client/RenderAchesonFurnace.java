@@ -16,15 +16,15 @@ public class RenderAchesonFurnace extends TileEntitySpecialRenderer<TileAchesonF
 {
 	static final String[] ELECTRODE_PARTS = {"electrode_left", "electrode_right"};
 	static final GlowLayer ELECTRODES = new GlowLayer("acheson_furnace", ELECTRODE_PARTS, Collections.singletonMap("#stone_decoration_coke", null)).ownPlane();
-	static final GlowLayer HOT_ELECTRODES = new GlowLayer("acheson_furnace", ELECTRODE_PARTS, ImmutableMap.of("#stone_decoration_coke", "immersiveatomic:blocks/acheson_electrode_hot"));
+	static final GlowLayer HOT_ELECTRODES = new GlowLayer("acheson_furnace", ELECTRODE_PARTS, ImmutableMap.of("#stone_decoration_coke", "immersiveatomic:blocks/acheson_electrode_hot")).coplanar();
 	static final GlowLayer GRAPHITE = bed("grafite"), COKE = bed("coque");
 	static final GlowLayer PANELS = new GlowLayer("acheson_furnace", new String[]{"led_red", "led_green", "gauges"}, ImmutableMap.of(
 			"#red_led", "immersiveatomic:blocks/red_led_emissive", "#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive",
-			"#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive"));
+			"#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive")).offsetPanelFaces();
 
 	private static GlowLayer bed(String material)
 	{
-		return new GlowLayer("acheson_furnace", new String[]{"hot_bed"}, ImmutableMap.of("#acheson_leito_grafite_quente", "immersiveatomic:blocks/acheson_leito_" + material + "_emissive"));
+		return new GlowLayer("acheson_furnace", new String[]{"hot_bed"}, ImmutableMap.of("#acheson_leito_grafite_quente", "immersiveatomic:blocks/acheson_leito_" + material + "_emissive")).coplanar();
 	}
 
 	/** Called from ModelBakeEvent. */
@@ -42,7 +42,7 @@ public class RenderAchesonFurnace extends TileEntitySpecialRenderer<TileAchesonF
 		boolean left = te.electrodeFitted(true), right = te.electrodeFitted(false), on = te.running(), powered = te.powered();
 		IBlockState state = te.getWorld().getBlockState(te.getPos()).getActualState(te.getWorld(), te.getPos());
 		if(left || right)
-			ELECTRODES.renderLitBy(te.getWorld().getCombinedLight(te.getPos().up(), 0), state, te.getFacing(), te.isMirrored(), x, y, z, left, right);
+			ELECTRODES.renderLitBy(te.getWorld().getCombinedLight(te.getPos().up(2), 0), state, te.getFacing(), te.isMirrored(), x, y, z, left, right);
 		float heat = te.heat();
 		if(heat > 0)
 		{

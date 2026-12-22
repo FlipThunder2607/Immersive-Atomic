@@ -1,8 +1,8 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Filtration Unit (filter press), block by block: 5 deep x 6 high x 9 long, 161 blocks (the dev world build of
- * 14/12/2026, x401..405, y4..9, z1253..1261, model filter-press-v4). Hollow over the base: the 32 plates and their
+ * Filtration Unit (filter press), block by block: 5 deep x 6 high x 9 long, 163 blocks (the dev world build of
+ * 20/12/2026, x401..405, y4..9, z1253..1261, model filter-press-v4). Hollow over the base: the 32 plates and their
  * cloths go in and out between the frame.
  *
  * Offsets are relative to the trigger (redstone engineering block at the back, layer 1, hit with the hammer on its
@@ -40,7 +40,7 @@ public final class FilterPressStructure
 					"sSSSs",
 					"sQSQQ"},
 			{ // y 5
-					"FTTTI",
+					"HTTTI",
 					"F.CF.",
 					"..C.S",
 					"F.CFS",
@@ -53,14 +53,14 @@ public final class FilterPressStructure
 					"FlllI",
 					"F..F.",
 					"....S",
-					"F..F.",
-					".....",
+					"F..FS",
+					"....S",
 					"F..FP",
 					"....l",
 					"F..FH",
 					"IlllH"},
 			{ // y 7
-					"FppFI",
+					"FpppI",
 					"F..Fp",
 					"....p",
 					"F..Fp",

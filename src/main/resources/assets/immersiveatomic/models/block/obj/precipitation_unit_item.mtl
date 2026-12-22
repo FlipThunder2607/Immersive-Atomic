@@ -1,36 +1,42 @@
-newmtl arc_furnace_inactive
-map_Kd #arc_furnace_inactive
+newmtl acheson_steel
+map_Kd #acheson_steel
 
-newmtl base_handrail
-map_Kd #base_handrail
+newmtl common_cables_worn
+map_Kd #common_cables_worn
 
-newmtl base_plate_in
-map_Kd #base_plate_in
+newmtl common_pipes
+map_Kd #common_pipes
 
-newmtl metal_decoration0_radiator_ctm
-map_Kd #metal_decoration0_radiator_ctm
+newmtl espessador_vidro_cristais
+map_Kd #espessador_vidro_cristais
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
+
+newmtl filtro_rolante
+map_Kd #filtro_rolante
+
+newmtl metal_device0_fluid_pump_up_none
+map_Kd #metal_device0_fluid_pump_up_none
 
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
 
-newmtl metal_multiblock_arc_furnace
-map_Kd #metal_multiblock_arc_furnace
+newmtl precipitation_port_details
+map_Kd #precipitation_port_details
 
-newmtl metal_multiblock_mixer
-map_Kd #metal_multiblock_mixer
+newmtl precipitation_unit_processamento_atlas
+map_Kd #precipitation_unit_processamento_atlas
 
-newmtl metal_multiblock_refinery
-map_Kd #metal_multiblock_refinery
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
 
-newmtl precipitation_tank_wall
-map_Kd #precipitation_tank_wall
-
-newmtl precipitation_tank_window
-map_Kd #precipitation_tank_window
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
 
 newmtl storage_steel
 map_Kd #storage_steel
 
-newmtl storage_uranium_top
-map_Kd #storage_uranium_top
+newmtl suporte_motores
+map_Kd #suporte_motores
 

@@ -2,6 +2,7 @@ package immersiveatomic.common.gui;
 
 import immersiveatomic.common.AssemblyStationRecipe;
 import immersiveatomic.common.block.TileAssemblyStation;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -202,7 +203,7 @@ public class ContainerAssemblyStation extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && player.getDistanceSq(tile.getPos().add(.5, .5, .5)) <= 64;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
 	int machineSlots()

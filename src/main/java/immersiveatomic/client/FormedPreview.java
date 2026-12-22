@@ -31,8 +31,20 @@ public class FormedPreview
 		GlStateManager.translate(masterX, masterY, masterZ);
 		// renderItem centres the model on the block (-0.5), the OBJ is in the master block's own space
 		GlStateManager.translate(0.5, 0.5, 0.5);
-		RenderHelper.enableStandardItemLighting();
+		if(mc.currentScreen != null)
+		{
+			// The inventory's light, set outside the page's matrix so it doesn't turn with the model
+			GlStateManager.pushMatrix();
+			GlStateManager.loadIdentity();
+			RenderHelper.enableGUIStandardItemLighting();
+			GlStateManager.popMatrix();
+		}
+		else
+			RenderHelper.enableStandardItemLighting();
+		// The page enlarges the model; without this its normals are off scale and only the ambient light is left
+		GlStateManager.enableRescaleNormal();
 		mc.getRenderItem().renderItem(item, model);
+		GlStateManager.disableRescaleNormal();
 		RenderHelper.disableStandardItemLighting();
 		GlStateManager.popMatrix();
 	}

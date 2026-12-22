@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.client.GuiStandard;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileFilterPress;
 import mezz.jei.api.IGuiHelper;
@@ -16,18 +17,20 @@ import mezz.jei.api.recipe.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
 /**
  * JEI page of the Filtration Unit, THE standard (05/12/2026): inputs > the machine's own 3D model > outputs, the tanks
  * and slots as in the interface, the plaque with one cycle's time and IF per tick under them.
- *   slurry | cloths | the model | crude solution | residue      (the wash page: stripping solution | | model | effluent | residue)
+ *   hydraulic fluid (oil or water, by turns) | slurry | cloths | the model | crude solution | residue
  */
 public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 {
 	public static final String UID = ImmersiveAtomic.MODID + ".filter_press";
 	static final int W = 160, H = 78;
-	static final int IN_X = 8, CLOTH_X = 32, OUT_X = 110, RESIDUE_X = 136, TANK_Y = 6, SLOT_Y = 23;
-	static final int MODEL_X = 51, MODEL_W = 59;
+	static final int WELL_X = 8, IN_X = 22, CLOTH_X = 46, OUT_X = 110, RESIDUE_X = 136, TANK_Y = 6, SLOT_Y = 23;
+	static final int MODEL_X = 66, MODEL_W = 43;
+	static final ResourceLocation WELL_SHEET = new ResourceLocation(ImmersiveAtomic.MODID, "textures/gui/filter_press_simple_gui.png");
 
 	static JeiGraphite g;
 	final IDrawable background, icon;
@@ -74,6 +77,7 @@ public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 	public void drawExtras(Minecraft mc)
 	{
 		JeiGraphite.panel(mc, W, H);
+		JeiGraphite.blit(mc, WELL_SHEET, WELL_X, TANK_Y + 1, GuiStandard.WELL_X, GuiStandard.WELL_Y, GuiStandard.WELL_W, GuiStandard.WELL_H);   // the interface's own well
 		g.tankFramed(mc, IN_X, TANK_Y);
 		g.tankFramed(mc, OUT_X, TANK_Y);
 		g.slotFramed(mc, RESIDUE_X, SLOT_Y);
@@ -97,8 +101,14 @@ public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
 		int cap = TileFilterPress.TANK_CAPACITY / 2;
 		fluids.init(0, true, IN_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
-		fluids.init(1, false, OUT_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
+		fluids.init(1, true, WELL_X + 2, TANK_Y + 3, 7, 46, 20, false, null);        // a small scale, or the oil's 5 mB would not show
+		fluids.init(2, false, OUT_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.set(ingredients);
+		fluids.addTooltipCallback((slot, input, stack, tooltip) -> {
+			if(slot == 1)
+				tooltip.add("\u00a77" + I18n.format("jei.immersiveatomic.filter_press.hydraulic"));
+		});
+		recipe.hydraulic = fluids.getGuiIngredients().get(1);
 	}
 
 	@Override

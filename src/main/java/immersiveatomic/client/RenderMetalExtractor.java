@@ -4,6 +4,10 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.nio.FloatBuffer;
+import org.lwjgl.BufferUtils;
+import com.google.gson.JsonArray;
 
 import org.lwjgl.opengl.GL11;
 
@@ -32,29 +36,44 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.fluids.Fluid;
 
-/**
- * The living parts of the Metal Extractor (drawn by the master only), following the batch:
- * - the plates' platform (Blockbench group "Train") rises out of the vat to be scraped and goes back down, its six
- *   plates (group "Plates", one part each: plate0 .. plate5, left to right from the front) shown only when their slot
- *   holds an electrode plate, in its material's colour, taking the colour of the metal as it deposits and losing it
- *   under the scraper;
- * - the cleaner (group "Creaner": a comb between the plates, on a carriage on the left guide) rides up with the
- *   platform, goes down the plates scraping them and comes back up;
- * - the collector tray (group "Collector") slides in under the raised plates and back;
- * - the five HV wires, each from a connector on the power controller to the matching one on the platform, drawn like
- *   IE's own wires (IE's wire texture in the HV colour, a sixteenth of a block thick, hanging as a catenary with
- *   IE's formula). Each wire has a fixed length, a little longer than the gap with the platform raised, so it hangs
- *   looser while the platform is down (working);
- * - the effluent's surface in the vat, at its level.
- * The moving parts come from models/block/obj/metal_extractor_anim (one OBJ group per part, written by bb2obj.py),
- * modelled down (working) and tucked in; the rest is the static blockstate model. Positions are in the master's model
- * space (reference orientation, before the blockstate turn); the wire ends are printed by bb2obj.py.
- */
+/** Renders the new extractor in its lowered idle pose and follows the authored cycle. */
 public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExtractor>
 {
 	static final String ANIM = "block/obj/metal_extractor_anim";
-	static IBakedModel train, trainMirrored, cleaner, cleanerMirrored, collector, collectorMirrored;
-	static final IBakedModel[] plates = new IBakedModel[TileMetalExtractor.PLATES], platesMirrored = new IBakedModel[TileMetalExtractor.PLATES];
+	static final GlowLayer GLOW = new GlowLayer("metal_extractor", new String[]{"gauges", "led_red", "led_green"},
+			ImmutableMap.of("#atlas", "immersiveatomic:blocks/metal_extractor_led_emissive")).offsetPanelFaces();
+	static final String CARRIAGE = "electrode_carriage";
+	private static final float[] DEPOSIT_TINT = {.74F, .60F, .48F};
+	static final Map<String, Motion> MOTIONS = new LinkedHashMap<>();
+	static Motion shell;
+	static MetalExtractorScrapEffects scrapEffects;
+	static final Motion[] plates = new Motion[TileMetalExtractor.PLATES];
+	final FloatBuffer frameMatrix = BufferUtils.createFloatBuffer(16);
+
+	static final class Motion
+	{
+		final IBakedModel normal, mirrored;
+		final float[][] frames;
+
+		Motion(IModel normal, IModel mirrored, String group, JsonArray samples)
+		{
+			this.normal = RenderFilterPress.bakeGroup(normal, group);
+			this.mirrored = RenderFilterPress.bakeGroup(mirrored, group);
+			frames = samples == null ? null : new float[samples.size()][16];
+			if(samples != null)
+				for(int f = 0; f < frames.length; f++)
+					for(int i = 0; i < 16; i++)
+						frames[f][i] = samples.get(f).getAsJsonArray().get(i).getAsFloat();
+		}
+
+		float translation(int axis, float tick)
+		{
+			int from = Math.min(frames.length - 1, (int)Math.max(0, tick));
+			int to = Math.min(frames.length - 1, from + 1);
+			float part = Math.max(0, Math.min(1, tick - from));
+			return frames[from][12 + axis] + part * (frames[to][12 + axis] - frames[from][12 + axis]);
+		}
+	}
 
 	/** The material colour of a plate tier (ItemElectrode.colour), or null for an empty slot. */
 	static float[] tierColour(int tier)
@@ -68,33 +87,17 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		}
 	}
 
-	/** Controller tip {x, y, z}, then platform tip {x, y, z}, with the platform down (as the model is saved). */
-	static final float[][] WIRES = {
-			{2.4925F, 2.1650F, -0.2625F, 0.6275F, 1.4200F, -0.1275F},
-			{2.4925F, 2.1650F, 0.1125F, 0.6275F, 1.4200F, 0.2475F},
-			{2.4925F, 2.1650F, 0.4925F, 0.6275F, 1.4200F, 0.6275F},
-			{2.4925F, 2.1650F, 0.8625F, 0.6275F, 1.4200F, 0.9975F},
-			{2.4925F, 2.1650F, 1.2425F, 0.6275F, 1.4200F, 1.3775F},
-	};
-	/** How far the platform rises to have its plates scraped, and how far the tray slides in (towards the front, -x), in blocks. */
-	static final float PLATFORM_LIFT = 1.375F, TRAY_TRAVEL = 1.5F;
-	/** The cleaner's travel from the plates' top (as modelled) to their bottom: 2 Blockbench units. */
-	static final float CLEANER_TRAVEL = 1.0F;
-	/** Wire length over the gap with the platform raised. */
-	static final float SLACK = 1.04F;
-	/** IE's HV wire: colour (Config wireColouration) and render diameter. */
-	static final int HV_COLOUR = 0x6f6f6f;
-	static final float RADIUS = 0.0625F / 2;
-	static final int SEGMENTS = 16;
-	/** Inside of the vat: x and z from the front-left inner corner to the back-right one; floor and full level. */
-	static final float VAT_X0 = -0.625F, VAT_X1 = 1.875F, VAT_Z0 = -0.625F, VAT_Z1 = 1.875F, VAT_FLOOR = -0.625F, VAT_FULL = 0.125F;
-	/** The plates' colour (multiplier of the steel) with a full metal layer: a dull copper brown. */
-	static final float[] METAL = {0.74F, 0.6F, 0.48F};
+	static final float VAT_X0 = -1.56F, VAT_X1 = .86F, VAT_Z0 = -3.35F, VAT_Z1 = .43F, VAT_FLOOR = .15F, VAT_FULL = 1.26F;
+	// The window aperture is on the front wall. Keep the fluid between the glass and the inner liner.
+	static final float WINDOW_Z0 = -.53F, WINDOW_Z1 = .08F;
 
 	/** Called from ModelBakeEvent: bakes each moving part on its own. */
 	static void bake()
 	{
-		train = trainMirrored = cleaner = cleanerMirrored = collector = collectorMirrored = null;
+		shell = null;
+		scrapEffects = null;
+		MOTIONS.clear();
+		GLOW.bake();
 		try
 		{
 			ResourceLocation json = new ResourceLocation(ImmersiveAtomic.MODID, "models/" + ANIM + ".json");
@@ -107,38 +110,33 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 			for(Map.Entry<String, JsonElement> e : side.getAsJsonObject("textures").entrySet())
 				textures.put(e.getKey(), e.getValue().getAsString());
 			IModel normal = RenderFilterPress.load(ANIM + ".obj", textures.build()), mirrored = RenderFilterPress.load(ANIM + "_mirrored.obj", textures.build());
-			train = RenderFilterPress.bakeGroup(normal, "train");
-			trainMirrored = RenderFilterPress.bakeGroup(mirrored, "train");
-			for(int k = 0; k < TileMetalExtractor.PLATES; k++)
-			{
-				plates[k] = RenderFilterPress.bakeGroup(normal, "plate" + k);
-				platesMirrored[k] = RenderFilterPress.bakeGroup(mirrored, "plate" + k);
-			}
-			cleaner = RenderFilterPress.bakeGroup(normal, "cleaner");
-			cleanerMirrored = RenderFilterPress.bakeGroup(mirrored, "cleaner");
-			collector = RenderFilterPress.bakeGroup(normal, "collector");
-			collectorMirrored = RenderFilterPress.bakeGroup(mirrored, "collector");
+			JsonObject frames = side.getAsJsonObject("frames");
+			shell = new Motion(normal, mirrored, "shell", null);
+			for(Map.Entry<String, JsonElement> part : frames.entrySet())
+				MOTIONS.put(part.getKey(), new Motion(normal, mirrored, part.getKey(), part.getValue().getAsJsonArray()));
+			for(int k = 0; k < plates.length; k++)
+				plates[k] = new Motion(normal, mirrored, "plate" + k, frames.getAsJsonArray(CARRIAGE));
+			if(side.has("scrapEffects"))
+				scrapEffects = new MetalExtractorScrapEffects(side.getAsJsonObject("scrapEffects"),
+						MOTIONS.get(CARRIAGE), MOTIONS.get("moving_scraper_comb"), MOTIONS.get("scrap_tray"));
 		}
 		catch(Exception e)
 		{
 			ImmersiveAtomic.logger.error("Could not load the metal extractor moving parts", e);
-			train = null;
+			shell = null;
 		}
 	}
 
 	@Override
 	public void render(TileMetalExtractor te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
-		if(!te.isMaster())
+		if(!te.isMaster() || shell == null)
 			return;
 		float t = te.clientPhaseTicks + (te.clientRunning ? partialTicks : 0);
 		float c = te.clientCollect < 0 ? -1 : te.clientCollect + (te.clientCollecting ? partialTicks : 0);
-		float lift = TileMetalExtractor.lift(te.clientPhase, t, c), tray = TileMetalExtractor.tray(c);
+		float frame = Math.max(0, c);
 		float coat = TileMetalExtractor.coat(te.clientPhase, t, c);
-		// While the cleaner goes down the plates come clean from the top down: take the share still coated
-		float scraper = TileMetalExtractor.scraper(c);
-		if(scraper >= 0)
-			coat *= 1 - scraper;
+		float plateCoat = coat * (1 - Math.max(0, TileMetalExtractor.scraper(c)));
 		boolean mirrored = te.isMirrored();
 
 		GlStateManager.pushMatrix();
@@ -149,68 +147,80 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		GlStateManager.translate(-0.5, 0, -0.5);
 		bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
 
-		if(train != null)
-		{
-			BlockPos pos = te.getPos();
-			IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
-			RenderHelper.disableStandardItemLighting();
-			GlStateManager.shadeModel(Minecraft.isAmbientOcclusionEnabled() ? GL11.GL_SMOOTH : GL11.GL_FLAT);
-			GlStateManager.enableCull();
-			draw(te, mirrored ? trainMirrored : train, state, pos, 0, lift * PLATFORM_LIFT, null);
-			for(int k = 0; k < TileMetalExtractor.PLATES; k++)
-			{
-				float[] m = tierColour(te.clientPlates[k]);
-				if(m == null)
-					continue;
-				float[] tint = {m[0] * (1 + (METAL[0] - 1) * coat), m[1] * (1 + (METAL[1] - 1) * coat), m[2] * (1 + (METAL[2] - 1) * coat)};
-				draw(te, mirrored ? platesMirrored[k] : plates[k], state, pos, 0, lift * PLATFORM_LIFT, tint);
-			}
-			draw(te, mirrored ? cleanerMirrored : cleaner, state, pos, 0, lift * PLATFORM_LIFT - TileMetalExtractor.cleaner(c) * CLEANER_TRAVEL, null);
-			draw(te, mirrored ? collectorMirrored : collector, state, pos, -tray * TRAY_TRAVEL, 0, null);
-			RenderHelper.enableStandardItemLighting();
-		}
-
-		// Wires and the liquid are drawn in the reference orientation, then mirrored
-		if(mirrored)
-		{
-			GlStateManager.translate(0, 0, 1);
-			GlStateManager.scale(1, 1, -1);
-		}
+		BlockPos pos = te.getPos();
+		IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
+		int light = te.getWorld().getCombinedLight(pos.up(2), 0);
+		RenderHelper.disableStandardItemLighting();
+		GlStateManager.shadeModel(Minecraft.isAmbientOcclusionEnabled() ? GL11.GL_SMOOTH : GL11.GL_FLAT);
 		GlStateManager.disableCull();
-		GlStateManager.disableLighting();
-		int light = te.getWorld().getCombinedLight(te.getPos().up(2), 0);
-		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16);
-		TextureAtlasSprite wireSprite = Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite("immersiveengineering:blocks/wire");
-		BufferBuilder buf = Tessellator.getInstance().getBuffer();
-		buf.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-		for(float[] w : WIRES)
+		draw(shell, state, light, mirrored, frame, null);
+		for(Motion part : MOTIONS.values())
+			draw(part, state, light, mirrored, frame, null);
+		for(int k = 0; k < plates.length; k++)
 		{
-			float length = (float)Math.sqrt(sq(w[3] - w[0]) + sq(w[4] + PLATFORM_LIFT - w[1]) + sq(w[5] - w[2])) * SLACK;
-			wire(buf, wireSprite, catenary(w[0], w[1], w[2], w[3], w[4] + lift * PLATFORM_LIFT, w[5], length));
+			float[] colour = tierColour(te.clientPlates[k]);
+			if(colour == null)
+				continue;
+			if(plateCoat > 0)
+			{
+				float[] tint = new float[3];
+				for(int channel = 0; channel < tint.length; channel++)
+					tint[channel] = colour[channel] * (1 + (DEPOSIT_TINT[channel] - 1) * plateCoat);
+				colour = tint;
+			}
+			draw(plates[k], state, light, mirrored, frame, colour);
 		}
-		Tessellator.getInstance().draw();
+		if(mirrored)
+			mirror();
+		GlStateManager.disableLighting();
+		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16);
 		if(te.clientVat > 0)
-			surface(te.clientDepleted ? INContent.fluidDepletedEffluent : INContent.fluidEffluent,
+			renderVatFluid(te.clientDepleted ? INContent.fluidDepletedEffluent : INContent.fluidEffluent,
 					VAT_FLOOR + (VAT_FULL - VAT_FLOOR) * Math.min(1, te.clientVat / (float)TileMetalExtractor.BATCH));
+		if(scrapEffects != null)
+		{
+			if(coat > 0)
+				scrapEffects.renderCrust(te.clientPlates, coat, c, light);
+			scrapEffects.renderFlecks(te.clientPlates, c);
+		}
 		GlStateManager.enableLighting();
+		RenderHelper.enableStandardItemLighting();
+		if(scrapEffects != null && c >= TileMetalExtractor.TRAY_IN && c < TileMetalExtractor.TRAY_HOME)
+			scrapEffects.renderFragments(te.clientPlates, c, mirrored);
 		GlStateManager.enableCull();
 		GlStateManager.popMatrix();
+		if(te.clientPowered)
+			GLOW.render(state, te.getFacing(), mirrored, x, y, z, true, !te.clientRunning, te.clientRunning);
 	}
 
-	/** One part, lit like a chunk at the master's position with the world's light, shifted; {@code tint} multiplies its colour. */
-	void draw(TileMetalExtractor te, IBakedModel model, IBlockState state, BlockPos pos, float dx, float dy, float[] tint)
+	private void mirror()
 	{
-		if(model == null)
-			return;
+		GlStateManager.translate(0, 0, 1);
+		GlStateManager.scale(1, 1, -1);
+	}
+
+	private void draw(Motion motion, IBlockState state, int light, boolean mirrored, float tick, float[] tint)
+	{
 		GlStateManager.pushMatrix();
-		GlStateManager.translate(dx, dy, 0);
-		// compiled once (ModelLists), lit by the master's light, instead of rebuilt with smooth light every frame
-		ModelLists.drawLit(state, model, te.getWorld().getCombinedLight(pos, 0), tint);
+		if(motion.frames != null)
+		{
+			if(mirrored) mirror();
+			int from = Math.min(motion.frames.length - 1, (int)tick);
+			int to = Math.min(motion.frames.length - 1, from + 1);
+			float blend = Math.min(1, tick - from);
+			frameMatrix.clear();
+			for(int i = 0; i < 16; i++)
+				frameMatrix.put(motion.frames[from][i] + blend * (motion.frames[to][i] - motion.frames[from][i]));
+			frameMatrix.flip();
+			GlStateManager.multMatrix(frameMatrix);
+			if(mirrored) mirror();
+		}
+		ModelLists.drawShaded(state, mirrored ? motion.mirrored : motion.normal, light, tint);
 		GlStateManager.popMatrix();
 	}
 
-	/** The liquid's surface over the vat's inside at height y, the texture repeated once per block. */
-	static void surface(Fluid f, float y)
+	/** Draw the surface and the vertical liquid visible through the vat window at the same level. */
+	static void renderVatFluid(Fluid f, float y)
 	{
 		TextureAtlasSprite s = RenderChemicalProcessor.sprite(f.getStill().toString());
 		BufferBuilder buf = Tessellator.getInstance().getBuffer();
@@ -228,72 +238,17 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 				buf.pos(xb, y, za).tex(u1, v0).color(1F, 1F, 1F, 1F).endVertex();
 			}
 		}
+		float u0 = s.getMinU(), u1 = s.getInterpolatedU((WINDOW_Z1 - WINDOW_Z0) * 16);
+		for(float bottom = VAT_FLOOR; bottom < y - 1e-4F; bottom += 1)
+		{
+			float top = Math.min(bottom + 1, y);
+			float v0 = s.getMaxV(), v1 = s.getInterpolatedV(16 * (1 - (top - bottom)));
+			buf.pos(VAT_X0, bottom, WINDOW_Z0).tex(u0, v0).color(1F, 1F, 1F, 1F).endVertex();
+			buf.pos(VAT_X0, bottom, WINDOW_Z1).tex(u1, v0).color(1F, 1F, 1F, 1F).endVertex();
+			buf.pos(VAT_X0, top, WINDOW_Z1).tex(u1, v1).color(1F, 1F, 1F, 1F).endVertex();
+			buf.pos(VAT_X0, top, WINDOW_Z0).tex(u0, v1).color(1F, 1F, 1F, 1F).endVertex();
+		}
 		Tessellator.getInstance().draw();
-	}
-
-	static float sq(float v)
-	{
-		return v * v;
-	}
-
-	/**
-	 * SEGMENTS + 1 points of a wire of the given length hanging from a to b, IE's way (ApiUtils.getConnectionCatenary);
-	 * straight when it is not longer than the gap.
-	 */
-	static float[][] catenary(float ax, float ay, float az, float bx, float by, float bz, float length)
-	{
-		float dx = bx - ax, dy = by - ay, dz = bz - az;
-		double dw = Math.sqrt(dx * dx + dz * dz);
-		float[][] p = new float[SEGMENTS + 1][];
-		boolean straight = dw < 1e-4 || length <= Math.sqrt(dw * dw + dy * dy) + 1e-4;
-		double l = 0, a = 0, cp = 0, cq = 0;
-		if(!straight)
-		{
-			double k = length;
-			for(int i = 0; i < 1000; i++)
-			{
-				l += 0.01;
-				if(Math.sinh(l) / l >= Math.sqrt(k * k - dy * dy) / dw)
-					break;
-			}
-			a = dw / 2 / l;
-			cp = (dw - a * Math.log((k + dy) / (k - dy))) * 0.5;
-			cq = (dy - k * Math.cosh(l) / Math.sinh(l)) * 0.5;
-		}
-		for(int i = 0; i <= SEGMENTS; i++)
-		{
-			float f = i / (float)SEGMENTS;
-			float y = straight ? dy * f : (float)(a * Math.cosh((dw * f - cp) / a) + cq);
-			p[i] = new float[]{ax + dx * f, ay + y, az + dz * f};
-		}
-		return p;
-	}
-
-	/** Two crossed ribbons along the points (one flat, one upright), the texture's stripes across the wire. */
-	static void wire(BufferBuilder buf, TextureAtlasSprite s, float[][] p)
-	{
-		float r = (HV_COLOUR >> 16 & 255) / 255F, g = (HV_COLOUR >> 8 & 255) / 255F, b = (HV_COLOUR & 255) / 255F;
-		float v0 = s.getMinV(), v1 = s.getMaxV();
-		for(int i = 0; i < SEGMENTS; i++)
-		{
-			float[] p0 = p[i], p1 = p[i + 1];
-			float hx = p1[2] - p0[2], hz = -(p1[0] - p0[0]);
-			float hl = (float)Math.sqrt(hx * hx + hz * hz);
-			if(hl < 1e-6F)
-				hl = 1;
-			hx = hx / hl * RADIUS;
-			hz = hz / hl * RADIUS;
-			// About one stripe per pixel of wire, like IE's
-			float seg = (float)Math.sqrt(sq(p1[0] - p0[0]) + sq(p1[1] - p0[1]) + sq(p1[2] - p0[2]));
-			float u0 = s.getMinU(), u1 = s.getInterpolatedU(Math.min(16, seg * 16));
-			for(float[] o : new float[][]{{hx, 0, hz}, {0, RADIUS, 0}})
-			{
-				buf.pos(p0[0] - o[0], p0[1] - o[1], p0[2] - o[2]).tex(u0, v0).color(r, g, b, 1F).endVertex();
-				buf.pos(p1[0] - o[0], p1[1] - o[1], p1[2] - o[2]).tex(u1, v0).color(r, g, b, 1F).endVertex();
-				buf.pos(p1[0] + o[0], p1[1] + o[1], p1[2] + o[2]).tex(u1, v1).color(r, g, b, 1F).endVertex();
-				buf.pos(p0[0] + o[0], p0[1] + o[1], p0[2] + o[2]).tex(u0, v1).color(r, g, b, 1F).endVertex();
-			}
-		}
 	}
 
 	/** Drawn whenever the machine's render box is on screen, not only while the master's chunk section is. */

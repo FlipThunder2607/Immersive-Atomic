@@ -1,11 +1,15 @@
 package immersiveatomic.client.jei;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.client.GuiStandard;
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileElectrolyzer;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -18,19 +22,21 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 /**
- * JEI page of the Electrolyzer in THE standard (05/12/2026): water (or steam) > the machine's 3D model > hydrogen,
- * oxygen; the plaque with the cycle time and IF per tick (steam takes less). One page for water, one for steam.
+ * JEI page of the Electrolyzer in THE standard: the insulating oil's well, water (or steam) > the machine's 3D model >
+ * hydrogen, oxygen, heavy water (from water only); the plaque with the cycle time and IF per tick (steam takes less). One page for water, one for steam.
  */
 public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategory.Recipe>
 {
 	public static final String UID = ImmersiveAtomic.MODID + ".electrolyzer";
 	static final int W = 160, H = 78, TANK_Y = 6;
-	static final int WATER_X = 8, H2_X = 110, O2_X = 132, MODEL_X = 29, MODEL_W = 80;
+	static final int WELL_X = 8, WATER_X = 22, H2_X = 88, O2_X = 110, HEAVY_X = 132, MODEL_X = 43, MODEL_W = 44;
+	static final ResourceLocation WELL_SHEET = new ResourceLocation(ImmersiveAtomic.MODID, "textures/gui/electrolyzer_simple_gui.png");
 
 	/** One cycle on water or on steam, with the amounts the tile uses. */
 	public static class Recipe implements IRecipeWrapper
@@ -47,15 +53,24 @@ public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategor
 		@Override
 		public void getIngredients(IIngredients ingredients)
 		{
-			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(feed, TileElectrolyzer.WATER_PER_CYCLE));
-			ingredients.setOutputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(INContent.fluidHydrogen, TileElectrolyzer.H2_PER_CYCLE),
+			int oil = OilWear.perCycle(energyPerTick() * TileElectrolyzer.CYCLE_TICKS);
+			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(feed, TileElectrolyzer.WATER_PER_CYCLE), new FluidStack(INPlantFluids.insulatingOil, oil)));
+			List<FluidStack> out = new ArrayList<>(Arrays.asList(new FluidStack(INContent.fluidHydrogen, TileElectrolyzer.H2_PER_CYCLE),
 					new FluidStack(INContent.fluidOxygen, TileElectrolyzer.O2_PER_CYCLE)));
+			if(!steam)
+				out.add(new FluidStack(INPlantFluids.heavyWater, TileElectrolyzer.HEAVY_WATER_PER_CYCLE));
+			ingredients.setOutputs(VanillaTypes.FLUID, out);
+		}
+
+		int energyPerTick()
+		{
+			return steam ? TileElectrolyzer.ENERGY_PER_TICK_STEAM : TileElectrolyzer.ENERGY_PER_TICK;
 		}
 
 		@Override
 		public void drawInfo(Minecraft mc, int w, int h, int mx, int my)
 		{
-			JeiGraphite.info(mc, W, TileElectrolyzer.CYCLE_TICKS, steam ? TileElectrolyzer.ENERGY_PER_TICK_STEAM : TileElectrolyzer.ENERGY_PER_TICK);
+			JeiGraphite.info(mc, W, TileElectrolyzer.CYCLE_TICKS, energyPerTick());
 		}
 	}
 
@@ -111,9 +126,11 @@ public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategor
 	public void drawExtras(Minecraft mc)
 	{
 		JeiGraphite.panel(mc, W, H);
+		JeiGraphite.blit(mc, WELL_SHEET, WELL_X, TANK_Y + 1, GuiStandard.WELL_X, GuiStandard.WELL_Y, GuiStandard.WELL_W, GuiStandard.WELL_H);   // the interface's own well
 		g.tankFramed(mc, WATER_X, TANK_Y);
 		g.tankFramed(mc, H2_X, TANK_Y);
 		g.tankFramed(mc, O2_X, TANK_Y);
+		g.tankFramed(mc, HEAVY_X, TANK_Y);
 		JeiGraphite.model(mc, model, MODEL_X, TANK_Y, MODEL_W, 51);
 	}
 
@@ -122,8 +139,10 @@ public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategor
 	{
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
 		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.WATER_CAPACITY / 4, false, g.gaugeFramed);
-		fluids.init(1, false, H2_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.H2_CAPACITY / 4, false, g.gaugeFramed);
-		fluids.init(2, false, O2_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.O2_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(1, true, WELL_X + 2, TANK_Y + 3, 7, 46, 20, false, null);        // small scales, or a cycle's few mB would not show
+		fluids.init(2, false, H2_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.H2_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(3, false, O2_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.O2_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(4, false, HEAVY_X + 2, TANK_Y + 2, 16, 47, 20, false, g.gaugeFramed);
 		fluids.set(ingredients);
 	}
 }

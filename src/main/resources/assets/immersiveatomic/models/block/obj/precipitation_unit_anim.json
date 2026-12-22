@@ -1,20 +1,28 @@
 {
   "textures": {
-    "#arc_furnace_inactive": "immersiveengineering:models/arc_furnace_inactive",
-    "#base_handrail": "immersiveatomic:blocks/base_handrail",
-    "#base_plate_in": "immersiveatomic:blocks/base_plate_in",
-    "#metal_decoration0_radiator_ctm": "immersiveengineering:blocks/ctm/metal_decoration0_radiator_ctm",
+    "#acheson_steel": "immersiveatomic:blocks/acheson_steel",
+    "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+    "#common_pipes": "immersiveatomic:blocks/common_pipes",
+    "#espessador_vidro_cristais": "immersiveatomic:blocks/espessador_vidro_cristais",
+    "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
+    "#filtro_rolante": "immersiveatomic:blocks/filtro_rolante",
+    "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
     "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
-    "#metal_multiblock_arc_furnace": "immersiveengineering:blocks/metal_multiblock_arc_furnace",
-    "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
-    "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
-    "#precipitation_tank_wall": "immersiveatomic:blocks/precipitation_tank_wall",
-    "#precipitation_tank_window": "immersiveatomic:blocks/precipitation_tank_window",
+    "#precipitation_port_details": "immersiveatomic:blocks/precipitation_port_details",
+    "#precipitation_unit_processamento_atlas": "immersiveatomic:blocks/precipitation_unit_processamento_atlas",
+    "#precipitation_unit_v2": "immersiveatomic:blocks/precipitation_unit_v2",
+    "#stone_decoration_coke": "immersiveengineering:blocks/stone_decoration_coke",
     "#storage_steel": "immersiveengineering:blocks/storage_steel",
-    "#storage_uranium_top": "immersiveengineering:blocks/storage_uranium_top",
+    "#suporte_motores": "immersiveatomic:blocks/suporte_motores",
     "particle": "immersiveengineering:blocks/storage_steel"
   },
   "parts": {
-    "rotor": 0.0
+    "agitator": 0.0,
+    "drum": 0.0,
+    "gauges": 0.0,
+    "led_green": 0.0,
+    "led_red": 0.0,
+    "pulp": 0.0,
+    "rake": 0.0
   }
 }

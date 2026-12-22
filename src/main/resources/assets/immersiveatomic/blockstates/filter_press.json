@@ -6,7 +6,7 @@
       "ambient": false
     },
     "textures": {
-      "#atomic_control_panel": "immersiveatomic:blocks/atomic_control_panel",
+      "#atomic_control_panel": "immersiveatomic:blocks/filter_press_atomic_control_panel_unlit",
       "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
       "#common_pipes": "immersiveatomic:blocks/common_pipes",
       "#crusher": "immersiveengineering:models/crusher",
@@ -17,7 +17,7 @@
       "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
       "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
       "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
-      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+      "#metal_multiblock_refinery": "immersiveatomic:blocks/filter_press_metal_multiblock_refinery_unlit",
       "#storage_steel": "immersiveengineering:blocks/storage_steel",
       "#wooden_device_windmill_advanced": "immersiveengineering:blocks/wooden_device_windmill_advanced",
       "particle": "immersiveengineering:blocks/storage_steel"

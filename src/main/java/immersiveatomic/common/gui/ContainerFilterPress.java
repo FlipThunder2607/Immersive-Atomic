@@ -3,6 +3,7 @@ package immersiveatomic.common.gui;
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.INPlantFluids;
 import immersiveatomic.common.block.TileFilterPress;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -116,8 +117,7 @@ public class ContainerFilterPress extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && tile.getWorld().getTileEntity(tile.getPos()) == tile
-				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
 	/** Shift click: the residue to the player; nothing goes from the player into the machine (pipes and ports only). */

@@ -1,23 +1,26 @@
-newmtl aluminum_tank_wall
-map_Kd #aluminum_tank_wall
-
 newmtl arc_furnace_active
 map_Kd #arc_furnace_active
 
-newmtl base_vent_cap
-map_Kd #base_vent_cap
+newmtl common_pipes
+map_Kd #common_pipes
 
-newmtl electrolyzer_cell_stack
-map_Kd #electrolyzer_cell_stack
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
 
-newmtl metal_decoration0_radiator_ctm
-map_Kd #metal_decoration0_radiator_ctm
+newmtl electrolyzer_battery_sheet
+map_Kd #electrolyzer_battery_sheet
 
-newmtl metal_decoration2_steel_post
-map_Kd #metal_decoration2_steel_post
+newmtl electrolyzer_tank_sheet
+map_Kd #electrolyzer_tank_sheet
 
-newmtl metal_device1_fluid_pipe
-map_Kd #metal_device1_fluid_pipe
+newmtl electrolyzer_vessels_sheet
+map_Kd #electrolyzer_vessels_sheet
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
+
+newmtl metal_extractor_atlas
+map_Kd #metal_extractor_atlas
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
@@ -25,35 +28,11 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl pipe_band_h2
-map_Kd #pipe_band_h2
-
-newmtl pipe_band_o2
-map_Kd #pipe_band_o2
-
-newmtl precipitation_tank_wall
-map_Kd #precipitation_tank_wall
-
-newmtl precipitation_tank_wall_dark
-map_Kd #precipitation_tank_wall_dark
-
-newmtl quadro_eletrico
-map_Kd #quadro_eletrico
+newmtl processamento_atlas
+map_Kd #processamento_atlas
 
 newmtl red_led
 map_Kd #red_led
-
-newmtl redstone_conector
-map_Kd #redstone_conector
-
-newmtl sheetmetal_steel
-map_Kd #sheetmetal_steel
-
-newmtl steel_flor
-map_Kd #steel_flor
-
-newmtl stone_decoration_coke
-map_Kd #stone_decoration_coke
 
 newmtl storage_steel
 map_Kd #storage_steel

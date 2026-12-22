@@ -6,98 +6,86 @@
       "ambient": false
     },
     "textures": {
-      "#arc_furnace_inactive": "immersiveengineering:models/arc_furnace_inactive",
-      "#connector_transformer_hv": "immersiveengineering:blocks/connector_transformer_hv",
-      "#crusher": "immersiveengineering:models/crusher",
-      "#diesel_generator": "immersiveengineering:models/diesel_generator",
-      "#metal_device0_fluid_pump_side_none": "immersiveengineering:blocks/metal_device0_fluid_pump_side_none",
-      "#metal_device0_fluid_pump_top": "immersiveengineering:blocks/metal_device0_fluid_pump_top",
-      "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
-      "#metal_device1_fluid_pipe": "immersiveengineering:blocks/metal_device1_fluid_pipe",
-      "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
-      "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
-      "#sheetmetal_steel": "immersiveengineering:blocks/sheetmetal_steel",
-      "#storage_nickel": "immersiveengineering:blocks/storage_nickel",
-      "#storage_steel": "immersiveengineering:blocks/storage_steel",
+      "#atlas": "immersiveatomic:blocks/metal_extractor_atlas",
       "particle": "immersiveengineering:blocks/storage_steel"
     }
   },
   "variants": {
     "facing=east,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 90
     },
     "facing=east,master=false,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 90
     },
     "facing=east,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 90
     },
     "facing=east,master=true,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 90
     },
     "facing=north,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 0
     },
     "facing=north,master=false,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 0
     },
     "facing=north,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 0
     },
     "facing=north,master=true,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 0
     },
     "facing=south,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 180
     },
     "facing=south,master=false,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 180
     },
     "facing=south,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 180
     },
     "facing=south,master=true,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 180
     },
     "facing=west,master=false,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 270
     },
     "facing=west,master=false,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 270
     },
     "facing=west,master=true,mirrored=false": {
-      "model": "immersiveatomic:obj/metal_extractor.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 270
     },
     "facing=west,master=true,mirrored=true": {
-      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
+      "model": "immersiveatomic:metal_extractor_empty",
       "y": 270
     },
     "inventory": [
       {
-        "model": "immersiveatomic:obj/metal_extractor_inventory.obj",
+        "model": "immersiveatomic:obj/metal_extractor_item.obj",
         "transform": {
           "gui": {
             "translation": [
-              0.0877,
-              -0.0277,
-              -0.0519
+              0.0715,
+              -0.1297,
+              0.059
             ],
-            "scale": 0.16,
+            "scale": 0.1012,
             "rotation": [
               {
                 "x": 30
@@ -105,7 +93,7 @@
             ],
             "post-rotation": [
               {
-                "y": 225
+                "y": 45
               }
             ]
           },

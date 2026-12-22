@@ -1,8 +1,8 @@
 newmtl arc_furnace_active
 map_Kd #arc_furnace_active
 
-newmtl electrolyzer_cell_stack
-map_Kd #electrolyzer_cell_stack
+newmtl electrolyzer_battery_sheet
+map_Kd #electrolyzer_battery_sheet
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer

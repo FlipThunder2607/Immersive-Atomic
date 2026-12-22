@@ -2,6 +2,7 @@ package immersiveatomic.common.gui;
 
 import immersiveatomic.common.INContent;
 import immersiveatomic.common.block.TileMetalExtractor;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -13,43 +14,32 @@ import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.items.SlotItemHandler;
 
 /**
- * Interface of the Metal Extractor, 290 x 239 (the interface standard, see GuiMetalExtractor): the effluent's buckets in
- * a small panel at the vat's inlet, the vat and its parts drawn, the plate strip under the vat (one slot under each
- * plate), the deposit box, the depleted panel; IE's inventory panel centred under it. Vat, depleted tank, energy, step,
- * state and redstone mode go to the client as window properties (all below 32767).
+ * Interface of the Metal Extractor in THE standard (17/12/2026, gui_padrao.py metal_extractor, GuiMetalExtractor): the
+ * insulating oil's well | effluent (the vat) | arrow | depleted effluent, the deposit slot | energy, over our own
+ * inventory. Pipes only, no buckets; the six plates go in and out through their own port and show on the model.
+ * Vat, depleted tank, oil, energy, step, state and redstone mode go to the client as window properties (below 32767).
  */
 public class ContainerMetalExtractor extends Container
 {
-	public static final int WIDTH = 290, HEIGHT = 239, INV_X = 65, INV_Y = 157;
-	/** The plate slots: item x of the first, step, item y (under the vat's six plates). */
-	public static final int PLATES_X = 62, PLATES_STEP = 18, PLATES_Y = 119;
-	/** Slot positions (top-left of the 16x16 item), in the tile's slot order. */
-	public static final int[][] SLOT_XY = {
-			{199, 119}, // deposit out, in the box at the end of the tray's chute
-			{10, 66},   // effluent container in
-			{10, 90},   // empty container out, under it
-			{242, 39},  // empty container in (depleted effluent), over its tank
-			{242, 119}, // depleted effluent container out, under it
-			{PLATES_X, PLATES_Y}, {PLATES_X + PLATES_STEP, PLATES_Y}, {PLATES_X + 2 * PLATES_STEP, PLATES_Y}, // electrode plates
-			{PLATES_X + 3 * PLATES_STEP, PLATES_Y}, {PLATES_X + 4 * PLATES_STEP, PLATES_Y}, {PLATES_X + 5 * PLATES_STEP, PLATES_Y},
-	};
-	public static final int BUTTON_REDSTONE = 0;
+	public static final int WIDTH = 176, HEIGHT = 176, INV_X = 8, INV_Y = 94;
+	/** The deposit slot's item (top-left of the 16x16), inside its frame at x 116, y 33. */
+	public static final int DEPOSIT_X = 118, DEPOSIT_Y = 35;
 
 	final TileMetalExtractor tile;
 	/** Client copies of the master's values (on the server they are read straight from the tile). */
 	public final FluidTank vat = new FluidTank(TileMetalExtractor.BATCH);
 	public final FluidTank depleted = new FluidTank(TileMetalExtractor.DEPLETED_CAPACITY);
+	public final FluidTank oil = new FluidTank(TileMetalExtractor.OIL_CAPACITY);
 	public int energy, phase, phaseTicks, state;
 	/** The cleaning's tick count, -1 with the platform down; whether it moved this tick. */
 	public int collect = -1;
 	public boolean vatDepleted, redstoneInverted, collecting;
-	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 	public ContainerMetalExtractor(InventoryPlayer playerInv, TileMetalExtractor tile)
 	{
 		this.tile = tile;
-		for(int i = 0; i < SLOT_XY.length; i++)
-			addSlotToContainer(new SlotItemHandler(tile.getInventory(), i, SLOT_XY[i][0], SLOT_XY[i][1]));
+		addSlotToContainer(new SlotItemHandler(tile.getInventory(), TileMetalExtractor.SLOT_DEPOSIT, DEPOSIT_X, DEPOSIT_Y));
 		for(int i = 0; i < 3; i++)
 			for(int j = 0; j < 9; j++)
 				addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, INV_X + j * 18, INV_Y + i * 18));
@@ -100,57 +90,31 @@ public class ContainerMetalExtractor extends Container
 			case 7: redstoneInverted = data != 0; break;
 			case 8: collect = data - 1; break;
 			case 9: collecting = data != 0; break;
+			case 10: oil.setFluid(data > 0 ? new FluidStack(immersiveatomic.common.INPlantFluids.insulatingOil, data) : null); break;
 		}
-	}
-
-	/** The redstone mode button comes back through the vanilla "enchant" button packet. */
-	@Override
-	public boolean enchantItem(EntityPlayer player, int id)
-	{
-		if(id != BUTTON_REDSTONE)
-			return false;
-		tile.toggleRedstone();
-		return true;
 	}
 
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		return !tile.isInvalid() && tile.getWorld().getTileEntity(tile.getPos()) == tile
-				&& player.getDistanceSq(tile.getPos().getX() + .5, tile.getPos().getY() + .5, tile.getPos().getZ() + .5) <= 100;
+		return TileMachinePart.canUse(tile, player, 9);
 	}
 
-	/** Shift click: machine to player; player to the first machine slot that takes the item. */
+	/** Shift click: the deposit to the player; nothing goes from the player into the machine (pipes and ports only). */
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
 		Slot slot = inventorySlots.get(index);
-		if(slot == null || !slot.getHasStack())
+		if(index != 0 || slot == null || !slot.getHasStack())
 			return ItemStack.EMPTY;
 		ItemStack stack = slot.getStack();
 		ItemStack copy = stack.copy();
-		int machine = TileMetalExtractor.SLOTS;
-		if(index < machine)
-		{
-			if(!mergeItemStack(stack, machine, inventorySlots.size(), true))
-				return ItemStack.EMPTY;
-		}
-		else
-		{
-			// Slot by slot: mergeItemStack would also top up an output slot holding the same item (empty buckets)
-			boolean moved = false;
-			for(int i = 0; i < machine && !stack.isEmpty(); i++)
-				if(inventorySlots.get(i).isItemValid(stack))
-					moved |= mergeItemStack(stack, i, i + 1, false);
-			if(!moved)
-				return ItemStack.EMPTY;
-		}
+		if(!mergeItemStack(stack, 1, inventorySlots.size(), true))
+			return ItemStack.EMPTY;
 		if(stack.isEmpty())
 			slot.putStack(ItemStack.EMPTY);
 		else
 			slot.onSlotChanged();
-		if(stack.getCount() == copy.getCount())
-			return ItemStack.EMPTY;
 		slot.onTake(player, stack);
 		return copy;
 	}

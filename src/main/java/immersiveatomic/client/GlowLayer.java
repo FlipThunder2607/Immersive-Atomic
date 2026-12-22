@@ -3,7 +3,9 @@ package immersiveatomic.client;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.lwjgl.opengl.GL11;
@@ -20,10 +22,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IModel;
 
 /**
@@ -41,6 +45,9 @@ public class GlowLayer
 	final Map<String, String> emissive;
 	IBakedModel[] normal, mirrored;
 	boolean pullForward = true;
+	private boolean coplanar;
+	private static final float PANEL_FACE_OFFSET = 1 / 1024F;
+	private boolean offsetPanelFaces;
 	float strength = 1;
 
 	public GlowLayer(String machine, String[] parts, Map<String, String> emissive)
@@ -55,6 +62,43 @@ public class GlowLayer
 	{
 		pullForward = false;
 		return this;
+	}
+
+	/** For parts exported exactly on the static faces (no lift): the pull also follows the face's slope. */
+	public GlowLayer coplanar()
+	{
+		coplanar = true;
+		return this;
+	}
+
+	/** Give a panel's lenses and glass a separate surface along the face normal. */
+	public GlowLayer offsetPanelFaces()
+	{
+		offsetPanelFaces = true;
+		return ownPlane();
+	}
+
+	private IBakedModel bakePart(IModel model, String group)
+	{
+		IBakedModel baked = RenderFilterPress.bakeGroup(model, group);
+		if(!offsetPanelFaces)
+			return baked;
+		return new BakedModelWrapper<IBakedModel>(baked)
+		{
+			@Override
+			public List<BakedQuad> getQuads(IBlockState state, EnumFacing side, long rand)
+			{
+				List<BakedQuad> original = baked.getQuads(state, side, rand);
+				List<BakedQuad> shifted = new ArrayList<>(original.size());
+				for(BakedQuad quad : original)
+				{
+					EnumFacing normal = quad.getFace();
+					shifted.add(SlicedMachineModel.moved(quad, PANEL_FACE_OFFSET * normal.getXOffset(),
+							PANEL_FACE_OFFSET * normal.getYOffset(), PANEL_FACE_OFFSET * normal.getZOffset()));
+				}
+				return shifted;
+			}
+		};
 	}
 
 	/** Called from ModelBakeEvent. */
@@ -84,8 +128,8 @@ public class GlowLayer
 			IModel n = RenderFilterPress.load(anim + ".obj", ImmutableMap.copyOf(textures)), m = RenderFilterPress.load(anim + "_mirrored.obj", ImmutableMap.copyOf(textures));
 			for(int i = 0; i < parts.length; i++)
 			{
-				normal[i] = RenderFilterPress.bakeGroup(n, parts[i]);
-				mirrored[i] = RenderFilterPress.bakeGroup(m, parts[i]);
+				normal[i] = bakePart(n, parts[i]);
+				mirrored[i] = bakePart(m, parts[i]);
 			}
 		}
 		catch(Exception e)
@@ -141,7 +185,12 @@ public class GlowLayer
 		if(pullForward)
 		{
 			GlStateManager.enablePolygonOffset();
-			GlStateManager.doPolygonOffset(-1, -2);
+			// no slope factor for the lifted parts: on a face seen almost edge-on from afar the slope is blocks per pixel, and
+			// the electrolyzer's cells were pulled through the tank in front of them (21/12/2026)
+			if(coplanar)
+				GlStateManager.doPolygonOffset(-1, -2);
+			else
+				GlStateManager.doPolygonOffset(0, -4);
 		}
 		for(int i = 0; i < parts.length; i++)
 		{

@@ -3,7 +3,10 @@ package immersiveatomic.client.jei;
 import blusunrize.immersiveengineering.common.IEContent;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.AchesonRecipe;
+import immersiveatomic.client.GuiStandard;
 import immersiveatomic.common.INContent;
+import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import java.util.Arrays;
 import java.util.Collections;
@@ -27,7 +30,7 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 {
 	public static final String UID = ImmersiveAtomic.MODID + ".acheson_furnace";
 	private static final int WIDTH = 160, HEIGHT = 78;
-	private static final int[] X = {8, 30, 8, 30, 132, 132};
+	private static final int[] X = {22, 43, 22, 43, 132, 132};
 	private static final int[] Y = {8, 8, 32, 32, 8, 32};
 	private final JeiGraphite graphite;
 	private final IDrawable background, icon;
@@ -60,9 +63,19 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 		{
 			List<ItemStack> electrode = Collections.singletonList(new ItemStack(IEContent.itemGraphiteElectrode));
 			ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(recipe.input.getSizedStackList(), ore("dustCoke", 1), electrode, electrode));
-			if(recipe.acid > 0)
-				ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidHydrofluoricAcid, recipe.acid));
+			ingredients.setInputs(VanillaTypes.FLUID, recipe.acid > 0 ? Arrays.asList(oil(), acid()) : Collections.singletonList(oil()));
 			ingredients.setOutputs(VanillaTypes.ITEM, recipe.slag > 0 ? Arrays.asList(recipe.output, TileAchesonFurnace.slag(recipe.slag)) : Collections.singletonList(recipe.output));
+		}
+
+		/** What one item's share of the current wears out of the transformer's oil. */
+		FluidStack oil()
+		{
+			return new FluidStack(INPlantFluids.insulatingOil, OilWear.perCycle(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK));
+		}
+
+		FluidStack acid()
+		{
+			return new FluidStack(INContent.fluidHydrofluoricAcid, recipe.acid);
 		}
 
 		@Override
@@ -84,8 +97,9 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 		JeiGraphite.panel(mc, WIDTH, HEIGHT);
 		for(int i = 0; i < X.length; i++)
 			graphite.slotFramed(mc, X[i] + 2, Y[i] + 2);
-		graphite.tankFramed(mc, 54, 6);
-		JeiGraphite.model(mc, model, 75, 6, 56, 51);
+		JeiGraphite.blit(mc, ElectrolyzerCategory.WELL_SHEET, 8, 7, GuiStandard.WELL_X, GuiStandard.WELL_Y, GuiStandard.WELL_W, GuiStandard.WELL_H);
+		graphite.tankFramed(mc, 65, 6);
+		JeiGraphite.model(mc, model, 86, 6, 45, 51);
 	}
 
 	@Override
@@ -99,8 +113,11 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 			if(id == 2 || id == 3)
 				tooltip.add(I18n.format("jei.immersiveatomic.acheson_furnace.electrode"));
 		});
-		layout.getFluidStacks().init(0, true, 56, 8, 16, 47, Math.max(1, wrapper.recipe.acid), false, graphite.gaugeFramed);
-		layout.getFluidStacks().set(ingredients);
+		layout.getFluidStacks().init(0, true, 67, 8, 16, 47, Math.max(1, wrapper.recipe.acid), false, graphite.gaugeFramed);
+		layout.getFluidStacks().init(1, true, 10, 9, 7, 46, 20, false, null);          // a small scale, or an item's few mB would not show
+		if(wrapper.recipe.acid > 0)
+			layout.getFluidStacks().set(0, wrapper.acid());
+		layout.getFluidStacks().set(1, wrapper.oil());
 	}
 }
 

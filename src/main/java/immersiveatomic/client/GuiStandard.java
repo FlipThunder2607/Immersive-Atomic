@@ -27,6 +27,9 @@ public abstract class GuiStandard extends GuiIEContainerBase
 	public static final int WIDTH = 176, HEIGHT = 176, INV_X = 8, INV_Y = 94;
 	public static final int TANK_Y = 18, SLOT_Y = 33, ARROW_Y = 36, ARROW_W = 19, ARROW_H = 13;
 	static final int ENERGY_X = 149, ENERGY_Y = 19, ENERGY_W = 11, ENERGY_H = 50;
+	/** The supply wells (oil, wash water), slim like the energy's, 12 px apart from the left margin; with them the energy goes to the right margin. */
+	public static final int WELL_X = 8, WELL_STEP = 12, WELL_Y = 19, WELL_W = 11, WELL_H = 50;
+	static final int ENERGY_RIGHT = 157;
 	static final int[] IE_SLOT = {35, 13, 20, 20}, IE_TANK = {11, 18, 20, 51};
 
 	final String sheet, key;
@@ -54,15 +57,21 @@ public abstract class GuiStandard extends GuiIEContainerBase
 	/** The client copies of the tanks, in tankX's order. */
 	protected abstract FluidTank[] tanks();
 
+	/** The client copies of the supplies in the wells at the left; the wells themselves are in the sheet. */
+	protected FluidTank[] wells() { return new FluidTank[0]; }
+
 	protected abstract int energy();
 
 	protected abstract int energyCapacity();
 
 	protected int slotY(int slot) { return SLOT_Y; }
 	protected int tankY() { return TANK_Y; }
-	protected int energyX() { return ENERGY_X; }
+	protected int energyX() { return wells().length > 0 ? ENERGY_RIGHT : ENERGY_X; }
 	protected int energyY() { return ENERGY_Y; }
 	protected int energyHeight() { return ENERGY_H; }
+	protected int wellX(int well) { return WELL_X + well * WELL_STEP; }
+	protected int wellY() { return WELL_Y; }
+	protected int wellHeight() { return WELL_H; }
 
 	/** IE's pieces and our rings round the slots (the tanks' rings come last). */
 	protected void drawFrames()
@@ -104,6 +113,15 @@ public abstract class GuiStandard extends GuiIEContainerBase
 			ClientUtils.drawGradientRect(guiLeft + energyX() + 2, guiTop + energyY() + energyHeight() - 2 - eh,
 					guiLeft + energyX() + ENERGY_W - 2, guiTop + energyY() + energyHeight() - 2, 0xffb51500, 0xff600b00);
 		GlStateManager.color(1, 1, 1, 1);
+		// the supplies inside their wells (7 wide, as the energy's red), from the bottom
+		FluidTank[] wells = wells();
+		for(int i = 0; i < wells.length; i++)
+		{
+			int h = (int)((wellHeight() - 4) * wells[i].getFluidAmount() / (float)wells[i].getCapacity());
+			if(h > 0)
+				ClientUtils.drawRepeatedFluidSprite(wells[i].getFluid(), guiLeft + wellX(i) + 2, guiTop + wellY() + wellHeight() - 2 - h, 7, h);
+		}
+		GlStateManager.color(1, 1, 1, 1);
 	}
 
 	boolean over(int mx, int my, int x, int y, int w, int h)
@@ -119,6 +137,15 @@ public abstract class GuiStandard extends GuiIEContainerBase
 		FluidTank[] tanks = tanks();
 		for(int i = 0; i < tanks.length; i++)       // only IE's basics: "Empty" or the fluid's name, and the amount
 			ClientUtils.handleGuiTank(tanks[i], guiLeft + tankX[i] + 2, guiTop + tankY() + 2, 16, 47, 177, 31, 20, 51, mx, my, IE, tip);
+		FluidTank[] wells = wells();
+		for(int i = 0; i < wells.length; i++)
+			if(over(mx, my, wellX(i), wellY(), WELL_W, wellHeight()))
+			{
+				if(wells[i].getFluid() == null)
+					tip.add(I18n.format("gui.immersiveengineering.empty"));
+				else
+					ClientUtils.addFluidTooltip(wells[i].getFluid(), tip, wells[i].getCapacity());
+			}
 		for(int i = 0; i < slotX.length; i++)
 			if(over(mx, my, slotX[i] + 2, slotY(i) + 2, 16, 16) && inventorySlots.getSlot(i).getStack().isEmpty())
 				tip.add(I18n.format(key + slotTips[i]));

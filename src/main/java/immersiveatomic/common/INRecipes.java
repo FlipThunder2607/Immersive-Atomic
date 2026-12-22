@@ -18,6 +18,7 @@ import blusunrize.immersiveengineering.api.crafting.BottlingMachineRecipe;
 import blusunrize.immersiveengineering.api.crafting.CrusherRecipe;
 import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import blusunrize.immersiveengineering.api.energy.wires.WireApi;
+import blusunrize.immersiveengineering.common.util.Utils;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.block.BlockChemicalProcessor;
 import immersiveatomic.common.block.BlockChemicalSeparator;
@@ -61,6 +62,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemSlab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.init.Items;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fluids.Fluid;
@@ -110,6 +114,7 @@ public final class INRecipes
 	public static final float RESIDUE_IRON = .15F, RESIDUE_CLAY = .10F, RESIDUE_URANIUM = .03F;
 	// The Mixed Metal Deposit: one per 2000 mB of effluent, so each chance is twice the old Recovery Unit's per 1000 mB
 	public static final int DEPOSIT_CRUSH_ENERGY = 4800, SLAG_META = 7;
+	private static final int DEPOSIT_NUGGET_ROLLS = 12;
 	public static final float DEPOSIT_IRON = .20F, DEPOSIT_ALUMINUM = .12F, DEPOSIT_COPPER = .08F, DEPOSIT_LEAD = .06F, DEPOSIT_NICKEL = .04F,
 			DEPOSIT_URANIUM = .02F, DEPOSIT_CLAY = .30F, DEPOSIT_HAFNIUM = .02F;
 
@@ -120,12 +125,35 @@ public final class INRecipes
 	public static void crusherRecipes()
 	{
 		// The Mixed Metal Deposit: slag (the plates' scale) and, by chance, the metals of the effluent
-		CrusherRecipe.addRecipe(new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemMaterial, 1, SLAG_META), new ItemStack(itemMixedDeposit), DEPOSIT_CRUSH_ENERGY)
-				.addToSecondaryOutput(new ItemStack(net.minecraft.init.Items.IRON_NUGGET), DEPOSIT_IRON, "nuggetAluminum", DEPOSIT_ALUMINUM, "nuggetCopper", DEPOSIT_COPPER,
-						"nuggetLead", DEPOSIT_LEAD, "nuggetNickel", DEPOSIT_NICKEL, "nuggetUranium", DEPOSIT_URANIUM, new ItemStack(net.minecraft.init.Items.CLAY_BALL), DEPOSIT_CLAY,
-						// the hafnium the chemical effluent carries (15/11/2026): a nugget now and then, as the other metals, below the
-						// Separation's own hafnium (cycle rule)
-						"nuggetHafnium", DEPOSIT_HAFNIUM);
+		CrusherRecipe deposit = new CrusherRecipe(new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemMaterial, 1, SLAG_META), new ItemStack(itemMixedDeposit), DEPOSIT_CRUSH_ENERGY)
+		{
+			@Override
+			public NonNullList<ItemStack> getActualItemOutputs(TileEntity tile)
+			{
+				NonNullList<ItemStack> outputs = NonNullList.create();
+				outputs.add(output.copy());
+				for(int i = 0; i < secondaryOutput.length; i++)
+				{
+					ItemStack secondary = secondaryOutput[i];
+					int rolls = secondary.getItem() == Items.CLAY_BALL ? 1 : DEPOSIT_NUGGET_ROLLS;
+					int count = 0;
+					for(int roll = 0; roll < rolls; roll++)
+						if(Utils.RAND.nextFloat() < secondaryChance[i])
+							count += secondary.getCount();
+					if(count > 0)
+					{
+						ItemStack result = secondary.copy();
+						result.setCount(count);
+						outputs.add(result);
+					}
+				}
+				return outputs;
+			}
+		};
+		deposit.addToSecondaryOutput(new ItemStack(Items.IRON_NUGGET), DEPOSIT_IRON, "nuggetAluminum", DEPOSIT_ALUMINUM, "nuggetCopper", DEPOSIT_COPPER,
+				"nuggetLead", DEPOSIT_LEAD, "nuggetNickel", DEPOSIT_NICKEL, "nuggetUranium", DEPOSIT_URANIUM,
+				new ItemStack(Items.CLAY_BALL), DEPOSIT_CLAY, "nuggetHafnium", DEPOSIT_HAFNIUM);
+		CrusherRecipe.recipeList.add(deposit);
 		CrusherRecipe.addRecipe(new ItemStack(net.minecraft.init.Blocks.SAND), new ItemStack(itemNeutralizedResidue), RESIDUE_CRUSH_ENERGY)
 				.addToSecondaryOutput(new ItemStack(net.minecraft.init.Items.IRON_NUGGET), RESIDUE_IRON, new ItemStack(net.minecraft.init.Items.CLAY_BALL), RESIDUE_CLAY,
 						"nuggetUranium", RESIDUE_URANIUM);

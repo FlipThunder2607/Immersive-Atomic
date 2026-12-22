@@ -152,6 +152,24 @@
       "immersiveatomic:metal_extractor_plates_stop"
     ]
   },
+  "metal_extractor_transformer_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_transformer_start"
+    ]
+  },
+  "metal_extractor_transformer_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_transformer_loop"
+    ]
+  },
+  "metal_extractor_transformer_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:metal_extractor_transformer_stop"
+    ]
+  },
   "metal_extractor_platform_up": {
     "category": "block",
     "sounds": [
@@ -188,22 +206,22 @@
       "immersiveatomic:metal_extractor_cleaner_up"
     ]
   },
-  "precipitation_screw_start": {
+  "precipitation_drum_start": {
     "category": "block",
     "sounds": [
-      "immersiveatomic:precipitation_screw_start"
+      "immersiveatomic:precipitation_drum_start"
     ]
   },
-  "precipitation_screw_loop": {
+  "precipitation_drum_loop": {
     "category": "block",
     "sounds": [
-      "immersiveatomic:precipitation_screw_loop"
+      "immersiveatomic:precipitation_drum_loop"
     ]
   },
-  "precipitation_screw_stop": {
+  "precipitation_drum_stop": {
     "category": "block",
     "sounds": [
-      "immersiveatomic:precipitation_screw_stop"
+      "immersiveatomic:precipitation_drum_stop"
     ]
   },
   "industrial_dryer_load": {
@@ -990,6 +1008,42 @@
     "category": "block",
     "sounds": [
       "immersiveatomic:acheson_pump_stop"
+    ]
+  },
+  "precipitation_agitator_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_agitator_start"
+    ]
+  },
+  "precipitation_agitator_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_agitator_loop"
+    ]
+  },
+  "precipitation_agitator_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_agitator_stop"
+    ]
+  },
+  "precipitation_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_pump_start"
+    ]
+  },
+  "precipitation_pump_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_pump_loop"
+    ]
+  },
+  "precipitation_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:precipitation_pump_stop"
     ]
   }
 }

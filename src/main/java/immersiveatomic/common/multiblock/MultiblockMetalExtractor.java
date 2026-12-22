@@ -48,6 +48,7 @@ public class MultiblockMetalExtractor implements IMultiblock
 			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
 			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
 			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
+			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
 			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			case 'b': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			case 'C': return new ItemStack(IEContent.blockConnectors, 1, BlockTypes_Connector.CONNECTOR_HV.getMeta());
@@ -109,19 +110,21 @@ public class MultiblockMetalExtractor implements IMultiblock
 	@Override
 	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
 	{
-		// The front is the trigger's WEST face in the reference orientation (facing NORTH)
-		if(side.getAxis() == EnumFacing.Axis.Y)
-			side = player.getHorizontalFacing().getOpposite();
-		EnumFacing facing = side.rotateY();
-
+		EnumFacing preferred = side.getAxis().isHorizontal() ? side.rotateY() : player.getHorizontalFacing().getOpposite().rotateY();
+		EnumFacing facing = null;
 		boolean mirror = false;
-		boolean ok = structureCheck(world, pos, facing, false);
-		if(!ok)
+		for(int turn = 0; turn < 4 && facing == null; turn++)
 		{
-			mirror = true;
-			ok = structureCheck(world, pos, facing, true);
+			EnumFacing candidate = EnumFacing.byHorizontalIndex((preferred.getHorizontalIndex() + turn) & 3);
+			if(structureCheck(world, pos, candidate, false))
+				facing = candidate;
+			else if(structureCheck(world, pos, candidate, true))
+			{
+				facing = candidate;
+				mirror = true;
+			}
 		}
-		if(!ok)
+		if(facing == null)
 			return false;
 		// The client only confirms the hammer use; the server places the parts and syncs them
 		if(world.isRemote)
@@ -273,7 +276,7 @@ public class MultiblockMetalExtractor implements IMultiblock
 		if(materials == null)
 		{
 			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "SbHlsRpPGCQTX".toCharArray())
+			for(char c : "SIbHlsRpPGCQTX".toCharArray())
 				counts.put(c, c == 'P' ? count(c) / 2 : count(c));
 			counts.values().removeIf(v -> v <= 0);  // codes the build no longer uses
 			materials = new IngredientStack[counts.size()];
@@ -298,7 +301,7 @@ public class MultiblockMetalExtractor implements IMultiblock
 	@Override
 	public float getManualScale()
 	{
-		return 14;
+		return 9;
 	}
 
 	@Override

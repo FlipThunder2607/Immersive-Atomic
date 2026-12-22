@@ -301,7 +301,7 @@ public class MultiblockConversionUnit implements IMultiblock
 	@Override
 	public float getManualScale()
 	{
-		return 10;
+		return 8;
 	}
 
 	@Override
