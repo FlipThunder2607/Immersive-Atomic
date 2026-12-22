@@ -2,8 +2,8 @@ package immersiveatomic.common.world;
 
 import java.util.Random;
 
-import immersiveatomic.common.INConfig;
-import immersiveatomic.common.INRawMaterials;
+import immersiveatomic.common.IAConfig;
+import immersiveatomic.common.IARawMaterials;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockStone;
 import net.minecraft.block.state.IBlockState;
@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.IWorldGenerator;
  * The line 3 raw materials in the Overworld, where they are found for real (the user, 14/11/2026):
  * - zircon in clusters inside the granite pockets (its main source, like pegmatites) and, rarely, in the sand of beaches;
  * - borax in the terracotta of mesas (old dry lake clays) and near the surface of deserts' sand (a dry lake's crust).
- * Sizes, heights and frequencies from the config (INConfig).
+ * Sizes, heights and frequencies from the config (IAConfig).
  */
 public class WorldGenRawMaterials implements IWorldGenerator
 {
@@ -35,33 +35,33 @@ public class WorldGenRawMaterials implements IWorldGenerator
 		// unloaded neighbours (cascading worldgen).
 		int cx = chunkX * 16, cz = chunkZ * 16, x0 = cx + 8, z0 = cz + 8;
 		Biome biome = world.getBiome(new BlockPos(x0 + 8, 64, z0 + 8));
-		INConfig.Ore granite = INConfig.ores.zircon.granite;
+		IAConfig.Ore granite = IAConfig.ores.zircon.granite;
 		if(granite.generate && granite.maxY > granite.minY)
 		{
-			WorldGenMinable vein = new WorldGenMinable(INRawMaterials.zirconOreGranite.getDefaultState(), granite.veinSize,
+			WorldGenMinable vein = new WorldGenMinable(IARawMaterials.zirconOreGranite.getDefaultState(), granite.veinSize,
 					s -> s != null && s.getBlock() == Blocks.STONE && s.getValue(BlockStone.VARIANT) == BlockStone.EnumType.GRANITE);
 			for(int i = 0; i < granite.veinsPerChunk; i++)
 				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), granite.minY + random.nextInt(granite.maxY - granite.minY), cz + random.nextInt(16)));
 		}
-		stone(world, random, cx, cz, INConfig.ores.tin.stone, INRawMaterials.tinOre);
-		stone(world, random, cx, cz, INConfig.ores.chromite.stone, INRawMaterials.chromiteOre);
-		INConfig.Ore mesa = INConfig.ores.borax.mesa;
+		stone(world, random, cx, cz, IAConfig.ores.tin.stone, IARawMaterials.tinOre);
+		stone(world, random, cx, cz, IAConfig.ores.chromite.stone, IARawMaterials.chromiteOre);
+		IAConfig.Ore mesa = IAConfig.ores.borax.mesa;
 		if(mesa.generate && mesa.maxY > mesa.minY && BiomeDictionary.hasType(biome, BiomeDictionary.Type.MESA))
 		{
-			WorldGenMinable vein = new WorldGenMinable(INRawMaterials.boraxOreTerracotta.getDefaultState(), mesa.veinSize,
+			WorldGenMinable vein = new WorldGenMinable(IARawMaterials.boraxOreTerracotta.getDefaultState(), mesa.veinSize,
 					s -> s != null && (s.getBlock() == Blocks.HARDENED_CLAY || s.getBlock() == Blocks.STAINED_HARDENED_CLAY));
 			for(int i = 0; i < mesa.veinsPerChunk; i++)
 				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), mesa.minY + random.nextInt(mesa.maxY - mesa.minY), cz + random.nextInt(16)));
 		}
 		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH))
-			surface(world, random, x0, z0, INConfig.ores.zircon.beach, INRawMaterials.zirconOreSand);
+			surface(world, random, x0, z0, IAConfig.ores.zircon.beach, IARawMaterials.zirconOreSand);
 		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.SANDY) && !BiomeDictionary.hasType(biome, BiomeDictionary.Type.BEACH)
 				&& !BiomeDictionary.hasType(biome, BiomeDictionary.Type.MESA))
-			surface(world, random, x0, z0, INConfig.ores.borax.desert, INRawMaterials.boraxOreSand);
+			surface(world, random, x0, z0, IAConfig.ores.borax.desert, IARawMaterials.boraxOreSand);
 	}
 
 	/** Ordinary veins in the stone (tin, chromite), as IE's metal ores. */
-	static void stone(World world, Random random, int cx, int cz, INConfig.Ore c, Block ore)
+	static void stone(World world, Random random, int cx, int cz, IAConfig.Ore c, Block ore)
 	{
 		if(!c.generate || c.maxY <= c.minY)
 			return;
@@ -71,7 +71,7 @@ public class WorldGenRawMaterials implements IWorldGenerator
 	}
 
 	/** A small patch of ore in the sand just under the surface (1 to 3 blocks down), now and then. */
-	static void surface(World world, Random random, int x0, int z0, INConfig.Surface c, Block ore)
+	static void surface(World world, Random random, int x0, int z0, IAConfig.Surface c, Block ore)
 	{
 		if(!c.generate || random.nextInt(c.oneInChunks) != 0)
 			return;

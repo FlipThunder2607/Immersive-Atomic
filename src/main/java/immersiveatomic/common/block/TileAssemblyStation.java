@@ -1,10 +1,11 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import immersiveatomic.common.AssemblyStationRecipe;
-import immersiveatomic.common.INAssembly;
+import immersiveatomic.common.IAAssembly;
 import immersiveatomic.common.multiblock.FuelLineStructure;
 import immersiveatomic.common.item.ItemStationModule;
 import java.util.List;
@@ -52,16 +53,18 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 	public static final int[] SUPPLY_SLOTS = {2, 3, 4, 5, 6, 7, 43, 44, 45};
 	/** Where an assembly's materials come from: the supplies (no loose components) and the component tapes. */
 	public static final int[] MATERIALS = {2, 3, 4, 5, 6, 7, 43, 44, 45, 39, 40, 41, 42};
-	public static final int TANK_CAPACITY = 16000;
+	public static int TANK_CAPACITY = 16000;
 	static final int BASE_ENERGY_CAPACITY = 32000;
 	public static int ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	/** The config's energy and time modifiers (MachineSettings): energy per tick, assembly time, energy buffer. */
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.AssemblyStation c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		AssemblyStationRecipe.ENERGY_PER_TICK = MachineSettings.energy(AssemblyStationRecipe.BASE_ENERGY_PER_TICK, energy);
 		AssemblyStationRecipe.CYCLE_TICKS = MachineSettings.time(AssemblyStationRecipe.BASE_CYCLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		TANK_CAPACITY = c.tankCapacity;
 	}
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 
@@ -157,7 +160,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 
 	static boolean isComponent(ItemStack s)
 	{
-		for(net.minecraft.item.Item c : INAssembly.itemComponents)
+		for(net.minecraft.item.Item c : IAAssembly.itemComponents)
 			if(s.getItem() == c)
 				return true;
 		return false;
@@ -192,7 +195,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 		if(slot >= SLOT_TAPES && slot < SLOT_TAPES + TAPES)
 		{
 			// any slot, but one loaded tape per component (the user: no repeated tapes); empty tapes in as many slots as wanted
-			if(!usesTapes(jig()) || stack.getItem() != INAssembly.itemComponentTape)
+			if(!usesTapes(jig()) || stack.getItem() != IAAssembly.itemComponentTape)
 				return false;
 			int c = immersiveatomic.common.item.ItemComponentTape.component(stack);
 			if(c < 0)
@@ -203,7 +206,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 			return true;
 		}
 		if(slot >= SLOT_SUPPLIES && slot < SLOT_SUPPLIES + SUPPLIES || slot >= SLOT_SUPPLIES_MORE)
-			return stack.getItem() != INAssembly.itemComponentTape && !isComponent(stack) && !isModule(stack)     // components only on tapes;
+			return stack.getItem() != IAAssembly.itemComponentTape && !isComponent(stack) && !isModule(stack)     // components only on tapes;
 					&& AssemblyStationRecipe.jigIndex(stack) < 0 && AssemblyStationRecipe.jigFor(stack.getItem()) < 0;  // no modules, jigs, blueprints
 		return false;   // fluid out, products, by-products, worn: only taken out
 	}
@@ -431,10 +434,10 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 		if(primed)
 		{
 			if(b != lastBlueprint)
-				world.playSound(null, pos, bIn ? immersiveatomic.common.INSounds.soundStationBlueprintIn : immersiveatomic.common.INSounds.soundStationBlueprintOut,   // paper (the user's)
+				world.playSound(null, pos, bIn ? immersiveatomic.common.IASounds.soundStationBlueprintIn : immersiveatomic.common.IASounds.soundStationBlueprintOut,   // paper (the user's)
 						net.minecraft.util.SoundCategory.BLOCKS, 1F, 1F);
 			if(j != lastJig)
-				world.playSound(null, pos, jIn ? immersiveatomic.common.INSounds.soundStationJigIn : immersiveatomic.common.INSounds.soundStationJigOut,   // a floppy disk (the user's)
+				world.playSound(null, pos, jIn ? immersiveatomic.common.IASounds.soundStationJigIn : immersiveatomic.common.IASounds.soundStationJigOut,   // a floppy disk (the user's)
 						net.minecraft.util.SoundCategory.BLOCKS, 1F, 1F);
 		}
 		lastBlueprint = b;
@@ -480,9 +483,9 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 
 	// ---------- the sounds while it works (23/11/2026, the user: simple for now: a hum and each module in its turn) ----------
 	/** The hum: the Electrolyzer's rectifier (an electric hum), from the master. */
-	final LoopSound hum = new LoopSound(() -> immersiveatomic.common.INSounds.soundElectrolyzerRectifierStart,
-			() -> immersiveatomic.common.INSounds.soundElectrolyzerRectifierLoop, () -> immersiveatomic.common.INSounds.soundElectrolyzerRectifierStop, 20);
-	/** Each module's short sound as it acts (INAssembly.MODULES order), IE's or vanilla's for now: name, volume, pitch. */
+	final LoopSound hum = new LoopSound(() -> immersiveatomic.common.IASounds.soundElectrolyzerRectifierStart,
+			() -> immersiveatomic.common.IASounds.soundElectrolyzerRectifierLoop, () -> immersiveatomic.common.IASounds.soundElectrolyzerRectifierStop, 20);
+	/** Each module's short sound as it acts (IAAssembly.MODULES order), IE's or vanilla's for now: name, volume, pitch. */
 	static final Object[][] MODULE_SOUNDS = {
 			{"minecraft:block.piston.extend", 0.35F, 1.7F},             // arm
 			{"immersiveengineering:spark", 0.6F, 1.0F},                 // welder
@@ -717,14 +720,14 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 			if(r == null)          // paused, the assembly waits where it is
 				progress = 0;
 		}
-		else if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		else if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
 		else if(!jigMatches() || !allReady() || !r.matches(inventory, MATERIALS))
 		{
 			state = STATE_NO_INPUT;
 			progress = 0;
 		}
-		else if(!putIn(SLOT_PRODUCTS, PRODUCTS, r.output, true) || !putIn(SLOT_BYPRODUCTS, BYPRODUCTS, new ItemStack(INAssembly.itemEmptyReel, 2), true))
+		else if(!putIn(SLOT_PRODUCTS, PRODUCTS, r.output, true) || !putIn(SLOT_BYPRODUCTS, BYPRODUCTS, new ItemStack(IAAssembly.itemEmptyReel, 2), true))
 			state = STATE_OUTPUT_FULL;
 		else if(!energy.use(AssemblyStationRecipe.ENERGY_PER_TICK))
 			state = STATE_NO_POWER;
@@ -740,7 +743,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 				int reels = r.consume(inventory, MATERIALS);
 				putIn(SLOT_PRODUCTS, PRODUCTS, r.output.copy(), false);
 				if(reels > 0)
-					putIn(SLOT_BYPRODUCTS, BYPRODUCTS, new ItemStack(INAssembly.itemEmptyReel, reels), false);
+					putIn(SLOT_BYPRODUCTS, BYPRODUCTS, new ItemStack(IAAssembly.itemEmptyReel, reels), false);
 				for(int k = 0; k < MODULES; k++)
 				{
 					ItemStack m = inventory.getStackInSlot(SLOT_MODULES + k).copy();
@@ -813,7 +816,7 @@ public class TileAssemblyStation extends TileFuelLine implements ITickable, IHam
 			for(int i = 0; i < SLOTS; i++)
 				inventory.setStackInSlot(i, i < saved.getSlots() ? saved.getStackInSlot(i) : ItemStack.EMPTY);
 		}
-		tank.readFromNBT(nbt.getCompoundTag("tank"));
+		readTank(tank, nbt.getCompoundTag("tank"));
 		energy.set(nbt.getInteger("energy"));
 		selected = nbt.hasKey("selected") ? nbt.getInteger("selected") : -1;
 		cursor = nbt.getInteger("cursor");

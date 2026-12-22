@@ -1,12 +1,13 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.multiblock.HFKilnStructure;
 import immersiveatomic.common.multiblock.MultiblockHFKiln;
 import net.minecraft.block.Block;
@@ -20,15 +21,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -50,23 +47,10 @@ import net.minecraftforge.oredict.OreDictionary;
  */
 public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from HFKilnStructure and MultiblockHFKiln (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return HFKilnStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return HFKilnStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return HFKilnStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return HFKilnStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockHFKiln.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockHFKiln.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockHFKiln.stackFor(c); }
-		@Override public int[] master() { return new int[]{HFKilnStructure.MASTER_DX, HFKilnStructure.MASTER_DY, HFKilnStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockHFKiln.instance;
 	}
 
 	public TileHFKiln getMaster()
@@ -79,20 +63,24 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	static final int BASE_ENERGY_PER_TICK = 64, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.CycleMachine c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		ACID_CAPACITY = HF_CAPACITY = c.tankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
 	}
 
 	public static final int ACID_PER_CYCLE = 500, HF_PER_CYCLE = 500, GYPSUM_PER_CYCLE = 1;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
-	public static final int IDLE_PER_TICK = 1;
-	public static final int ACID_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
+	public static int IDLE_PER_TICK = 1;
+	public static int ACID_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
-	/** Fluorite in, gypsum out; each tank has its container slots under it: in (full or empty container) and out. */
-	public static final int SLOT_FLUORITE = 0, SLOT_GYPSUM = 1, SLOT_ACID_IN = 2, SLOT_ACID_OUT = 3, SLOT_HF_IN = 4, SLOT_HF_OUT = 5, SLOTS = 6;
+	/** Fluorite in, gypsum out. Slots 2 to 5 were bucket slots, kept so that old machines give back what they held. */
+	public static final int SLOT_FLUORITE = 0, SLOT_GYPSUM = 1, SLOTS = 6;
 	/** Fluorite in any mod's ground form (Immersive Intelligence's too). */
 	public static final String FLUORITE = "dustFluorite";
 
@@ -103,19 +91,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			switch(slot)
-			{
-				case SLOT_FLUORITE:
-					return isFluorite(stack);
-				case SLOT_ACID_IN:
-					FluidStack a = FluidUtil.getFluidContained(stack);
-					return a != null && a.getFluid().getName().equals(INContent.fluidSulfuricAcid.getName());
-				case SLOT_HF_IN:
-					return emptyOr(stack, INContent.fluidHydrofluoricAcid);
-				default:
-					// the gypsum and the filled containers only come from the machine
-					return false;
-			}
+			return slot == SLOT_FLUORITE && isFluorite(stack);
 		}
 
 		@Override
@@ -135,7 +111,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		@Override
 		public boolean canFillFluidType(FluidStack fluid)
 		{
-			return fluid != null && fluid.getFluid().getName().equals(INContent.fluidSulfuricAcid.getName());
+			return fluid != null && fluid.getFluid().getName().equals(IAContent.fluidSulfuricAcid.getName());
 		}
 
 		@Override
@@ -160,9 +136,9 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	/** Where each sound plays (template offsets): the gearbox beside the motor, a furnace heater under the drum, a heating coil on the drum. */
 	static final int[] DRIVE_PART = {-1, 0, -1}, HEATER_PART = {-3, 0, 2}, DRUM_PART = {-2, 1, 1};
 	/** The loops come in as their starts end (drum and drive 3 s, heater 1 s). */
-	final LoopSound drumSound = new LoopSound(() -> INSounds.soundKilnDrumStart, () -> INSounds.soundKilnDrumLoop, () -> INSounds.soundKilnDrumStop, 60);
-	final LoopSound drive = new LoopSound(() -> INSounds.soundKilnDriveStart, () -> INSounds.soundKilnDriveLoop, () -> INSounds.soundKilnDriveStop, 60);
-	final LoopSound heater = new LoopSound(() -> INSounds.soundKilnHeaterStart, () -> INSounds.soundKilnHeaterLoop, () -> INSounds.soundKilnHeaterStop, 20);
+	final LoopSound drumSound = new LoopSound(() -> IASounds.soundKilnDrumStart, () -> IASounds.soundKilnDrumLoop, () -> IASounds.soundKilnDrumStop, 60);
+	final LoopSound drive = new LoopSound(() -> IASounds.soundKilnDriveStart, () -> IASounds.soundKilnDriveLoop, () -> IASounds.soundKilnDriveStop, 60);
+	final LoopSound heater = new LoopSound(() -> IASounds.soundKilnHeaterStart, () -> IASounds.soundKilnHeaterLoop, () -> IASounds.soundKilnHeaterStop, 20);
 
 	/** Running, as last sent to the clients (server), or as received (client): lights the heaters. */
 	boolean sentRunning, clientRunning;
@@ -177,13 +153,6 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	{
 		acid.setCanDrain(false);
 		hf.setCanFill(false);
-	}
-
-	/** A fluid container that is empty or already holds this fluid (compared by name: the fluid may be another mod's). */
-	static boolean emptyOr(ItemStack stack, net.minecraftforge.fluids.Fluid fluid)
-	{
-		FluidStack held = FluidUtil.getFluidContained(stack);
-		return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid().getName().equals(fluid.getName()));
 	}
 
 	public static boolean isFluorite(ItemStack stack)
@@ -314,7 +283,6 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			push();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			if(state != STATE_RUNNING)
 				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the panel goes dark when it runs out
@@ -326,7 +294,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	void process()
 	{
 		int before = state;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
 		else if(progress == 0 && !start())
 		{
@@ -339,8 +307,8 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			state = STATE_RUNNING;
 			if(++progress >= CYCLE_TICKS)
 			{
-				hf.fillInternal(new FluidStack(INContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
-				output(SLOT_GYPSUM, new ItemStack(INContent.itemGypsum, GYPSUM_PER_CYCLE));
+				hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
+				output(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE));
 				progress = 0;
 			}
 		}
@@ -384,7 +352,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			state = STATE_NO_INPUT;
 			return false;
 		}
-		if(hf.getCapacity() - hf.getFluidAmount() < HF_PER_CYCLE || !canOutput(SLOT_GYPSUM, new ItemStack(INContent.itemGypsum, GYPSUM_PER_CYCLE)))
+		if(hf.getCapacity() - hf.getFluidAmount() < HF_PER_CYCLE || !canOutput(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE)))
 		{
 			state = STATE_OUTPUT_FULL;
 			return false;
@@ -398,43 +366,6 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		inventory.setStackInSlot(SLOT_FLUORITE, fluorite);
 		acid.drainInternal(ACID_PER_CYCLE, true);
 		return true;
-	}
-
-	/** Acid containers empty into the acid tank; empty containers fill with hydrofluoric acid. Each into its out slot. */
-	void handleContainers()
-	{
-		empty(SLOT_ACID_IN, SLOT_ACID_OUT, acid);
-		fill(SLOT_HF_IN, SLOT_HF_OUT, hf);
-	}
-
-	void empty(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty())
-			return;
-		FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
-	}
-
-	void fill(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty() || tank.getFluidAmount() <= 0)
-			return;
-		FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
 	}
 
 	void output(int slot, ItemStack stack)
@@ -517,7 +448,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		return inventory;
 	}
 
-	/** Acid, hydrofluoric acid, energy, progress, state, redstone mode (all below 32767). */
+	/** Acid, hydrofluoric acid, energy, progress, state, redstone mode. */
 	public int[] guiValues()
 	{
 		return new int[]{acid.getFluidAmount(), hf.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0};
@@ -537,8 +468,8 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			acid.readFromNBT(m.getCompoundTag("acid"));
-			hf.readFromNBT(m.getCompoundTag("hf"));
+			readTank(acid, m.getCompoundTag("acid"));
+			readTank(hf, m.getCompoundTag("hf"));
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");
 			state = m.getInteger("state");

@@ -2,8 +2,8 @@ package immersiveatomic.client.jei;
 
 import java.util.Arrays;
 
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileMetalExtractor;
 import immersiveatomic.common.item.ItemElectrode;
@@ -37,10 +37,10 @@ public class MetalExtractorRecipe implements IRecipeWrapper
 	{
 		// The plates are worn, not used up: listed so they show the machine among their uses
 		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(plate, TileMetalExtractor.PLATES));
-		ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(INContent.fluidEffluent, TileMetalExtractor.BATCH),
-				new FluidStack(INPlantFluids.insulatingOil, OilWear.perCycle(TileMetalExtractor.batchEnergy(plate)))));
-		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidDepletedEffluent, TileMetalExtractor.BATCH));
-		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemMixedDeposit, deposits()));
+		ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(IAContent.fluidEffluent, TileMetalExtractor.BATCH),
+				new FluidStack(IAPlantFluids.insulatingOil, OilWear.perCycle(OilWear.scaled(TileMetalExtractor.batchEnergy(plate), TileMetalExtractor.OIL_WEAR)))));
+		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(IAContent.fluidDepletedEffluent, TileMetalExtractor.BATCH));
+		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(IAContent.itemMixedDeposit, deposits()));
 	}
 
 	/** The plaque: one batch's time and IF per tick, for its plates (MetalExtractorCategory). */

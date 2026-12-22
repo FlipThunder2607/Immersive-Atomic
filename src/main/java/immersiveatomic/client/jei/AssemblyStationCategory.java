@@ -3,8 +3,8 @@ package immersiveatomic.client.jei;
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.AssemblyStationRecipe;
-import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAAssembly;
+import immersiveatomic.common.IAContent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -85,11 +85,11 @@ public class AssemblyStationCategory implements IRecipeCategory<AssemblyStationC
 		{
 			List<List<ItemStack>> in = new ArrayList<>();
 			in.add(Collections.singletonList(new ItemStack(recipe.blueprint)));
-			in.add(Collections.singletonList(new ItemStack(INAssembly.itemJigs[jig])));
+			in.add(Collections.singletonList(new ItemStack(IAAssembly.itemJigs[jig])));
 			for(IngredientStack s : recipe.inputs)
 				in.add(s.getSizedStackList());
 			for(int m : AssemblyStationRecipe.JIG_MODULES[jig])
-				in.add(Collections.singletonList(new ItemStack(INAssembly.itemModules[m])));
+				in.add(Collections.singletonList(new ItemStack(IAAssembly.itemModules[m])));
 			ingredients.setInputLists(VanillaTypes.ITEM, in);
 			ingredients.setOutput(VanillaTypes.ITEM, recipe.output.copy());
 		}
@@ -99,7 +99,7 @@ public class AssemblyStationCategory implements IRecipeCategory<AssemblyStationC
 	public static List<Wrapper> recipes()
 	{
 		List<Wrapper> l = new ArrayList<>();
-		for(Item bp : INAssembly.itemBlueprints)
+		for(Item bp : IAAssembly.itemBlueprints)
 			for(AssemblyStationRecipe r : AssemblyStationRecipe.of(bp))
 				if(r.defined)
 					l.add(new Wrapper(r));
@@ -118,7 +118,7 @@ public class AssemblyStationCategory implements IRecipeCategory<AssemblyStationC
 		W = Math.max(outX(most) + 24, MAT_X + 5 * STEP + 6);
 		background = helper.createBlankDrawable(W, H);
 		arrow = helper.createDrawable(JeiGraphite.GRAPHITE, 184, 0, 19, 13);
-		icon = helper.createDrawableIngredient(new ItemStack(INContent.itemAssemblyStation));
+		icon = helper.createDrawableIngredient(new ItemStack(IAContent.itemAssemblyStation));
 		Wrapper.category = this;
 	}
 

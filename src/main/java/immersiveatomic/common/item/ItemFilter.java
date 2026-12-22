@@ -5,7 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.Item;
@@ -24,13 +24,13 @@ public class ItemFilter extends Item
 {
 	/** Batches a filter lasts (provisional balance). */
 	/** Batches a cloth lasts (config machines.filtration_unit.filterLife, read when the item is made). */
-	public static final int LIFE = immersiveatomic.common.INConfig.machines.filterPress.filterLife;
+	public static final int LIFE = immersiveatomic.common.IAConfig.machines.filterPress.filterLife;
 
 	public ItemFilter()
 	{
 		setRegistryName(ImmersiveAtomic.MODID, "filter");
 		setTranslationKey(ImmersiveAtomic.MODID + ".filter");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		setMaxStackSize(1);
 		setMaxDamage(LIFE);
 		setNoRepair();
@@ -45,7 +45,7 @@ public class ItemFilter extends Item
 
 	public static boolean isFilter(ItemStack stack)
 	{
-		return !stack.isEmpty() && stack.getItem() == INContent.itemFilter;
+		return !stack.isEmpty() && stack.getItem() == IAContent.itemFilter;
 	}
 
 	/** A filter that can still take a batch. */

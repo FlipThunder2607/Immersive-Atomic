@@ -16,7 +16,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.item.ItemFilter;
 import net.minecraft.block.state.IBlockState;
@@ -192,6 +192,8 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 			return;
 		boolean running = te.clientRunning, powered = te.clientPowered || running;
 		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, powered, powered && !running, running);
+		if(!ViewDistance.moving(x, y, z))
+			return;
 		float closed = te.closing(partialTicks);
 		float fall = te.fallTicks(partialTicks);
 
@@ -344,7 +346,7 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 	void drawSolids(float t, boolean mirrored)
 	{
 		if(residue == null)
-			residue = new ItemStack(INContent.itemResidue);
+			residue = new ItemStack(IAContent.itemResidue);
 		for(float[] p : PIECES)
 		{
 			float py, pz = p[1];

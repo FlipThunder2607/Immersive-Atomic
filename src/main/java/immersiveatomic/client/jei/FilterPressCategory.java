@@ -5,7 +5,8 @@ import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.client.GuiStandard;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileFilterPress;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -34,7 +35,7 @@ public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 
 	static JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemFilterPress);
+	final ItemStack model = new ItemStack(IAContent.itemFilterPress);
 
 	public FilterPressCategory(IGuiHelper helper)
 	{
@@ -99,7 +100,7 @@ public class FilterPressCategory implements IRecipeCategory<FilterPressRecipe>
 		items.init(1, false, RESIDUE_X - 1, SLOT_Y - 1);
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		int cap = TileFilterPress.TANK_CAPACITY / 2;
+		int cap = MachineSettings.TANK / 2;
 		fluids.init(0, true, IN_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(1, true, WELL_X + 2, TANK_Y + 3, 7, 46, 20, false, null);        // a small scale, or the oil's 5 mB would not show
 		fluids.init(2, false, OUT_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);

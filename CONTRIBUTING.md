@@ -45,7 +45,7 @@ Fix filter wear not saving on world reload
 - Code is organised by side and role: `common/block`, `common/multiblock`, `common/gui`, `common/item`, `client`, `client/jei`.
 - Every new player-facing string goes into **both** `en_us.lang` and `pt_br.lang`.
 - Registry names, file names, identifiers and comments are in English, with registry and file names in `snake_case`.
-- **Do not rename registry names** of existing blocks, items or fluids. That breaks existing worlds. If a rename is really needed, add the old name to the remap table in `INContent`.
+- **Do not rename registry names** of existing blocks, items or fluids. That breaks existing worlds. If a rename is really needed, add the old name to the remap table in `IARemap`.
 
 ## Design conventions
 

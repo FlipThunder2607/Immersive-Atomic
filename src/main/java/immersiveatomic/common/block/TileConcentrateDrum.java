@@ -2,7 +2,7 @@ package immersiveatomic.common.block;
 
 import javax.annotation.Nullable;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -26,7 +26,7 @@ public class TileConcentrateDrum extends TileEntity
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			return stack.getItem() == INContent.itemYellowcake;
+			return stack.getItem() == IAContent.itemYellowcake;
 		}
 
 		@Override

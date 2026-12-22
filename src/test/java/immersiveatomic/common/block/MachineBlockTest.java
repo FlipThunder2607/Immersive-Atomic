@@ -1,0 +1,45 @@
+package immersiveatomic.common.block;
+
+import java.util.TreeSet;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.block.properties.IProperty;
+import net.minecraft.init.Bootstrap;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
+/** Every machine block has exactly the properties its blockstate file names: one more or less and the model is missing in the game. */
+public class MachineBlockTest
+{
+	public static void main(String[] args) throws Exception
+	{
+		Bootstrap.register();
+		BlockMachine[] blocks = {new BlockChemicalProcessor(), new BlockMetalExtractor(), new BlockFilterPress(), new BlockChemicalSeparator(), new BlockPrecipitationUnit(),
+				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit()};
+		for(BlockMachine b : blocks)
+		{
+			String name = b.getRegistryName().getPath();
+			JsonObject variants;
+			try(InputStreamReader in = new InputStreamReader(MachineBlockTest.class.getResourceAsStream("/assets/immersiveatomic/blockstates/" + name + ".json"), StandardCharsets.UTF_8))
+			{
+				variants = new JsonParser().parse(in).getAsJsonObject().getAsJsonObject("variants");
+			}
+			TreeSet<String> have = new TreeSet<>(), want = new TreeSet<>();
+			for(IProperty<?> p : b.getDefaultState().getPropertyKeys())
+				have.add(p.getName());
+			for(java.util.Map.Entry<String, com.google.gson.JsonElement> e : variants.entrySet())
+				if(e.getKey().contains("="))   // "facing=east,master=false"
+					for(String pair : e.getKey().split(","))
+						want.add(pair.substring(0, pair.indexOf('=')));
+				else if(e.getValue().isJsonObject())   // Forge's "facing": {"east": ...}
+					want.add(e.getKey());
+			if(!have.equals(want))
+				throw new AssertionError(name + " has " + have + ", its blockstate file " + want);
+			if(!b.createTileEntity(null, b.getDefaultState()).getClass().getSimpleName().equals("Tile" + b.getClass().getSimpleName().substring(5)))
+				throw new AssertionError(name + "'s tile");
+		}
+		System.out.println("MachineBlockTest OK");
+	}
+}

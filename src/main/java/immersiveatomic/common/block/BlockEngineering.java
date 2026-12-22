@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -28,7 +28,7 @@ public class BlockEngineering extends Block
 		setHarvestLevel("pickaxe", 1);
 		setRegistryName(ImmersiveAtomic.MODID, name);
 		setTranslationKey(ImmersiveAtomic.MODID + "." + name);
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	/** With CTM the frame is a cutout overlay (models/block/ctm); without it, the plain cube only needs SOLID. */

@@ -5,9 +5,9 @@ import static immersiveatomic.common.gui.ContainerPelletPress.*;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.client.gui.GuiIEContainerBase;
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INFuel;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAAssembly;
+import immersiveatomic.common.IAFuel;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.PelletPressRecipe;
 import immersiveatomic.common.PressLot;
 import immersiveatomic.common.block.TilePelletPress;
@@ -218,7 +218,7 @@ public class GuiPelletPress extends GuiIEContainerBase
 		// steady at work or paused; waiting or stopped, it blinks
 		if(work || state == TilePelletPress.STATE_PAUSED || mc.world.getTotalWorldTime() % 20 < 13)
 			text(I18n.format(K + (work ? container.value(EMPTYING) != 0 ? "emptying" : "stage." + stage : "short." + state)), 4, 5, LIGHT);
-		String grade = container.value(GRADE) <= 0 ? "" : INFuel.GRADES[Math.min(INFuel.GRADES.length, container.value(GRADE)) - 1], product = product();
+		String grade = container.value(GRADE) <= 0 ? "" : IAFuel.GRADES[Math.min(IAFuel.GRADES.length, container.value(GRADE)) - 1], product = product();
 		text(grade, 100 - PhosphorText.width(grade), 5, MID);
 		text(product, 148 - PhosphorText.width(product), 5, LIGHT);
 		for(int x = 0; x < SW; x += 34)          // the scan lines
@@ -229,7 +229,7 @@ public class GuiPelletPress extends GuiIEContainerBase
 	String product()
 	{
 		PelletPressRecipe r = PelletPressRecipe.ofDie(container.getSlot(TilePelletPress.SLOT_DIE).getStack());
-		return r == null ? "" : r.output.getItem() == INFuel.itemGreenPellet ? I18n.format(K + "pellet") : r.output.getItem() == INAssembly.itemSiliconWafer ? I18n.format(K + "wafer") : "";
+		return r == null ? "" : r.output.getItem() == IAFuel.itemGreenPellet ? I18n.format(K + "pellet") : r.output.getItem() == IAAssembly.itemSiliconWafer ? I18n.format(K + "wafer") : "";
 	}
 
 	// ---------- tooltips ----------
@@ -252,7 +252,7 @@ public class GuiPelletPress extends GuiIEContainerBase
 			}
 		if(over(mx, my, SX + OIL_BAR[0], SY + 17, OIL_BAR[1], 43))
 		{
-			tip.add(new FluidStack(INPlantFluids.lubricatingOil, 1).getLocalizedName());
+			tip.add(new FluidStack(IAPlantFluids.lubricatingOil, 1).getLocalizedName());
 			tip.add("§7" + container.value(OIL) + "/" + TilePelletPress.TANK_CAPACITY + " mB");
 			tip.add("§7" + I18n.format("gui.immersiveatomic.reconversion_unit.oil_info"));
 		}

@@ -2,8 +2,8 @@ package immersiveatomic.common.gui;
 
 import java.util.Arrays;
 
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
@@ -73,20 +73,28 @@ public class ContainerAchesonFurnace extends Container
 			if(values[i] != sent[i])
 			{
 				for(IContainerListener listener : listeners)
-					listener.sendWindowProperty(this, i, values[i]);
+					WideValues.send(this, listener, i, values[i]);
 				sent[i] = values[i];
 			}
 	}
 
+	private final WideValues wide = new WideValues();
+
 	@Override
-	public void updateProgressBar(int id, int value)
+	public void updateProgressBar(int id, int data)
 	{
-		if(id == 0) acid.setFluid(value > 0 ? new FluidStack(INContent.fluidHydrofluoricAcid, value) : null);
-		else if(id == 1) energy = value & 0xffff;          // sent as a short
+		if(wide.receive(id, data))
+			update(id / 2, wide.value);
+	}
+
+	private void update(int id, int value)
+	{
+		if(id == 0) acid.setFluid(value > 0 ? new FluidStack(IAContent.fluidHydrofluoricAcid, value) : null);
+		else if(id == 1) energy = value;
 		else if(id == 2) heat = value;
 		else if(id - 3 < progress.length) progress[id - 3] = value;
 		else if(id == 3 + progress.length) autoSpread = value != 0;
-		else oil.setFluid(value > 0 ? new FluidStack(INPlantFluids.insulatingOil, value) : null);
+		else oil.setFluid(value > 0 ? new FluidStack(IAPlantFluids.insulatingOil, value) : null);
 	}
 
 	@Override

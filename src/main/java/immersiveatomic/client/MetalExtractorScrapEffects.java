@@ -7,7 +7,7 @@ import org.lwjgl.opengl.GL11;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileMetalExtractor;
 import immersiveatomic.common.item.ItemElectrode;
 import net.minecraft.client.Minecraft;
@@ -173,9 +173,9 @@ final class MetalExtractorScrapEffects
 	{
 		switch(tier)
 		{
-			case 1: return INContent.itemElectrodeSteel;
-			case 2: return INContent.itemElectrodeLeadSilver;
-			case 3: return INContent.itemElectrodeElectrum;
+			case 1: return IAContent.itemElectrodeSteel;
+			case 2: return IAContent.itemElectrodeLeadSilver;
+			case 3: return IAContent.itemElectrodeElectrum;
 			default: return null;
 		}
 	}
@@ -209,7 +209,7 @@ final class MetalExtractorScrapEffects
 			return;
 		Arrays.sort(slots);
 		float exitScale = Math.min(1, (TileMetalExtractor.TRAY_HOME - tick) / 4F);
-		ItemStack deposit = new ItemStack(INContent.itemMixedDeposit);
+		ItemStack deposit = new ItemStack(IAContent.itemMixedDeposit);
 		float insertedX = tray.translation(0, TileMetalExtractor.TRAY_IN);
 		float trayX = tray.translation(0, tick);
 		float deck = trayY + tray.translation(1, tick) + .027F;

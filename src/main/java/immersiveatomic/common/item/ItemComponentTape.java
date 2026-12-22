@@ -1,8 +1,8 @@
 package immersiveatomic.common.item;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAAssembly;
+import immersiveatomic.common.IAContent;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -13,8 +13,8 @@ import net.minecraft.util.text.translation.I18n;
 
 /**
  * A component tape (the user, 15/11/2026): a reel with its paper tape, holding up to 128 of ONE electronic component. It keeps
- * the component's index (INAssembly.COMPONENTS) and the count in NBT; an empty tape takes any component, a loaded one only its
- * own until it is empty again. The IN Workbench loads it; the Modular Assembly Station uses the components up and gives the
+ * the component's index (IAAssembly.COMPONENTS) and the count in NBT; an empty tape takes any component, a loaded one only its
+ * own until it is empty again. The Instrumentation Workbench loads it; the Modular Assembly Station uses the components up and gives the
  * empty tape back. The icon shows the component (the "component" property), the bar how full it is.
  */
 @SuppressWarnings("deprecation")
@@ -27,7 +27,7 @@ public class ItemComponentTape extends Item
 	{
 		setRegistryName(ImmersiveAtomic.MODID, "component_tape");
 		setTranslationKey(ImmersiveAtomic.MODID + ".component_tape");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		setMaxStackSize(16);
 		addPropertyOverride(new ResourceLocation(ImmersiveAtomic.MODID, "component"),
 				(stack, world, entity) -> count(stack) > 0 ? (component(stack) + 1) / 16F : 0F);
@@ -40,14 +40,14 @@ public class ItemComponentTape extends Item
 		return count(stack) > 0 ? 1 : 16;
 	}
 
-	/** The component's index into INAssembly.COMPONENTS, or -1 when the tape is empty. */
+	/** The component's index into IAAssembly.COMPONENTS, or -1 when the tape is empty. */
 	public static int component(ItemStack stack)
 	{
 		NBTTagCompound t = stack.getTagCompound();
 		if(t == null || !t.hasKey(TAG_COMPONENT) || t.getInteger(TAG_COUNT) <= 0)
 			return -1;
 		int c = t.getInteger(TAG_COMPONENT);
-		return c >= 0 && c < INAssembly.COMPONENTS.length ? c : -1;
+		return c >= 0 && c < IAAssembly.COMPONENTS.length ? c : -1;
 	}
 
 	public static int count(ItemStack stack)
@@ -81,7 +81,7 @@ public class ItemComponentTape extends Item
 		int c = component(stack);
 		if(c < 0)
 			return I18n.translateToLocal("item." + ImmersiveAtomic.MODID + ".component_tape.empty");
-		String part = I18n.translateToLocal("item." + ImmersiveAtomic.MODID + "." + INAssembly.COMPONENTS[c] + ".name");
+		String part = I18n.translateToLocal("item." + ImmersiveAtomic.MODID + "." + IAAssembly.COMPONENTS[c] + ".name");
 		return I18n.translateToLocalFormatted("item." + ImmersiveAtomic.MODID + ".component_tape.loaded", part, count(stack), CAPACITY);
 	}
 
@@ -103,7 +103,7 @@ public class ItemComponentTape extends Item
 		if(!isInCreativeTab(tab))
 			return;
 		items.add(new ItemStack(this));
-		for(int c = 0; c < INAssembly.COMPONENTS.length; c++)
+		for(int c = 0; c < IAAssembly.COMPONENTS.length; c++)
 			items.add(of(this, c, CAPACITY));
 	}
 }

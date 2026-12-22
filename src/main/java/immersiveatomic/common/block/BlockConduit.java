@@ -3,7 +3,7 @@ package immersiveatomic.common.block;
 import java.util.List;
 import blusunrize.immersiveengineering.api.Lib;
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.wire.ConduitLinks;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -87,7 +87,7 @@ public class BlockConduit extends Block
 		setHarvestLevel("pickaxe", 0);
 		setRegistryName(ImmersiveAtomic.MODID, "conduit");
 		setTranslationKey(ImmersiveAtomic.MODID + ".conduit");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		setDefaultState(blockState.getBaseState().withProperty(NORTH, false).withProperty(EAST, false).withProperty(SOUTH, false).withProperty(WEST, false)
 				.withProperty(UP, false).withProperty(DOWN, false).withProperty(NW, false).withProperty(NE, false).withProperty(SW, false).withProperty(SE, false).withProperty(BASE, Base.NONE));
 	}

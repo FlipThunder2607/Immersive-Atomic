@@ -1,6 +1,13 @@
 package immersiveatomic.common;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.common.block.TileAchesonFurnace;
 import immersiveatomic.common.block.TileAssemblyStation;
 import immersiveatomic.common.block.TileChemicalProcessor;
 import immersiveatomic.common.block.TileChemicalSeparator;
@@ -12,6 +19,7 @@ import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.block.TileHFKiln;
 import immersiveatomic.common.block.TileIndustrialDryer;
 import immersiveatomic.common.block.TileMetalExtractor;
+import immersiveatomic.common.block.TilePelletPress;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import immersiveatomic.common.block.TileReconversionUnit;
 import immersiveatomic.common.block.TileSulfuricAcidUnit;
@@ -29,19 +37,20 @@ import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
 /**
- * The machines' energy and time modifiers (INConfig.machines) put into the machines' numbers. Each machine keeps its base
- * numbers and a configure(energy, time) that scales them; its public fields (CYCLE_TICKS, ENERGY_PER_TICK...) are what the
- * machine, its interface and its JEI page read. At start the local config is applied; a server sends its modifiers to each
- * player who joins, so the player's progress bars and tooltips use the server's numbers, and leaving the server puts the
- * local ones back (ClientEvents).
+ * The machines' numbers in the config (IAConfig.machines) put into the machines. Each machine keeps its base numbers and a
+ * configure that takes its tab; its public fields (CYCLE_TICKS, TANK_CAPACITY...) are what the machine, its interface and its
+ * JEI page read. At start the local config is applied; a server sends its numbers to each player who joins, so the player's
+ * progress bars, tanks and tooltips use the server's, and leaving the server puts the local ones back (ClientEvents).
  */
 @Mod.EventBusSubscriber(modid = ImmersiveAtomic.MODID)
 public final class MachineSettings
 {
-	/** One energy and one time modifier per machine, in this order. */
-	static final int MACHINES = 16;
+	/** The main tanks' own size (mB), and the supply tanks': what the recipe pages' gauges are drawn against, whatever the config says. */
+	public static final int TANK = 16000, SUPPLY_TANK = 4000;
 
 	private static SimpleNetworkWrapper channel;
+	/** On a server whose numbers are in use: the local config waits. */
+	private static boolean fromServer;
 
 	private MachineSettings()
 	{
@@ -56,49 +65,91 @@ public final class MachineSettings
 
 	public static void applyLocal()
 	{
-		apply(local());
+		fromServer = false;
+		apply(IAConfig.machines);
 	}
 
-	static double[] local()
+	/** The config screen was saved: on a server its numbers stay. */
+	static void localChanged()
 	{
-		INConfig.Machines m = INConfig.machines;
-		return new double[]{
-				m.chemicalProcessor.energyModifier, m.chemicalProcessor.timeModifier,
-				m.filterPress.energyModifier, m.filterPress.timeModifier,
-				m.chemicalSeparator.energyModifier, m.chemicalSeparator.timeModifier,
-				m.metalExtractor.energyModifier, m.metalExtractor.timeModifier,
-				m.precipitationUnit.energyModifier, m.precipitationUnit.timeModifier,
-				m.industrialDryer.energyModifier, m.industrialDryer.timeModifier,
-				m.sulfuricAcidUnit.energyModifier, m.sulfuricAcidUnit.timeModifier,
-				m.hfKiln.energyModifier, m.hfKiln.timeModifier,
-				m.electrolyzer.energyModifier, m.electrolyzer.timeModifier,
-				m.conversionUnit.energyModifier, m.conversionUnit.timeModifier,
-				m.enrichmentUnit.energyModifier, m.enrichmentUnit.timeModifier,
-				m.deconversionUnit.energyModifier, m.deconversionUnit.timeModifier,
-				m.assemblyStation.energyModifier, m.assemblyStation.timeModifier,
-				m.reconversionUnit.energyModifier, m.reconversionUnit.timeModifier,
-				m.achesonFurnace.energyModifier, m.achesonFurnace.timeModifier,
-				m.pelletPress.energyModifier, m.pelletPress.timeModifier};
+		if(!fromServer)
+			applyLocal();
 	}
 
-	static void apply(double[] v)
+	/** Every number of every machine's tab, by the names' order, so both sides walk them alike. */
+	private static List<Field[]> numbers()
 	{
-		TileChemicalProcessor.configure(v[0], v[1]);
-		TileFilterPress.configure(v[2], v[3]);
-		TileChemicalSeparator.configure(v[4], v[5]);
-		TileMetalExtractor.configure(v[6], v[7]);
-		TilePrecipitationUnit.configure(v[8], v[9]);
-		TileIndustrialDryer.configure(v[10], v[11]);
-		TileSulfuricAcidUnit.configure(v[12], v[13]);
-		TileHFKiln.configure(v[14], v[15]);
-		TileElectrolyzer.configure(v[16], v[17]);
-		TileConversionUnit.configure(v[18], v[19]);
-		TileEnrichmentBase.configure(v[20], v[21]);
-		TileDeconversionUnit.configure(v[22], v[23]);
-		TileAssemblyStation.configure(v[24], v[25]);
-		TileReconversionUnit.configure(v[26], v[27]);
-		immersiveatomic.common.block.TileAchesonFurnace.configure(v[28], v[29]);
-		immersiveatomic.common.block.TilePelletPress.configure(v[30], v[31]);
+		List<Field[]> out = new ArrayList<>();
+		for(Field machine : sorted(IAConfig.Machines.class))
+			for(Field number : sorted(machine.getType()))
+				out.add(new Field[]{machine, number});
+		return out;
+	}
+
+	private static Field[] sorted(Class<?> c)
+	{
+		Field[] fields = c.getFields();
+		Arrays.sort(fields, Comparator.comparing(Field::getName));
+		return fields;
+	}
+
+	static double[] write(IAConfig.Machines m)
+	{
+		try
+		{
+			List<Field[]> numbers = numbers();
+			double[] v = new double[numbers.size()];
+			for(int i = 0; i < v.length; i++)
+				v[i] = ((Number)numbers.get(i)[1].get(numbers.get(i)[0].get(m))).doubleValue();
+			return v;
+		}
+		catch(IllegalAccessException e)
+		{
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static IAConfig.Machines read(double[] v)
+	{
+		try
+		{
+			IAConfig.Machines m = new IAConfig.Machines();
+			List<Field[]> numbers = numbers();
+			for(int i = 0; i < v.length; i++)
+			{
+				Field f = numbers.get(i)[1];
+				Object machine = numbers.get(i)[0].get(m);
+				if(f.getType() == int.class)
+					f.setInt(machine, (int)v[i]);
+				else
+					f.setDouble(machine, v[i]);
+			}
+			return m;
+		}
+		catch(IllegalAccessException e)
+		{
+			throw new IllegalStateException(e);
+		}
+	}
+
+	static void apply(IAConfig.Machines m)
+	{
+		TileChemicalProcessor.configure(m.chemicalProcessor);
+		TileFilterPress.configure(m.filterPress);
+		TileChemicalSeparator.configure(m.chemicalSeparator);
+		TileMetalExtractor.configure(m.metalExtractor);
+		TilePrecipitationUnit.configure(m.precipitationUnit);
+		TileIndustrialDryer.configure(m.industrialDryer);
+		TileSulfuricAcidUnit.configure(m.sulfuricAcidUnit);
+		TileHFKiln.configure(m.hfKiln);
+		TileElectrolyzer.configure(m.electrolyzer);
+		TileConversionUnit.configure(m.conversionUnit.energyModifier, m.conversionUnit.timeModifier);
+		TileEnrichmentBase.configure(m.enrichmentUnit.energyModifier, m.enrichmentUnit.timeModifier);
+		TileDeconversionUnit.configure(m.deconversionUnit);
+		TileAssemblyStation.configure(m.assemblyStation);
+		TileReconversionUnit.configure(m.reconversionUnit);
+		TileAchesonFurnace.configure(m.achesonFurnace);
+		TilePelletPress.configure(m.pelletPress);
 	}
 
 	/** Energy per tick scaled, at least 1 when the base uses any. */
@@ -123,12 +174,12 @@ public final class MachineSettings
 	public static void onLogin(PlayerEvent.PlayerLoggedInEvent event)
 	{
 		if(channel != null && event.player instanceof EntityPlayerMP)
-			channel.sendTo(new Message(local()), (EntityPlayerMP)event.player);
+			channel.sendTo(new Message(write(IAConfig.machines)), (EntityPlayerMP)event.player);
 	}
 
 	public static class Message implements IMessage
 	{
-		double[] values = new double[MACHINES * 2];
+		double[] values = new double[numbers().size()];
 
 		public Message()
 		{
@@ -159,7 +210,12 @@ public final class MachineSettings
 		@Override
 		public IMessage onMessage(Message message, MessageContext ctx)
 		{
-			FMLCommonHandler.instance().getWorldThread(ctx.netHandler).addScheduledTask(() -> apply(message.values));
+			FMLCommonHandler.instance().getWorldThread(ctx.netHandler).addScheduledTask(() -> {
+				if(FMLCommonHandler.instance().getMinecraftServerInstance() != null)
+					return;   // our own world: the numbers are already the local ones
+				fromServer = true;
+				apply(MachineSettings.read(message.values));
+			});
 			return null;
 		}
 	}

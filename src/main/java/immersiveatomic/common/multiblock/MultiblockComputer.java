@@ -12,7 +12,7 @@ import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsAll;
 import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsIE;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileComputerMachine;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -56,11 +56,11 @@ public class MultiblockComputer implements IMultiblock
 			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			case 's': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
 			case 'T': return new ItemStack(IEContent.blockStorage, 1, BlockTypes_MetalsIE.STEEL.getMeta());
-			case 'C': return new ItemStack(INContent.blockEngineering[2]);
+			case 'C': return new ItemStack(IAContent.blockEngineering[2]);
 			case 'r': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RADIATOR.getMeta());
 			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
 			case 'L': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.LIGHT_ENGINEERING.getMeta());
-			case 'D': return new ItemStack(INContent.blockDataCoil);
+			case 'D': return new ItemStack(IAContent.blockDataCoil);
 			case 'P': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.CAPACITOR_HV.getMeta());
 			default: return ItemStack.EMPTY;
 		}
@@ -133,7 +133,7 @@ public class MultiblockComputer implements IMultiblock
 		ItemStack hammer = player.getHeldItemMainhand().getItem().getToolClasses(player.getHeldItemMainhand()).contains(Lib.TOOL_HAMMER) ? player.getHeldItemMainhand() : player.getHeldItemOffhand();
 		if(MultiblockHandler.fireMultiblockFormationEventPost(player, this, hit, hammer).isCanceled())
 			return false;
-		Block block = INContent.blockComputerMachines[structure.index];
+		Block block = IAContent.blockComputerMachines[structure.index];
 		for(int dy = 0; dy <= structure.maxDy; dy++)
 			for(int dz = 0; dz <= structure.maxDz; dz++)
 				for(int dx = 0; dx <= structure.maxDx; dx++)
@@ -175,7 +175,7 @@ public class MultiblockComputer implements IMultiblock
 	/** Puts the original blocks back, except at {@code broken} (the part being removed). Only parts still formed are restored, so a partly broken structure does not duplicate blocks. */
 	public void disassemble(World world, BlockPos origin, EnumFacing facing, BlockPos broken)
 	{
-		Block block = INContent.blockComputerMachines[structure.index];
+		Block block = IAContent.blockComputerMachines[structure.index];
 		for(int dy = 0; dy <= structure.maxDy; dy++)
 			for(int dz = 0; dz <= structure.maxDz; dz++)
 				for(int dx = 0; dx <= structure.maxDx; dx++)
@@ -275,6 +275,6 @@ public class MultiblockComputer implements IMultiblock
 	@SideOnly(Side.CLIENT)
 	public void renderFormedStructure()
 	{
-		immersiveatomic.client.FormedPreview.render(new ItemStack(INContent.itemComputerMachines[structure.index]), structure.masterDx, structure.masterDy, structure.masterDz, structure.maxDx + 1);
+		immersiveatomic.client.FormedPreview.render(new ItemStack(IAContent.itemComputerMachines[structure.index]), structure.masterDx, structure.masterDy, structure.masterDz, structure.maxDx + 1);
 	}
 }

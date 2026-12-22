@@ -7,9 +7,10 @@ import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.client.GuiStandard;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.OilWear;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileElectrolyzer;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -53,12 +54,12 @@ public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategor
 		@Override
 		public void getIngredients(IIngredients ingredients)
 		{
-			int oil = OilWear.perCycle(energyPerTick() * TileElectrolyzer.CYCLE_TICKS);
-			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(feed, TileElectrolyzer.WATER_PER_CYCLE), new FluidStack(INPlantFluids.insulatingOil, oil)));
-			List<FluidStack> out = new ArrayList<>(Arrays.asList(new FluidStack(INContent.fluidHydrogen, TileElectrolyzer.H2_PER_CYCLE),
-					new FluidStack(INContent.fluidOxygen, TileElectrolyzer.O2_PER_CYCLE)));
+			int oil = OilWear.perCycle(OilWear.scaled(energyPerTick() * TileElectrolyzer.CYCLE_TICKS, TileElectrolyzer.OIL_WEAR));
+			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(feed, TileElectrolyzer.WATER_PER_CYCLE), new FluidStack(IAPlantFluids.insulatingOil, oil)));
+			List<FluidStack> out = new ArrayList<>(Arrays.asList(new FluidStack(IAContent.fluidHydrogen, TileElectrolyzer.H2_PER_CYCLE),
+					new FluidStack(IAContent.fluidOxygen, TileElectrolyzer.O2_PER_CYCLE)));
 			if(!steam)
-				out.add(new FluidStack(INPlantFluids.heavyWater, TileElectrolyzer.HEAVY_WATER_PER_CYCLE));
+				out.add(new FluidStack(IAPlantFluids.heavyWater, TileElectrolyzer.HEAVY_WATER_PER_CYCLE));
 			ingredients.setOutputs(VanillaTypes.FLUID, out);
 		}
 
@@ -83,7 +84,7 @@ public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategor
 
 	final JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemElectrolyzer);
+	final ItemStack model = new ItemStack(IAContent.itemElectrolyzer);
 
 	public ElectrolyzerCategory(IGuiHelper helper)
 	{
@@ -138,10 +139,10 @@ public class ElectrolyzerCategory implements IRecipeCategory<ElectrolyzerCategor
 	public void setRecipe(IRecipeLayout layout, Recipe recipe, IIngredients ingredients)
 	{
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.WATER_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
 		fluids.init(1, true, WELL_X + 2, TANK_Y + 3, 7, 46, 20, false, null);        // small scales, or a cycle's few mB would not show
-		fluids.init(2, false, H2_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.H2_CAPACITY / 4, false, g.gaugeFramed);
-		fluids.init(3, false, O2_X + 2, TANK_Y + 2, 16, 47, TileElectrolyzer.O2_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(2, false, H2_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
+		fluids.init(3, false, O2_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
 		fluids.init(4, false, HEAVY_X + 2, TANK_Y + 2, 16, 47, 20, false, g.gaugeFramed);
 		fluids.set(ingredients);
 	}

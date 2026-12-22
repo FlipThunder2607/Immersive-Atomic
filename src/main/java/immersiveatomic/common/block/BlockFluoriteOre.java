@@ -3,7 +3,7 @@ package immersiveatomic.common.block;
 import java.util.Random;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -26,13 +26,13 @@ public class BlockFluoriteOre extends Block
 		setHarvestLevel("pickaxe", 1);
 		setRegistryName(ImmersiveAtomic.MODID, "fluorite_ore");
 		setTranslationKey(ImmersiveAtomic.MODID + ".fluorite_ore");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	@Override
 	public Item getItemDropped(IBlockState state, Random rand, int fortune)
 	{
-		return INContent.itemFluorite;
+		return IAContent.itemFluorite;
 	}
 
 	@Override

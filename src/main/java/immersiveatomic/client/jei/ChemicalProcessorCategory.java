@@ -4,7 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileChemicalProcessor;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -33,7 +34,7 @@ public class ChemicalProcessorCategory implements IRecipeCategory<ChemicalProces
 
 	final JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemChemicalProcessor);
+	final ItemStack model = new ItemStack(IAContent.itemChemicalProcessor);
 
 	public ChemicalProcessorCategory(IGuiHelper helper)
 	{
@@ -100,7 +101,7 @@ public class ChemicalProcessorCategory implements IRecipeCategory<ChemicalProces
 			items.init(i, true, SLOT_X - 1, SLOT_Y[i] - 1);
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		int cap = TileChemicalProcessor.TANK_CAPACITY;
+		int cap = MachineSettings.TANK;
 		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		if(recipe.recycled || TileChemicalProcessor.secondOf(recipe.material) != null)
 			fluids.init(2, true, RECYCLED_X + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);

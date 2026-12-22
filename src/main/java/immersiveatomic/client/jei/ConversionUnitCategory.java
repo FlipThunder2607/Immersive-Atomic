@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileConversionUnit;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -42,12 +42,12 @@ public class ConversionUnitCategory implements IRecipeCategory<ConversionUnitCat
 		@Override
 		public void getIngredients(IIngredients ingredients)
 		{
-			ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemYellowcake));
-			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(INContent.fluidHydrogen, TileConversionUnit.H2_PER_CYCLE),
-					new FluidStack(INContent.fluidHydrofluoricAcid, TileConversionUnit.HF_PER_CYCLE)));
-			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemFluorinationAsh));
-			ingredients.setOutputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(INContent.fluidUF6, TileConversionUnit.UF6_PER_CYCLE),
-					new FluidStack(INContent.fluidFluorinatedEffluent, TileConversionUnit.EFFLUENT_PER_CYCLE)));
+			ingredients.setInput(VanillaTypes.ITEM, new ItemStack(IAContent.itemYellowcake));
+			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(IAContent.fluidHydrogen, TileConversionUnit.H2_PER_CYCLE),
+					new FluidStack(IAContent.fluidHydrofluoricAcid, TileConversionUnit.HF_PER_CYCLE)));
+			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(IAContent.itemFluorinationAsh));
+			ingredients.setOutputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(IAContent.fluidUF6, TileConversionUnit.UF6_PER_CYCLE),
+					new FluidStack(IAContent.fluidFluorinatedEffluent, TileConversionUnit.EFFLUENT_PER_CYCLE)));
 		}
 
 		@Override
@@ -67,7 +67,7 @@ public class ConversionUnitCategory implements IRecipeCategory<ConversionUnitCat
 		background = helper.createBlankDrawable(W, H);
 		arrow = helper.createDrawable(JeiGraphite.GRAPHITE, 184, 0, 19, 13);
 		arrowFill = helper.createAnimatedDrawable(helper.createDrawable(JeiGraphite.GRAPHITE, 184, 13, 19, 13), 60, IDrawableAnimated.StartDirection.LEFT, false);
-		icon = helper.createDrawableIngredient(new ItemStack(INContent.itemConversionUnit));
+		icon = helper.createDrawableIngredient(new ItemStack(IAContent.itemConversionUnit));
 	}
 
 	@Override

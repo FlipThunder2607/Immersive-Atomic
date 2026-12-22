@@ -5,7 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.Item;
@@ -42,7 +42,7 @@ public class ItemElectrode extends Item
 		this.colour = colour;
 		setRegistryName(ImmersiveAtomic.MODID, name);
 		setTranslationKey(ImmersiveAtomic.MODID + "." + name);
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		setMaxStackSize(1);
 		setMaxDamage(life);
 		setNoRepair();

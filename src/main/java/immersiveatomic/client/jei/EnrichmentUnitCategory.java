@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileEnrichmentBase;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -44,9 +44,9 @@ public class EnrichmentUnitCategory implements IRecipeCategory<EnrichmentUnitCat
 		@Override
 		public void getIngredients(IIngredients ingredients)
 		{
-			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidUF6, TileEnrichmentBase.feedFor(banks)));
+			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(IAContent.fluidUF6, TileEnrichmentBase.feedFor(banks)));
 			ingredients.setOutputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(TileEnrichmentBase.productFor(banks), TileEnrichmentBase.PRODUCT_PER_CYCLE),
-					new FluidStack(INContent.fluidUF6Depleted, TileEnrichmentBase.feedFor(banks) - TileEnrichmentBase.PRODUCT_PER_CYCLE)));
+					new FluidStack(IAContent.fluidUF6Depleted, TileEnrichmentBase.feedFor(banks) - TileEnrichmentBase.PRODUCT_PER_CYCLE)));
 		}
 
 		@Override
@@ -75,7 +75,7 @@ public class EnrichmentUnitCategory implements IRecipeCategory<EnrichmentUnitCat
 		background = helper.createBlankDrawable(W, H);
 		arrow = helper.createDrawable(JeiGraphite.GRAPHITE, 184, 0, 19, 13);
 		arrowFill = helper.createAnimatedDrawable(helper.createDrawable(JeiGraphite.GRAPHITE, 184, 13, 19, 13), 60, IDrawableAnimated.StartDirection.LEFT, false);
-		icon = helper.createDrawableIngredient(new ItemStack(INContent.itemEnrichmentUnit));
+		icon = helper.createDrawableIngredient(new ItemStack(IAContent.itemEnrichmentUnit));
 	}
 
 	@Override

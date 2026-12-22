@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileSulfuricAcidUnit;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
@@ -57,8 +57,8 @@ public class SulfuricAcidUnitRecipe implements IRecipeWrapper
 		ingredients.setInputLists(VanillaTypes.ITEM, Collections.singletonList(sulfur()));
 		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(FluidRegistry.WATER, TileSulfuricAcidUnit.WATER_PER_CYCLE * size));
 		List<FluidStack> out = new ArrayList<>();
-		out.add(new FluidStack(INContent.fluidSulfuricAcid, TileSulfuricAcidUnit.ACID_PER_CYCLE * size));
-		out.add(new FluidStack(INContent.fluidSteam, TileSulfuricAcidUnit.STEAM_PER_CYCLE * size));
+		out.add(new FluidStack(IAContent.fluidSulfuricAcid, TileSulfuricAcidUnit.ACID_PER_CYCLE * size));
+		out.add(new FluidStack(IAContent.fluidSteam, TileSulfuricAcidUnit.STEAM_PER_CYCLE * size));
 		ingredients.setOutputs(VanillaTypes.FLUID, out);
 	}
 

@@ -131,13 +131,21 @@ public class ContainerReconversionUnit extends Container
 			if(now[i] != values[i])
 			{
 				for(IContainerListener l : listeners)
-					l.sendWindowProperty(this, i, now[i]);
+					WideValues.send(this, l, i, now[i]);
 				values[i] = now[i];
 			}
 	}
 
+	private final WideValues wide = new WideValues();
+
 	@Override
 	public void updateProgressBar(int id, int data)
+	{
+		if(wide.receive(id, data))
+			update(id / 2, wide.value);
+	}
+
+	private void update(int id, int data)
 	{
 		if(id >= 0 && id < values.length)
 			values[id] = data;

@@ -1,16 +1,17 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.OilWear;
+import immersiveatomic.common.multiblock.MachineMultiblock;
 import immersiveatomic.common.multiblock.ElectrolyzerStructure;
-import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
 import immersiveatomic.common.multiblock.MultiblockElectrolyzer;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -28,15 +29,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 
 /**
@@ -54,23 +51,10 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class TileElectrolyzer extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from ElectrolyzerStructure and MultiblockElectrolyzer (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return ElectrolyzerStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return ElectrolyzerStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return ElectrolyzerStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return ElectrolyzerStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockElectrolyzer.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockElectrolyzer.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockElectrolyzer.stackFor(c); }
-		@Override public int[] master() { return new int[]{ElectrolyzerStructure.MASTER_DX, ElectrolyzerStructure.MASTER_DY, ElectrolyzerStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockElectrolyzer.instance;
 	}
 
 	public TileElectrolyzer getMaster()
@@ -87,21 +71,31 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	static final int BASE_ENERGY_PER_TICK = 1024, BASE_ENERGY_PER_TICK_STEAM = 768, BASE_CYCLE_TICKS = 250, BASE_ENERGY_CAPACITY = 32000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, ENERGY_PER_TICK_STEAM = BASE_ENERGY_PER_TICK_STEAM, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.Electrolyzer c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		ENERGY_PER_TICK_STEAM = MachineSettings.energy(BASE_ENERGY_PER_TICK_STEAM, energy);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		WATER_CAPACITY = H2_CAPACITY = O2_CAPACITY = c.tankCapacity;
+		OIL_CAPACITY = c.oilTankCapacity;
+		HEAVY_WATER_CAPACITY = c.heavyWaterTankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
+		OIL_WEAR = c.oilWearModifier;
+		HEAVY_WATER_PER_CYCLE = c.heavyWaterPerCycle;
 	}
 
-	public static final int WATER_PER_CYCLE = 500, H2_PER_CYCLE = 1000, O2_PER_CYCLE = 500, HEAVY_WATER_PER_CYCLE = 5;
+	public static final int WATER_PER_CYCLE = 500, H2_PER_CYCLE = 1000, O2_PER_CYCLE = 500;
+	public static int HEAVY_WATER_PER_CYCLE = 5;
+	public static double OIL_WEAR = 1;
 	/** Its control systems (panels, manometers) while it is not running (the user, 21/11/2026, as the other line 2 machines). */
-	public static final int IDLE_PER_TICK = 1;
-	public static final int WATER_CAPACITY = 16000, H2_CAPACITY = 16000, O2_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAVY_WATER_CAPACITY = 4000, PUSH_PER_TICK = 200;
+	public static int IDLE_PER_TICK = 1;
+	public static int WATER_CAPACITY = 16000, H2_CAPACITY = 16000, O2_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAVY_WATER_CAPACITY = 4000, PUSH_PER_TICK = 200;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5, STATE_NO_OIL = 6;
-	/** Each tank has its container slots: in (full or empty container) and out. */
-	public static final int SLOT_WATER_IN = 0, SLOT_WATER_OUT = 1, SLOT_H2_IN = 2, SLOT_H2_OUT = 3, SLOT_O2_IN = 4, SLOT_O2_OUT = 5, SLOTS = 6;
+	/** All were bucket slots, kept so that old machines give back what they held. */
+	public static final int SLOTS = 6;
 	/** How long (ticks) the oxygen's relief valve stays open after it vents: the interface shows it. */
 	public static final int VENT_TICKS = 40;
 
@@ -112,18 +106,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			switch(slot)
-			{
-				case SLOT_WATER_IN:
-					FluidStack w = FluidUtil.getFluidContained(stack);
-					return w != null && isFeed(w);
-				case SLOT_H2_IN:
-					return TileHFKiln.emptyOr(stack, INContent.fluidHydrogen);
-				case SLOT_O2_IN:
-					return TileHFKiln.emptyOr(stack, INContent.fluidOxygen);
-				default:
-					return false;
-			}
+			return false;
 		}
 
 		@Override
@@ -160,7 +143,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		@Override
 		public boolean canFillFluidType(FluidStack fluid)
 		{
-			return fluid != null && fluid.getFluid() == INPlantFluids.insulatingOil;
+			return fluid != null && fluid.getFluid() == IAPlantFluids.insulatingOil;
 		}
 
 		@Override
@@ -183,10 +166,10 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	/** Where each sound plays (template offsets): the rectifier, the cell stacks (the master), the circulation pump, the
 	 * water feed (the water port). */
 	static final int[] RECTIFIER_PART = {-1, 0, 0}, PUMP_PART = {0, 0, 7}, FEED_PART = {-3, -1, 0};
-	final LoopSound rectifier = new LoopSound(() -> INSounds.soundElectrolyzerRectifierStart, () -> INSounds.soundElectrolyzerRectifierLoop, () -> INSounds.soundElectrolyzerRectifierStop, 32);
-	final LoopSound cells = new LoopSound(() -> INSounds.soundElectrolyzerCellsStart, () -> INSounds.soundElectrolyzerCellsLoop, () -> INSounds.soundElectrolyzerCellsStop, 36);
-	final LoopSound pump = new LoopSound(() -> INSounds.soundElectrolyzerPumpStart, () -> INSounds.soundElectrolyzerPumpLoop, () -> INSounds.soundElectrolyzerPumpStop, 28);
-	final LoopSound feed = new LoopSound(() -> INSounds.soundElectrolyzerFeedStart, () -> INSounds.soundElectrolyzerFeedLoop, () -> INSounds.soundElectrolyzerFeedStop, 20);
+	final LoopSound rectifier = new LoopSound(() -> IASounds.soundElectrolyzerRectifierStart, () -> IASounds.soundElectrolyzerRectifierLoop, () -> IASounds.soundElectrolyzerRectifierStop, 32);
+	final LoopSound cells = new LoopSound(() -> IASounds.soundElectrolyzerCellsStart, () -> IASounds.soundElectrolyzerCellsLoop, () -> IASounds.soundElectrolyzerCellsStop, 36);
+	final LoopSound pump = new LoopSound(() -> IASounds.soundElectrolyzerPumpStart, () -> IASounds.soundElectrolyzerPumpLoop, () -> IASounds.soundElectrolyzerPumpStop, 28);
+	final LoopSound feed = new LoopSound(() -> IASounds.soundElectrolyzerFeedStart, () -> IASounds.soundElectrolyzerFeedLoop, () -> IASounds.soundElectrolyzerFeedStop, 20);
 
 	/** Running, as last sent to the clients (server), or as received (client): lights the panel's lamps. */
 	boolean sentRunning, clientRunning, sentPowered, clientPowered;
@@ -323,7 +306,6 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 			push();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			if(state != STATE_RUNNING)
 				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the manometers and the red LED go dark when it runs out
@@ -337,7 +319,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		int before = state;
 		if(venting > 0)
 			venting--;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
 		else if(oil.getFluidAmount() <= 0)
 			state = STATE_NO_OIL;
@@ -350,18 +332,18 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		else
 		{
 			state = STATE_RUNNING;
-			int worn = oilWear.use(onSteam ? ENERGY_PER_TICK_STEAM : ENERGY_PER_TICK, oil.getFluidAmount());
+			int worn = oilWear.use(OilWear.scaled(onSteam ? ENERGY_PER_TICK_STEAM : ENERGY_PER_TICK, OIL_WEAR), oil.getFluidAmount());
 			if(worn > 0)
 				oil.drainInternal(worn, true);
 			if(++progress >= CYCLE_TICKS)
 			{
-				h2.fillInternal(new FluidStack(INContent.fluidHydrogen, H2_PER_CYCLE), true);
+				h2.fillInternal(new FluidStack(IAContent.fluidHydrogen, H2_PER_CYCLE), true);
 				int o2Room = o2.getCapacity() - o2.getFluidAmount();
 				if(o2Room < O2_PER_CYCLE)
 					vent();
-				o2.fillInternal(new FluidStack(INContent.fluidOxygen, Math.min(O2_PER_CYCLE, o2Room)), true);
+				o2.fillInternal(new FluidStack(IAContent.fluidOxygen, Math.min(O2_PER_CYCLE, o2Room)), true);
 				if(!onSteam)                                 // the steam left its deuterium behind in the boiler
-					heavyWater.fillInternal(new FluidStack(INPlantFluids.heavyWater, HEAVY_WATER_PER_CYCLE), true);
+					heavyWater.fillInternal(new FluidStack(IAPlantFluids.heavyWater, HEAVY_WATER_PER_CYCLE), true);
 				progress = 0;
 			}
 		}
@@ -373,8 +355,8 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 	void vent()
 	{
 		venting = VENT_TICKS;
-		BlockPos at = MultiblockElectrolyzer.toWorld(getTriggerPos(), facing, mirrored, 0, 3, 3);   // the oxygen separator's chimney
-		world.playSound(null, at, INSounds.soundElectrolyzerVent, SoundCategory.BLOCKS, 0.8F, 1F);
+		BlockPos at = MultiblockElectrolyzer.instance.toWorld(getTriggerPos(), facing, mirrored, 0, 3, 3);   // the oxygen separator's chimney
+		world.playSound(null, at, IASounds.soundElectrolyzerVent, SoundCategory.BLOCKS, 0.8F, 1F);
 	}
 
 	/** Tells the clients when it starts or stops, so the lamps light and the sounds play. */
@@ -425,64 +407,6 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		}
 		water.drainInternal(WATER_PER_CYCLE, true);
 		return true;
-	}
-
-	/** Water containers empty into the water tank; empty containers fill with hydrogen or oxygen. Each into its out slot. */
-	void handleContainers()
-	{
-		empty(SLOT_WATER_IN, SLOT_WATER_OUT, water);
-		fill(SLOT_H2_IN, SLOT_H2_OUT, h2);
-		fill(SLOT_O2_IN, SLOT_O2_OUT, o2);
-	}
-
-	void empty(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty())
-			return;
-		FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
-	}
-
-	void fill(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty() || tank.getFluidAmount() <= 0)
-			return;
-		FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
-	}
-
-	void output(int slot, ItemStack stack)
-	{
-		if(stack.isEmpty())
-			return;
-		ItemStack out = inventory.getStackInSlot(slot);
-		if(out.isEmpty())
-			inventory.setStackInSlot(slot, stack.copy());
-		else
-		{
-			out.grow(stack.getCount());
-			inventory.setStackInSlot(slot, out);
-		}
-	}
-
-	boolean canOutput(int slot, ItemStack stack)
-	{
-		ItemStack out = inventory.getStackInSlot(slot);
-		return stack.isEmpty() || out.isEmpty() || ItemHandlerHelper.canItemStacksStack(out, stack) && out.getCount() + stack.getCount() <= out.getMaxStackSize();
 	}
 
 	/** The output ports push into what stands in front of them. */
@@ -539,7 +463,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		{
 			dropContents();
 			if(originalState != null)
-				MultiblockChemicalProcessor.restore(world, pos, originalState, originalNbt);
+				MachineMultiblock.restore(world, pos, originalState, originalNbt);
 			else
 				world.setBlockToAir(pos);
 		}
@@ -567,11 +491,11 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		return inventory;
 	}
 
-	/** Water, water is steam, hydrogen, oxygen, energy, progress, state, redstone mode, venting, oil, heavy water (all below 32767). */
+	/** Water, water is steam, hydrogen, oxygen, energy, progress, state, redstone mode, venting, oil, heavy water. */
 	public int[] guiValues()
 	{
 		return new int[]{water.getFluidAmount(), isSteam(water.getFluid()) ? 1 : 0, h2.getFluidAmount(), o2.getFluidAmount(),
-				Math.min(32767, energy.getEnergyStored()), progress, state, redstoneInverted ? 1 : 0, venting,
+				energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0, venting,
 				oil.getFluidAmount(), heavyWater.getFluidAmount()};
 	}
 
@@ -590,11 +514,11 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			water.readFromNBT(m.getCompoundTag("water"));
-			h2.readFromNBT(m.getCompoundTag("h2"));
-			o2.readFromNBT(m.getCompoundTag("o2"));
-			oil.readFromNBT(m.getCompoundTag("oil"));
-			heavyWater.readFromNBT(m.getCompoundTag("heavyWater"));
+			readTank(water, m.getCompoundTag("water"));
+			readTank(h2, m.getCompoundTag("h2"));
+			readTank(o2, m.getCompoundTag("o2"));
+			readTank(oil, m.getCompoundTag("oil"));
+			readTank(heavyWater, m.getCompoundTag("heavyWater"));
 			oilWear.energy = m.getInteger("oilWear");
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");

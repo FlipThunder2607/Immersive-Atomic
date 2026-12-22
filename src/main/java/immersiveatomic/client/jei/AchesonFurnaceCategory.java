@@ -4,8 +4,8 @@ import blusunrize.immersiveengineering.common.IEContent;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.AchesonRecipe;
 import immersiveatomic.client.GuiStandard;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import java.util.Arrays;
@@ -34,7 +34,7 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 	private static final int[] Y = {8, 8, 32, 32, 8, 32};
 	private final JeiGraphite graphite;
 	private final IDrawable background, icon;
-	private final ItemStack model = new ItemStack(INContent.itemAchesonFurnace);
+	private final ItemStack model = new ItemStack(IAContent.itemAchesonFurnace);
 
 	public AchesonFurnaceCategory(IGuiHelper helper)
 	{
@@ -70,12 +70,12 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 		/** What one item's share of the current wears out of the transformer's oil. */
 		FluidStack oil()
 		{
-			return new FluidStack(INPlantFluids.insulatingOil, OilWear.perCycle(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK));
+			return new FluidStack(IAPlantFluids.insulatingOil, OilWear.perCycle(OilWear.scaled(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK, TileAchesonFurnace.OIL_WEAR)));
 		}
 
 		FluidStack acid()
 		{
-			return new FluidStack(INContent.fluidHydrofluoricAcid, recipe.acid);
+			return new FluidStack(IAContent.fluidHydrofluoricAcid, recipe.acid);
 		}
 
 		@Override

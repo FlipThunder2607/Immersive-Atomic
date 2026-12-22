@@ -1,13 +1,15 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.item.ItemConcentrateDrum;
+import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.IndustrialDryerStructure;
 import immersiveatomic.common.multiblock.MultiblockIndustrialDryer;
 import net.minecraft.block.Block;
@@ -58,23 +60,10 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class TileIndustrialDryer extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from IndustrialDryerStructure and MultiblockIndustrialDryer (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return IndustrialDryerStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return IndustrialDryerStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return IndustrialDryerStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return IndustrialDryerStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockIndustrialDryer.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockIndustrialDryer.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockIndustrialDryer.stackFor(c); }
-		@Override public int[] master() { return new int[]{IndustrialDryerStructure.MASTER_DX, IndustrialDryerStructure.MASTER_DY, IndustrialDryerStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockIndustrialDryer.instance;
 	}
 
 	public TileIndustrialDryer getMaster()
@@ -89,18 +78,21 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	static final int BASE_LOAD_ENERGY = 16, BASE_HEAT_ENERGY = 64, BASE_DRY_ENERGY = 16, BASE_DISCHARGE_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1800, BASE_ENERGY_CAPACITY = 16000;
 	public static int LOAD_ENERGY = BASE_LOAD_ENERGY, HEAT_ENERGY = BASE_HEAT_ENERGY, DRY_ENERGY = BASE_DRY_ENERGY, DISCHARGE_ENERGY = BASE_DISCHARGE_ENERGY, HEAT_TICKS = BASE_HEAT_TICKS, DRY_TICKS = BASE_DRY_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.IndustrialDryer c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		LOAD_ENERGY = MachineSettings.energy(BASE_LOAD_ENERGY, energy);
 		HEAT_ENERGY = MachineSettings.energy(BASE_HEAT_ENERGY, energy);
 		DRY_ENERGY = MachineSettings.energy(BASE_DRY_ENERGY, energy);
 		DISCHARGE_ENERGY = MachineSettings.energy(BASE_DISCHARGE_ENERGY, energy);
 		HEAT_TICKS = MachineSettings.time(BASE_HEAT_TICKS, time);
 		DRY_TICKS = MachineSettings.time(BASE_DRY_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		CONDENSATE_CAPACITY = c.tankCapacity;
+		PUSH_PER_TICK = c.outputRate;
 	}
 
-	public static final int CONDENSATE_CAPACITY = 16000, PUSH_PER_TICK = 100;
+	public static int CONDENSATE_CAPACITY = 16000, PUSH_PER_TICK = 100;
 	public static final int LOAD_TICKS = 80, DISCHARGE_TICKS = 320;
 	/** 48000 IF a batch: the heaters draw most while they heat up, then hold the temperature. */
 	public static final int PHASE_LOAD = 0, PHASE_HEAT = 1, PHASE_DRY = 2, PHASE_DISCHARGE = 3;
@@ -136,7 +128,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			switch(slot)
 			{
 				case SLOT_WET:
-					return stack.getItem() == INContent.itemWetConcentrate;
+					return stack.getItem() == IAContent.itemWetConcentrate;
 				case SLOT_DRUM_EMPTY:
 					return ItemConcentrateDrum.canTakeMore(stack);
 				case SLOT_CONDENSATE_IN:
@@ -190,7 +182,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	static final int[] FEED_PART = {1, 1, 2}, HEATER_PART = {1, -1, 3}, MOTOR_PART = {1, 0, 0}, DISCHARGE_PART = {2, -1, 6};
 	/** The loops come in as their starts end (heaters 1.5 s, paddles 3 s). */
 	static final int HEATER_LOOP_DELAY = 28, PADDLES_LOOP_DELAY = 58, FILL_LOOP_DELAY = 10;
-	final LoopSound heaters = new LoopSound(() -> INSounds.soundDryerHeatStart, () -> INSounds.soundDryerHeatLoop, () -> INSounds.soundDryerHeatStop,
+	final LoopSound heaters = new LoopSound(() -> IASounds.soundDryerHeatStart, () -> IASounds.soundDryerHeatLoop, () -> IASounds.soundDryerHeatStop,
 			HEATER_LOOP_DELAY);
 	/**
 	 * Where the effects come out, in template blocks from the trigger block's corner (as the model draws them): the
@@ -199,9 +191,9 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	 */
 	static final double[] STEAM_AT = {2.63, 3.25, 4.75}, DUST_AT = {3.0, 0.55, 5.35};
 	/** The yellowcake pouring into the drum at the station, from the yellowcake port's part under it. */
-	final LoopSound drumFill = new LoopSound(() -> INSounds.soundDryerFillStart, () -> INSounds.soundDryerFillLoop, () -> INSounds.soundDryerFillStop,
+	final LoopSound drumFill = new LoopSound(() -> IASounds.soundDryerFillStart, () -> IASounds.soundDryerFillLoop, () -> IASounds.soundDryerFillStop,
 			FILL_LOOP_DELAY);
-	final LoopSound paddles = new LoopSound(() -> INSounds.soundDryerDryStart, () -> INSounds.soundDryerDryLoop, () -> INSounds.soundDryerDryStop,
+	final LoopSound paddles = new LoopSound(() -> IASounds.soundDryerDryStart, () -> IASounds.soundDryerDryLoop, () -> IASounds.soundDryerDryStop,
 			PADDLES_LOOP_DELAY);
 
 	public TileIndustrialDryer()
@@ -405,7 +397,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	{
 		int before = state;
 		progressed = noPower = outputFull = noInput = false;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 		{
 			state = STATE_DISABLED;
 			if(state != before)
@@ -430,7 +422,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 					// The scrubber's fines go out with the batch once it holds a yellowcake's worth
 					int extra = fines >= FINES_EVERY ? 1 : 0;
 					fines -= extra * FINES_EVERY;
-					output(SLOT_YELLOWCAKE, new ItemStack(INContent.itemYellowcake, YELLOWCAKE_PER_BATCH + extra));
+					output(SLOT_YELLOWCAKE, new ItemStack(IAContent.itemYellowcake, YELLOWCAKE_PER_BATCH + extra));
 					next(PHASE_LOAD);
 				}
 				break;
@@ -464,7 +456,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			}
 			int out = YELLOWCAKE_PER_BATCH + (fines + 1 >= FINES_EVERY ? 1 : 0);
 			if(condensate.getCapacity() - condensate.getFluidAmount() < CONDENSATE_PER_BATCH
-					|| !canOutput(SLOT_YELLOWCAKE, new ItemStack(INContent.itemYellowcake, out)))
+					|| !canOutput(SLOT_YELLOWCAKE, new ItemStack(IAContent.itemYellowcake, out)))
 			{
 				outputFull = true;
 				return;
@@ -632,7 +624,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			{
 				inventory.setStackInSlot(SLOT_DRUM_FULL, drum);
 				inventory.setStackInSlot(SLOT_DRUM_FILLING, ItemStack.EMPTY);
-				world.playSound(null, MultiblockIndustrialDryer.toWorld(getTriggerPos(), facing, mirrored, DISCHARGE_PART[0], DISCHARGE_PART[1], DISCHARGE_PART[2]), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.BLOCKS, .7F, .6F);
+				world.playSound(null, MultiblockIndustrialDryer.instance.toWorld(getTriggerPos(), facing, mirrored, DISCHARGE_PART[0], DISCHARGE_PART[1], DISCHARGE_PART[2]), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.BLOCKS, .7F, .6F);
 				drumState = DRUM_LEAVING;
 				drumTicks = 0;
 			}
@@ -805,7 +797,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			condensate.readFromNBT(m.getCompoundTag("condensate"));
+			readTank(condensate, m.getCompoundTag("condensate"));
 			energy.set(m.getInteger("energy"));
 			phase = m.getInteger("phase");
 			phaseTicks = m.getInteger("phaseTicks");
@@ -951,9 +943,9 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		if(clientPhaseTicks > 20)
 			return;
 		if(clientPhase == PHASE_LOAD)
-			playAt(FEED_PART, INSounds.soundDryerLoad);
+			playAt(FEED_PART, IASounds.soundDryerLoad);
 		else if(clientPhase == PHASE_DISCHARGE)
-			playAt(DISCHARGE_PART, INSounds.soundDryerDischarge);
+			playAt(DISCHARGE_PART, IASounds.soundDryerDischarge);
 	}
 
 	/** The heaters are on while they heat the chamber up and while they hold it hot for the drying (client, master). */
@@ -968,6 +960,8 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	 */
 	void effects()
 	{
+		if(!immersiveatomic.client.ViewDistance.particles(pos))
+			return;
 		java.util.Random r = world.rand;
 		if(clientDrumState == DRUM_POURING)
 			dust(r);
@@ -997,8 +991,8 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	/** World point of a point given in template blocks from the trigger block's corner (any turn, mirrored or not). */
 	Vec3d templatePoint(double x, double y, double z)
 	{
-		int turns = MultiblockIndustrialDryer.turns(facing);
-		int[] ex = IndustrialDryerStructure.rotate(1, 0, turns, mirrored), ez = IndustrialDryerStructure.rotate(0, 1, turns, mirrored);
+		int turns = MultiblockIndustrialDryer.instance.turns(facing);
+		int[] ex = MachineStructure.rotate(1, 0, turns, mirrored), ez = MachineStructure.rotate(0, 1, turns, mirrored);
 		BlockPos t = getTriggerPos();
 		double u = x - .5, v = z - .5;
 		return new Vec3d(t.getX() + .5 + ex[0] * u + ez[0] * v, t.getY() + y, t.getZ() + .5 + ex[1] * u + ez[1] * v);
@@ -1006,7 +1000,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 
 	void playAt(int[] part, SoundEvent sound)
 	{
-		BlockPos p = MultiblockIndustrialDryer.toWorld(getTriggerPos(), facing, mirrored, part[0], part[1], part[2]);
+		BlockPos p = MultiblockIndustrialDryer.instance.toWorld(getTriggerPos(), facing, mirrored, part[0], part[1], part[2]);
 		world.playSound(p.getX() + .5, p.getY() + .5, p.getZ() + .5, sound, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
 	}
 

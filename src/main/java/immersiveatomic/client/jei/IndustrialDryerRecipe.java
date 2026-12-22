@@ -1,6 +1,6 @@
 package immersiveatomic.client.jei;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileIndustrialDryer;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
@@ -14,8 +14,8 @@ public class IndustrialDryerRecipe implements IRecipeWrapper
 	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
-		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemWetConcentrate, TileIndustrialDryer.WET_PER_BATCH));
-		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemYellowcake, TileIndustrialDryer.YELLOWCAKE_PER_BATCH));
+		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(IAContent.itemWetConcentrate, TileIndustrialDryer.WET_PER_BATCH));
+		ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(IAContent.itemYellowcake, TileIndustrialDryer.YELLOWCAKE_PER_BATCH));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, TileIndustrialDryer.CONDENSATE_PER_BATCH));
 	}
 

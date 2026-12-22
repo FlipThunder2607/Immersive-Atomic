@@ -1,8 +1,8 @@
 package immersiveatomic.common.item;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INFuel;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAFuel;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -24,16 +24,16 @@ public class ItemGraded extends Item
 	{
 		setRegistryName(ImmersiveAtomic.MODID, name);
 		setTranslationKey(ImmersiveAtomic.MODID + "." + name);
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		if(iconByGrade)
 			addPropertyOverride(new ResourceLocation(ImmersiveAtomic.MODID, "grade"), (stack, world, entity) -> grade(stack) / 3F);
 	}
 
-	/** The grade's index into INFuel.GRADES (0 = 3 %); a stack without one is the lowest grade. */
+	/** The grade's index into IAFuel.GRADES (0 = 3 %); a stack without one is the lowest grade. */
 	public static int grade(ItemStack stack)
 	{
 		NBTTagCompound t = stack.getTagCompound();
-		return t == null ? 0 : MathHelper.clamp(t.getInteger(TAG), 0, INFuel.GRADES.length - 1);
+		return t == null ? 0 : MathHelper.clamp(t.getInteger(TAG), 0, IAFuel.GRADES.length - 1);
 	}
 
 	public static ItemStack withGrade(Item item, int grade, int count)
@@ -48,14 +48,14 @@ public class ItemGraded extends Item
 	@Override
 	public String getItemStackDisplayName(ItemStack stack)
 	{
-		return super.getItemStackDisplayName(stack) + " (" + INFuel.GRADES[grade(stack)] + ")";
+		return super.getItemStackDisplayName(stack) + " (" + IAFuel.GRADES[grade(stack)] + ")";
 	}
 
 	@Override
 	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items)
 	{
 		if(isInCreativeTab(tab))
-			for(int g = 0; g < INFuel.GRADES.length; g++)
+			for(int g = 0; g < IAFuel.GRADES.length; g++)
 				items.add(withGrade(this, g, 1));
 	}
 }

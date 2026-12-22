@@ -2,7 +2,7 @@ package immersiveatomic.common;
 
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import immersiveatomic.common.item.ItemComponentTape;
-import immersiveatomic.common.item.ItemINBlueprint;
+import immersiveatomic.common.item.ItemIABlueprint;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -23,7 +23,7 @@ import net.minecraftforge.items.IItemHandlerModifiable;
  */
 public class AssemblyStationRecipe
 {
-	/** Jig index (INAssembly.JIGS) -> the modules it takes, in their places (INAssembly.MODULES indices). */
+	/** Jig index (IAAssembly.JIGS) -> the modules it takes, in their places (IAAssembly.MODULES indices). */
 	public static final int[][] JIG_MODULES = {
 			{2, 4, 8, 1, 0},    // fuel: press, feeder, non-destructive inspection, welder, arm
 			{0, 3, 8, 1, 2},    // reactor: arm, machining, non-destructive inspection, welder, press
@@ -54,12 +54,12 @@ public class AssemblyStationRecipe
 
 	static final Map<Item, List<AssemblyStationRecipe>> CACHE = new HashMap<>();
 
-	/** The jig a blueprint needs (INAssembly.JIGS index), or -1 when the station does not take it. */
+	/** The jig a blueprint needs (IAAssembly.JIGS index), or -1 when the station does not take it. */
 	public static int jigFor(Item blueprint)
 	{
-		if(!(blueprint instanceof ItemINBlueprint))
+		if(!(blueprint instanceof ItemIABlueprint))
 			return -1;
-		String f = ((ItemINBlueprint)blueprint).family;
+		String f = ((ItemIABlueprint)blueprint).family;
 		if("jigs".equals(f))
 			return -1;
 		return "fuel_assembly".equals(f) ? 0 : 2;
@@ -69,8 +69,8 @@ public class AssemblyStationRecipe
 	{
 		if(stack.isEmpty())
 			return -1;
-		for(int i = 0; i < INAssembly.itemJigs.length; i++)
-			if(INAssembly.itemJigs[i] == stack.getItem())
+		for(int i = 0; i < IAAssembly.itemJigs.length; i++)
+			if(IAAssembly.itemJigs[i] == stack.getItem())
 				return i;
 		return -1;
 	}
@@ -79,8 +79,8 @@ public class AssemblyStationRecipe
 	{
 		if(stack.isEmpty())
 			return -1;
-		for(int i = 0; i < INAssembly.itemModules.length; i++)
-			if(INAssembly.itemModules[i] == stack.getItem())
+		for(int i = 0; i < IAAssembly.itemModules.length; i++)
+			if(IAAssembly.itemModules[i] == stack.getItem())
 				return i;
 		return -1;
 	}
@@ -97,39 +97,39 @@ public class AssemblyStationRecipe
 		Item b = blueprint;
 		{
 			List<AssemblyStationRecipe> l = new ArrayList<>();
-			for(INWorkbenchRecipe r : INWorkbenchRecipe.of(b))
+			for(InstrumentationWorkbenchRecipe r : InstrumentationWorkbenchRecipe.of(b))
 			{
-				if(r.output.getItem() == INAssembly.itemEmptyReel)
+				if(r.output.getItem() == IAAssembly.itemEmptyReel)
 					continue;
 				IngredientStack[] in = new IngredientStack[r.inputs.length];
 				for(int i = 0; i < in.length; i++)
 				{
 					IngredientStack o = r.inputs[i];
 					in[i] = o.oreName != null ? new IngredientStack(o.oreName, cheaper(o.inputSize))
-							: new IngredientStack(INWorkbenchRecipe.copy(o.getExampleStack(), cheaper(o.inputSize)));
+							: new IngredientStack(InstrumentationWorkbenchRecipe.copy(o.getExampleStack(), cheaper(o.inputSize)));
 				}
 				l.add(new AssemblyStationRecipe(b, r.output.copy(), in, true));
 			}
-			if("component_tapes".equals(((ItemINBlueprint)b).family))
-				for(int c = 0; c < INAssembly.itemComponents.length; c++)
+			if("component_tapes".equals(((ItemIABlueprint)b).family))
+				for(int c = 0; c < IAAssembly.itemComponents.length; c++)
 				{
 					AssemblyStationRecipe one = componentRecipe(c);
 					if(one == null)
 						continue;
 					int batches = (ItemComponentTape.CAPACITY + one.output.getCount() - 1) / one.output.getCount();
 					IngredientStack[] in = new IngredientStack[one.inputs.length + 1];
-					in[0] = new IngredientStack(new ItemStack(INAssembly.itemComponentTape));     // the empty tape it fills (shown first)
+					in[0] = new IngredientStack(new ItemStack(IAAssembly.itemComponentTape));     // the empty tape it fills (shown first)
 					for(int i = 1; i < in.length; i++)
 					{
 						IngredientStack o = one.inputs[i - 1];
 						in[i] = o.oreName != null ? new IngredientStack(o.oreName, o.inputSize * batches)
-								: new IngredientStack(INWorkbenchRecipe.copy(o.getExampleStack(), o.inputSize * batches));
+								: new IngredientStack(InstrumentationWorkbenchRecipe.copy(o.getExampleStack(), o.inputSize * batches));
 					}
-					AssemblyStationRecipe tape = new AssemblyStationRecipe(b, ItemComponentTape.of(INAssembly.itemComponentTape, c, ItemComponentTape.CAPACITY), in, true);
+					AssemblyStationRecipe tape = new AssemblyStationRecipe(b, ItemComponentTape.of(IAAssembly.itemComponentTape, c, ItemComponentTape.CAPACITY), in, true);
 					tape.tapeComponent = c;
 					l.add(tape);
 				}
-			for(ItemStack s : ((ItemINBlueprint)b).stationItems())
+			for(ItemStack s : ((ItemIABlueprint)b).stationItems())
 				l.add(new AssemblyStationRecipe(b, s.copy(), new IngredientStack[0], false));
 			CACHE.put(blueprint, l);
 			return l;
@@ -143,8 +143,8 @@ public class AssemblyStationRecipe
 
 	public static int componentOf(Item item)
 	{
-		for(int i = 0; i < INAssembly.itemComponents.length; i++)
-			if(INAssembly.itemComponents[i] == item)
+		for(int i = 0; i < IAAssembly.itemComponents.length; i++)
+			if(IAAssembly.itemComponents[i] == item)
 				return i;
 		return -1;
 	}
@@ -154,7 +154,7 @@ public class AssemblyStationRecipe
 	static boolean isTapeInput(IngredientStack in)
 	{
 		ItemStack ex = in.getExampleStack();
-		return !ex.isEmpty() && ex.getItem() == INAssembly.itemComponentTape;
+		return !ex.isEmpty() && ex.getItem() == IAAssembly.itemComponentTape;
 	}
 
 	public static int have(IngredientStack in, IItemHandler items, int[] slots)
@@ -172,10 +172,10 @@ public class AssemblyStationRecipe
 			ItemStack st = items.getStackInSlot(s);
 			if(st.isEmpty())
 				continue;
-			if(st.getItem() == INAssembly.itemComponentTape)
+			if(st.getItem() == IAAssembly.itemComponentTape)
 			{
 				int c = ItemComponentTape.component(st);
-				if(c >= 0 && in.matchesItemStackIgnoringSize(new ItemStack(INAssembly.itemComponents[c])))
+				if(c >= 0 && in.matchesItemStackIgnoringSize(new ItemStack(IAAssembly.itemComponents[c])))
 					n += ItemComponentTape.count(st);
 			}
 			else if(in.matchesItemStackIgnoringSize(st))
@@ -187,17 +187,17 @@ public class AssemblyStationRecipe
 	/** The station's recipe for one component (from the components blueprint), or null. */
 	static AssemblyStationRecipe componentRecipe(int c)
 	{
-		for(Item b : INAssembly.itemBlueprints)
-			if(b instanceof ItemINBlueprint && "components".equals(((ItemINBlueprint)b).family))
+		for(Item b : IAAssembly.itemBlueprints)
+			if(b instanceof ItemIABlueprint && "components".equals(((ItemIABlueprint)b).family))
 				for(AssemblyStationRecipe r : of(b))
-					if(r.defined && r.output.getItem() == INAssembly.itemComponents[c])
+					if(r.defined && r.output.getItem() == IAAssembly.itemComponents[c])
 						return r;
 		return null;
 	}
 
 	static boolean isEmptyTape(ItemStack s)
 	{
-		return !s.isEmpty() && s.getItem() == INAssembly.itemComponentTape && ItemComponentTape.component(s) < 0;
+		return !s.isEmpty() && s.getItem() == IAAssembly.itemComponentTape && ItemComponentTape.component(s) < 0;
 	}
 
 	/** Whether the slots hold an empty tape (what a loaded tape's recipe fills). */
@@ -246,7 +246,7 @@ public class AssemblyStationRecipe
 				if(left <= 0)
 					break;
 				ItemStack st = items.getStackInSlot(s);
-				if(st.isEmpty() || st.getItem() == INAssembly.itemComponentTape || !in.matchesItemStackIgnoringSize(st))
+				if(st.isEmpty() || st.getItem() == IAAssembly.itemComponentTape || !in.matchesItemStackIgnoringSize(st))
 					continue;
 				int take = Math.min(left, st.getCount());
 				ItemStack rest = st.copy();
@@ -256,7 +256,7 @@ public class AssemblyStationRecipe
 			}
 			List<Integer> tapes = new ArrayList<>();
 			for(int s : slots)
-				if(items.getStackInSlot(s).getItem() == INAssembly.itemComponentTape)
+				if(items.getStackInSlot(s).getItem() == IAAssembly.itemComponentTape)
 					tapes.add(s);
 			tapes.sort((a, b) -> ItemComponentTape.count(items.getStackInSlot(a)) - ItemComponentTape.count(items.getStackInSlot(b)));
 			for(int s : tapes)
@@ -265,7 +265,7 @@ public class AssemblyStationRecipe
 					break;
 				ItemStack st = items.getStackInSlot(s);
 				int c = ItemComponentTape.component(st);
-				if(c < 0 || !in.matchesItemStackIgnoringSize(new ItemStack(INAssembly.itemComponents[c])))
+				if(c < 0 || !in.matchesItemStackIgnoringSize(new ItemStack(IAAssembly.itemComponents[c])))
 					continue;
 				int has = ItemComponentTape.count(st), take = Math.min(left, has);
 				left -= take;
@@ -275,7 +275,7 @@ public class AssemblyStationRecipe
 					reels++;
 				}
 				else
-					items.setStackInSlot(s, ItemComponentTape.of(INAssembly.itemComponentTape, c, has - take));
+					items.setStackInSlot(s, ItemComponentTape.of(IAAssembly.itemComponentTape, c, has - take));
 			}
 		}
 		return reels;

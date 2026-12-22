@@ -3,7 +3,8 @@ package immersiveatomic.client.jei;
 import java.util.Collections;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileHFKiln;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -37,9 +38,9 @@ public class HFKilnCategory implements IRecipeCategory<HFKilnCategory.Recipe>
 		public void getIngredients(IIngredients ingredients)
 		{
 			ingredients.setInputLists(VanillaTypes.ITEM, Collections.singletonList(OreDictionary.getOres(TileHFKiln.FLUORITE)));
-			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(INContent.fluidSulfuricAcid, TileHFKiln.ACID_PER_CYCLE));
-			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemGypsum, TileHFKiln.GYPSUM_PER_CYCLE));
-			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidHydrofluoricAcid, TileHFKiln.HF_PER_CYCLE));
+			ingredients.setInput(VanillaTypes.FLUID, new FluidStack(IAContent.fluidSulfuricAcid, TileHFKiln.ACID_PER_CYCLE));
+			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(IAContent.itemGypsum, TileHFKiln.GYPSUM_PER_CYCLE));
+			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(IAContent.fluidHydrofluoricAcid, TileHFKiln.HF_PER_CYCLE));
 		}
 
 		@Override
@@ -51,7 +52,7 @@ public class HFKilnCategory implements IRecipeCategory<HFKilnCategory.Recipe>
 
 	final JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemHFKiln);
+	final ItemStack model = new ItemStack(IAContent.itemHFKiln);
 
 	public HFKilnCategory(IGuiHelper helper)
 	{
@@ -110,8 +111,8 @@ public class HFKilnCategory implements IRecipeCategory<HFKilnCategory.Recipe>
 		items.init(1, false, GYPSUM_X + 1, SLOT_Y + 1);
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		fluids.init(0, true, ACID_X + 2, TANK_Y + 2, 16, 47, TileHFKiln.ACID_CAPACITY / 4, false, g.gaugeFramed);
-		fluids.init(1, false, HF_X + 2, TANK_Y + 2, 16, 47, TileHFKiln.HF_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(0, true, ACID_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
+		fluids.init(1, false, HF_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
 		fluids.set(ingredients);
 	}
 }

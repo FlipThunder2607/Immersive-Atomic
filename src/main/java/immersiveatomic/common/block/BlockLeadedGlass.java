@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -29,7 +29,7 @@ public class BlockLeadedGlass extends Block
 		setHarvestLevel("pickaxe", 0);
 		setRegistryName(ImmersiveAtomic.MODID, "leaded_glass");
 		setTranslationKey(ImmersiveAtomic.MODID + ".leaded_glass");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	@Override

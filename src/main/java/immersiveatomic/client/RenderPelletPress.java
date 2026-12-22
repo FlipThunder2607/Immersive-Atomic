@@ -73,7 +73,7 @@ public class RenderPelletPress extends TileEntitySpecialRenderer<TilePelletPress
 	@Override
 	public void render(TilePelletPress te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
-		if(!te.isMaster() || clip == null)
+		if(!te.isMaster() || clip == null || !ViewDistance.moving(x, y, z))
 			return;
 		float work = te.shownWork(partialTicks);
 		BlockPos pos = te.getPos();

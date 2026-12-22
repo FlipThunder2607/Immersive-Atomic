@@ -1,8 +1,8 @@
 package immersiveatomic.common.block;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 
 /**
  * The pump sound every machine plays while fluid moves inside it (filling, draining, pressurising, solvent lines...),
@@ -15,7 +15,7 @@ public class PumpSound extends LoopSound
 
 	public PumpSound()
 	{
-		super(() -> INSounds.soundPumpStart, () -> INSounds.soundPumpLoop, () -> INSounds.soundPumpStop, LOOP_DELAY);
+		super(() -> IASounds.soundPumpStart, () -> IASounds.soundPumpLoop, () -> IASounds.soundPumpStop, LOOP_DELAY);
 	}
 
 	public PumpSound(float volume)

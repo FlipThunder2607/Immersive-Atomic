@@ -30,9 +30,9 @@ public class PelletPressRecipe
 	static void register()
 	{
 		// a drum's 16 powder: 64 pellets in 6 minutes
-		RECIPES.add(new PelletPressRecipe(new ItemStack(INFuel.itemGreenPellet, 4), new IngredientStack(new ItemStack(INFuel.itemEnrichedUraniumDioxide)), new ItemStack(INFuel.itemPelletDie), 48));
+		RECIPES.add(new PelletPressRecipe(new ItemStack(IAFuel.itemGreenPellet, 4), new IngredientStack(new ItemStack(IAFuel.itemEnrichedUraniumDioxide)), new ItemStack(IAFuel.itemPelletDie), 48));
 		// 8 silicon: 64 wafers in 1 minute
-		RECIPES.add(new PelletPressRecipe(new ItemStack(INAssembly.itemSiliconWafer, INAssembly.WAFERS_PER_SILICON), new IngredientStack("itemSilicon"), new ItemStack(INAssembly.itemMoldWafer), 96));
+		RECIPES.add(new PelletPressRecipe(new ItemStack(IAAssembly.itemSiliconWafer, IAAssembly.WAFERS_PER_SILICON), new IngredientStack("itemSilicon"), new ItemStack(IAAssembly.itemMoldWafer), 96));
 	}
 
 	/** The recipe of this material with this die (an empty one: with any), or null. */

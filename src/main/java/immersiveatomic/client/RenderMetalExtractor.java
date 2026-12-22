@@ -17,7 +17,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileMetalExtractor;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -36,7 +36,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.fluids.Fluid;
 
-/** Renders the new extractor in its lowered idle pose and follows the authored cycle. */
+/** The extractor's moving parts, following the authored cycle; the body is in the block model. */
 public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExtractor>
 {
 	static final String ANIM = "block/obj/metal_extractor_anim";
@@ -45,7 +45,6 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 	static final String CARRIAGE = "electrode_carriage";
 	private static final float[] DEPOSIT_TINT = {.74F, .60F, .48F};
 	static final Map<String, Motion> MOTIONS = new LinkedHashMap<>();
-	static Motion shell;
 	static MetalExtractorScrapEffects scrapEffects;
 	static final Motion[] plates = new Motion[TileMetalExtractor.PLATES];
 	final FloatBuffer frameMatrix = BufferUtils.createFloatBuffer(16);
@@ -59,11 +58,10 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		{
 			this.normal = RenderFilterPress.bakeGroup(normal, group);
 			this.mirrored = RenderFilterPress.bakeGroup(mirrored, group);
-			frames = samples == null ? null : new float[samples.size()][16];
-			if(samples != null)
-				for(int f = 0; f < frames.length; f++)
-					for(int i = 0; i < 16; i++)
-						frames[f][i] = samples.get(f).getAsJsonArray().get(i).getAsFloat();
+			frames = new float[samples.size()][16];
+			for(int f = 0; f < frames.length; f++)
+				for(int i = 0; i < 16; i++)
+					frames[f][i] = samples.get(f).getAsJsonArray().get(i).getAsFloat();
 		}
 
 		float translation(int axis, float tick)
@@ -80,9 +78,9 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 	{
 		switch(tier)
 		{
-			case 1: return INContent.itemElectrodeSteel.colour;
-			case 2: return INContent.itemElectrodeLeadSilver.colour;
-			case 3: return INContent.itemElectrodeElectrum.colour;
+			case 1: return IAContent.itemElectrodeSteel.colour;
+			case 2: return IAContent.itemElectrodeLeadSilver.colour;
+			case 3: return IAContent.itemElectrodeElectrum.colour;
 			default: return null;
 		}
 	}
@@ -94,7 +92,6 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 	/** Called from ModelBakeEvent: bakes each moving part on its own. */
 	static void bake()
 	{
-		shell = null;
 		scrapEffects = null;
 		MOTIONS.clear();
 		GLOW.bake();
@@ -111,7 +108,6 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 				textures.put(e.getKey(), e.getValue().getAsString());
 			IModel normal = RenderFilterPress.load(ANIM + ".obj", textures.build()), mirrored = RenderFilterPress.load(ANIM + "_mirrored.obj", textures.build());
 			JsonObject frames = side.getAsJsonObject("frames");
-			shell = new Motion(normal, mirrored, "shell", null);
 			for(Map.Entry<String, JsonElement> part : frames.entrySet())
 				MOTIONS.put(part.getKey(), new Motion(normal, mirrored, part.getKey(), part.getValue().getAsJsonArray()));
 			for(int k = 0; k < plates.length; k++)
@@ -123,15 +119,20 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		catch(Exception e)
 		{
 			ImmersiveAtomic.logger.error("Could not load the metal extractor moving parts", e);
-			shell = null;
+			MOTIONS.clear();
 		}
 	}
 
 	@Override
 	public void render(TileMetalExtractor te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
-		if(!te.isMaster() || shell == null)
+		if(!te.isMaster() || MOTIONS.isEmpty())
 			return;
+		if(!ViewDistance.moving(x, y, z))
+		{
+			panel(te, te.getWorld().getBlockState(te.getPos()), x, y, z);
+			return;
+		}
 		float t = te.clientPhaseTicks + (te.clientRunning ? partialTicks : 0);
 		float c = te.clientCollect < 0 ? -1 : te.clientCollect + (te.clientCollecting ? partialTicks : 0);
 		float frame = Math.max(0, c);
@@ -153,7 +154,6 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		RenderHelper.disableStandardItemLighting();
 		GlStateManager.shadeModel(Minecraft.isAmbientOcclusionEnabled() ? GL11.GL_SMOOTH : GL11.GL_FLAT);
 		GlStateManager.disableCull();
-		draw(shell, state, light, mirrored, frame, null);
 		for(Motion part : MOTIONS.values())
 			draw(part, state, light, mirrored, frame, null);
 		for(int k = 0; k < plates.length; k++)
@@ -175,7 +175,7 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		GlStateManager.disableLighting();
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16);
 		if(te.clientVat > 0)
-			renderVatFluid(te.clientDepleted ? INContent.fluidDepletedEffluent : INContent.fluidEffluent,
+			renderVatFluid(te.clientDepleted ? IAContent.fluidDepletedEffluent : IAContent.fluidEffluent,
 					VAT_FLOOR + (VAT_FULL - VAT_FLOOR) * Math.min(1, te.clientVat / (float)TileMetalExtractor.BATCH));
 		if(scrapEffects != null)
 		{
@@ -189,8 +189,13 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 			scrapEffects.renderFragments(te.clientPlates, c, mirrored);
 		GlStateManager.enableCull();
 		GlStateManager.popMatrix();
+		panel(te, state, x, y, z);
+	}
+
+	private static void panel(TileMetalExtractor te, IBlockState state, double x, double y, double z)
+	{
 		if(te.clientPowered)
-			GLOW.render(state, te.getFacing(), mirrored, x, y, z, true, !te.clientRunning, te.clientRunning);
+			GLOW.render(state, te.getFacing(), te.isMirrored(), x, y, z, true, !te.clientRunning, te.clientRunning);
 	}
 
 	private void mirror()
@@ -202,19 +207,16 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 	private void draw(Motion motion, IBlockState state, int light, boolean mirrored, float tick, float[] tint)
 	{
 		GlStateManager.pushMatrix();
-		if(motion.frames != null)
-		{
-			if(mirrored) mirror();
-			int from = Math.min(motion.frames.length - 1, (int)tick);
-			int to = Math.min(motion.frames.length - 1, from + 1);
-			float blend = Math.min(1, tick - from);
-			frameMatrix.clear();
-			for(int i = 0; i < 16; i++)
-				frameMatrix.put(motion.frames[from][i] + blend * (motion.frames[to][i] - motion.frames[from][i]));
-			frameMatrix.flip();
-			GlStateManager.multMatrix(frameMatrix);
-			if(mirrored) mirror();
-		}
+		if(mirrored) mirror();
+		int from = Math.min(motion.frames.length - 1, (int)tick);
+		int to = Math.min(motion.frames.length - 1, from + 1);
+		float blend = Math.min(1, tick - from);
+		frameMatrix.clear();
+		for(int i = 0; i < 16; i++)
+			frameMatrix.put(motion.frames[from][i] + blend * (motion.frames[to][i] - motion.frames[from][i]));
+		frameMatrix.flip();
+		GlStateManager.multMatrix(frameMatrix);
+		if(mirrored) mirror();
 		ModelLists.drawShaded(state, mirrored ? motion.mirrored : motion.normal, light, tint);
 		GlStateManager.popMatrix();
 	}

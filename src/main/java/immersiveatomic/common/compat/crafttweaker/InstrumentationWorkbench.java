@@ -7,7 +7,7 @@ import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.item.IIngredient;
 import crafttweaker.api.item.IItemStack;
 import crafttweaker.api.minecraft.CraftTweakerMC;
-import immersiveatomic.common.INWorkbenchRecipe;
+import immersiveatomic.common.InstrumentationWorkbenchRecipe;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import stanhebben.zenscript.annotations.ZenClass;
@@ -23,10 +23,10 @@ public class InstrumentationWorkbench
 	public static void addRecipe(IItemStack output, IItemStack blueprint, IIngredient[] inputs)
 	{
 		ItemStack out = CraftTweakerHelper.toStack(output);
-		List<INWorkbenchRecipe> family = INWorkbenchRecipe.BY_BLUEPRINT.get(CraftTweakerHelper.toStack(blueprint).getItem());
-		if(out.isEmpty() || family == null || inputs == null || inputs.length < 1 || inputs.length > INWorkbenchRecipe.MAX_INPUTS)
+		List<InstrumentationWorkbenchRecipe> family = InstrumentationWorkbenchRecipe.BY_BLUEPRINT.get(CraftTweakerHelper.toStack(blueprint).getItem());
+		if(out.isEmpty() || family == null || inputs == null || inputs.length < 1 || inputs.length > InstrumentationWorkbenchRecipe.MAX_INPUTS)
 		{
-			CraftTweakerAPI.logError("Instrumentation Workbench: needs an output, one of the workbench's blueprints and 1 to " + INWorkbenchRecipe.MAX_INPUTS + " inputs");
+			CraftTweakerAPI.logError("Instrumentation Workbench: needs an output, one of the workbench's blueprints and 1 to " + InstrumentationWorkbenchRecipe.MAX_INPUTS + " inputs");
 			return;
 		}
 		IngredientStack[] in = new IngredientStack[inputs.length];
@@ -37,7 +37,7 @@ public class InstrumentationWorkbench
 				return;
 			}
 		ScriptAction.apply("Adding Instrumentation Workbench recipe for " + output,
-				() -> family.add(new INWorkbenchRecipe(CraftTweakerHelper.toStack(blueprint).getItem(), out, in)));
+				() -> family.add(new InstrumentationWorkbenchRecipe(CraftTweakerHelper.toStack(blueprint).getItem(), out, in)));
 	}
 
 	@ZenMethod
@@ -45,7 +45,7 @@ public class InstrumentationWorkbench
 	{
 		ScriptAction.apply("Removing Instrumentation Workbench recipes for " + output, () -> {
 			boolean found = false;
-			for(List<INWorkbenchRecipe> family : INWorkbenchRecipe.BY_BLUEPRINT.values())
+			for(List<InstrumentationWorkbenchRecipe> family : InstrumentationWorkbenchRecipe.BY_BLUEPRINT.values())
 				found |= family.removeIf(r -> output.matches(CraftTweakerMC.getIItemStack(r.output)));
 			if(!found)
 				CraftTweakerAPI.logError("Instrumentation Workbench: no recipe makes " + output);

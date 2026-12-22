@@ -12,67 +12,67 @@
   },
   "variants": {
     "facing=east,master=false,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 90
     },
     "facing=east,master=false,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 90
     },
     "facing=east,master=true,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 90
     },
     "facing=east,master=true,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 90
     },
     "facing=north,master=false,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 0
     },
     "facing=north,master=false,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 0
     },
     "facing=north,master=true,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 0
     },
     "facing=north,master=true,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 0
     },
     "facing=south,master=false,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 180
     },
     "facing=south,master=false,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 180
     },
     "facing=south,master=true,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 180
     },
     "facing=south,master=true,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 180
     },
     "facing=west,master=false,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 270
     },
     "facing=west,master=false,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 270
     },
     "facing=west,master=true,mirrored=false": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor.obj",
       "y": 270
     },
     "facing=west,master=true,mirrored=true": {
-      "model": "immersiveatomic:metal_extractor_empty",
+      "model": "immersiveatomic:obj/metal_extractor_mirrored.obj",
       "y": 270
     },
     "inventory": [

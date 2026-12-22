@@ -1,12 +1,13 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.multiblock.DeconversionUnitStructure;
 import immersiveatomic.common.multiblock.MultiblockDeconversionUnit;
 import net.minecraft.block.Block;
@@ -20,16 +21,12 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -50,23 +47,10 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class TileDeconversionUnit extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from DeconversionUnitStructure and MultiblockDeconversionUnit (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return DeconversionUnitStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return DeconversionUnitStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return DeconversionUnitStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return DeconversionUnitStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockDeconversionUnit.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockDeconversionUnit.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockDeconversionUnit.stackFor(c); }
-		@Override public int[] master() { return new int[]{DeconversionUnitStructure.MASTER_DX, DeconversionUnitStructure.MASTER_DY, DeconversionUnitStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockDeconversionUnit.instance;
 	}
 
 	public TileDeconversionUnit getMaster()
@@ -79,20 +63,24 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	static final int BASE_ENERGY_PER_TICK = 96, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.CycleMachine c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		UF6_CAPACITY = STEAM_CAPACITY = HF_CAPACITY = c.tankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
 	}
 
 	public static final int UF6_PER_CYCLE = 400, STEAM_PER_CYCLE = 400, HF_PER_CYCLE = 250, OXIDE_PER_CYCLE = 1;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
-	public static final int IDLE_PER_TICK = 1;
-	public static final int UF6_CAPACITY = 16000, STEAM_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
+	public static int IDLE_PER_TICK = 1;
+	public static int UF6_CAPACITY = 16000, STEAM_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
-	/** The oxide out; each tank has its container slots: in (full or empty container) over it, out under it. */
-	public static final int SLOT_OXIDE = 0, SLOT_UF6_IN = 1, SLOT_UF6_OUT = 2, SLOT_STEAM_IN = 3, SLOT_STEAM_OUT = 4, SLOT_HF_IN = 5, SLOT_HF_OUT = 6, SLOTS = 7;
+	/** The oxide out. Slots 1 to 6 were bucket slots, kept so that old machines give back what they held. */
+	public static final int SLOT_OXIDE = 0, SLOTS = 7;
 
 
 	// ---------- master only ----------
@@ -101,18 +89,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			switch(slot)
-			{
-				case SLOT_UF6_IN:
-					return holds(stack, INContent.fluidUF6Depleted);
-				case SLOT_STEAM_IN:
-					return holds(stack, INContent.fluidSteam);
-				case SLOT_HF_IN:
-					return emptyOr(stack, INContent.fluidHydrofluoricAcid);
-				default:
-					// the oxide and the emptied or filled containers only come from the machine
-					return false;
-			}
+			return false;   // the oxide only comes from the machine
 		}
 
 		@Override
@@ -127,8 +104,8 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			markDirty();
 		}
 	};
-	final FluidTank uf6 = inTank(UF6_CAPACITY, () -> INContent.fluidUF6Depleted);
-	final FluidTank steam = inTank(STEAM_CAPACITY, () -> INContent.fluidSteam);
+	final FluidTank uf6 = inTank(UF6_CAPACITY, () -> IAContent.fluidUF6Depleted);
+	final FluidTank steam = inTank(STEAM_CAPACITY, () -> IAContent.fluidSteam);
 	final FluidTank hf = new FluidTank(HF_CAPACITY)
 	{
 		@Override
@@ -146,11 +123,11 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	 * kiln's motor and gearbox (the base under them), the hydrolysis reactor, the candle filters. */
 	static final int[] HEATER_PART = {-2, 0, 1}, DRIVE_PART = {-1, -1, -3}, REACTOR_PART = {-2, 3, -4}, FILTER_PART = {0, 1, -2};
 	/** The loops come in as their starts end; the drive keeps the HF Kiln's sound (motor and gears). */
-	final LoopSound kilnSound = new LoopSound(() -> INSounds.soundDeconvKilnStart, () -> INSounds.soundDeconvKilnLoop, () -> INSounds.soundDeconvKilnStop, 40);
-	final LoopSound drive = new LoopSound(() -> INSounds.soundKilnDriveStart, () -> INSounds.soundKilnDriveLoop, () -> INSounds.soundKilnDriveStop, 60);
-	final LoopSound heater = new LoopSound(() -> INSounds.soundDeconvFurnaceStart, () -> INSounds.soundDeconvFurnaceLoop, () -> INSounds.soundDeconvFurnaceStop, 24);
-	final LoopSound reactor = new LoopSound(() -> INSounds.soundDeconvReactorStart, () -> INSounds.soundDeconvReactorLoop, () -> INSounds.soundDeconvReactorStop, 30);
-	final LoopSound filterSound = new LoopSound(() -> INSounds.soundDeconvFiltersStart, () -> INSounds.soundDeconvFiltersLoop, () -> INSounds.soundDeconvFiltersStop, 24);
+	final LoopSound kilnSound = new LoopSound(() -> IASounds.soundDeconvKilnStart, () -> IASounds.soundDeconvKilnLoop, () -> IASounds.soundDeconvKilnStop, 40);
+	final LoopSound drive = new LoopSound(() -> IASounds.soundKilnDriveStart, () -> IASounds.soundKilnDriveLoop, () -> IASounds.soundKilnDriveStop, 60);
+	final LoopSound heater = new LoopSound(() -> IASounds.soundDeconvFurnaceStart, () -> IASounds.soundDeconvFurnaceLoop, () -> IASounds.soundDeconvFurnaceStop, 24);
+	final LoopSound reactor = new LoopSound(() -> IASounds.soundDeconvReactorStart, () -> IASounds.soundDeconvReactorLoop, () -> IASounds.soundDeconvReactorStop, 30);
+	final LoopSound filterSound = new LoopSound(() -> IASounds.soundDeconvFiltersStart, () -> IASounds.soundDeconvFiltersLoop, () -> IASounds.soundDeconvFiltersStop, 24);
 
 	/** Client, master: the kiln's turn (degrees) and speed (0..1, easing up and down); the pinion and rollers follow it. */
 	public float drumAngle, drumSpeed;
@@ -188,20 +165,6 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		};
 		t.setCanDrain(false);
 		return t;
-	}
-
-	/** A fluid container holding this fluid (compared by name: the fluid may be another mod's). */
-	static boolean holds(ItemStack stack, Fluid fluid)
-	{
-		FluidStack held = FluidUtil.getFluidContained(stack);
-		return held != null && held.getFluid().getName().equals(fluid.getName());
-	}
-
-	/** A fluid container that is empty or already holds this fluid. */
-	static boolean emptyOr(ItemStack stack, Fluid fluid)
-	{
-		FluidStack held = FluidUtil.getFluidContained(stack);
-		return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid().getName().equals(fluid.getName()));
 	}
 
 
@@ -324,7 +287,6 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			push();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			if(state != STATE_RUNNING)
 				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the panel goes dark when it runs out
@@ -336,7 +298,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	void process()
 	{
 		int before = state;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
 		else if(progress == 0 && !start())
 		{
@@ -349,8 +311,8 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			state = STATE_RUNNING;
 			if(++progress >= CYCLE_TICKS)
 			{
-				hf.fillInternal(new FluidStack(INContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
-				output(SLOT_OXIDE, new ItemStack(INContent.itemDepletedUraniumOxide, OXIDE_PER_CYCLE));
+				hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
+				output(SLOT_OXIDE, new ItemStack(IAContent.itemDepletedUraniumOxide, OXIDE_PER_CYCLE));
 				progress = 0;
 			}
 		}
@@ -406,7 +368,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			state = STATE_NO_INPUT;
 			return false;
 		}
-		if(hf.getCapacity() - hf.getFluidAmount() < HF_PER_CYCLE || !canOutput(SLOT_OXIDE, new ItemStack(INContent.itemDepletedUraniumOxide, OXIDE_PER_CYCLE)))
+		if(hf.getCapacity() - hf.getFluidAmount() < HF_PER_CYCLE || !canOutput(SLOT_OXIDE, new ItemStack(IAContent.itemDepletedUraniumOxide, OXIDE_PER_CYCLE)))
 		{
 			state = STATE_OUTPUT_FULL;
 			return false;
@@ -419,44 +381,6 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		uf6.drainInternal(UF6_PER_CYCLE, true);
 		steam.drainInternal(STEAM_PER_CYCLE, true);
 		return true;
-	}
-
-	/** Full containers empty into the hexafluoride and steam tanks; empty containers fill with hydrofluoric acid. */
-	void handleContainers()
-	{
-		empty(SLOT_UF6_IN, SLOT_UF6_OUT, uf6);
-		empty(SLOT_STEAM_IN, SLOT_STEAM_OUT, steam);
-		fill(SLOT_HF_IN, SLOT_HF_OUT, hf);
-	}
-
-	void empty(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty())
-			return;
-		FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
-	}
-
-	void fill(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty() || tank.getFluidAmount() <= 0)
-			return;
-		FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
 	}
 
 	void output(int slot, ItemStack stack)
@@ -539,7 +463,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		return inventory;
 	}
 
-	/** Hexafluoride, steam, hydrofluoric acid, energy, progress, state, redstone mode (all below 32767). */
+	/** Hexafluoride, steam, hydrofluoric acid, energy, progress, state, redstone mode. */
 	public int[] guiValues()
 	{
 		return new int[]{uf6.getFluidAmount(), steam.getFluidAmount(), hf.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0};
@@ -559,9 +483,9 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			uf6.readFromNBT(m.getCompoundTag("uf6"));
-			steam.readFromNBT(m.getCompoundTag("steam"));
-			hf.readFromNBT(m.getCompoundTag("hf"));
+			readTank(uf6, m.getCompoundTag("uf6"));
+			readTank(steam, m.getCompoundTag("steam"));
+			readTank(hf, m.getCompoundTag("hf"));
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");
 			state = m.getInteger("state");

@@ -1,7 +1,7 @@
 package immersiveatomic.client.jei;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -27,7 +27,7 @@ public class PrecipitationUnitCategory implements IRecipeCategory<PrecipitationU
 
 	final JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemPrecipitationUnit);
+	final ItemStack model = new ItemStack(IAContent.itemPrecipitationUnit);
 
 	public PrecipitationUnitCategory(IGuiHelper helper)
 	{

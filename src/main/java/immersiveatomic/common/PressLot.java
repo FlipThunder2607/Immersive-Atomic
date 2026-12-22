@@ -23,10 +23,13 @@ public final class PressLot
 		return Math.max(1, BOAT / perUnit);
 	}
 
-	/** Products of a lot: the fast mode loses a quarter. */
+	/** Share of the product the fast mode loses (the config's fastModeLoss). */
+	public static double fastLoss = .25;
+
+	/** Products of a lot. */
 	public static int products(int units, int perUnit, boolean fast)
 	{
-		return fast ? Math.max(1, units * perUnit * 3 / 4) : units * perUnit;
+		return fast ? Math.max(1, (int)(units * perUnit * (1 - fastLoss) + 1E-6)) : units * perUnit;
 	}
 
 	/** ticks: what one piece of material takes in the precise mode, with the modules. */

@@ -4,7 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileChemicalSeparator;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -33,7 +34,7 @@ public class ChemicalSeparatorCategory implements IRecipeCategory<ChemicalSepara
 
 	static JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemChemicalSeparator);
+	final ItemStack model = new ItemStack(IAContent.itemChemicalSeparator);
 
 	public ChemicalSeparatorCategory(IGuiHelper helper)
 	{
@@ -88,7 +89,7 @@ public class ChemicalSeparatorCategory implements IRecipeCategory<ChemicalSepara
 	public void setRecipe(IRecipeLayout layout, ChemicalSeparatorRecipe recipe, IIngredients ingredients)
 	{
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		int cap = TileChemicalSeparator.TANK_CAPACITY;
+		int cap = MachineSettings.TANK;
 		fluids.init(0, true, IN_X[0] + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(1, true, IN_X[1] + 2, TANK_Y + 2, 16, 47, cap, false, g.gaugeFramed);
 		fluids.init(2, true, WELL_X + 2, TANK_Y + 3, 7, 46, Math.max(1000, TileChemicalSeparator.solventLoss(recipe.material)), false, null);   // the solvent lost per batch (make-up)

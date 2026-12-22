@@ -19,20 +19,13 @@ package immersiveatomic.common.multiblock;
  */
 public final class DeconversionUnitStructure
 {
-	public static final int MIN_DX = -4, MAX_DX = 0;
-	public static final int MIN_DY = -1, MAX_DY = 5;
-	public static final int MIN_DZ = -4, MAX_DZ = 4;
-
-	/** Master part (an LV coil of the furnace, in the middle of the machine); holds the machine. */
-	public static final int MASTER_DX = -2, MASTER_DY = 0, MASTER_DZ = 0;
-
 	/**
 	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, P lead sheetmetal (the kiln's shielding), T steel block,
 	 * b steel sheetmetal slab, i iron sheetmetal slab, q lead sheetmetal slab, c copper sheetmetal slab (the bus bars),
 	 * t steel block slab (all slabs lower), h furnace heater (under the electric furnace), L LV coil, f steel fence,
 	 * l light engineering, G generator, H heavy engineering, R redstone engineering (trigger), X radioactive handling
 	 * (the ports), Q chemical engineering, B metal barrel (the tanks), C copper sheetmetal, p fluid pipe, . air (not checked).
-	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the north end.
+	 * layer 0 is the bottom, row 0 the north end.
 	 * Read from the build in the world "Saa S", x388..392, y4..10, z1258..1266 (07/12/2026, the 5x9 base).
 	 */
 	static final String[][] LAYERS = {
@@ -127,77 +120,10 @@ public final class DeconversionUnitStructure
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 
+	/** Master part (an LV coil of the furnace, in the middle of the machine); holds the machine. */
+	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-4, -1, -4}, new int[]{-2, 0, 0}, LAYERS, PORTS);
+
 	private DeconversionUnitStructure()
 	{
-	}
-
-	public static int portAt(int dx, int dy, int dz)
-	{
-		int[] p = portRow(dx, dy, dz);
-		return p == null ? PORT_NONE : p[3];
-	}
-
-	/** Reference-orientation {dx, dz} of the face a port works on; {0, 0} for every side, null if not a port. */
-	public static int[] portFace(int dx, int dy, int dz)
-	{
-		int[] p = portRow(dx, dy, dz);
-		return p == null ? null : new int[]{p[4], p[5]};
-	}
-
-	private static int[] portRow(int dx, int dy, int dz)
-	{
-		for(int[] p : PORTS)
-			if(p[0] == dx && p[1] == dy && p[2] == dz)
-				return p;
-		return null;
-	}
-
-	public static char get(int dx, int dy, int dz)
-	{
-		if(dx < MIN_DX || dx > MAX_DX || dy < MIN_DY || dy > MAX_DY || dz < MIN_DZ || dz > MAX_DZ)
-			return '.';
-		return LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX);
-	}
-
-	public static boolean isPart(int dx, int dy, int dz)
-	{
-		return get(dx, dy, dz) != '.';
-	}
-
-	public static int count(char c)
-	{
-		int n = 0;
-		for(String[] layer : LAYERS)
-			for(String row : layer)
-				for(int i = 0; i < row.length(); i++)
-					if(row.charAt(i) == c)
-						n++;
-		return n;
-	}
-
-	public static int totalParts()
-	{
-		int n = 0;
-		for(String[] layer : LAYERS)
-			for(String row : layer)
-				for(int i = 0; i < row.length(); i++)
-					if(row.charAt(i) != '.')
-						n++;
-		return n;
-	}
-
-	/**
-	 * Horizontal world offset {x, z} of a template offset. {@code turns} = clockwise quarter turns from
-	 * the reference orientation (NORTH 0, EAST 1, SOUTH 2, WEST 3); {@code mirror} flips dx first.
-	 */
-	public static int[] rotate(int dx, int dz, int turns, boolean mirror)
-	{
-		return ChemicalProcessorStructure.rotate(dx, dz, turns, mirror);
-	}
-
-	/** Inverse of {@link #rotate}: template {dx, dz} of a world offset. */
-	public static int[] unrotate(int x, int z, int turns, boolean mirror)
-	{
-		return ChemicalProcessorStructure.unrotate(x, z, turns, mirror);
 	}
 }

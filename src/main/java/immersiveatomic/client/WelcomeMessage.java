@@ -1,7 +1,7 @@
 package immersiveatomic.client;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INConfig;
+import immersiveatomic.common.IAConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
@@ -38,7 +38,7 @@ public final class WelcomeMessage
 	@SubscribeEvent
 	public static void onJoin(EntityJoinWorldEvent event)
 	{
-		if(!shown && countdown < 0 && event.getWorld().isRemote && event.getEntity() == Minecraft.getMinecraft().player && INConfig.welcomeMessage)
+		if(!shown && countdown < 0 && event.getWorld().isRemote && event.getEntity() == Minecraft.getMinecraft().player && IAConfig.welcomeMessage)
 			countdown = DELAY_TICKS;
 	}
 

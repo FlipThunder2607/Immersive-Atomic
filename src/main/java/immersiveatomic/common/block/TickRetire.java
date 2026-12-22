@@ -2,6 +2,7 @@ package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.tileentity.TileEntity;
@@ -72,13 +73,14 @@ public final class TickRetire
 	{
 		if(set.isEmpty())
 			return;
-		for(TileEntity te : set.toArray(new TileEntity[0]))
-		{
-			set.remove(te);
-			World w = te.getWorld();
-			if(w != null)
-				w.tickableTileEntities.remove(te);
-		}
+		Set<TileEntity> gone = new HashSet<>(set);
+		set.removeAll(gone);
+		Set<World> worlds = new HashSet<>();
+		for(TileEntity te : gone)
+			if(te.getWorld() != null)
+				worlds.add(te.getWorld());
+		for(World w : worlds)
+			w.tickableTileEntities.removeAll(gone);   // one walk of the list, not one per part (a machine has up to a thousand)
 	}
 
 	@SubscribeEvent

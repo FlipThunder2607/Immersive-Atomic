@@ -1,12 +1,14 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.ChemicalSeparatorStructure;
 import immersiveatomic.common.multiblock.MultiblockChemicalSeparator;
 import net.minecraft.block.Block;
@@ -20,20 +22,15 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 
 /**
@@ -58,23 +55,10 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class TileChemicalSeparator extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from ChemicalSeparatorStructure and MultiblockChemicalSeparator (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return ChemicalSeparatorStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return ChemicalSeparatorStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return ChemicalSeparatorStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return ChemicalSeparatorStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockChemicalSeparator.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockChemicalSeparator.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockChemicalSeparator.stackFor(c); }
-		@Override public int[] master() { return new int[]{ChemicalSeparatorStructure.MASTER_DX, ChemicalSeparatorStructure.MASTER_DY, ChemicalSeparatorStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockChemicalSeparator.instance;
 	}
 
 	public TileChemicalSeparator getMaster()
@@ -86,15 +70,21 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	static final int BASE_MIXER_ENERGY = 80, BASE_PUMP_ENERGY = 16, BASE_SETTLE_TICKS = 600, BASE_ENERGY_CAPACITY = 32000;
 	public static int MIXER_ENERGY = BASE_MIXER_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, SETTLE_TICKS = BASE_SETTLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.ChemicalSeparator c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		MIXER_ENERGY = MachineSettings.energy(BASE_MIXER_ENERGY, energy);
 		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
 		SETTLE_TICKS = MachineSettings.time(BASE_SETTLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		TANK_CAPACITY = c.tankCapacity;
+		SOLVENT_CAPACITY = c.solventTankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
 	}
 
-	public static final int TANK_CAPACITY = 16000, SETTLER_CAPACITY = 16000;
+	public static int TANK_CAPACITY = 16000, IDLE_PER_TICK = 1;
+	public static final int SETTLER_CAPACITY = 16000;
 	/**
 	 * One batch of each settler (line 1 rebalance, 16/12/2026): A takes the crude solution (6000 mB of uranium's, 8000 of
 	 * zirconium's) + 3600 solvent, B the 3600 loaded solvent + 2000 stripping, so the purified solution is 2000 mB a batch.
@@ -161,7 +151,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	 * returning solvent had nowhere to go, settler B stopped, the loaded line filled and settler A stopped too.
 	 */
 	// most it ever holds: the make-up level plus one batch coming back from settler B (7200)
-	public static final int SOLVENT_CAPACITY = 8000, MAKEUP_LEVEL = A_SOLVENT;
+	public static int SOLVENT_CAPACITY = 8000;
+	public static final int MAKEUP_LEVEL = A_SOLVENT;
 	/** Mixer feed per tick (A fills in 300 ticks, B in 240). */
 	public static final int A_SOLVENT_RATE = 12, B_SOLVENT_RATE = 15, B_AQUEOUS_RATE = 9, A_FILL_TICKS = 300;
 
@@ -174,12 +165,12 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	{
 		return material == MAT_CRESOL ? 5 : A_SOLVENT_RATE;
 	}
-	public static final int DRAIN_PER_TICK = 100, PUSH_PER_TICK = 100;
+	public static final int DRAIN_PER_TICK = 100;
+	public static int PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	public static final int PHASE_FILL = 0, PHASE_SETTLE = 1, PHASE_DRAIN = 2;
-	/** Bucket slots: a full container in and the empty one back for each input tank, an empty one in and the full one out for each output tank. */
-	public static final int SLOT_CRUDE_IN = 0, SLOT_CRUDE_OUT = 1, SLOT_STRIPPING_IN = 2, SLOT_STRIPPING_OUT = 3,
-			SLOT_EFFLUENT_IN = 4, SLOT_EFFLUENT_OUT = 5, SLOT_PURIFIED_IN = 6, SLOT_PURIFIED_OUT = 7, SLOTS = 8;
+	/** All were bucket slots, kept so that old machines give back what they held. */
+	public static final int SLOTS = 8;
 
 	/** The block this part replaced (state + tile NBT), put back on disassembly. */
 
@@ -198,36 +189,36 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	public static Fluid crudeOf(int m)
 	{
 		return m == MAT_CRESOL ? net.minecraftforge.fluids.FluidRegistry.getFluid("creosote")
-				: m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolution : INContent.fluidCrudeSolution;
+				: m == MAT_ZIRCONIUM ? immersiveatomic.common.IARawMaterials.fluidZirconiumSolution : IAContent.fluidCrudeSolution;
 	}
 
 	public static Fluid effluentOf(int m)
 	{
-		return m == MAT_CRESOL ? immersiveatomic.common.INPlantFluids.dephenolizedCreosote
-				: m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidZirconiumSolutionPurified : INContent.fluidEffluent;
+		return m == MAT_CRESOL ? immersiveatomic.common.IAPlantFluids.dephenolizedCreosote
+				: m == MAT_ZIRCONIUM ? immersiveatomic.common.IARawMaterials.fluidZirconiumSolutionPurified : IAContent.fluidEffluent;
 	}
 
 	public static Fluid purifiedOf(int m)
 	{
-		return m == MAT_CRESOL ? immersiveatomic.common.INPlantFluids.cresol
-				: m == MAT_ZIRCONIUM ? immersiveatomic.common.INRawMaterials.fluidHafniumSolution : INContent.fluidPurifiedSolution;
+		return m == MAT_CRESOL ? immersiveatomic.common.IAPlantFluids.cresol
+				: m == MAT_ZIRCONIUM ? immersiveatomic.common.IARawMaterials.fluidHafniumSolution : IAContent.fluidPurifiedSolution;
 	}
 
 	public static Fluid solventOf(int m)
 	{
-		return m == MAT_CRESOL ? immersiveatomic.common.INPlantFluids.causticSoda : INContent.fluidSolvent;
+		return m == MAT_CRESOL ? immersiveatomic.common.IAPlantFluids.causticSoda : IAContent.fluidSolvent;
 	}
 
 	public static Fluid strippingOf(int m)
 	{
-		return m == MAT_CRESOL ? INContent.fluidSulfuricAcid : INContent.fluidStrippingSolution;
+		return m == MAT_CRESOL ? IAContent.fluidSulfuricAcid : IAContent.fluidStrippingSolution;
 	}
 
 	/** The (first) material of a fluid in one of the roles (crude, solvent, stripping, effluent, purified), or -1. */
 	public static int materialOf(Fluid f, java.util.function.IntFunction<Fluid> role)
 	{
 		for(int m = 0; m < MATERIALS; m++)
-			if(f != null && INContent.isFluid(f, role.apply(m)))
+			if(f != null && IAContent.isFluid(f, role.apply(m)))
 				return m;
 		return -1;
 	}
@@ -320,15 +311,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			FluidStack held = FluidUtil.getFluidContained(stack);
-			switch(slot)
-			{
-				case SLOT_CRUDE_IN: return held != null && materialOf(held.getFluid(), TileChemicalSeparator::crudeOf) >= 0;
-				case SLOT_STRIPPING_IN: return held != null && materialOf(held.getFluid(), TileChemicalSeparator::strippingOf) >= 0;
-				case SLOT_EFFLUENT_IN: return FluidUtil.getFluidHandler(stack) != null && (held == null || materialOf(held.getFluid(), TileChemicalSeparator::effluentOf) >= 0);
-				case SLOT_PURIFIED_IN: return FluidUtil.getFluidHandler(stack) != null && (held == null || materialOf(held.getFluid(), TileChemicalSeparator::purifiedOf) >= 0);
-				default: return false; // outputs only take what the machine puts there
-			}
+			return false;
 		}
 
 		@Override
@@ -529,8 +512,8 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			if(bits != 0)
 			{
 				if(sound == null)
-					sound = (bits & (MOVE_MIXER_A | MOVE_MIXER_B)) != 0 ? new LoopSound(() -> INSounds.soundCsAgitatorStart,
-							() -> INSounds.soundCsAgitatorLoop, () -> INSounds.soundCsAgitatorStop, MIXER_LOOP_DELAY) : new PumpSound();
+					sound = (bits & (MOVE_MIXER_A | MOVE_MIXER_B)) != 0 ? new LoopSound(() -> IASounds.soundCsAgitatorStart,
+							() -> IASounds.soundCsAgitatorLoop, () -> IASounds.soundCsAgitatorStop, MIXER_LOOP_DELAY) : new PumpSound();
 				TileChemicalSeparator m = getMaster();
 				sound.update(this, m != null && (m.clientMoving & bits) != 0);
 			}
@@ -541,11 +524,10 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			pushOutput();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			// with no pump or mixer running (settling, waiting, stopped) the panel's gauges and LEDs still draw a little, like the other machines
 			if(!pumping())
-				energy.use(TileChemicalProcessor.IDLE_PER_TICK);
+				energy.use(IDLE_PER_TICK);
 		}
 	}
 
@@ -554,7 +536,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	{
 		int before = state;
 		mixingA = mixingB = flowLoaded = flowClean = flowEffluent = flowPurified = false;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 		{
 			state = STATE_DISABLED;
 			if(state != before)
@@ -713,10 +695,10 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 	void steam()
 	{
 		java.util.Random r = world.rand;
-		if(clientSettlerA[0] != PHASE_SETTLE && clientSettlerB[0] != PHASE_SETTLE || r.nextInt(10) != 0)
+		if(clientSettlerA[0] != PHASE_SETTLE && clientSettlerB[0] != PHASE_SETTLE || r.nextInt(10) != 0 || !immersiveatomic.client.ViewDistance.particles(pos))
 			return;
-		int turns = immersiveatomic.common.multiblock.MultiblockChemicalSeparator.turns(getFacing());
-		int[] ex = ChemicalSeparatorStructure.rotate(1, 0, turns, isMirrored()), ez = ChemicalSeparatorStructure.rotate(0, 1, turns, isMirrored());
+		int turns = immersiveatomic.common.multiblock.MultiblockChemicalSeparator.instance.turns(getFacing());
+		int[] ex = MachineStructure.rotate(1, 0, turns, isMirrored()), ez = MachineStructure.rotate(0, 1, turns, isMirrored());
 		double u = STACK_X - .5 + (r.nextDouble() - .5) * .15, v = STACK_Z - .5 + (r.nextDouble() - .5) * .15;
 		world.spawnParticle(net.minecraft.util.EnumParticleTypes.CLOUD, pos.getX() + .5 + ex[0] * u + ez[0] * v, pos.getY() + STACK_Y,
 				pos.getZ() + .5 + ex[1] * u + ez[1] * v, 0, .015 + r.nextDouble() * .015, 0);
@@ -750,67 +732,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return new int[]{down, up};
 	}
 
-	// ---------- containers and ports ----------
-	/** Bucket slots, like IE's: full containers are emptied into the input tanks, empty ones are filled from the output tanks. */
-	void handleContainers()
-	{
-		emptyInto(SLOT_CRUDE_IN, SLOT_CRUDE_OUT, crude);
-		emptyInto(SLOT_STRIPPING_IN, SLOT_STRIPPING_OUT, stripping);
-		fillFrom(SLOT_EFFLUENT_IN, SLOT_EFFLUENT_OUT, effluent);
-		fillFrom(SLOT_PURIFIED_IN, SLOT_PURIFIED_OUT, purified);
-	}
-
-	void emptyInto(int in, int out, FluidTank tank)
-	{
-		ItemStack s = inventory.getStackInSlot(in);
-		if(s.isEmpty())
-			return;
-		FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(s, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(out, r.getResult()))
-		{
-			r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(s, 1), tank, Integer.MAX_VALUE, null, true);
-			output(out, r.getResult());
-			s.shrink(1);
-			inventory.setStackInSlot(in, s);
-		}
-	}
-
-	void fillFrom(int in, int out, FluidTank tank)
-	{
-		ItemStack s = inventory.getStackInSlot(in);
-		if(s.isEmpty() || tank.getFluidAmount() <= 0)
-			return;
-		FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(s, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(out, r.getResult()))
-		{
-			r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(s, 1), tank, Integer.MAX_VALUE, null, true);
-			output(out, r.getResult());
-			s.shrink(1);
-			inventory.setStackInSlot(in, s);
-		}
-	}
-
-	boolean canOutput(int slot, ItemStack stack)
-	{
-		ItemStack o = inventory.getStackInSlot(slot);
-		return stack.isEmpty() || o.isEmpty() || ItemHandlerHelper.canItemStacksStack(o, stack) && o.getCount() + stack.getCount() <= o.getMaxStackSize();
-	}
-
-	void output(int slot, ItemStack stack)
-	{
-		if(stack.isEmpty())
-			return;
-		ItemStack o = inventory.getStackInSlot(slot);
-		if(o.isEmpty())
-			inventory.setStackInSlot(slot, stack.copy());
-		else
-		{
-			o = o.copy();
-			o.grow(stack.getCount());
-			inventory.setStackInSlot(slot, o);
-		}
-	}
-
+	// ---------- ports ----------
 	/** An output port empties its tank into whatever accepts fluid on its face. */
 	void pushOutput()
 	{
@@ -854,7 +776,7 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		return true;
 	}
 
-	/** The containers in the bucket slots drop; fluids and energy are lost. */
+	/** What the old bucket slots hold drops; fluids and energy are lost. */
 	public void dropContents()
 	{
 		for(int i = 0; i < SLOTS; i++)
@@ -901,12 +823,12 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			crude.readFromNBT(m.getCompoundTag("crude"));
-			stripping.readFromNBT(m.getCompoundTag("stripping"));
-			solvent.readFromNBT(m.getCompoundTag("solvent"));
-			effluent.readFromNBT(m.getCompoundTag("effluent"));
-			purified.readFromNBT(m.getCompoundTag("purified"));
-			loaded.readFromNBT(m.getCompoundTag("loaded"));
+			readTank(crude, m.getCompoundTag("crude"));
+			readTank(stripping, m.getCompoundTag("stripping"));
+			readTank(solvent, m.getCompoundTag("solvent"));
+			readTank(effluent, m.getCompoundTag("effluent"));
+			readTank(purified, m.getCompoundTag("purified"));
+			readTank(loaded, m.getCompoundTag("loaded"));
 			loadedMaterial = m.getInteger("loadedMaterial");
 			settlerA.read(m.getCompoundTag("settlerA"));
 			settlerB.read(m.getCompoundTag("settlerB"));

@@ -2,11 +2,11 @@ package immersiveatomic.common.block;
 
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.multiblock.EnrichmentUnitStructure;
 import immersiveatomic.common.multiblock.MultiblockEnrichmentUnit;
 import net.minecraft.block.Block;
@@ -100,7 +100,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 
 	public static Fluid productFor(int banks)
 	{
-		return banks == 2 ? INContent.fluidUF6Low : banks == 4 ? INContent.fluidUF6Medium : INContent.fluidUF6High;
+		return banks == 2 ? IAContent.fluidUF6Low : banks == 4 ? IAContent.fluidUF6Medium : IAContent.fluidUF6High;
 	}
 
 	public int tailsPerCycle()
@@ -131,9 +131,9 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 		{
 			switch(slot)
 			{
-				case SLOT_FEED_IN: return TileHFKiln.emptyOr(stack, INContent.fluidUF6);
-				case SLOT_PRODUCT_IN: return TileHFKiln.emptyOr(stack, productFluid());
-				case SLOT_TAILS_IN: return TileHFKiln.emptyOr(stack, INContent.fluidUF6Depleted);
+				case SLOT_FEED_IN: return TileMachinePart.emptyOr(stack, IAContent.fluidUF6);
+				case SLOT_PRODUCT_IN: return TileMachinePart.emptyOr(stack, productFluid());
+				case SLOT_TAILS_IN: return TileMachinePart.emptyOr(stack, IAContent.fluidUF6Depleted);
 				default: return false;
 			}
 		}
@@ -155,7 +155,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 		@Override
 		public boolean canFillFluidType(FluidStack fluid)
 		{
-			return fluid != null && fluid.getFluid() == INContent.fluidUF6;
+			return fluid != null && fluid.getFluid() == IAContent.fluidUF6;
 		}
 
 		@Override
@@ -192,9 +192,9 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 	}
 
 
-	final LoopSound cascade = new LoopSound(() -> INSounds.soundEnrichmentCascade[banks() / 2 - 1][0], () -> INSounds.soundEnrichmentCascade[banks() / 2 - 1][1], () -> INSounds.soundEnrichmentCascade[banks() / 2 - 1][2], 78);
-	final LoopSound converters = new LoopSound(() -> INSounds.soundEnrichmentConverter[0], () -> INSounds.soundEnrichmentConverter[1], () -> INSounds.soundEnrichmentConverter[2], 78);
-	final LoopSound compressor = new LoopSound(() -> INSounds.soundEnrichmentCompressor[0], () -> INSounds.soundEnrichmentCompressor[1], () -> INSounds.soundEnrichmentCompressor[2], 78);
+	final LoopSound cascade = new LoopSound(() -> IASounds.soundEnrichmentCascade[banks() / 2 - 1][0], () -> IASounds.soundEnrichmentCascade[banks() / 2 - 1][1], () -> IASounds.soundEnrichmentCascade[banks() / 2 - 1][2], 78);
+	final LoopSound converters = new LoopSound(() -> IASounds.soundEnrichmentConverter[0], () -> IASounds.soundEnrichmentConverter[1], () -> IASounds.soundEnrichmentConverter[2], 78);
+	final LoopSound compressor = new LoopSound(() -> IASounds.soundEnrichmentCompressor[0], () -> IASounds.soundEnrichmentCompressor[1], () -> IASounds.soundEnrichmentCompressor[2], 78);
 
 	// ---------- the part ----------
 	public void setPart(int dx, int dy, int dz, EnumFacing facing, boolean mirrored)
@@ -315,6 +315,20 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 	{
 		TileEnrichmentBase m = getMaster();
 		return m == null ? STATE_IDLE : m.clientState;
+	}
+
+	@Override
+	@net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+	public double getMaxRenderDistanceSquared()
+	{
+		return immersiveatomic.client.ViewDistance.machineSquared();
+	}
+
+	/** Only the master draws anything besides the block model: asked first, every frame, so the other parts cost nothing (their hit box and light were worked out each time). */
+	@Override
+	public boolean shouldRenderInPass(int pass)
+	{
+		return pass == 0 && isMaster();
 	}
 
 	/** The master's box covers the whole machine, whichever way it is turned. */
@@ -470,7 +484,7 @@ public abstract class TileEnrichmentBase extends TileEntity implements MachinePa
 			else if(++progress >= CYCLE_TICKS)
 			{
 				product.fillInternal(new FluidStack(productFluid(), PRODUCT_PER_CYCLE), true);
-				tails.fillInternal(new FluidStack(INContent.fluidUF6Depleted, tailsPerCycle()), true);
+				tails.fillInternal(new FluidStack(IAContent.fluidUF6Depleted, tailsPerCycle()), true);
 				progress = 0;
 			}
 		}

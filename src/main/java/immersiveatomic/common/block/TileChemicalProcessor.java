@@ -1,13 +1,16 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.multiblock.MachineMultiblock;
+import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.ChemicalProcessorStructure;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
 import immersiveatomic.common.multiblock.SharedTanks;
@@ -60,23 +63,10 @@ import net.minecraftforge.oredict.OreDictionary;
  */
 public class TileChemicalProcessor extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from ChemicalProcessorStructure and MultiblockChemicalProcessor (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return ChemicalProcessorStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return ChemicalProcessorStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return ChemicalProcessorStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return ChemicalProcessorStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockChemicalProcessor.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockChemicalProcessor.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockChemicalProcessor.stackFor(c); }
-		@Override public int[] master() { return new int[]{ChemicalProcessorStructure.MASTER_DX, ChemicalProcessorStructure.MASTER_DY, ChemicalProcessorStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockChemicalProcessor.instance;
 	}
 
 	public TileChemicalProcessor getMaster()
@@ -88,27 +78,35 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	// material (silica takes no reagent). Gameplay values, not real chemistry.
 	public static final int BATCH_WATER = 8000, BATCH_SOLIDS = 8, BATCH_REAGENT = 4;
 	/** Most of a batch that can be recycled liquor (half), and the reagent that saves with all of it: chemical effluent, depleted effluent (20/12/2026). */
-	public static final int MAX_RECYCLED = BATCH_WATER / 2, REAGENT_SAVED = 1, REAGENT_SAVED_DEPLETED = 2;
+	public static int MAX_RECYCLED = BATCH_WATER / 2;
+	public static final int REAGENT_SAVED = 1, REAGENT_SAVED_DEPLETED = 2;
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
 	static final int BASE_REACT_ENERGY = 40, BASE_PUMP_ENERGY = 16, BASE_REACT_TICKS = 640, BASE_ENERGY_CAPACITY = 16000;
 	public static int REACT_ENERGY = BASE_REACT_ENERGY, PUMP_ENERGY = BASE_PUMP_ENERGY, REACT_TICKS = BASE_REACT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.ChemicalProcessor c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		REACT_ENERGY = MachineSettings.energy(BASE_REACT_ENERGY, energy);
 		PUMP_ENERGY = MachineSettings.energy(BASE_PUMP_ENERGY, energy);
 		REACT_TICKS = MachineSettings.time(BASE_REACT_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		FILL_PER_TICK = c.fillRate;
+		DRAIN_PER_TICK = c.drainRate;
+		TANK_CAPACITY = c.tankCapacity;
+		SLURRY_PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
+		MAX_RECYCLED = c.maxRecycled;
 		BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
 	}
 
-	public static final int FILL_PER_TICK = 100, DRAIN_PER_TICK = 50;
+	public static int FILL_PER_TICK = 100, DRAIN_PER_TICK = 50;
 	/** Fill, react and drain, for JEI. */
 	public static int BATCH_TICKS = BATCH_WATER / FILL_PER_TICK + REACT_TICKS + BATCH_WATER / DRAIN_PER_TICK;
 	public static final int PHASE_IDLE = 0, PHASE_FILL = 1, PHASE_REACT = 2, PHASE_DRAIN = 3;
-	public static final int TANK_CAPACITY = 16000;
+	public static int TANK_CAPACITY = 16000;
 	/** Pushed per tick from the slurry port into whatever is on its face (pipe, tank). */
-	public static final int SLURRY_PUSH_PER_TICK = 100;
+	public static int SLURRY_PUSH_PER_TICK = 100;
 
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
 	/** The two solids are the machine's slots; the rest were the old interface's container slots, kept so that old machines give back what they held. */
@@ -127,7 +125,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			switch(slot)
 			{
 				case SLOT_URANIUM: return solidsMaterial(stack) >= 0;
-				case SLOT_REAGENT: return stack.getItem() == INContent.itemReagent;
+				case SLOT_REAGENT: return stack.getItem() == IAContent.itemReagent;
 				default: return false;
 			}
 		}
@@ -209,7 +207,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public static final int JOINED_LEFT = 1, JOINED_RIGHT = 2;
 	static final int JOIN_CHECK_TICKS = 10, SHARE_TICKS = 4;
 	/** Its control systems, while it waits: the panel goes dark when the energy runs out. */
-	public static final int IDLE_PER_TICK = 1;
+	public static int IDLE_PER_TICK = 1;
 	/** Saved with every part; goes up when the structure changes (3: 82 blocks, 08/12/2026; 4: 84, the motor on the lid, 17/12/2026). A part of an older one comes apart by itself. */
 	static final int LAYOUT_VERSION = 4;
 	boolean oldLayout;
@@ -277,7 +275,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		if(savesReagent(fluid))
 			return true;
 		for(int m = MAT_PHOSPHATE; m < MATERIALS; m++)
-			if(fluid != null && secondOf(m) != null && INContent.isFluid(fluid.getFluid(), secondOf(m)))
+			if(fluid != null && secondOf(m) != null && IAContent.isFluid(fluid.getFluid(), secondOf(m)))
 				return true;
 		return false;
 	}
@@ -285,7 +283,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** The effluents still carry acid and oxidizer, so they save reagent; the condensate is little more than water. */
 	public static boolean savesReagent(FluidStack fluid)
 	{
-		return fluid != null && (fluid.getFluid() == INContent.fluidEffluent || fluid.getFluid() == INContent.fluidDepletedEffluent);
+		return fluid != null && (fluid.getFluid() == IAContent.fluidEffluent || fluid.getFluid() == IAContent.fluidDepletedEffluent);
 	}
 
 	/** Reagent for a batch taking this much of this recycled liquor: the full half saves the most, less saves less. */
@@ -293,8 +291,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		if(!savesReagent(liquor))
 			return BATCH_REAGENT;
-		int saved = liquor.getFluid() == INContent.fluidDepletedEffluent ? REAGENT_SAVED_DEPLETED : REAGENT_SAVED;
-		return BATCH_REAGENT - Math.round(saved * recycled / (float)MAX_RECYCLED);
+		int saved = liquor.getFluid() == IAContent.fluidDepletedEffluent ? REAGENT_SAVED_DEPLETED : REAGENT_SAVED;
+		return BATCH_REAGENT - Math.round(saved * recycled / (BATCH_WATER / 2F));
 	}
 
 	/** Recycled liquor a batch would take now: what the tank holds, up to half the batch. */
@@ -331,10 +329,10 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		switch(material)
 		{
-			case MAT_SODA: return immersiveatomic.common.INPlantFluids.liquidSodium;
-			case MAT_TCP: case MAT_DEGUMMING: return immersiveatomic.common.INPlantFluids.phosphoricAcid;
-			case MAT_HYDROGENATION: return INContent.fluidHydrogen;
-			case MAT_SAPONIFICATION: case MAT_NEUTRALIZATION: return immersiveatomic.common.INPlantFluids.causticSoda;
+			case MAT_SODA: return immersiveatomic.common.IAPlantFluids.liquidSodium;
+			case MAT_TCP: case MAT_DEGUMMING: return immersiveatomic.common.IAPlantFluids.phosphoricAcid;
+			case MAT_HYDROGENATION: return IAContent.fluidHydrogen;
+			case MAT_SAPONIFICATION: case MAT_NEUTRALIZATION: return immersiveatomic.common.IAPlantFluids.causticSoda;
 			default: return null;
 		}
 	}
@@ -380,22 +378,22 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** Index lists for the interface (the fluid each tank may hold). */
 	public static net.minecraftforge.fluids.Fluid[] firstLiquids()
 	{
-		return new net.minecraftforge.fluids.Fluid[]{FluidRegistry.WATER, INContent.fluidHydrofluoricAcid, INContent.fluidSulfuricAcid,
-				immersiveatomic.common.INPlantFluids.cresol, immersiveatomic.common.INPlantFluids.castorOil,
-				immersiveatomic.common.INPlantFluids.hydrogenatedCastorOil, immersiveatomic.common.INPlantFluids.degummedOil};
+		return new net.minecraftforge.fluids.Fluid[]{FluidRegistry.WATER, IAContent.fluidHydrofluoricAcid, IAContent.fluidSulfuricAcid,
+				immersiveatomic.common.IAPlantFluids.cresol, immersiveatomic.common.IAPlantFluids.castorOil,
+				immersiveatomic.common.IAPlantFluids.hydrogenatedCastorOil, immersiveatomic.common.IAPlantFluids.degummedOil};
 	}
 
 	public static net.minecraftforge.fluids.Fluid[] secondLiquids()
 	{
-		return new net.minecraftforge.fluids.Fluid[]{null, INContent.fluidEffluent, INContent.fluidDepletedEffluent,
-				immersiveatomic.common.INPlantFluids.liquidSodium, immersiveatomic.common.INPlantFluids.phosphoricAcid, INContent.fluidHydrogen,
-				immersiveatomic.common.INPlantFluids.causticSoda};
+		return new net.minecraftforge.fluids.Fluid[]{null, IAContent.fluidEffluent, IAContent.fluidDepletedEffluent,
+				immersiveatomic.common.IAPlantFluids.liquidSodium, immersiveatomic.common.IAPlantFluids.phosphoricAcid, IAContent.fluidHydrogen,
+				immersiveatomic.common.IAPlantFluids.causticSoda};
 	}
 
 	static int indexOf(net.minecraftforge.fluids.Fluid[] list, FluidStack f)
 	{
 		for(int i = 0; i < list.length; i++)
-			if(f != null && list[i] != null && INContent.isFluid(f.getFluid(), list[i]))
+			if(f != null && list[i] != null && IAContent.isFluid(f.getFluid(), list[i]))
 				return i;
 		return 0;
 	}
@@ -404,8 +402,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	int liquidOnlyMaterial()
 	{
 		for(int m : new int[]{MAT_SODA, MAT_TCP, MAT_SAPONIFICATION, MAT_DEGUMMING, MAT_NEUTRALIZATION})
-			if(water.getFluid() != null && INContent.isFluid(water.getFluid().getFluid(), liquidOf(m))
-					&& recycled.getFluid() != null && INContent.isFluid(recycled.getFluid().getFluid(), secondOf(m)))
+			if(water.getFluid() != null && IAContent.isFluid(water.getFluid().getFluid(), liquidOf(m))
+					&& recycled.getFluid() != null && IAContent.isFluid(recycled.getFluid().getFluid(), secondOf(m)))
 				return m;
 		return -1;
 	}
@@ -419,12 +417,12 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		switch(material)
 		{
-			case MAT_SILICA: return INContent.fluidHydrofluoricAcid;
-			case MAT_PHOSPHATE: return INContent.fluidSulfuricAcid;
-			case MAT_TCP: return immersiveatomic.common.INPlantFluids.cresol;
-			case MAT_HYDROGENATION: case MAT_DEGUMMING: return immersiveatomic.common.INPlantFluids.castorOil;
-			case MAT_SAPONIFICATION: return immersiveatomic.common.INPlantFluids.hydrogenatedCastorOil;
-			case MAT_NEUTRALIZATION: return immersiveatomic.common.INPlantFluids.degummedOil;
+			case MAT_SILICA: return IAContent.fluidHydrofluoricAcid;
+			case MAT_PHOSPHATE: return IAContent.fluidSulfuricAcid;
+			case MAT_TCP: return immersiveatomic.common.IAPlantFluids.cresol;
+			case MAT_HYDROGENATION: case MAT_DEGUMMING: return immersiveatomic.common.IAPlantFluids.castorOil;
+			case MAT_SAPONIFICATION: return immersiveatomic.common.IAPlantFluids.hydrogenatedCastorOil;
+			case MAT_NEUTRALIZATION: return immersiveatomic.common.IAPlantFluids.degummedOil;
 			default: return FluidRegistry.WATER;
 		}
 	}
@@ -433,7 +431,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public static boolean isBatchLiquid(net.minecraftforge.fluids.Fluid f)
 	{
 		for(net.minecraftforge.fluids.Fluid l : firstLiquids())
-			if(INContent.isFluid(f, l))
+			if(IAContent.isFluid(f, l))
 				return true;
 		return false;
 	}
@@ -467,17 +465,17 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		switch(material)
 		{
-			case MAT_ZIRCONIUM: return immersiveatomic.common.INRawMaterials.fluidZirconiumSolution;
-			case MAT_BORON: return immersiveatomic.common.INRawMaterials.fluidBoricAcidSolution;
-			case MAT_SILICA: return immersiveatomic.common.INRawMaterials.fluidFluorosilicicAcid;
-			case MAT_PHOSPHATE: return immersiveatomic.common.INPlantFluids.phosphoricSlurry;
-			case MAT_SODA: return immersiveatomic.common.INPlantFluids.causticSoda;
-			case MAT_TCP: return immersiveatomic.common.INPlantFluids.tricresylPhosphate;
-			case MAT_HYDROGENATION: return immersiveatomic.common.INPlantFluids.hydrogenatedCastorOil;
-			case MAT_SAPONIFICATION: return immersiveatomic.common.INPlantFluids.thickenerSoap;
-			case MAT_DEGUMMING: return immersiveatomic.common.INPlantFluids.degummedOil;
-			case MAT_NEUTRALIZATION: return immersiveatomic.common.INPlantFluids.neutralOil;
-			default: return INContent.fluidSlurry;
+			case MAT_ZIRCONIUM: return immersiveatomic.common.IARawMaterials.fluidZirconiumSolution;
+			case MAT_BORON: return immersiveatomic.common.IARawMaterials.fluidBoricAcidSolution;
+			case MAT_SILICA: return immersiveatomic.common.IARawMaterials.fluidFluorosilicicAcid;
+			case MAT_PHOSPHATE: return immersiveatomic.common.IAPlantFluids.phosphoricSlurry;
+			case MAT_SODA: return immersiveatomic.common.IAPlantFluids.causticSoda;
+			case MAT_TCP: return immersiveatomic.common.IAPlantFluids.tricresylPhosphate;
+			case MAT_HYDROGENATION: return immersiveatomic.common.IAPlantFluids.hydrogenatedCastorOil;
+			case MAT_SAPONIFICATION: return immersiveatomic.common.IAPlantFluids.thickenerSoap;
+			case MAT_DEGUMMING: return immersiveatomic.common.IAPlantFluids.degummedOil;
+			case MAT_NEUTRALIZATION: return immersiveatomic.common.IAPlantFluids.neutralOil;
+			default: return IAContent.fluidSlurry;
 		}
 	}
 
@@ -505,7 +503,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		if(stack.isEmpty())
 			return false;
-		if(stack.getItem() == INContent.itemFluorinationAsh)     // the Conversion Unit's ash: its leftover uranium is leached out like the ore's
+		if(stack.getItem() == IAContent.itemFluorinationAsh)     // the Conversion Unit's ash: its leftover uranium is leached out like the ore's
 			return true;
 		int id = OreDictionary.getOreID("dustUranium");
 		for(int i : OreDictionary.getOreIDs(stack))
@@ -517,7 +515,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	@Override
 	public String boundsName()
 	{
-		return dz == ChemicalProcessorStructure.MIN_DZ && (joined & JOINED_LEFT) != 0 || dz == ChemicalProcessorStructure.MAX_DZ && (joined & JOINED_RIGHT) != 0
+		return dz == ChemicalProcessorStructure.SHAPE.minDz && (joined & JOINED_LEFT) != 0 || dz == ChemicalProcessorStructure.SHAPE.maxDz && (joined & JOINED_RIGHT) != 0
 				? "chemical_processor_joined" : "chemical_processor";
 	}
 
@@ -666,7 +664,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		{
 			dropContents();
 			if(originalState != null)
-				MultiblockChemicalProcessor.restore(world, pos, originalState, originalNbt);
+				MachineMultiblock.restore(world, pos, originalState, originalNbt);
 			else
 				world.setBlockToAir(pos);
 		}
@@ -680,7 +678,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** The machine joined on this one's left (-1) or right (1), seen from the front; null when there is none. Master only. */
 	TileChemicalProcessor neighbour(int side)
 	{
-		int[] w = ChemicalProcessorStructure.rotate(0, side * ChemicalProcessorStructure.WIDTH, MultiblockChemicalProcessor.turns(facing), mirrored);
+		int[] w = MachineStructure.rotate(0, side * (ChemicalProcessorStructure.SHAPE.maxDz - ChemicalProcessorStructure.SHAPE.minDz + 1), MultiblockChemicalProcessor.instance.turns(facing), mirrored);
 		BlockPos p = pos.add(w[0], 0, w[1]);
 		if(!world.isBlockLoaded(p))
 			return null;
@@ -701,12 +699,12 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			return;
 		joined = now;
 		BlockPos trigger = getTriggerPos();
-		for(int y = ChemicalProcessorStructure.MIN_DY; y <= ChemicalProcessorStructure.MAX_DY; y++)
-			for(int z = ChemicalProcessorStructure.MIN_DZ; z <= ChemicalProcessorStructure.MAX_DZ; z++)
-				for(int x = ChemicalProcessorStructure.MIN_DX; x <= ChemicalProcessorStructure.MAX_DX; x++)
+		for(int y = ChemicalProcessorStructure.SHAPE.minDy; y <= ChemicalProcessorStructure.SHAPE.maxDy; y++)
+			for(int z = ChemicalProcessorStructure.SHAPE.minDz; z <= ChemicalProcessorStructure.SHAPE.maxDz; z++)
+				for(int x = ChemicalProcessorStructure.SHAPE.minDx; x <= ChemicalProcessorStructure.SHAPE.maxDx; x++)
 				{
-					BlockPos p = MultiblockChemicalProcessor.toWorld(trigger, facing, mirrored, x, y, z);
-					TileEntity te = ChemicalProcessorStructure.isPart(x, y, z) && world.isBlockLoaded(p) ? world.getTileEntity(p) : null;
+					BlockPos p = MultiblockChemicalProcessor.instance.toWorld(trigger, facing, mirrored, x, y, z);
+					TileEntity te = ChemicalProcessorStructure.SHAPE.isPart(x, y, z) && world.isBlockLoaded(p) ? world.getTileEntity(p) : null;
 					if(te instanceof TileChemicalProcessor)
 						((TileChemicalProcessor)te).joined = now;
 				}
@@ -811,10 +809,10 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	void steam()
 	{
 		java.util.Random r = world.rand;
-		if(!reacting() || r.nextInt(4) != 0)
+		if(!reacting() || r.nextInt(4) != 0 || !immersiveatomic.client.ViewDistance.particles(pos))
 			return;
-		int turns = MultiblockChemicalProcessor.turns(facing);
-		int[] ex = ChemicalProcessorStructure.rotate(1, 0, turns, mirrored), ez = ChemicalProcessorStructure.rotate(0, 1, turns, mirrored);
+		int turns = MultiblockChemicalProcessor.instance.turns(facing);
+		int[] ex = MachineStructure.rotate(1, 0, turns, mirrored), ez = MachineStructure.rotate(0, 1, turns, mirrored);
 		BlockPos t = getTriggerPos();
 		double u = STACK_X - .5 + (r.nextDouble() - .5) * .2, v = STACK_Z - .5 + (r.nextDouble() - .5) * .2;
 		world.spawnParticle(EnumParticleTypes.CLOUD, t.getX() + .5 + ex[0] * u + ez[0] * v, t.getY() + STACK_Y, t.getZ() + .5 + ex[1] * u + ez[1] * v,
@@ -825,7 +823,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		int before = state;
 		filling = draining = false;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 		{
 			state = STATE_DISABLED;
 			if(state != before)
@@ -843,8 +841,8 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 				// a line 1 batch takes effluent for up to half its water; a plant batch takes all its second liquid
 				int share = plant ? secondAmount(next) : acid || !savesReagent(recycled.getFluid()) ? 0 : recycledShare(recycled.getFluidAmount());
 				int reagent = acid ? 0 : reagentFor(share, recycled.getFluid());
-				boolean liquidOk = next >= 0 && water.getFluid() != null && INContent.isFluid(water.getFluid().getFluid(), liquidOf(next));
-				boolean secondOk = share == 0 || !plant || recycled.getFluid() != null && INContent.isFluid(recycled.getFluid().getFluid(), secondOf(next))
+				boolean liquidOk = next >= 0 && water.getFluid() != null && IAContent.isFluid(water.getFluid().getFluid(), liquidOf(next));
+				boolean secondOk = share == 0 || !plant || recycled.getFluid() != null && IAContent.isFluid(recycled.getFluid().getFluid(), secondOf(next))
 						&& recycled.getFluidAmount() >= share;
 				if(next < 0 || inventory.getStackInSlot(SLOT_URANIUM).getCount() < solidsFor(next) || inventory.getStackInSlot(SLOT_REAGENT).getCount() < reagent
 						|| !secondOk || !liquidOk && share < batchTotal(next) || (liquidOk ? water.getFluidAmount() : 0) + share < FILL_PER_TICK)
@@ -1035,10 +1033,10 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS); // 0.6.0 saved 2 slots; keep the handler at full size
 			inventory.deserializeNBT(inv);
-			water.readFromNBT(m.getCompoundTag("water"));
-			recycled.readFromNBT(m.getCompoundTag("recycled"));
+			readTank(water, m.getCompoundTag("water"));
+			readTank(recycled, m.getCompoundTag("recycled"));
 			batchRecycled = m.getInteger("batchRecycled");
-			slurry.readFromNBT(m.getCompoundTag("slurry"));
+			readTank(slurry, m.getCompoundTag("slurry"));
 			energy.set(m.getInteger("energy"));
 			phase = m.getInteger("phase");
 			material = m.getInteger("material");   // absent in machines from before: 0, the uranium
@@ -1153,17 +1151,17 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		boolean on = running || soundOn && offTicks < STOP_GRACE_TICKS;
 		if(on && !soundOn)
 		{
-			playOnce(INSounds.soundStart);
+			playOnce(IASounds.soundStart);
 			loopDelay = LOOP_DELAY_TICKS;
 		}
 		else if(!on && soundOn)
-			playOnce(INSounds.soundStop);
+			playOnce(IASounds.soundStop);
 		soundOn = on;
 		if(loopDelay > 0)
 			loopDelay--;
 		if(on && loopDelay == 0 && !isInvalid())
 			immersiveatomic.client.TileSounds.revive(this);
-		ImmersiveEngineering.proxy.handleTileSound(INSounds.soundLoop, this, on && loopDelay == 0 && !isInvalid(), SOUND_VOLUME, SOUND_PITCH);
+		ImmersiveEngineering.proxy.handleTileSound(IASounds.soundLoop, this, on && loopDelay == 0 && !isInvalid(), SOUND_VOLUME, SOUND_PITCH);
 	}
 
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false (or the tile is not an ISoundTile). */
@@ -1172,7 +1170,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		if(isPumpPart())
 			return pump.shouldPlay(this, sound);
-		return isMaster() && !isInvalid() && soundOn && loopDelay == 0 && INSounds.soundLoop.getSoundName().toString().equals(sound);
+		return isMaster() && !isInvalid() && soundOn && loopDelay == 0 && IASounds.soundLoop.getSoundName().toString().equals(sound);
 	}
 
 	void playOnce(SoundEvent sound)
@@ -1186,7 +1184,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		super.invalidate();
 		if(world != null && world.isRemote && isMaster())
-			ImmersiveEngineering.proxy.handleTileSound(INSounds.soundLoop, this, false, SOUND_VOLUME, SOUND_PITCH);
+			ImmersiveEngineering.proxy.handleTileSound(IASounds.soundLoop, this, false, SOUND_VOLUME, SOUND_PITCH);
 		if(world != null && world.isRemote && isPumpPart())
 			pump.stop(this);
 	}
@@ -1196,7 +1194,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		super.onChunkUnload();
 		if(world != null && world.isRemote && isMaster())
-			ImmersiveEngineering.proxy.handleTileSound(INSounds.soundLoop, this, false, SOUND_VOLUME, SOUND_PITCH);
+			ImmersiveEngineering.proxy.handleTileSound(IASounds.soundLoop, this, false, SOUND_VOLUME, SOUND_PITCH);
 		if(world != null && world.isRemote && isPumpPart())
 			pump.stop(this);
 	}

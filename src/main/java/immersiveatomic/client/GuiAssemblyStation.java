@@ -5,7 +5,7 @@ import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.client.gui.GuiIEContainerBase;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.AssemblyStationRecipe;
-import immersiveatomic.common.INAssembly;
+import immersiveatomic.common.IAAssembly;
 import immersiveatomic.common.block.TileAssemblyStation;
 import immersiveatomic.common.gui.ContainerAssemblyStation;
 import immersiveatomic.common.item.ItemStationModule;
@@ -252,7 +252,7 @@ public class GuiAssemblyStation extends GuiIEContainerBase
 			ghost(ContainerAssemblyStation.AT_BYPRODUCTS + k, "empty_reel");
 		for(int k = 0; k < TileAssemblyStation.MODULES && jig >= 0; k++)
 		{
-			String module = "assembly_module_" + INAssembly.MODULES[AssemblyStationRecipe.JIG_MODULES[jig][k]];
+			String module = "assembly_module_" + IAAssembly.MODULES[AssemblyStationRecipe.JIG_MODULES[jig][k]];
 			ghost(ContainerAssemblyStation.AT_MODULES + k, module);
 			for(int j = 0; j < 3; j++)
 				ghost(ContainerAssemblyStation.AT_SPARES + 3 * k + j, module);
@@ -530,7 +530,7 @@ public class GuiAssemblyStation extends GuiIEContainerBase
 		if(inUse || slot >= ContainerAssemblyStation.AT_SPARES && slot < ContainerAssemblyStation.AT_WORN)
 		{
 			int jig = tile.jig(), place = inUse ? slot - ContainerAssemblyStation.AT_MODULES : (slot - ContainerAssemblyStation.AT_SPARES) / 3;
-			tip.add(jig < 0 ? I18n.format(K + "no_jig") : I18n.format(K + "place", place + 1, new ItemStack(INAssembly.itemModules[AssemblyStationRecipe.JIG_MODULES[jig][place]]).getDisplayName()));
+			tip.add(jig < 0 ? I18n.format(K + "no_jig") : I18n.format(K + "place", place + 1, new ItemStack(IAAssembly.itemModules[AssemblyStationRecipe.JIG_MODULES[jig][place]]).getDisplayName()));
 			if(inUse && jig >= 0)
 				tip.add("§7" + I18n.format(K + "module_missing"));
 			return;

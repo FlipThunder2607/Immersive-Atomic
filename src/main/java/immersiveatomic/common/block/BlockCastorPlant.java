@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INCrops;
+import immersiveatomic.common.IACrops;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBush;
 import net.minecraft.block.IGrowable;
@@ -129,11 +129,11 @@ public class BlockCastorPlant extends BlockBush implements IGrowable
 		int stage = state.getValue(STAGE);
 		if(stage == 4)
 		{
-			if(rand.nextFloat() < immersiveatomic.common.INConfig.crops.castor.burstChance)
+			if(rand.nextFloat() < immersiveatomic.common.IAConfig.crops.castor.burstChance)
 				burst(world, pos, rand);
 			return;
 		}
-		if(world.getLightFromNeighbors(pos.up()) >= 9 && rand.nextFloat() < immersiveatomic.common.INConfig.crops.castor.growthChance && roomAbove(world, pos, stage + 1))
+		if(world.getLightFromNeighbors(pos.up()) >= 9 && rand.nextFloat() < immersiveatomic.common.IAConfig.crops.castor.growthChance && roomAbove(world, pos, stage + 1))
 			setStage(world, pos, stage + 1);
 	}
 
@@ -144,7 +144,7 @@ public class BlockCastorPlant extends BlockBush implements IGrowable
 		int n = 1 + rand.nextInt(3);
 		for(int i = 0; i < n; i++)
 		{
-			EntityItem e = new EntityItem(world, base.getX() + 0.5, base.getY() + 2.5, base.getZ() + 0.5, new ItemStack(INCrops.itemSeeds));
+			EntityItem e = new EntityItem(world, base.getX() + 0.5, base.getY() + 2.5, base.getZ() + 0.5, new ItemStack(IACrops.itemSeeds));
 			e.motionX = (rand.nextDouble() - 0.5) * 0.6;
 			e.motionZ = (rand.nextDouble() - 0.5) * 0.6;
 			e.motionY = 0.25;
@@ -161,9 +161,9 @@ public class BlockCastorPlant extends BlockBush implements IGrowable
 		{
 			BlockPos base = bottom(world, pos);
 			setStage(world, base, 2);
-			spawnAsEntity(world, pos, new ItemStack(INCrops.itemPods, 2 + world.rand.nextInt(2)));
+			spawnAsEntity(world, pos, new ItemStack(IACrops.itemPods, 2 + world.rand.nextInt(2)));
 			if(world.rand.nextFloat() < 0.25f)
-				spawnAsEntity(world, pos, new ItemStack(INCrops.itemSeeds));
+				spawnAsEntity(world, pos, new ItemStack(IACrops.itemSeeds));
 		}
 		return true;
 	}
@@ -193,15 +193,15 @@ public class BlockCastorPlant extends BlockBush implements IGrowable
 		if(partOf(world, pos) != 0)
 			return;
 		int stage = state.getValue(STAGE);
-		drops.add(new ItemStack(INCrops.itemSeeds, stage >= 2 ? 2 : 1));
+		drops.add(new ItemStack(IACrops.itemSeeds, stage >= 2 ? 2 : 1));
 		if(stage == 4)
-			drops.add(new ItemStack(INCrops.itemPods, 2));
+			drops.add(new ItemStack(IACrops.itemPods, 2));
 	}
 
 	@Override
 	public ItemStack getPickBlock(IBlockState state, net.minecraft.util.math.RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
 	{
-		return new ItemStack(INCrops.itemSeeds);
+		return new ItemStack(IACrops.itemSeeds);
 	}
 
 	@Override

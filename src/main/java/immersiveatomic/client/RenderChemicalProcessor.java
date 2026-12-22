@@ -82,6 +82,8 @@ public class RenderChemicalProcessor extends TileEntitySpecialRenderer<TileChemi
 		boolean mirrored = te.isMirrored(), running = te.clientRunning, powered = te.clientPowered || running;
 		BlockPos pos = te.getPos();
 		GLOW.render(te.getWorld().getBlockState(pos), te.getFacing(), mirrored, x, y, z, powered && !running, running, powered);
+		if(!ViewDistance.moving(x, y, z))
+			return;
 
 		// Ease towards the synced level so it rises and falls smoothly
 		float now = te.getWorld().getTotalWorldTime() + partialTicks;

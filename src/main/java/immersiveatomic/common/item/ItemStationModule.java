@@ -1,7 +1,7 @@
 package immersiveatomic.common.item;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -15,14 +15,14 @@ public class ItemStationModule extends Item
 {
 	/** Assemblies a module lasts (provisional). */
 	/** Assemblies a module lasts (config machines.modular_assembly_station.moduleLife). */
-	public static final int LIFE = immersiveatomic.common.INConfig.machines.assemblyStation.moduleLife;
+	public static final int LIFE = immersiveatomic.common.IAConfig.machines.assemblyStation.moduleLife;
 	static final String TAG_WEAR = "wear";
 
 	public ItemStationModule(String name)
 	{
 		setRegistryName(ImmersiveAtomic.MODID, name);
 		setTranslationKey(ImmersiveAtomic.MODID + "." + name);
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		setMaxStackSize(16);
 	}
 

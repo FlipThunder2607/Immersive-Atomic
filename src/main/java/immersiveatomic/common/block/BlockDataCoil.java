@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -19,6 +19,6 @@ public class BlockDataCoil extends Block
 		setHarvestLevel("pickaxe", 1);
 		setRegistryName(ImmersiveAtomic.MODID, "data_coil");
 		setTranslationKey(ImmersiveAtomic.MODID + ".data_coil");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 }

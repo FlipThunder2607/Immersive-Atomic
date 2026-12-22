@@ -70,7 +70,7 @@ public class RenderAssemblyStation extends TileEntitySpecialRenderer<TileAssembl
 	@Override
 	public void render(TileAssemblyStation te, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
 	{
-		if(!te.isMaster() || PARTS.isEmpty())
+		if(!te.isMaster() || PARTS.isEmpty() || !ViewDistance.moving(x, y, z))
 			return;
 		int jig = te.shownJig;
 		if(jig < 0 || jig >= AssemblyStationRecipe.JIG_MODULES.length)

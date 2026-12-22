@@ -124,7 +124,7 @@ public class ContainerAssemblyStation extends Container
 	public void detectAndSendChanges()
 	{
 		super.detectAndSendChanges();
-		// a craft changes slots on the server only: what the client has not got yet goes on the next tick (see ContainerINWorkbench)
+		// a craft changes slots on the server only: what the client has not got yet goes on the next tick (see ContainerInstrumentationWorkbench)
 		boolean free = !listeners.isEmpty();
 		for(IContainerListener l : listeners)
 			if(l instanceof net.minecraft.entity.player.EntityPlayerMP && ((net.minecraft.entity.player.EntityPlayerMP)l).isChangingQuantityOnly)
@@ -148,7 +148,7 @@ public class ContainerAssemblyStation extends Container
 			{
 				last[i] = v[i];
 				for(IContainerListener l : listeners)
-					l.sendWindowProperty(this, i, v[i]);
+					WideValues.send(this, l, i, v[i]);
 			}
 	}
 
@@ -161,11 +161,19 @@ public class ContainerAssemblyStation extends Container
 			sent.add(slot.getStack().copy());
 		int[] v = values();
 		for(int i = 0; i < v.length; i++)
-			listener.sendWindowProperty(this, i, v[i]);
+			WideValues.send(this, listener, i, v[i]);
 	}
+
+	private final WideValues wide = new WideValues();
 
 	@Override
 	public void updateProgressBar(int id, int data)
+	{
+		if(wide.receive(id, data))
+			update(id / 2, wide.value);
+	}
+
+	private void update(int id, int data)
 	{
 		switch(id)
 		{
@@ -261,7 +269,7 @@ public class ContainerAssemblyStation extends Container
 				moved = mergeTile(stack, TileAssemblyStation.SLOT_BLUEPRINT, 1);
 			else if(AssemblyStationRecipe.jigIndex(stack) >= 0)
 				moved = mergeTile(stack, TileAssemblyStation.SLOT_JIG, 1);
-			else if(stack.getItem() == immersiveatomic.common.INAssembly.itemComponentTape)
+			else if(stack.getItem() == immersiveatomic.common.IAAssembly.itemComponentTape)
 				moved = mergeTile(stack, TileAssemblyStation.SLOT_TAPES, TileAssemblyStation.TAPES);
 			else if(AssemblyStationRecipe.moduleIndex(stack) >= 0)
 				moved = mergeTile(stack, TileAssemblyStation.SLOT_SPARES, TileAssemblyStation.SPARES);

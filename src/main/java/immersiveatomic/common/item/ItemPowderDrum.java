@@ -1,6 +1,6 @@
 package immersiveatomic.common.item;
 
-import immersiveatomic.common.INFuel;
+import immersiveatomic.common.IAFuel;
 import immersiveatomic.common.block.BlockPowderDrum;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -35,7 +35,7 @@ public class ItemPowderDrum extends ItemGraded
 
 	public static ItemStack of(int grade, int powder)
 	{
-		ItemStack s = withGrade(INFuel.itemEnrichedPowderDrum, grade, 1);
+		ItemStack s = withGrade(IAFuel.itemEnrichedPowderDrum, grade, 1);
 		if(powder < FULL)
 			s.getTagCompound().setInteger(TAG_POWDER, powder);
 		return s;
@@ -45,7 +45,7 @@ public class ItemPowderDrum extends ItemGraded
 	public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
 	{
 		ItemStack stack = player.getHeldItem(hand);
-		return BlockPowderDrum.place(INFuel.blockEnrichedPowderDrum.state(grade(stack), powder(stack)), player, world, pos, hand, side);
+		return BlockPowderDrum.place(IAFuel.blockEnrichedPowderDrum.state(grade(stack), powder(stack)), player, world, pos, hand, side);
 	}
 
 	@Override

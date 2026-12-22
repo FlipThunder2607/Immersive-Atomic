@@ -5,7 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileIndustrialDryer;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -51,7 +52,7 @@ public class IndustrialDryerCategory implements IRecipeCategory<IndustrialDryerR
 		background = helper.createBlankDrawable(W, H);
 		arrow = helper.createDrawable(JeiGraphite.GRAPHITE, 184, 0, 19, 13);
 		arrowFill = helper.createAnimatedDrawable(helper.createDrawable(JeiGraphite.GRAPHITE, 184, 13, 19, 13), 60, IDrawableAnimated.StartDirection.LEFT, false);
-		icon = helper.createDrawableIngredient(new ItemStack(INContent.itemIndustrialDryer));
+		icon = helper.createDrawableIngredient(new ItemStack(IAContent.itemIndustrialDryer));
 	}
 
 	@Override
@@ -153,7 +154,7 @@ public class IndustrialDryerCategory implements IRecipeCategory<IndustrialDryerR
 		items.init(1, false, CAKE_X - 1, CAKE_Y - 1);
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		fluids.init(0, false, OUT_X + 2, TANK_Y + 2, 16, 47, TileIndustrialDryer.CONDENSATE_CAPACITY, false, g.gauge);
+		fluids.init(0, false, OUT_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK, false, g.gauge);
 		fluids.set(ingredients);
 	}
 

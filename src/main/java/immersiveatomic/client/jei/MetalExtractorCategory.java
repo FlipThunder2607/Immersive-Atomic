@@ -5,7 +5,7 @@ import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.client.GuiStandard;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileMetalExtractor;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -33,7 +33,7 @@ public class MetalExtractorCategory implements IRecipeCategory<MetalExtractorRec
 
 	static JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemMetalExtractor);
+	final ItemStack model = new ItemStack(IAContent.itemMetalExtractor);
 
 	public MetalExtractorCategory(IGuiHelper helper)
 	{

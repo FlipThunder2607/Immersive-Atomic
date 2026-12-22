@@ -3,8 +3,8 @@ package immersiveatomic;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INGuiHandler;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAGuiHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -22,31 +22,31 @@ public class ImmersiveAtomic
 	@Mod.Instance(MODID)
 	public static ImmersiveAtomic instance;
 
-	/** Steam is registered here, before any mod's preInit (see INContent.constructFluids). */
+	/** Steam is registered here, before any mod's preInit (see IAContent.constructFluids). */
 	public ImmersiveAtomic()
 	{
-		immersiveatomic.common.INContent.constructFluids();
+		immersiveatomic.common.IAContent.constructFluids();
 	}
 
 	@Mod.EventHandler
 	public void preInit(FMLPreInitializationEvent event)
 	{
-		INContent.preInit();
-		immersiveatomic.common.INRemap.registerTileFixer();
+		IAContent.preInit();
+		immersiveatomic.common.IARemap.registerTileFixer();
 	}
 
 	@Mod.EventHandler
 	public void init(FMLInitializationEvent event)
 	{
-		INContent.init();
+		IAContent.init();
 		immersiveatomic.common.MachineSettings.init();     // after the registries: it loads the machines' classes
-		NetworkRegistry.INSTANCE.registerGuiHandler(this, new INGuiHandler());
+		NetworkRegistry.INSTANCE.registerGuiHandler(this, new IAGuiHandler());
 	}
 
 	@Mod.EventHandler
 	public void postInit(FMLPostInitializationEvent event)
 	{
-		immersiveatomic.common.INRawMaterials.lateRecipes();
+		immersiveatomic.common.IARawMaterials.lateRecipes();
 		// IE builds its Engineer's Manual in its own client postInit, which runs before ours
 		if(event.getSide().isClient())
 			immersiveatomic.client.ManualEntries.register();

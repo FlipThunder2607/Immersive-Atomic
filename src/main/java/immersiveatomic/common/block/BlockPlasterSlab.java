@@ -3,7 +3,7 @@ package immersiveatomic.common.block;
 import java.util.Random;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.BlockSlab;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -51,7 +51,7 @@ public abstract class BlockPlasterSlab extends BlockSlab
 		if(!isDouble())
 		{
 			state = state.withProperty(HALF, EnumBlockHalf.BOTTOM);
-			setCreativeTab(INContent.TAB);
+			setCreativeTab(IAContent.TAB);
 		}
 		setDefaultState(state);
 		useNeighborBrightness = !isDouble();
@@ -97,13 +97,13 @@ public abstract class BlockPlasterSlab extends BlockSlab
 	@Override
 	public Item getItemDropped(IBlockState state, Random rand, int fortune)
 	{
-		return Item.getItemFromBlock(INContent.blockPlasterSlab);
+		return Item.getItemFromBlock(IAContent.blockPlasterSlab);
 	}
 
 	@Override
 	public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
 	{
-		return new ItemStack(INContent.blockPlasterSlab);
+		return new ItemStack(IAContent.blockPlasterSlab);
 	}
 
 	public static class Half extends BlockPlasterSlab

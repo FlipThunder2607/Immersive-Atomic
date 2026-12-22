@@ -4,7 +4,7 @@ import blusunrize.immersiveengineering.api.ApiUtils;
 import blusunrize.immersiveengineering.api.energy.wires.IWireCoil;
 import blusunrize.immersiveengineering.api.energy.wires.WireType;
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.wire.LinkWireType;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -22,7 +22,7 @@ public class ItemLinkCable extends Item implements IWireCoil
 	{
 		setRegistryName(ImmersiveAtomic.MODID, "link_cable");
 		setTranslationKey(ImmersiveAtomic.MODID + ".link_cable");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	@Override

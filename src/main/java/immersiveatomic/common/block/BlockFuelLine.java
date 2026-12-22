@@ -185,10 +185,10 @@ public class BlockFuelLine extends Block implements MachinePartBlock
 		if(!world.isRemote)
 		{
 			BlockPos m = master.getPos();
-			player.openGui(immersiveatomic.ImmersiveAtomic.instance, te instanceof TileAssemblyStation ? immersiveatomic.common.INGuiHandler.ASSEMBLY_STATION
-					: te instanceof TileAchesonFurnace ? immersiveatomic.common.INGuiHandler.ACHESON_FURNACE
-					: te instanceof TilePelletPress ? immersiveatomic.common.INGuiHandler.PELLET_PRESS
-					: immersiveatomic.common.INGuiHandler.RECONVERSION_UNIT, world, m.getX(), m.getY(), m.getZ());
+			player.openGui(immersiveatomic.ImmersiveAtomic.instance, te instanceof TileAssemblyStation ? immersiveatomic.common.IAGuiHandler.ASSEMBLY_STATION
+					: te instanceof TileAchesonFurnace ? immersiveatomic.common.IAGuiHandler.ACHESON_FURNACE
+					: te instanceof TilePelletPress ? immersiveatomic.common.IAGuiHandler.PELLET_PRESS
+					: immersiveatomic.common.IAGuiHandler.RECONVERSION_UNIT, world, m.getX(), m.getY(), m.getZ());
 		}
 		return true;
 	}

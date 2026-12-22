@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INFuel;
+import immersiveatomic.common.IAFuel;
 import immersiveatomic.common.item.ItemPowderDrum;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.block.Block;
@@ -49,7 +49,7 @@ public class BlockPowderDrum extends Block
 	/** The drum as an item. */
 	public ItemStack stack(IBlockState state)
 	{
-		return new ItemStack(INFuel.itemPowderDrum);
+		return new ItemStack(IAFuel.itemPowderDrum);
 	}
 
 	/** Places the drum from the hand, as an ItemBlock does. */

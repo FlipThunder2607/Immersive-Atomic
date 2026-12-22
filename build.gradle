@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.2-dev.86"
+version = "0.2.2-dev.96"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -252,3 +252,39 @@ task machinePartTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn machinePartTest
+
+task machineBatchTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.block.MachineBatchTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn machineBatchTest
+
+task machineMultiblockTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.MachineMultiblockTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn machineMultiblockTest
+
+task machineBlockTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.block.MachineBlockTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn machineBlockTest
+
+task machineContainerTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.gui.MachineContainerTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn machineContainerTest
+
+task machineSettingsTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.MachineSettingsTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn machineSettingsTest
+
+task remapTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.IARemapTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn remapTest

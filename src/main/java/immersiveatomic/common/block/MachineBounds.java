@@ -43,14 +43,13 @@ public final class MachineBounds
 	static final AxisAlignedBB NOTHING = new AxisAlignedBB(0.5, 0, 0.5, 0.5, 0, 0.5);
 	/** Model name -> grid size and boxes per part ({x0, y0, z0, x1, y1, z1} in grid units), keyed by {@link #key}. */
 	static final Map<String, Model> MODELS = new ConcurrentHashMap<>();
-	/** Turned boxes, per model, part, facing and mirroring. */
-	static final Map<String, List<AxisAlignedBB>> TURNED = new ConcurrentHashMap<>();
-
 	static final class Model
 	{
 		final int grid;
 		final Map<Long, int[][]> cells;
 		@Nullable final Map<Long, int[][]> collision;
+		/** Turned boxes, by part, facing, mirroring and kind (outline or collision). */
+		final Map<Long, List<AxisAlignedBB>> turned = new ConcurrentHashMap<>();
 
 		Model(int grid, Map<Long, int[][]> cells, @Nullable Map<Long, int[][]> collision)
 		{
@@ -86,8 +85,10 @@ public final class MachineBounds
 		int[] r = part.fromMaster();
 		EnumFacing facing = part.getFacing();
 		boolean mirrored = part.isMirrored();
-		return TURNED.computeIfAbsent(name + ' ' + r[0] + ',' + r[1] + ',' + r[2] + ' ' + facing + ' ' + mirrored + ' ' + useCollision,
-				k -> turned(model, r, facing, mirrored, useCollision));
+		// asked for every entity near a machine: a number for a key (10 bits a coordinate), no text built each time
+		Long key = (r[0] & 1023L) << 24 | (r[1] & 1023L) << 14 | (r[2] & 1023L) << 4 | facing.getHorizontalIndex() << 2 | (mirrored ? 2 : 0) | (useCollision ? 1 : 0);
+		List<AxisAlignedBB> known = model.turned.get(key);
+		return known != null ? known : model.turned.computeIfAbsent(key, k -> turned(model, r, facing, mirrored, useCollision));
 	}
 
 	/** The outline: round every box of the part (nothing for a part the model leaves empty). */

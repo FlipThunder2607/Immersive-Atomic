@@ -122,6 +122,8 @@ public class RenderHFKiln extends TileEntitySpecialRenderer<TileHFKiln>
 		boolean mirrored = te.isMirrored();
 		boolean lit = te.heaterLit(), powered = te.powered();
 		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), mirrored, x, y, z, powered && !lit, lit, powered || lit);
+		if(!ViewDistance.moving(x, y, z))
+			return;
 		float drum = te.drumAngle + te.drumSpeed * TileHFKiln.DRUM_DEGREES_PER_TICK * partialTicks;
 		BlockPos pos = te.getPos();
 		IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
@@ -163,7 +165,7 @@ public class RenderHFKiln extends TileEntitySpecialRenderer<TileHFKiln>
 			ModelLists.draw(state, glow);
 		}
 		IBakedModel shine = mirrored ? glowEmissiveMirrored : glowEmissive;
-		if(lit && shine != null)
+		if(lit && shine != null && ViewDistance.lights(x, y, z))
 		{
 			net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, 240, 240);
 			GlStateManager.enableBlend();

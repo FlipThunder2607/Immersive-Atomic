@@ -11,6 +11,11 @@ the release title always carry the same version.
 ## [Unreleased]
 
 ### Added
+- **Config, machines**: each machine's tab also sets its energy buffer, tank sizes, output flow and standby energy, and where it
+  applies the reactor's flows, the recycled effluent per batch, the insulating oil's wear, the heavy water per cycle, the
+  furnace's heating time and the fast mode's loss. The defaults are the numbers the machines already had; the server's are sent
+  to its players. (The Conversion and Enrichment Units keep the two modifiers for now.)
+- **Config, performance**: how far away the machines' moving parts, lights and particles are drawn, and particles on or off.
 - **CraftTweaker**: scripts can add and remove recipes of the Acheson Furnace (`mods.immersiveatomic.AchesonFurnace`) and the
   Instrumentation Workbench (`mods.immersiveatomic.InstrumentationWorkbench`).
 - **Pellet Press**, the second machine of the fuel line: a 4x9x4 multiblock (113 blocks) that presses enriched powder, loose or in
@@ -23,6 +28,9 @@ the release title always carry the same version.
 - **Immersive Petroleum**: the Reconversion Unit takes its lubricant as lubricating oil.
 
 ### Changed
+- The Instrumentation Workbench's id is `instrumentation_workbench` (it was `in_workbench`); worlds convert on their own.
+- Less work per frame near machines: only a machine's master block is asked to draw its moving parts and lights, not every block of it.
+- The Filter Press and the Chemical Separation Unit form with the hammer on any side of the redstone block, like the other machines.
 - Our recipes in Immersive Engineering's machines are added earlier, so CraftTweaker scripts can remove them.
 - **Filter Press**: new 9x5x6 model with the plate pack, cloths that darken as they wear, the opening carriage and its own
   sounds, and the simple interface (water and hydraulic oil in; crude solution, chemical effluent and residue out). Idle with
@@ -40,6 +48,10 @@ the release title always carry the same version.
 - Main machine tanks hold 16,000 mB.
 
 ### Fixed
+- **Metal Extractor:** the whole machine vanished from 64 blocks away; its body is part of the blocks now, like the other machines'.
+- On a server, a machine's interface showed wrong numbers for more than 32,767 IF or mB.
+- The manual's list of materials of the Industrial Dryer missed five kinds of block.
+- The Filter Press lost whole batches of slurry when the power went out as the filtering started.
 - Output ports no longer load the chunk next to them, nor keep it loaded.
 - The interfaces of the Conversion Unit and the largest Enrichment Unit closed at once when opened from their far end.
 - A broken part gives back the block that was there when the machine was formed, even if the structure changed since.

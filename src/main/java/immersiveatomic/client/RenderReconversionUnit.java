@@ -181,6 +181,12 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 	{
 		if(!te.isMaster() || PARTS.isEmpty())
 			return;
+		if(!ViewDistance.moving(x, y, z))
+		{
+			PANEL_LEDS.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, ledStates(te));
+			return;
+		}
+		boolean lights = ViewDistance.lights(x, y, z);
 		int side = te.isMirrored() ? 1 : 0;
 		Map<String, IBakedModel> parts = side == 1 ? PARTS_MIRRORED : PARTS;
 		DrumCycle cabin = te.cabin;
@@ -206,7 +212,7 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light & 0xFFFF, light >> 16 & 0xFFFF);
 
 		boolean drum = cabin.inside && s < 39;
-		if(te.heat > 0)
+		if(te.heat > 0 && lights)
 		{
 			// the hot coils come in over the cold ones; the copper between them only catches some of their light
 			GlStateManager.enableBlend();
@@ -295,7 +301,7 @@ public class RenderReconversionUnit extends TileEntitySpecialRenderer<TileReconv
 		GlStateManager.disableBlend();
 
 		// what has its own light while there is power: the console's screen (its glass, without the rim), the lamp, the scale's nixie tubes
-		if(te.shownPower)
+		if(te.shownPower && lights)
 		{
 			OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 			TextureAtlasSprite screen = sheet.getAtlasSprite(SCREEN);

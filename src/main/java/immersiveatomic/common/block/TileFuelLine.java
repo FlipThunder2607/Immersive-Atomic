@@ -76,6 +76,12 @@ public class TileFuelLine extends TileMachinePart
 		return structure().name;
 	}
 
+	/** The machines that hold something have their own tile. */
+	@Override
+	public void dropContents()
+	{
+	}
+
 	// ---------- saving and syncing ----------
 	@Override
 	public void readFromNBT(NBTTagCompound nbt)

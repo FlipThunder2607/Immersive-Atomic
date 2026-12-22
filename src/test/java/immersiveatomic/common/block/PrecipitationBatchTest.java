@@ -1,6 +1,6 @@
 package immersiveatomic.common.block;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -35,12 +35,12 @@ public class PrecipitationBatchTest
 	public static void main(String[] args)
 	{
 		Bootstrap.register();
-		INContent.fluidPurifiedSolution = fluid("test_solution");
-		INContent.fluidPrecipitationLiquor = fluid("test_liquor");
-		INContent.itemWetConcentrate = Items.CLAY_BALL;
+		IAContent.fluidPurifiedSolution = fluid("test_solution");
+		IAContent.fluidPrecipitationLiquor = fluid("test_liquor");
+		IAContent.itemWetConcentrate = Items.CLAY_BALL;
 		TilePrecipitationUnit t = new Master();
 
-		check(t.storage.fill(new FluidStack(INContent.fluidPurifiedSolution, 20000), true) == 16000 && t.guiValues()[0] == 16000, "The interface shows a 16000 mB input tank");
+		check(t.storage.fill(new FluidStack(IAContent.fluidPurifiedSolution, 20000), true) == 16000 && t.guiValues()[0] == 16000, "The interface shows a 16000 mB input tank");
 		t.fill();
 		check(t.noInput && t.guiValues()[0] == 16000, "Without agent the solution stays in the input tank");
 		t.inventory.setStackInSlot(SLOT_AGENT, new ItemStack(Items.STICK, 6));

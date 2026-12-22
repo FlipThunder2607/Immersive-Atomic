@@ -11,23 +11,23 @@ public class ChemicalProcessorStructureTest
 	public static void main(String[] args)
 	{
 		// Counts read from the dev world build (x401..404, y4..9, z1246..1249)
-		expect(count('F'), 16, "steel fences");
-		expect(count('I'), 24, "iron sheetmetal");
-		expect(count('s'), 6, "steel scaffolding");
-		expect(count('S'), 9, "steel sheetmetal");
-		expect(count('b'), 10, "steel sheetmetal slabs");
-		expect(count('l'), 7, "light engineering");
-		expect(count('H'), 2, "heavy engineering");
-		expect(count('G'), 2, "generators");
-		expect(count('P'), 2, "one pump, two halves");
-		expect(count('p'), 3, "fluid pipes");
-		expect(get(-3, 0, -3), 'P', "pump at the left front corner");
-		expect(count('Q'), 2, "chemical engineering");
-		expect(count('R'), 1, "redstone engineering");
-		expect(totalParts(), 84, "total parts");
+		expect(SHAPE.count('F'), 16, "steel fences");
+		expect(SHAPE.count('I'), 24, "iron sheetmetal");
+		expect(SHAPE.count('s'), 6, "steel scaffolding");
+		expect(SHAPE.count('S'), 9, "steel sheetmetal");
+		expect(SHAPE.count('b'), 10, "steel sheetmetal slabs");
+		expect(SHAPE.count('l'), 7, "light engineering");
+		expect(SHAPE.count('H'), 2, "heavy engineering");
+		expect(SHAPE.count('G'), 2, "generators");
+		expect(SHAPE.count('P'), 2, "one pump, two halves");
+		expect(SHAPE.count('p'), 3, "fluid pipes");
+		expect(SHAPE.get(-3, 0, -3), 'P', "pump at the left front corner");
+		expect(SHAPE.count('Q'), 2, "chemical engineering");
+		expect(SHAPE.count('R'), 1, "redstone engineering");
+		expect(SHAPE.totalParts(), 84, "total parts");
 
-		expect(get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(get(MASTER_DX, MASTER_DY, MASTER_DZ), 'I', "master is a block of the reactor");
+		expect(SHAPE.get(0, 0, 0), TRIGGER, "trigger at origin");
+		expect(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), 'I', "master is a block of the reactor");
 		// Ports, as on the model
 		port(-1, -1, -3, 'l', PORT_WATER, 0, -1);
 		port(-2, -1, -3, 'Q', PORT_EFFLUENT, 0, -1);
@@ -36,24 +36,24 @@ public class ChemicalProcessorStructureTest
 		port(-3, -1, -2, 'Q', PORT_SLURRY, -1, 0);
 		port(0, 1, 0, 'H', PORT_ENERGY, 0, 0);
 		port(0, 0, 0, 'R', PORT_REDSTONE, 0, 0);
-		expect(portAt(MASTER_DX, MASTER_DY, MASTER_DZ), PORT_NONE, "master is not a port");
+		expect(SHAPE.portAt(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), PORT_NONE, "master is not a port");
 		for(int[] p : PORTS)
-			if((p[4] != 0 || p[5] != 0) && get(p[0] + p[4], p[1], p[2] + p[5]) != '.')
+			if((p[4] != 0 || p[5] != 0) && SHAPE.get(p[0] + p[4], p[1], p[2] + p[5]) != '.')
 				throw new AssertionError("port face covered at " + p[0] + "," + p[1] + "," + p[2]);
 
 		for(int turns = 0; turns < 4; turns++)
 			for(boolean mirror : new boolean[]{false, true})
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-					for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
+				for(int dx = SHAPE.minDx; dx <= SHAPE.maxDx; dx++)
+					for(int dz = SHAPE.minDz; dz <= SHAPE.maxDz; dz++)
 					{
-						int[] w = rotate(dx, dz, turns, mirror);
-						int[] back = unrotate(w[0], w[1], turns, mirror);
+						int[] w = MachineStructure.rotate(dx, dz, turns, mirror);
+						int[] back = MachineStructure.unrotate(w[0], w[1], turns, mirror);
 						if(back[0] != dx || back[1] != dz)
 							throw new AssertionError("rotate/unrotate mismatch turns=" + turns + " mirror=" + mirror + " dx=" + dx + " dz=" + dz);
 					}
 
 		// One clockwise turn takes the reference "north" (dz -1) to east (x +1)
-		int[] east = rotate(0, -1, 1, false);
+		int[] east = MachineStructure.rotate(0, -1, 1, false);
 		if(east[0] != 1 || east[1] != 0)
 			throw new AssertionError("north should rotate to east, got " + east[0] + "," + east[1]);
 
@@ -96,10 +96,10 @@ public class ChemicalProcessorStructureTest
 
 	static void port(int dx, int dy, int dz, char block, int port, int faceX, int faceZ)
 	{
-		expect(get(dx, dy, dz), block, "block of port " + port);
-		expect(portAt(dx, dy, dz), port, "port at " + dx + "," + dy + "," + dz);
-		expect(portFace(dx, dy, dz)[0], faceX, "face dx of port " + port);
-		expect(portFace(dx, dy, dz)[1], faceZ, "face dz of port " + port);
+		expect(SHAPE.get(dx, dy, dz), block, "block of port " + port);
+		expect(SHAPE.portAt(dx, dy, dz), port, "port at " + dx + "," + dy + "," + dz);
+		expect(SHAPE.portFace(dx, dy, dz)[0], faceX, "face dx of port " + port);
+		expect(SHAPE.portFace(dx, dy, dz)[1], faceZ, "face dz of port " + port);
 	}
 
 	static void expect(int actual, int expected, String what)

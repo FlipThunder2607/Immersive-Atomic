@@ -1,12 +1,14 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.MultiblockSulfuricAcidUnit;
 import immersiveatomic.common.multiblock.SulfuricAcidUnitStructure;
 import net.minecraft.block.Block;
@@ -26,12 +28,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -55,23 +54,10 @@ import net.minecraftforge.oredict.OreDictionary;
  */
 public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from SulfuricAcidUnitStructure and MultiblockSulfuricAcidUnit (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return SulfuricAcidUnitStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return SulfuricAcidUnitStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return SulfuricAcidUnitStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return SulfuricAcidUnitStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockSulfuricAcidUnit.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockSulfuricAcidUnit.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockSulfuricAcidUnit.stackFor(c); }
-		@Override public int[] master() { return new int[]{SulfuricAcidUnitStructure.MASTER_DX, SulfuricAcidUnitStructure.MASTER_DY, SulfuricAcidUnitStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockSulfuricAcidUnit.instance;
 	}
 
 	public TileSulfuricAcidUnit getMaster()
@@ -84,21 +70,25 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	static final int BASE_ENERGY_PER_TICK = 32, BASE_CYCLE_TICKS = 100, BASE_ENERGY_CAPACITY = 16000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.SulfuricAcidUnit c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		WATER_CAPACITY = ACID_CAPACITY = c.tankCapacity;
+		STEAM_CAPACITY = c.steamTankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
 	}
 
 	public static final int WATER_PER_CYCLE = 500, ACID_PER_CYCLE = 500, STEAM_PER_CYCLE = 250;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
-	public static final int IDLE_PER_TICK = 1;
-	public static final int WATER_CAPACITY = 16000, ACID_CAPACITY = 16000, STEAM_CAPACITY = 4000, PUSH_PER_TICK = 100;
+	public static int IDLE_PER_TICK = 1;
+	public static int WATER_CAPACITY = 16000, ACID_CAPACITY = 16000, STEAM_CAPACITY = 4000, PUSH_PER_TICK = 100;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
-	/** Each tank has its container slots under it: in (empty or full container) and out. */
-	public static final int SLOT_SULFUR = 0, SLOT_ACID_IN = 1, SLOT_ACID_OUT = 2, SLOT_WATER_IN = 3, SLOT_WATER_OUT = 4, SLOT_STEAM_IN = 5,
-			SLOT_STEAM_OUT = 6, SLOTS = 7;
+	/** Slots 1 to 6 were bucket slots, kept so that old machines give back what they held. */
+	public static final int SLOT_SULFUR = 0, SLOTS = 7;
 
 
 	// ---------- master only ----------
@@ -107,21 +97,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			switch(slot)
-			{
-				case SLOT_SULFUR:
-					return isSulfur(stack);
-				case SLOT_WATER_IN:
-					FluidStack w = FluidUtil.getFluidContained(stack);
-					return w != null && w.getFluid() == FluidRegistry.WATER;
-				case SLOT_ACID_IN:
-					return emptyOr(stack, INContent.fluidSulfuricAcid);
-				case SLOT_STEAM_IN:
-					return emptyOr(stack, INContent.fluidSteam);
-				default:
-					// the filled containers only come from the machine
-					return false;
-			}
+			return slot == SLOT_SULFUR && isSulfur(stack);
 		}
 
 		@Override
@@ -186,9 +162,9 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	 */
 	static final double[] RELIEF_AT = {-2.55, 3.8, 4.1}, STACK_AT = {-2.55, 6.9, 7.85};
 	/** The loops come in as their starts end (burner 2.5 s, pump 1 s). */
-	final LoopSound burner = new LoopSound(() -> INSounds.soundAcidBurnerStart, () -> INSounds.soundAcidBurnerLoop, () -> INSounds.soundAcidBurnerStop, 50);
-	final LoopSound pump = new LoopSound(() -> INSounds.soundAcidPumpStart, () -> INSounds.soundAcidPumpLoop, () -> INSounds.soundAcidPumpStop, 20);
-	final LoopSound vent = new LoopSound(() -> INSounds.soundAcidVentStart, () -> INSounds.soundAcidVentLoop, () -> INSounds.soundAcidVentStop, 10);
+	final LoopSound burner = new LoopSound(() -> IASounds.soundAcidBurnerStart, () -> IASounds.soundAcidBurnerLoop, () -> IASounds.soundAcidBurnerStop, 50);
+	final LoopSound pump = new LoopSound(() -> IASounds.soundAcidPumpStart, () -> IASounds.soundAcidPumpLoop, () -> IASounds.soundAcidPumpStop, 20);
+	final LoopSound vent = new LoopSound(() -> IASounds.soundAcidVentStart, () -> IASounds.soundAcidVentLoop, () -> IASounds.soundAcidVentStop, 10);
 
 	/** Running, as last sent to the clients (server), or as received (client): lights the burner. */
 	boolean sentRunning, clientRunning;
@@ -209,13 +185,6 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		water.setCanDrain(false);
 		acid.setCanFill(false);
 		steam.setCanFill(false);
-	}
-
-	/** A fluid container that is empty or already holds this fluid (compared by name: the fluid may be another mod's). */
-	static boolean emptyOr(ItemStack stack, net.minecraftforge.fluids.Fluid fluid)
-	{
-		FluidStack held = FluidUtil.getFluidContained(stack);
-		return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid().getName().equals(fluid.getName()));
 	}
 
 	/** Sulfur in any mod's form: one cycle's worth, by ore dictionary name. */
@@ -363,7 +332,6 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			push(port);
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			if(state != STATE_RUNNING)
 				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the panel goes dark when it runs out
@@ -375,7 +343,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	void process()
 	{
 		int before = state;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
 		else if(progress == 0 && !start())
 		{
@@ -388,9 +356,9 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			state = STATE_RUNNING;
 			if(++progress >= CYCLE_TICKS * cycleSize)
 			{
-				acid.fillInternal(new FluidStack(INContent.fluidSulfuricAcid, ACID_PER_CYCLE * cycleSize), true);
+				acid.fillInternal(new FluidStack(IAContent.fluidSulfuricAcid, ACID_PER_CYCLE * cycleSize), true);
 				// With its tank full the steam goes out of the vent
-				steam.fillInternal(new FluidStack(INContent.fluidSteam, STEAM_PER_CYCLE * cycleSize), true);
+				steam.fillInternal(new FluidStack(IAContent.fluidSteam, STEAM_PER_CYCLE * cycleSize), true);
 				progress = 0;
 			}
 		}
@@ -441,6 +409,8 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	/** Client, on the master: the plume out of the stack while it runs, the relief valve's cloud while it vents. */
 	void effects()
 	{
+		if(!immersiveatomic.client.ViewDistance.particles(pos))
+			return;
 		java.util.Random r = world.rand;
 		if(clientRunning && r.nextInt(8) == 0)
 		{
@@ -459,8 +429,8 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	/** World point of a point given in template blocks from the trigger block's corner (any turn, mirrored or not). */
 	Vec3d templatePoint(double x, double y, double z)
 	{
-		int turns = MultiblockSulfuricAcidUnit.turns(facing);
-		int[] ex = SulfuricAcidUnitStructure.rotate(1, 0, turns, mirrored), ez = SulfuricAcidUnitStructure.rotate(0, 1, turns, mirrored);
+		int turns = MultiblockSulfuricAcidUnit.instance.turns(facing);
+		int[] ex = MachineStructure.rotate(1, 0, turns, mirrored), ez = MachineStructure.rotate(0, 1, turns, mirrored);
 		BlockPos t = getTriggerPos();
 		double u = x - .5, v = z - .5;
 		return new Vec3d(t.getX() + .5 + ex[0] * u + ez[0] * v, t.getY() + y, t.getZ() + .5 + ex[1] * u + ez[1] * v);
@@ -505,44 +475,6 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		water.drainInternal(WATER_PER_CYCLE * size, true);
 		cycleSize = size;
 		return true;
-	}
-
-	/** Water containers empty into the water tank; empty containers fill with acid or steam. Each into its out slot. */
-	void handleContainers()
-	{
-		empty(SLOT_WATER_IN, SLOT_WATER_OUT, water);
-		fill(SLOT_ACID_IN, SLOT_ACID_OUT, acid);
-		fill(SLOT_STEAM_IN, SLOT_STEAM_OUT, steam);
-	}
-
-	void empty(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty())
-			return;
-		FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
-	}
-
-	void fill(int inSlot, int outSlot, FluidTank tank)
-	{
-		ItemStack in = inventory.getStackInSlot(inSlot);
-		if(in.isEmpty() || tank.getFluidAmount() <= 0)
-			return;
-		FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, false);
-		if(r.isSuccess() && canOutput(outSlot, r.getResult()))
-		{
-			r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), tank, Integer.MAX_VALUE, null, true);
-			output(outSlot, r.getResult());
-			in.shrink(1);
-			inventory.setStackInSlot(inSlot, in);
-		}
 	}
 
 	void output(int slot, ItemStack stack)
@@ -628,7 +560,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		return inventory;
 	}
 
-	/** Water, acid, steam, energy, progress, state, redstone mode, venting, cycle size (all below 32767). */
+	/** Water, acid, steam, energy, progress, state, redstone mode, venting, cycle size. */
 	public int[] guiValues()
 	{
 		return new int[]{water.getFluidAmount(), acid.getFluidAmount(), steam.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0,
@@ -649,9 +581,9 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			water.readFromNBT(m.getCompoundTag("water"));
-			acid.readFromNBT(m.getCompoundTag("acid"));
-			steam.readFromNBT(m.getCompoundTag("steam"));
+			readTank(water, m.getCompoundTag("water"));
+			readTank(acid, m.getCompoundTag("acid"));
+			readTank(steam, m.getCompoundTag("steam"));
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");
 			cycleSize = Math.max(1, m.getInteger("cycleSize"));

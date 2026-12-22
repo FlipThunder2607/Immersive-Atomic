@@ -2,6 +2,7 @@ package immersiveatomic.common.block;
 
 import immersiveatomic.common.multiblock.ConversionUnitStructure;
 import immersiveatomic.common.multiblock.EnrichmentUnit6Structure;
+import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.PrecipitationUnitStructure;
 import immersiveatomic.common.multiblock.SulfuricAcidUnitStructure;
 import net.minecraft.init.Blocks;
@@ -34,6 +35,9 @@ public class MachinePartTest
 		NBTTagCompound slab = new NBTTagCompound();
 		slab.setInteger("slabType", 2);
 		check(TileMachinePart.originalStack(Blocks.PLANKS.getDefaultState(), slab, template).getCount() == 2, "A double slab is two");
+		NBTTagCompound conveyor = new NBTTagCompound();
+		conveyor.setString("conveyorBeltSubtype", "immersiveengineering:vertical");
+		check("immersiveengineering:vertical".equals(TileMachinePart.originalStack(Blocks.PLANKS.getDefaultState(), conveyor, template).getTagCompound().getString("conveyorType")), "A conveyor keeps its type");
 		s = TileMachinePart.originalStack(null, null, template);
 		check(s.getItem() == template.getItem() && s != template, "Nothing saved: a copy of the template's block");
 		check(TileMachinePart.originalStack(null, null, ItemStack.EMPTY).isEmpty(), "No block at all");
@@ -43,10 +47,16 @@ public class MachinePartTest
 				ConversionUnitStructure.MASTER_DY, ConversionUnitStructure.MIN_DZ, ConversionUnitStructure.MAX_DZ, ConversionUnitStructure.MASTER_DZ) <= 14, "Conversion Unit's reach");
 		check(farthest(EnrichmentUnit6Structure.MIN_DX, EnrichmentUnit6Structure.MAX_DX, EnrichmentUnit6Structure.MASTER_DX, EnrichmentUnit6Structure.MIN_DY, EnrichmentUnit6Structure.MAX_DY,
 				EnrichmentUnit6Structure.MASTER_DY, EnrichmentUnit6Structure.MIN_DZ, EnrichmentUnit6Structure.MAX_DZ, EnrichmentUnit6Structure.MASTER_DZ) <= 17, "Enrichment Unit's reach");
-		check(farthest(SulfuricAcidUnitStructure.MIN_DX, SulfuricAcidUnitStructure.MAX_DX, SulfuricAcidUnitStructure.MASTER_DX, SulfuricAcidUnitStructure.MIN_DY, SulfuricAcidUnitStructure.MAX_DY,
-				SulfuricAcidUnitStructure.MASTER_DY, SulfuricAcidUnitStructure.MIN_DZ, SulfuricAcidUnitStructure.MAX_DZ, SulfuricAcidUnitStructure.MASTER_DZ) <= 9, "Sulfuric Acid Unit's reach");
-		check(farthest(PrecipitationUnitStructure.MIN_DX, PrecipitationUnitStructure.MAX_DX, PrecipitationUnitStructure.MASTER_DX, PrecipitationUnitStructure.MIN_DY, PrecipitationUnitStructure.MAX_DY,
-				PrecipitationUnitStructure.MASTER_DY, PrecipitationUnitStructure.MIN_DZ, PrecipitationUnitStructure.MAX_DZ, PrecipitationUnitStructure.MASTER_DZ) <= 9, "Precipitation Unit's reach");
+		check(farthest(SulfuricAcidUnitStructure.SHAPE.minDx, SulfuricAcidUnitStructure.SHAPE.maxDx, SulfuricAcidUnitStructure.SHAPE.masterDx, SulfuricAcidUnitStructure.SHAPE.minDy, SulfuricAcidUnitStructure.SHAPE.maxDy,
+				SulfuricAcidUnitStructure.SHAPE.masterDy, SulfuricAcidUnitStructure.SHAPE.minDz, SulfuricAcidUnitStructure.SHAPE.maxDz, SulfuricAcidUnitStructure.SHAPE.masterDz) <= 9, "Sulfuric Acid Unit's reach");
+		MachineStructure p = PrecipitationUnitStructure.SHAPE;
+		check(farthest(p.minDx, p.maxDx, p.masterDx, p.minDy, p.maxDy, p.masterDy, p.minDz, p.maxDz, p.masterDz) <= 9, "Precipitation Unit's reach");
+		// a tank saved fuller than the config allows now is cut to its size
+		net.minecraftforge.fluids.FluidTank big = new net.minecraftforge.fluids.FluidTank(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 16000), 16000);
+		net.minecraftforge.fluids.FluidTank small = new net.minecraftforge.fluids.FluidTank(4000);
+		TileMachinePart.readTank(small, big.writeToNBT(new NBTTagCompound()));
+		if(small.getFluidAmount() != 4000 || small.fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 100), true) != 0)
+			throw new AssertionError("tank over its size: " + small.getFluidAmount());
 		System.out.println("MachinePartTest OK");
 	}
 }

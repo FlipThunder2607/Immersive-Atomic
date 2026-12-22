@@ -30,8 +30,8 @@ public class AchesonRecipe
 
 	static void register()
 	{
-		RECIPES.add(new AchesonRecipe(new ItemStack(INContent.itemNuclearGraphite), new IngredientStack("ingotHOPGraphite"), 60, 1, true));
-		RECIPES.add(new AchesonRecipe(new ItemStack(INRawMaterials.itemBoronCarbide), new IngredientStack("dustBoricAcid"), 0, 0, false));
+		RECIPES.add(new AchesonRecipe(new ItemStack(IAContent.itemNuclearGraphite), new IngredientStack("ingotHOPGraphite"), 60, 1, true));
+		RECIPES.add(new AchesonRecipe(new ItemStack(IARawMaterials.itemBoronCarbide), new IngredientStack("dustBoricAcid"), 0, 0, false));
 	}
 
 	/** The recipe a material is for, or null. */

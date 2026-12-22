@@ -5,7 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileDeconversionUnit;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -42,10 +43,10 @@ public class DeconversionUnitCategory implements IRecipeCategory<DeconversionUni
 		@Override
 		public void getIngredients(IIngredients ingredients)
 		{
-			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(INContent.fluidUF6Depleted, TileDeconversionUnit.UF6_PER_CYCLE),
-					new FluidStack(INContent.fluidSteam, TileDeconversionUnit.STEAM_PER_CYCLE)));
-			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(INContent.itemDepletedUraniumOxide, TileDeconversionUnit.OXIDE_PER_CYCLE));
-			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidHydrofluoricAcid, TileDeconversionUnit.HF_PER_CYCLE));
+			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(IAContent.fluidUF6Depleted, TileDeconversionUnit.UF6_PER_CYCLE),
+					new FluidStack(IAContent.fluidSteam, TileDeconversionUnit.STEAM_PER_CYCLE)));
+			ingredients.setOutput(VanillaTypes.ITEM, new ItemStack(IAContent.itemDepletedUraniumOxide, TileDeconversionUnit.OXIDE_PER_CYCLE));
+			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(IAContent.fluidHydrofluoricAcid, TileDeconversionUnit.HF_PER_CYCLE));
 		}
 
 		@Override
@@ -64,7 +65,7 @@ public class DeconversionUnitCategory implements IRecipeCategory<DeconversionUni
 
 	final JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemDeconversionUnit);
+	final ItemStack model = new ItemStack(IAContent.itemDeconversionUnit);
 
 	public DeconversionUnitCategory(IGuiHelper helper)
 	{
@@ -134,9 +135,9 @@ public class DeconversionUnitCategory implements IRecipeCategory<DeconversionUni
 		items.init(0, false, OXIDE_X - 1, OXIDE_Y - 1);
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
-		fluids.init(0, true, UF6_X + 2, TANK_Y + 2, 16, 47, TileDeconversionUnit.UF6_CAPACITY / 4, false, g.gaugeFramed);
-		fluids.init(1, true, STEAM_X + 2, TANK_Y + 2, 16, 47, TileDeconversionUnit.STEAM_CAPACITY / 4, false, g.gaugeFramed);
-		fluids.init(2, false, HF_X + 2, TANK_Y + 2, 16, 47, TileDeconversionUnit.HF_CAPACITY / 4, false, g.gaugeFramed);
+		fluids.init(0, true, UF6_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
+		fluids.init(1, true, STEAM_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
+		fluids.init(2, false, HF_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / 4, false, g.gaugeFramed);
 		fluids.set(ingredients);
 	}
 

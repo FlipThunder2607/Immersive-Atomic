@@ -34,7 +34,7 @@ public class GuiIndustrialDryer extends GuiIEContainerBase
 
 	// Layout (same as gui_secador_v2_esboco.py)
 	static final int ROW1 = 37, ROW2 = 62, ROW3 = 117;
-	/** The drying chamber's shell; also JEI's click area (INJeiPlugin). */
+	/** The drying chamber's shell; also JEI's click area (IAJeiPlugin). */
 	public static final int CHAMBER_X = 26, CHAMBER_Y = 46, CHAMBER_W = 114, CHAMBER_H = 48;
 	/** Its window: the bed, the paddles, the heaters along its floor. */
 	static final int WIN_X = 42, WIN_Y = 52, WIN_W = 88, WIN_H = 36, HEAT_Y = 85, SHAFT_Y = 70, BED_DEPTH = 12;

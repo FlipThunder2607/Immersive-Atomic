@@ -101,6 +101,8 @@ public class RenderChemicalSeparator extends TileEntitySpecialRenderer<TileChemi
 		boolean mirrored = te.isMirrored();
 		boolean running = te.clientState == TileChemicalSeparator.STATE_RUNNING, powered = te.clientPowered || running;
 		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), mirrored, x, y, z, powered && !running, running, powered, powered);
+		if(!ViewDistance.moving(x, y, z))
+			return;
 		// a uranium batch shows SETTLER_FULL of the height (a zirconium one, bigger, is capped at the lid in fill)
 		float scale = (Y1 - Y0) * SETTLER_FULL * TileChemicalSeparator.SETTLER_CAPACITY;
 		SettlerLayers a = SettlerLayers.of(0, te.clientSettlerA, scale / (TileChemicalSeparator.aAqueous(TileChemicalSeparator.MAT_URANIUM) + TileChemicalSeparator.A_SOLVENT));

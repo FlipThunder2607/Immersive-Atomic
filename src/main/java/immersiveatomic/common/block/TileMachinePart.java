@@ -8,6 +8,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * What every part of a formed machine shares (15/11/2026, the code review: the machines' tiles each had the same 120 lines):
@@ -59,7 +62,21 @@ public abstract class TileMachinePart extends TileEntity implements MachinePartT
 			return template.copy();
 		if(nbt != null && nbt.getInteger("slabType") == 2)   // IE's double slab
 			s.setCount(2);
+		if(nbt != null && nbt.hasKey("conveyorBeltSubtype"))   // IE's conveyors are one block; the item names its type
+		{
+			NBTTagCompound type = new NBTTagCompound();
+			type.setString("conveyorType", nbt.getString("conveyorBeltSubtype"));
+			s.setTagCompound(type);
+		}
 		return s;
+	}
+
+	/** A saved tank, cut to the size the config gives it now: a tank over its size answers a pipe with a negative amount. */
+	static void readTank(FluidTank tank, NBTTagCompound nbt)
+	{
+		tank.readFromNBT(nbt);
+		if(tank.getFluidAmount() > tank.getCapacity())
+			tank.getFluid().amount = tank.getCapacity();
 	}
 
 	/** The tile at pos, or null when its chunk is not loaded: World.getTileEntity would load it, and keep it loaded every tick. */
@@ -153,6 +170,12 @@ public abstract class TileMachinePart extends TileEntity implements MachinePartT
 		return pos.add(-w[0], -dy, -w[1]);
 	}
 
+	/** Whether the redstone port (the trigger) gets a signal. */
+	boolean signalled()
+	{
+		return world.isBlockPowered(getTriggerPos());
+	}
+
 	public BlockPos getMasterPos()
 	{
 		int[] m = layout().master();
@@ -172,6 +195,36 @@ public abstract class TileMachinePart extends TileEntity implements MachinePartT
 		TileEntity te = world.getTileEntity(m);
 		return getClass().isInstance(te) && ((TileMachinePart)te).isMaster() ? (TileMachinePart)te : null;
 	}
+
+	/** A fluid container that is empty or already holds this fluid (compared by name: the fluid may be another mod's). */
+	static boolean emptyOr(ItemStack stack, net.minecraftforge.fluids.Fluid fluid)
+	{
+		net.minecraftforge.fluids.FluidStack held = net.minecraftforge.fluids.FluidUtil.getFluidContained(stack);
+		return net.minecraftforge.fluids.FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid().getName().equals(fluid.getName()));
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public double getMaxRenderDistanceSquared()
+	{
+		return immersiveatomic.client.ViewDistance.machineSquared();
+	}
+
+	/** Only the master draws anything besides the block model: asked first, every frame, so the other parts cost nothing (their hit box and light were worked out each time). */
+	@Override
+	public boolean shouldRenderInPass(int pass)
+	{
+		return pass == 0 && isMaster();
+	}
+
+	/** The master, for the block (each machine narrows the type). */
+	public TileMachinePart getMaster()
+	{
+		return master();
+	}
+
+	/** Drops what the machine holds, on the master, as it comes apart. */
+	public abstract void dropContents();
 
 	/** World face a port works on, or null when it works on every side. */
 	EnumFacing portWorldFace()

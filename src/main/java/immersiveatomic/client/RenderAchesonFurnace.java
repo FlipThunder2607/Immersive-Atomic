@@ -49,7 +49,7 @@ public class RenderAchesonFurnace extends TileEntitySpecialRenderer<TileAchesonF
 			// a slow breathing of the embers, only once they are bright
 			float glow = heat * (1 - .04F * heat * (1 + (float)Math.sin((te.getWorld().getTotalWorldTime() % 36000 + ticks) * .11)));
 			(te.carbide() ? COKE : GRAPHITE).renderFaded(glow, state, te.getFacing(), te.isMirrored(), x, y, z, true);
-			if(left || right)
+			if((left || right) && ViewDistance.moving(x, y, z))
 				HOT_ELECTRODES.renderFaded(glow * glow * .8F, state, te.getFacing(), te.isMirrored(), x, y, z, left, right);
 		}
 		if(powered)

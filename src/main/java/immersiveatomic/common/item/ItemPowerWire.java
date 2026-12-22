@@ -1,7 +1,7 @@
 package immersiveatomic.common.item;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.wire.ConduitRules;
 import immersiveatomic.common.wire.ConduitWiring;
 import net.minecraft.entity.player.EntityPlayer;
@@ -19,7 +19,7 @@ public class ItemPowerWire extends Item
 	{
 		setRegistryName(ImmersiveAtomic.MODID, "power_wire");
 		setTranslationKey(ImmersiveAtomic.MODID + ".power_wire");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	@Override

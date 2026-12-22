@@ -201,11 +201,11 @@ public final class EnrichmentUnit4Structure
 
 	public static int[] rotate(int dx, int dz, int turns, boolean mirror)
 	{
-		return ChemicalProcessorStructure.rotate(dx, dz, turns, mirror);
+		return MachineStructure.rotate(dx, dz, turns, mirror);
 	}
 
 	public static int[] unrotate(int x, int z, int turns, boolean mirror)
 	{
-		return ChemicalProcessorStructure.unrotate(x, z, turns, mirror);
+		return MachineStructure.unrotate(x, z, turns, mirror);
 	}
 }

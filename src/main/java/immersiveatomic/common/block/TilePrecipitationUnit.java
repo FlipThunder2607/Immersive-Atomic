@@ -1,14 +1,15 @@
 package immersiveatomic.common.block;
 
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INRawMaterials;
-import immersiveatomic.common.INAssembly;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IARawMaterials;
+import immersiveatomic.common.IAAssembly;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraft.item.Item;
 import immersiveatomic.common.multiblock.MultiblockPrecipitationUnit;
@@ -24,15 +25,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -45,7 +42,7 @@ import net.minecraftforge.items.ItemStackHandler;
  * The master part also holds the machine; the port parts hand their capability, on their own face only, to the
  * master (see {@link PrecipitationUnitStructure#PORTS}).
  *
- * Batches, in three steps. 1 fill: the solution port (or a bucket) fills the agitated tank straight, one batch.
+ * Batches, in three steps. 1 fill: the solution port fills the agitated tank straight, one batch.
  * 2 precipitate: the precipitating agent is dosed (it waits in its slot until the tank is full) and the agitator mixes;
  * the uranium comes out of the solution as a solid. 3 dewater: the slurry drops from the conical bottom into the screw,
  * which carries the solid up to the discharge head (wet concentrate, item) while the liquid runs back down and leaves
@@ -53,23 +50,10 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class TilePrecipitationUnit extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
-	/** The structure, from PrecipitationUnitStructure and MultiblockPrecipitationUnit (TileMachinePart). */
-	static final Layout LAYOUT = new Layout()
-	{
-		@Override public char get(int dx, int dy, int dz) { return PrecipitationUnitStructure.get(dx, dy, dz); }
-		@Override public int portAt(int dx, int dy, int dz) { return PrecipitationUnitStructure.portAt(dx, dy, dz); }
-		@Override public int[] portFace(int dx, int dy, int dz) { return PrecipitationUnitStructure.portFace(dx, dy, dz); }
-		@Override public int[] rotate(int dx, int dz, int turns, boolean mirror) { return PrecipitationUnitStructure.rotate(dx, dz, turns, mirror); }
-		@Override public int turns(EnumFacing facing) { return MultiblockPrecipitationUnit.turns(facing); }
-		@Override public BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz) { return MultiblockPrecipitationUnit.toWorld(trigger, facing, mirror, dx, dy, dz); }
-		@Override public ItemStack stackFor(char c) { return MultiblockPrecipitationUnit.stackFor(c); }
-		@Override public int[] master() { return new int[]{PrecipitationUnitStructure.MASTER_DX, PrecipitationUnitStructure.MASTER_DY, PrecipitationUnitStructure.MASTER_DZ}; }
-	};
-
 	@Override
 	protected Layout layout()
 	{
-		return LAYOUT;
+		return MultiblockPrecipitationUnit.instance;
 	}
 
 	public TilePrecipitationUnit getMaster()
@@ -80,7 +64,8 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	// Line 1 rebalance (16/12/2026): an 8000 mB batch in the agitated vessel, fed from a 16000 mB storage tank; 4 agents
 	// (boron: none), 6000 mB of liquid out, 2 min a batch.
 	public static final int BATCH_SOLUTION = 8000, AGENT_PER_BATCH = 4, CONCENTRATE_PER_BATCH = 8, EFFLUENT_PER_BATCH = 6000;
-	public static final int STORAGE_CAPACITY = 16000, FEED_PER_TICK = 100;
+	public static int STORAGE_CAPACITY = 16000;
+	public static final int FEED_PER_TICK = 100;
 	/**
 	 * The materials it precipitates (15/11/2026, line 3's raw materials in the nuclear scale): the uranium's purified solution
 	 * into the wet concentrate, the purified zirconium solution and the hafnium solution into their precipitates, the
@@ -102,11 +87,11 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		switch(material)
 		{
-			case MAT_ZIRCONIUM: return INRawMaterials.fluidZirconiumSolutionPurified;
-			case MAT_HAFNIUM: return INRawMaterials.fluidHafniumSolution;
-			case MAT_BORON: return INRawMaterials.fluidBoricAcidSolution;
-			case MAT_SILICA: return INRawMaterials.fluidFluorosilicicAcid;
-			default: return INContent.fluidPurifiedSolution;
+			case MAT_ZIRCONIUM: return IARawMaterials.fluidZirconiumSolutionPurified;
+			case MAT_HAFNIUM: return IARawMaterials.fluidHafniumSolution;
+			case MAT_BORON: return IARawMaterials.fluidBoricAcidSolution;
+			case MAT_SILICA: return IARawMaterials.fluidFluorosilicicAcid;
+			default: return IAContent.fluidPurifiedSolution;
 		}
 	}
 
@@ -114,8 +99,8 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	public static ItemStack productOf(int material)
 	{
 		int m = material < 0 || material >= MATERIALS ? MAT_URANIUM : material;
-		Item i = m == MAT_ZIRCONIUM ? INRawMaterials.itemZirconiumPrecipitate : m == MAT_HAFNIUM ? INRawMaterials.itemHafniumPrecipitate
-				: m == MAT_BORON ? INRawMaterials.itemBoricAcid : m == MAT_SILICA ? INAssembly.itemSilica : INContent.itemWetConcentrate;
+		Item i = m == MAT_ZIRCONIUM ? IARawMaterials.itemZirconiumPrecipitate : m == MAT_HAFNIUM ? IARawMaterials.itemHafniumPrecipitate
+				: m == MAT_BORON ? IARawMaterials.itemBoricAcid : m == MAT_SILICA ? IAAssembly.itemSilica : IAContent.itemWetConcentrate;
 		return new ItemStack(i, PRODUCT_PER_BATCH[m]);
 	}
 
@@ -126,7 +111,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	 */
 	public static Fluid outputOf(int material)
 	{
-		return material == MAT_URANIUM || material == MAT_HAFNIUM ? INContent.fluidPrecipitationLiquor : INContent.fluidEffluent;
+		return material == MAT_URANIUM || material == MAT_HAFNIUM ? IAContent.fluidPrecipitationLiquor : IAContent.fluidEffluent;
 	}
 
 	/** The material of a solution, or -1 for anything else. */
@@ -142,21 +127,25 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	static final int BASE_PRECIPITATE_ENERGY = 32, BASE_DEWATER_ENERGY = 16, BASE_PRECIPITATE_TICKS = 1600, BASE_DEWATER_TICKS = 800, BASE_ENERGY_CAPACITY = 32000;
 	public static int PRECIPITATE_ENERGY = BASE_PRECIPITATE_ENERGY, DEWATER_ENERGY = BASE_DEWATER_ENERGY, PRECIPITATE_TICKS = BASE_PRECIPITATE_TICKS, DEWATER_TICKS = BASE_DEWATER_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.PrecipitationUnit c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		PRECIPITATE_ENERGY = MachineSettings.energy(BASE_PRECIPITATE_ENERGY, energy);
 		DEWATER_ENERGY = MachineSettings.energy(BASE_DEWATER_ENERGY, energy);
 		PRECIPITATE_TICKS = MachineSettings.time(BASE_PRECIPITATE_TICKS, time);
 		DEWATER_TICKS = MachineSettings.time(BASE_DEWATER_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		STORAGE_CAPACITY = EFFLUENT_CAPACITY = c.tankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_ENERGY = c.idleEnergy;
 	}
 
-	public static final int EFFLUENT_CAPACITY = 16000;
-	public static final int PUSH_PER_TICK = 100;
+	public static int EFFLUENT_CAPACITY = 16000;
+	public static int PUSH_PER_TICK = 100;
 	public static final int PHASE_FILL = 0, PHASE_PRECIPITATE = 1, PHASE_DEWATER = 2;
 	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
-	public static final int SLOT_AGENT = 0, SLOT_CONCENTRATE = 1, SLOT_SOLUTION_IN = 2, SLOT_SOLUTION_OUT = 3, SLOT_EFFLUENT_IN = 4, SLOT_EFFLUENT_OUT = 5,
-			SLOTS = 6;
+	/** Slots 2 to 5 were bucket slots, kept so that old machines give back what they held. */
+	public static final int SLOT_AGENT = 0, SLOT_CONCENTRATE = 1, SLOTS = 6;
 
 	/** The block this part replaced, put back on disassembly. */
 
@@ -166,20 +155,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			switch(slot)
-			{
-				case SLOT_AGENT:
-					return stack.getItem() == INContent.itemPrecipitatingAgent;
-				case SLOT_SOLUTION_IN:
-					FluidStack in = FluidUtil.getFluidContained(stack);
-					return in != null && materialOf(in.getFluid()) >= 0;
-				case SLOT_EFFLUENT_IN:
-					FluidStack held = FluidUtil.getFluidContained(stack);
-					return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid() == INContent.fluidPrecipitationLiquor || held.getFluid() == INContent.fluidEffluent);
-				default:
-					// outputs only take what the machine puts there
-					return false;
-			}
+			return slot == SLOT_AGENT && stack.getItem() == IAContent.itemPrecipitatingAgent;
 		}
 
 		@Override
@@ -270,12 +246,12 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	/** How long the pump runs at the start of the dewatering, drawing the liquor off the drum filter. */
 	static final int PUMP_TICKS = 160;
 	/** Drawn while formed and not working (standby: panel, controls), RF per tick. */
-	public static final int IDLE_ENERGY = 1;
-	final LoopSound agitator = new LoopSound(() -> INSounds.soundPuAgitatorStart, () -> INSounds.soundPuAgitatorLoop, () -> INSounds.soundPuAgitatorStop,
+	public static int IDLE_ENERGY = 1;
+	final LoopSound agitator = new LoopSound(() -> IASounds.soundPuAgitatorStart, () -> IASounds.soundPuAgitatorLoop, () -> IASounds.soundPuAgitatorStop,
 			AGITATOR_LOOP_DELAY);
-	final LoopSound pump = new LoopSound(() -> INSounds.soundPuPumpStart, () -> INSounds.soundPuPumpLoop, () -> INSounds.soundPuPumpStop,
+	final LoopSound pump = new LoopSound(() -> IASounds.soundPuPumpStart, () -> IASounds.soundPuPumpLoop, () -> IASounds.soundPuPumpStop,
 			PUMP_LOOP_DELAY);
-	final LoopSound drum = new LoopSound(() -> INSounds.soundPuDrumStart, () -> INSounds.soundPuDrumLoop, () -> INSounds.soundPuDrumStop,
+	final LoopSound drum = new LoopSound(() -> IASounds.soundPuDrumStart, () -> IASounds.soundPuDrumLoop, () -> IASounds.soundPuDrumStop,
 			DRUM_LOOP_DELAY);
 
 	public TilePrecipitationUnit()
@@ -415,7 +391,6 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			pushConcentrate();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			sync();
 		}
@@ -426,7 +401,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		int before = state;
 		progressed = noPower = outputFull = noInput = false;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 		{
 			state = STATE_DISABLED;
 			energy.use(IDLE_ENERGY);
@@ -556,36 +531,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		markDirty();
 	}
 
-	// ---------- containers and ports ----------
-	/** Bucket slots, like IE's: solution containers are emptied into the tank (while it fills), empty ones take the effluent. */
-	void handleContainers()
-	{
-		ItemStack in = inventory.getStackInSlot(SLOT_SOLUTION_IN);
-		if(!in.isEmpty())
-		{
-			FluidActionResult r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), storage, Integer.MAX_VALUE, null, false);
-			if(r.isSuccess() && canOutput(SLOT_SOLUTION_OUT, r.getResult()))
-			{
-				r = FluidUtil.tryEmptyContainer(ItemHandlerHelper.copyStackWithSize(in, 1), storage, Integer.MAX_VALUE, null, true);
-				output(SLOT_SOLUTION_OUT, r.getResult());
-				in.shrink(1);
-				inventory.setStackInSlot(SLOT_SOLUTION_IN, in);
-			}
-		}
-		in = inventory.getStackInSlot(SLOT_EFFLUENT_IN);
-		if(!in.isEmpty() && effluent.getFluidAmount() > 0)
-		{
-			FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), effluent, Integer.MAX_VALUE, null, false);
-			if(r.isSuccess() && canOutput(SLOT_EFFLUENT_OUT, r.getResult()))
-			{
-				r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), effluent, Integer.MAX_VALUE, null, true);
-				output(SLOT_EFFLUENT_OUT, r.getResult());
-				in.shrink(1);
-				inventory.setStackInSlot(SLOT_EFFLUENT_IN, in);
-			}
-		}
-	}
-
+	// ---------- ports ----------
 	boolean canOutput(int slot, ItemStack stack)
 	{
 		ItemStack o = inventory.getStackInSlot(slot);
@@ -689,7 +635,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	public int[] guiValues()
 	{
 		return new int[]{storage.getFluidAmount(), effluent.getFluidAmount(), energy.getEnergyStored(), phase, phaseTicks, state,
-				redstoneInverted ? 1 : 0, storage.getFluid() == null ? 0 : Math.max(0, materialOf(storage.getFluid().getFluid())), effluent.getFluid() != null && effluent.getFluid().getFluid() == INContent.fluidEffluent ? 1 : 0};
+				redstoneInverted ? 1 : 0, storage.getFluid() == null ? 0 : Math.max(0, materialOf(storage.getFluid().getFluid())), effluent.getFluid() != null && effluent.getFluid().getFluid() == IAContent.fluidEffluent ? 1 : 0};
 	}
 
 	// ---------- saving and syncing ----------
@@ -706,9 +652,9 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			NBTTagCompound inv = m.getCompoundTag("inventory");
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
-			mixer.readFromNBT(m.getCompoundTag("mixer"));
-			storage.readFromNBT(m.getCompoundTag("storage"));
-			effluent.readFromNBT(m.getCompoundTag("effluent"));
+			readTank(mixer, m.getCompoundTag("mixer"));
+			readTank(storage, m.getCompoundTag("storage"));
+			readTank(effluent, m.getCompoundTag("effluent"));
 			energy.set(m.getInteger("energy"));
 			phase = m.getInteger("phase");
 			phaseTicks = m.getInteger("phaseTicks");

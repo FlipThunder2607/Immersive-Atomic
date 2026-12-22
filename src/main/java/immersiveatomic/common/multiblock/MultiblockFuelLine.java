@@ -16,8 +16,8 @@ import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecor
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INRawMaterials;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IARawMaterials;
 import immersiveatomic.common.block.BlockSheetmetalSlab;
 import immersiveatomic.common.block.TileFuelLine;
 import net.minecraft.block.Block;
@@ -36,11 +36,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 /** Hammer formation of the fuel line machines (see {@link FuelLineStructure}); one instance per machine. */
 public class MultiblockFuelLine implements IMultiblock
 {
-	public static final MultiblockFuelLine RECONVERSION = new MultiblockFuelLine(FuelLineStructure.RECONVERSION, "IN:ReconversionUnit");
-	public static final MultiblockFuelLine PELLET_PRESS = new MultiblockFuelLine(FuelLineStructure.PELLET_PRESS, "IN:PelletPress");
-	public static final MultiblockFuelLine SINTERING = new MultiblockFuelLine(FuelLineStructure.SINTERING, "IN:SinteringFurnace");
-	public static final MultiblockFuelLine ASSEMBLY_STATION = new MultiblockFuelLine(FuelLineStructure.ASSEMBLY_STATION, "IN:ModularAssemblyStation");
-	public static final MultiblockFuelLine ACHESON = new MultiblockFuelLine(FuelLineStructure.ACHESON, "IN:AchesonFurnace");
+	public static final MultiblockFuelLine RECONVERSION = new MultiblockFuelLine(FuelLineStructure.RECONVERSION, "IA:ReconversionUnit");
+	public static final MultiblockFuelLine PELLET_PRESS = new MultiblockFuelLine(FuelLineStructure.PELLET_PRESS, "IA:PelletPress");
+	public static final MultiblockFuelLine SINTERING = new MultiblockFuelLine(FuelLineStructure.SINTERING, "IA:SinteringFurnace");
+	public static final MultiblockFuelLine ASSEMBLY_STATION = new MultiblockFuelLine(FuelLineStructure.ASSEMBLY_STATION, "IA:ModularAssemblyStation");
+	public static final MultiblockFuelLine ACHESON = new MultiblockFuelLine(FuelLineStructure.ACHESON, "IA:AchesonFurnace");
 	public static final MultiblockFuelLine[] ALL = {RECONVERSION, PELLET_PRESS, SINTERING, ASSEMBLY_STATION, ACHESON};
 
 	public final FuelLineStructure structure;
@@ -55,7 +55,7 @@ public class MultiblockFuelLine implements IMultiblock
 	/** The formed block of this machine. */
 	public Block block()
 	{
-		return INContent.blockFuelLine[structure.kind()];
+		return IAContent.blockFuelLine[structure.kind()];
 	}
 
 	/** The block (as an item) that a structure code stands for. Empty for air. */
@@ -85,9 +85,9 @@ public class MultiblockFuelLine implements IMultiblock
 			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
 			case 'u': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.FLUID_PUMP.getMeta());
 			case 'v': return new ItemStack(IEContent.blockConveyor, 1, 0);
-			case 'P': return new ItemStack(INContent.blockEngineering[0]);
-			case 'K': return new ItemStack(INContent.blockEngineering[2]);
-			case 'Y': return new ItemStack(INContent.blockLeadedGlass);
+			case 'P': return new ItemStack(IAContent.blockEngineering[0]);
+			case 'K': return new ItemStack(IAContent.blockEngineering[2]);
+			case 'Y': return new ItemStack(IAContent.blockLeadedGlass);
 			default: return ItemStack.EMPTY;
 		}
 	}
@@ -100,9 +100,9 @@ public class MultiblockFuelLine implements IMultiblock
 				case 'S': return stackFor('T');
 				case 'T': return stackFor('S');
 				case 'U': return stackFor('H');
-				case 'Q': return new ItemStack(INContent.blockEngineering[4]);
-				case 'L': return new ItemStack(INRawMaterials.reinforcedChromiteBricks);
-				case 'm': return new ItemStack(INRawMaterials.reinforcedChromiteBrickSlab);
+				case 'Q': return new ItemStack(IAContent.blockEngineering[4]);
+				case 'L': return new ItemStack(IARawMaterials.reinforcedChromiteBricks);
+				case 'm': return new ItemStack(IARawMaterials.reinforcedChromiteBrickSlab);
 				case 'K': return new ItemStack(IEContent.blockStoneDecoration, 1, 3);
 				default: break;
 			}
@@ -334,7 +334,7 @@ public class MultiblockFuelLine implements IMultiblock
 	@SideOnly(Side.CLIENT)
 	public void renderFormedStructure()
 	{
-		ItemStack item = new ItemStack(structure == FuelLineStructure.ACHESON ? INContent.itemAchesonFurnace : INContent.itemReconversionUnit);
+		ItemStack item = new ItemStack(structure == FuelLineStructure.ACHESON ? IAContent.itemAchesonFurnace : IAContent.itemReconversionUnit);
 		immersiveatomic.client.FormedPreview.render(item, MASTER_DX - structure.minDx, structure.masterDy - structure.minDy, MASTER_DZ - MIN_DZ, MAX_DX - structure.minDx + 1);
 	}
 }

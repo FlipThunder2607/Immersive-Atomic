@@ -1,34 +1,25 @@
 package immersiveatomic.common.gui;
 
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.block.TileFilterPress;
-import immersiveatomic.common.block.TileMachinePart;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.IContainerListener;
-import net.minecraft.inventory.Slot;
-import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.items.SlotItemHandler;
 
 /**
  * Interface of the Filtration Unit in THE standard (14/12/2026, GuiFilterPress): wash water and hydraulic wells | slurry |
  * arrow | crude solution, chemical effluent, the residue slot | energy, over our own inventory. Pipes only; the cloths
  * go in and out through their port, not here. The tanks, energy, state, redstone mode and the fluids' kinds go to the
- * client as window properties (all below 32767).
+ * client as window properties.
  */
-public class ContainerFilterPress extends Container
+public class ContainerFilterPress extends MachineContainer
 {
-	public static final int WIDTH = 176, HEIGHT = 176, INV_X = 8, INV_Y = 94;
 	/** The residue slot's item (top-left of the 16x16), inside its frame at x 132, y 33. */
 	public static final int RESIDUE_X = 134, RESIDUE_Y = 35;
 
-	final TileFilterPress tile;
 	/** Client copies of the master's values (on the server they are read straight from the tile). */
 	public final FluidTank storage = new FluidTank(TileFilterPress.TANK_CAPACITY);
 	public final FluidTank solution = new FluidTank(TileFilterPress.TANK_CAPACITY);
@@ -40,47 +31,17 @@ public class ContainerFilterPress extends Container
 	public int kinds;
 	public boolean redstoneInverted;
 	final int[] amounts = new int[5];
-	final int[] sent = {-1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 	public ContainerFilterPress(InventoryPlayer playerInv, TileFilterPress tile)
 	{
-		this.tile = tile;
-		addSlotToContainer(new SlotItemHandler(tile.getInventory(), TileFilterPress.SLOT_RESIDUE, RESIDUE_X, RESIDUE_Y));
-		for(int i = 0; i < 3; i++)
-			for(int j = 0; j < 9; j++)
-				addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, INV_X + j * 18, INV_Y + i * 18));
-		for(int i = 0; i < 9; i++)
-			addSlotToContainer(new Slot(playerInv, i, INV_X + i * 18, INV_Y + 58));
+		super(playerInv, tile, tile.getInventory(), () -> values(tile), new int[]{TileFilterPress.SLOT_RESIDUE}, new int[][]{{RESIDUE_X, RESIDUE_Y}}, INV_X, INV_Y);
 		read();
 	}
 
-	int[] values()
+	static int[] values(TileFilterPress tile)
 	{
 		return new int[]{tile.getStorage(), tile.getSolution(), tile.getEffluent(), tile.getWash(), tile.getHydraulic(),
 				tile.getEnergy(), tile.getState(), tile.isRedstoneInverted() ? 1 : 0, tile.getKinds() | (tile.isHydraulicOil() ? 16 : 0)};
-	}
-
-	/** Server side: mirror the tile into the client copies, so the same fields can be read on both sides. */
-	void read()
-	{
-		int[] v = values();
-		for(int i = 0; i < v.length; i++)
-			updateProgressBar(i, v[i]);
-	}
-
-	@Override
-	public void detectAndSendChanges()
-	{
-		super.detectAndSendChanges();
-		int[] v = values();
-		for(int i = 0; i < v.length; i++)
-			if(v[i] != sent[i])
-			{
-				for(IContainerListener l : listeners)
-					l.sendWindowProperty(this, i, v[i]);
-				sent[i] = v[i];
-			}
-		read();
 	}
 
 	static void set(FluidTank tank, Fluid fluid, int amount)
@@ -93,13 +54,13 @@ public class ContainerFilterPress extends Container
 	{
 		set(storage, TileFilterPress.feedFluid(kinds & 3), amounts[0]);
 		set(solution, TileFilterPress.liquidOf(kinds >> 2 & 3), amounts[1]);
-		set(effluent, INContent.fluidEffluent, amounts[2]);
-		set(wash, immersiveatomic.common.INContent.fluidStrippingSolution, amounts[3]);
-		set(hydraulic, (kinds & 16) != 0 ? INPlantFluids.hydraulicOil : FluidRegistry.WATER, amounts[4]);
+		set(effluent, IAContent.fluidEffluent, amounts[2]);
+		set(wash, immersiveatomic.common.IAContent.fluidStrippingSolution, amounts[3]);
+		set(hydraulic, (kinds & 16) != 0 ? IAPlantFluids.hydraulicOil : FluidRegistry.WATER, amounts[4]);
 	}
 
 	@Override
-	public void updateProgressBar(int id, int data)
+	protected void update(int id, int data)
 	{
 		if(id < amounts.length)
 			amounts[id] = data;
@@ -112,30 +73,5 @@ public class ContainerFilterPress extends Container
 		else if(id == 8)
 			kinds = data;
 		refill();
-	}
-
-	@Override
-	public boolean canInteractWith(EntityPlayer player)
-	{
-		return TileMachinePart.canUse(tile, player, 9);
-	}
-
-	/** Shift click: the residue to the player; nothing goes from the player into the machine (pipes and ports only). */
-	@Override
-	public ItemStack transferStackInSlot(EntityPlayer player, int index)
-	{
-		Slot slot = inventorySlots.get(index);
-		if(index != 0 || slot == null || !slot.getHasStack())
-			return ItemStack.EMPTY;
-		ItemStack stack = slot.getStack();
-		ItemStack copy = stack.copy();
-		if(!mergeItemStack(stack, 1, inventorySlots.size(), true))
-			return ItemStack.EMPTY;
-		if(stack.isEmpty())
-			slot.putStack(ItemStack.EMPTY);
-		else
-			slot.onSlotChanged();
-		slot.onTake(player, stack);
-		return copy;
 	}
 }

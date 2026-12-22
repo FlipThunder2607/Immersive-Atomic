@@ -4,7 +4,8 @@ import java.util.Collections;
 import java.util.List;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.block.TileSulfuricAcidUnit;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
@@ -30,7 +31,7 @@ public class SulfuricAcidUnitCategory implements IRecipeCategory<SulfuricAcidUni
 
 	final JeiGraphite g;
 	final IDrawable background, icon;
-	final ItemStack model = new ItemStack(INContent.itemSulfuricAcidUnit);
+	final ItemStack model = new ItemStack(IAContent.itemSulfuricAcidUnit);
 
 	public SulfuricAcidUnitCategory(IGuiHelper helper)
 	{
@@ -89,9 +90,9 @@ public class SulfuricAcidUnitCategory implements IRecipeCategory<SulfuricAcidUni
 		items.set(ingredients);
 		IGuiFluidStackGroup fluids = layout.getFluidStacks();
 		int k = recipe.size > 1 ? 1 : 4;                        // one cycle shows a quarter tank's scale; a block's nine, the full tank
-		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, TileSulfuricAcidUnit.WATER_CAPACITY / k, false, g.gaugeFramed);
-		fluids.init(1, false, ACID_X + 2, TANK_Y + 2, 16, 47, TileSulfuricAcidUnit.ACID_CAPACITY / k, false, g.gaugeFramed);
-		fluids.init(2, false, STEAM_X + 2, TANK_Y + 2, 16, 47, TileSulfuricAcidUnit.STEAM_CAPACITY / k, false, g.gaugeFramed);
+		fluids.init(0, true, WATER_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / k, false, g.gaugeFramed);
+		fluids.init(1, false, ACID_X + 2, TANK_Y + 2, 16, 47, MachineSettings.TANK / k, false, g.gaugeFramed);
+		fluids.init(2, false, STEAM_X + 2, TANK_Y + 2, 16, 47, MachineSettings.SUPPLY_TANK / k, false, g.gaugeFramed);
 		fluids.set(ingredients);
 	}
 

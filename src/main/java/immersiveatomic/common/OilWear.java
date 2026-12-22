@@ -17,6 +17,12 @@ public final class OilWear
 		return Math.max(1, Math.round(energy / (float)ENERGY_PER_MB));
 	}
 
+	/** The energy as the oil feels it: times the machine's oilWearModifier. */
+	public static int scaled(int energy, double modifier)
+	{
+		return (int)Math.round(energy * modifier);
+	}
+
 	/** Adds the energy used and gives the mB of oil it wears out, never more than there is (the rest stays owed). */
 	public int use(int used, int oil)
 	{

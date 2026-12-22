@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 /**
  * Checks, once everything is loaded, that every recipe of the mod can be made: each input must match at least one item
  * (15/11/2026: two recipes asked for ore names that do not exist, 'elecTube' and 'componentSteel', and nobody noticed).
- * It looks at our crafting table recipes, the IN Workbench's, and the ones we add to IE's Arc Furnace, Metal Press, Crusher
+ * It looks at our crafting table recipes, the Instrumentation Workbench's, and the ones we add to IE's Arc Furnace, Metal Press, Crusher
  * and Engineer's Workbench (by their output). Each recipe that cannot be made is written to the log as an error, with the
  * input that matches nothing; the last line says how many were checked.
  */
@@ -66,9 +66,9 @@ public final class RecipeCheck
 				slot++;
 			}
 		}
-		// the IN Workbench
-		for(List<INWorkbenchRecipe> family : INWorkbenchRecipe.BY_BLUEPRINT.values())
-			for(INWorkbenchRecipe r : family)
+		// the Instrumentation Workbench
+		for(List<InstrumentationWorkbenchRecipe> family : InstrumentationWorkbenchRecipe.BY_BLUEPRINT.values())
+			for(InstrumentationWorkbenchRecipe r : family)
 			{
 				checked++;
 				for(IngredientStack in : r.inputs)

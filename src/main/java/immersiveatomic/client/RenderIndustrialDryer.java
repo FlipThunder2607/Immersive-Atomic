@@ -85,7 +85,7 @@ public class RenderIndustrialDryer extends TileEntitySpecialRenderer<TileIndustr
 			return;
 		// the heaters' hot elements, full bright while they heat
 		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, te.heatersOn());
-		if(drum == null)
+		if(drum == null || !ViewDistance.moving(x, y, z))
 			return;
 		boolean mirrored = te.isMirrored();
 		BlockPos pos = te.getPos();

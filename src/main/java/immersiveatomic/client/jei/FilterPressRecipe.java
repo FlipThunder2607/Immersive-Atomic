@@ -3,8 +3,8 @@ package immersiveatomic.client.jei;
 import java.util.Arrays;
 import java.util.Collections;
 
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.block.TileFilterPress;
 import mezz.jei.api.gui.IGuiIngredient;
 import mezz.jei.api.ingredients.IIngredients;
@@ -38,9 +38,9 @@ public class FilterPressRecipe implements IRecipeWrapper
 		int feed = kind == SLUDGE ? TileFilterPress.FEED_SLUDGE : kind == CLAY_OIL ? TileFilterPress.FEED_CLAY_OIL
 				: kind == PHOSPHORIC ? TileFilterPress.FEED_PHOSPHORIC : TileFilterPress.FEED_SLURRY;
 		// The cloths are worn, not used up: listed so they show the machine among their uses
-		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemFilter));
+		ingredients.setInput(VanillaTypes.ITEM, new ItemStack(IAContent.itemFilter));
 		ingredients.setInputLists(VanillaTypes.FLUID, Arrays.asList(Collections.singletonList(new FluidStack(TileFilterPress.feedFluid(feed), TileFilterPress.BATCH)),
-				Arrays.asList(new FluidStack(INPlantFluids.hydraulicOil, TileFilterPress.OIL_PER_CLOSE), new FluidStack(FluidRegistry.WATER, TileFilterPress.WATER_PER_CLOSE))));
+				Arrays.asList(new FluidStack(IAPlantFluids.hydraulicOil, TileFilterPress.OIL_PER_CLOSE), new FluidStack(FluidRegistry.WATER, TileFilterPress.WATER_PER_CLOSE))));
 		ingredients.setOutput(VanillaTypes.ITEM, TileFilterPress.solidOf(feed, TileFilterPress.RESIDUE_PER_BATCH));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TileFilterPress.liquidOf(feed), TileFilterPress.SOLUTION_PER_BATCH));
 	}

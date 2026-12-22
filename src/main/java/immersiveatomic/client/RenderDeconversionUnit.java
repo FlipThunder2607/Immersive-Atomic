@@ -13,7 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileDeconversionUnit;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -122,6 +122,8 @@ public class RenderDeconversionUnit extends TileEntitySpecialRenderer<TileDeconv
 		boolean mirrored = te.isMirrored(), lit = te.running();
 		boolean powered = te.powered();
 		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), mirrored, x, y, z, powered && !lit, lit, powered || lit);
+		if(!ViewDistance.moving(x, y, z))
+			return;
 		float drum = te.drumAngle + te.drumSpeed * TileDeconversionUnit.DRUM_DEGREES_PER_TICK * partialTicks;
 		BlockPos pos = te.getPos();
 		IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
@@ -162,7 +164,7 @@ public class RenderDeconversionUnit extends TileEntitySpecialRenderer<TileDeconv
 			ModelLists.draw(state, heat);
 		}
 		IBakedModel shine = mirrored ? heatShineMirrored : heatShine;
-		if(lit && shine != null)
+		if(lit && shine != null && ViewDistance.lights(x, y, z))
 		{
 			OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240, 240);
 			GlStateManager.enableBlend();
@@ -174,7 +176,7 @@ public class RenderDeconversionUnit extends TileEntitySpecialRenderer<TileDeconv
 		}
 		RenderHelper.enableStandardItemLighting();
 		GlStateManager.popMatrix();
-		LEVEL.render(INContent.fluidHydrofluoricAcid, te.lastLevel + (te.shownLevel - te.lastLevel) * partialTicks, light, te.getFacing(), mirrored, x, y, z);
+		LEVEL.render(IAContent.fluidHydrofluoricAcid, te.lastLevel + (te.shownLevel - te.lastLevel) * partialTicks, light, te.getFacing(), mirrored, x, y, z);
 		GLASS.renderLitBy(light, te.getWorld().getBlockState(pos), te.getFacing(), mirrored, x, y, z, true);
 	}
 

@@ -3,7 +3,7 @@ package immersiveatomic.common.block;
 import java.util.Random;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.BlockSlab;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -21,7 +21,7 @@ import net.minecraft.world.World;
 
 /**
  * A sheet metal slab, as IE's: the half block (bottom or top) and the double slab two of them make, which drops them
- * back. One per metal (INRawMaterials.Metal), and the chromite bricks'; the double finds its half through 'half', set once
+ * back. One per metal (IARawMaterials.Metal), and the chromite bricks'; the double finds its half through 'half', set once
  * both exist.
  */
 public abstract class BlockSheetmetalSlab extends BlockSlab
@@ -54,7 +54,7 @@ public abstract class BlockSheetmetalSlab extends BlockSlab
 		if(!isDouble())
 		{
 			state = state.withProperty(HALF, EnumBlockHalf.BOTTOM);
-			setCreativeTab(INContent.TAB);
+			setCreativeTab(IAContent.TAB);
 			half = this;
 		}
 		setDefaultState(state);

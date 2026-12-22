@@ -1,6 +1,6 @@
 package immersiveatomic.common.item;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -40,11 +40,11 @@ public class ItemConcentrateDrum extends ItemBlock
 	/** A drum holding {@code count} yellowcake (an empty drum for 0). */
 	public static ItemStack withContents(int count)
 	{
-		ItemStack drum = new ItemStack(INContent.itemConcentrateDrum);
+		ItemStack drum = new ItemStack(IAContent.itemConcentrateDrum);
 		if(count <= 0)
 			return drum;
 		ItemStackHandler handler = new ItemStackHandler(1);
-		handler.setStackInSlot(0, new ItemStack(INContent.itemYellowcake, count));
+		handler.setStackInSlot(0, new ItemStack(IAContent.itemYellowcake, count));
 		NBTTagCompound contents = new NBTTagCompound(), tag = new NBTTagCompound();
 		contents.setTag("inventory", handler.serializeNBT());
 		tag.setTag("BlockEntityTag", contents);
@@ -55,7 +55,7 @@ public class ItemConcentrateDrum extends ItemBlock
 	/** A Concentrate Drum with room for more yellowcake: empty or partly filled. */
 	public static boolean canTakeMore(ItemStack stack)
 	{
-		return stack.getItem() == INContent.itemConcentrateDrum && contents(stack) < TileConcentrateDrum.CAPACITY;
+		return stack.getItem() == IAContent.itemConcentrateDrum && contents(stack) < TileConcentrateDrum.CAPACITY;
 	}
 
 	@Override

@@ -3,9 +3,9 @@ package immersiveatomic.client;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.client.gui.GuiIEContainerBase;
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INFuel;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAFuel;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.block.TileReconversionUnit;
 import immersiveatomic.common.gui.ContainerReconversionUnit;
 import java.io.IOException;
@@ -237,7 +237,7 @@ public class GuiReconversionUnit extends GuiIEContainerBase
 			centred(LABELS[warn], GAUGE_X[warn], GAUGE_W, LABEL_Y, LIGHT);
 		if(shown(0))
 			text(I18n.format(K + (state == TileReconversionUnit.STATE_RUNNING ? "stage." + (p < 0.5F ? 0 : 1) : state == TileReconversionUnit.STATE_PAUSED ? "reactors_paused" : "short." + state)), SX + 4, SY + 5, LIGHT);
-		String grade = container.grade() < 0 ? "" : INFuel.GRADES[container.grade()];
+		String grade = container.grade() < 0 ? "" : IAFuel.GRADES[container.grade()];
 		text(grade, SX + 84 - PhosphorText.width(grade), SY + 5, MID);
 		if(shown(1))
 		{
@@ -258,7 +258,7 @@ public class GuiReconversionUnit extends GuiIEContainerBase
 		for(int i = 0; i < 4; i++)
 			if(over(mx, my, SX + GAUGE_X[i], SY + GAUGE_Y, GAUGE_W, GAUGE_H + 9))
 			{
-				Fluid f = i == 1 ? INContent.fluidSteam : i == 2 ? INContent.fluidHydrogen : i == 3 ? INContent.fluidHydrofluoricAcid
+				Fluid f = i == 1 ? IAContent.fluidSteam : i == 2 ? IAContent.fluidHydrogen : i == 3 ? IAContent.fluidHydrofluoricAcid
 						: container.tankGrade() < 0 ? null : TileReconversionUnit.hexafluoride(container.tankGrade());
 				tip.add(f == null ? I18n.format(K + "uf6") : new FluidStack(f, 1).getLocalizedName());
 				tip.add("\u00a77" + container.tank(i) + "/" + TileReconversionUnit.TANK_CAPACITY + " mB");
@@ -277,7 +277,7 @@ public class GuiReconversionUnit extends GuiIEContainerBase
 		}
 		if(over(mx, my, SX + CABIN_X, SY + LABEL_Y, CABIN_W, 15))
 		{
-			tip.add(new FluidStack(INPlantFluids.lubricatingOil, 1).getLocalizedName());
+			tip.add(new FluidStack(IAPlantFluids.lubricatingOil, 1).getLocalizedName());
 			tip.add("\u00a77" + container.oil() + "/" + TileReconversionUnit.TANK_CAPACITY + " mB");
 			tip.add("\u00a77" + I18n.format(K + "oil_info"));
 		}

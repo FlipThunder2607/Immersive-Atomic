@@ -1,17 +1,17 @@
 package immersiveatomic.common.block;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
 import immersiveatomic.common.DrumCycle;
-import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INConfig;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INFuel;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAAssembly;
+import immersiveatomic.common.IAConfig;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAFuel;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.item.ItemGraded;
 import immersiveatomic.common.item.ItemPowderDrum;
@@ -58,24 +58,29 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	static final int BASE_ENERGY_PER_TICK = 64, BASE_CYCLE_TICKS = 200, BASE_DRUM_CYCLE_TICKS = 180, BASE_ENERGY_CAPACITY = 32000;
 	/** One batch of the reactors (CYCLE_TICKS); a quarter of a drum in the cabin (DRUM_CYCLE_TICKS), a little faster, so the silo does not fill up. */
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, DRUM_CYCLE_TICKS = BASE_DRUM_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
-	public static final int IDLE_PER_TICK = 1;
+	public static int IDLE_PER_TICK = 1;
 	/** The cabin's share while it moves. */
 	public static int CABIN_ENERGY_PER_TICK = BASE_ENERGY_PER_TICK;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.ReconversionUnit c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		CABIN_ENERGY_PER_TICK = ENERGY_PER_TICK;
 		CYCLE_TICKS = Math.max(22, MachineSettings.time(BASE_CYCLE_TICKS, time));
 		DRUM_CYCLE_TICKS = Math.max(20, MachineSettings.time(BASE_DRUM_CYCLE_TICKS, time));
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		TANK_CAPACITY = c.tankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_PER_TICK = c.idleEnergy;
 	}
 
 	public static final int UF6_PER_CYCLE = 1000, STEAM_PER_CYCLE = 500, H2_PER_CYCLE = 500, HF_PER_CYCLE = 600, POWDER_PER_CYCLE = DrumCycle.FILL, DRUM_POWDER = DrumCycle.FULL;
-	public static final int TANK_CAPACITY = 16000, PUSH_PER_TICK = 100, SILO_CAPACITY = 64;
+	public static int TANK_CAPACITY = 16000, PUSH_PER_TICK = 100;
+	public static final int SILO_CAPACITY = 64;
 	public static final int RECIPE_LOOSE = 0, RECIPE_DRUM = 1;
 	public static final int SLOT_DRUM = 0, SLOT_PRODUCT = 1, SLOT_ARM = 2, SLOT_FEEDER = 3, SLOTS = 4;
-	/** The Assembly Station's modules the cabin works with (indexes into INAssembly.itemModules), for SLOT_ARM and SLOT_FEEDER. */
+	/** The Assembly Station's modules the cabin works with (indexes into IAAssembly.itemModules), for SLOT_ARM and SLOT_FEEDER. */
 	static final int[] MODULES = {0, 4};
 	/** What the console reports. */
 	public static final int STATE_PAUSED = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_POWER = 3, STATE_NO_UF6 = 4, STATE_NO_STEAM = 5,
@@ -88,7 +93,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			return slot == SLOT_DRUM ? stack.getItem() == INFuel.itemPowderDrum || partial(stack) : slot >= SLOT_ARM && module(slot, stack) && !ItemStationModule.worn(stack);
+			return slot == SLOT_DRUM ? stack.getItem() == IAFuel.itemPowderDrum || partial(stack) : slot >= SLOT_ARM && module(slot, stack) && !ItemStationModule.worn(stack);
 		}
 
 		@Override
@@ -123,8 +128,8 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 			markDirty();
 		}
 	};
-	final FluidTank steam = tank(() -> INContent.fluidSteam), h2 = tank(() -> INContent.fluidHydrogen), hf = tank(() -> INContent.fluidHydrofluoricAcid),
-			oil = tank(() -> INPlantFluids.lubricatingOil, "lubricant");     // Immersive Petroleum's lubricant does the same
+	final FluidTank steam = tank(() -> IAContent.fluidSteam), h2 = tank(() -> IAContent.fluidHydrogen), hf = tank(() -> IAContent.fluidHydrofluoricAcid),
+			oil = tank(() -> IAPlantFluids.lubricatingOil, "lubricant");     // Immersive Petroleum's lubricant does the same
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** The way out chosen on the console. */
 	int selected = RECIPE_LOOSE;
@@ -160,7 +165,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 			@Override
 			public boolean canFillFluidType(FluidStack f)
 			{
-				return f != null && (INContent.isFluid(f.getFluid(), accepted.get()) || java.util.Arrays.asList(others).contains(f.getFluid().getName()));
+				return f != null && (IAContent.isFluid(f.getFluid(), accepted.get()) || java.util.Arrays.asList(others).contains(f.getFluid().getName()));
 			}
 
 			@Override
@@ -171,17 +176,17 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		};
 	}
 
-	/** The enriched hexafluorides, in INFuel.GRADES order. */
+	/** The enriched hexafluorides, in IAFuel.GRADES order. */
 	public static Fluid hexafluoride(int grade)
 	{
-		return grade == 0 ? INContent.fluidUF6Low : grade == 1 ? INContent.fluidUF6Medium : grade == 2 ? INContent.fluidUF6High : INContent.fluidUF6VeryHigh;
+		return grade == 0 ? IAContent.fluidUF6Low : grade == 1 ? IAContent.fluidUF6Medium : grade == 2 ? IAContent.fluidUF6High : IAContent.fluidUF6VeryHigh;
 	}
 
 	/** The grade of an enriched hexafluoride, or -1 (natural and depleted ones are not taken). */
 	static int gradeOf(FluidStack f)
 	{
 		if(f != null)
-			for(int g = 0; g < INFuel.GRADES.length; g++)
+			for(int g = 0; g < IAFuel.GRADES.length; g++)
 				if(f.getFluid() == hexafluoride(g))
 					return g;
 		return -1;
@@ -190,18 +195,18 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	/** A drum let go early, that can go back in. */
 	static boolean partial(ItemStack stack)
 	{
-		return stack.getItem() == INFuel.itemEnrichedPowderDrum && ItemPowderDrum.powder(stack) < DRUM_POWDER;
+		return stack.getItem() == IAFuel.itemEnrichedPowderDrum && ItemPowderDrum.powder(stack) < DRUM_POWDER;
 	}
 
 	/** The module a slot takes, new. */
 	public static ItemStack newModule(int slot)
 	{
-		return new ItemStack(INAssembly.itemModules[MODULES[slot - SLOT_ARM]]);
+		return new ItemStack(IAAssembly.itemModules[MODULES[slot - SLOT_ARM]]);
 	}
 
 	static boolean module(int slot, ItemStack stack)
 	{
-		return !stack.isEmpty() && stack.getItem() == INAssembly.itemModules[MODULES[slot - SLOT_ARM]];
+		return !stack.isEmpty() && stack.getItem() == IAAssembly.itemModules[MODULES[slot - SLOT_ARM]];
 	}
 
 	public boolean moduleReady(int slot)
@@ -370,7 +375,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	/** The two halves, each with its own run key; the silo is between them. Returns what the reactors do. */
 	int process()
 	{
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			return reactorState = cabinState = STATE_DISABLED;
 		cabinState = cabinRunning ? wayOut() : STATE_PAUSED;
 		return reactorState = running ? reactors() : STATE_PAUSED;
@@ -396,7 +401,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		if(++progress >= CYCLE_TICKS)
 		{
 			progress = 0;
-			hf.fillInternal(new FluidStack(INContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
+			hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
 			silo += POWDER_PER_CYCLE;
 			siloGrade = batchGrade;
 		}
@@ -435,7 +440,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	{
 		if(silo - cabin.owed() < POWDER_PER_CYCLE)
 			return STATE_RUNNING;
-		ItemStack powder = ItemGraded.withGrade(INFuel.itemEnrichedUraniumDioxide, siloGrade, POWDER_PER_CYCLE);
+		ItemStack powder = ItemGraded.withGrade(IAFuel.itemEnrichedUraniumDioxide, siloGrade, POWDER_PER_CYCLE);
 		if(!fits(powder))
 			return STATE_PRODUCT_FULL;
 		if(++looseTimer >= 20)
@@ -503,7 +508,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		output(drum);
 		cabin.inside = ejecting = false;
 		cabin.tick = cabin.fill = 0;
-		int dose = INConfig.machines.reconversionUnit.oilPerDrum;
+		int dose = IAConfig.machines.reconversionUnit.oilPerDrum;
 		boolean oiled = oil.getFluidAmount() >= dose;
 		if(oiled)
 			oil.drainInternal(dose, true);
@@ -633,7 +638,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 			lastTick = v[4];
 		}
 		cabin.fill = v[5];
-		drumGrade = Math.max(0, Math.min(INFuel.GRADES.length - 1, v[6]));
+		drumGrade = Math.max(0, Math.min(IAFuel.GRADES.length - 1, v[6]));
 		silo = v[7];
 		int panel = v.length > 8 ? v[8] : 0;
 		shownReactorSignal = panel & 3;
@@ -662,10 +667,10 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	}
 
 	// ---------- the sounds ----------
-	/** Where each loop plays, in INSounds.RECONVERSION_LOOPS' order: the two reactors, the pump, the cabin. */
+	/** Where each loop plays, in IASounds.RECONVERSION_LOOPS' order: the two reactors, the pump, the cabin. */
 	static final int[][] SOUND_PARTS = {{-2, 2, 2}, {-2, 2, 4}, {0, 1, 6}, {-2, 1, 7}};
 	static final int CABIN_SOUND = 3;
-	/** The cabin's short sounds: the cycle's second (ReconversionPose's movements) and the index in INSounds.RECONVERSION_SHOTS. */
+	/** The cabin's short sounds: the cycle's second (ReconversionPose's movements) and the index in IASounds.RECONVERSION_SHOTS. */
 	static final float[][] CUES = {{0, 0}, {.7F, 1}, {2.4F, 2}, {2.75F, 3}, {3.9F, 4}, {5.4F, 0}, {5.5F, 7}, {10.3F, 4}, {13.4F, 5}, {14.2F, 4}, {15, 7}, {20.2F, 4}, {21.3F, 6}, {24.1F, 4},
 			{25, 7}, {30.2F, 8}, {31.1F, 0}, {31.8F, 1}, {32.8F, 4}, {35.1F, 3}, {36.2F, 2}, {37.4F, 1}, {38.6F, 0}};
 	private LoopSound loop;
@@ -682,7 +687,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	private void loopSound(int part)
 	{
 		if(loop == null)
-			loop = new LoopSound(() -> INSounds.soundReconversion[part][0], () -> INSounds.soundReconversion[part][1], () -> INSounds.soundReconversion[part][2], 24);
+			loop = new LoopSound(() -> IASounds.soundReconversion[part][0], () -> IASounds.soundReconversion[part][1], () -> IASounds.soundReconversion[part][2], 24);
 		TileReconversionUnit m = getMaster();
 		loop.update(this, m != null && m.shownPower && (part == CABIN_SOUND ? m.shownMoving : m.shownReactorSignal == 1));
 	}
@@ -695,7 +700,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 			{
 				int[] at = SOUND_PARTS[CABIN_SOUND];
 				BlockPos p = layout().toWorld(getTriggerPos(), facing, mirrored, at[0], at[1], at[2]);
-				world.playSound(p.getX() + .5, p.getY() + .5, p.getZ() + .5, INSounds.soundReconversionCabin[(int)cue[1]], SoundCategory.BLOCKS, 1, 1, false);
+				world.playSound(p.getX() + .5, p.getY() + .5, p.getZ() + .5, IASounds.soundReconversionCabin[(int)cue[1]], SoundCategory.BLOCKS, 1, 1, false);
 			}
 	}
 
@@ -807,7 +812,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 
 	/** Hexafluoride, its grade + 1, steam, hydrogen, acid, energy (low 15 bits, the rest), progress (thousandths), the reactors' state, the way out, the cabin running,
 	 * the reactors running, powder in the drum, the grade being worked + 1, silo, oil, whether a drum can be let go, the cabin's state,
-	 * the reactors' lamp and the cabin's (0 dark) (window properties: each below 32767). */
+	 * the reactors' lamp and the cabin's (0 dark). */
 	public int[] guiValues()
 	{
 		int tankGrade = gradeOf(uf6.getFluid());
@@ -838,9 +843,9 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	public void dropContents()
 	{
 		if(cabin.inside)
-			Block.spawnAsEntity(world, pos, cabin.fill > 0 ? ItemPowderDrum.of(drumGrade, cabin.fill) : new ItemStack(INFuel.itemPowderDrum));
+			Block.spawnAsEntity(world, pos, cabin.fill > 0 ? ItemPowderDrum.of(drumGrade, cabin.fill) : new ItemStack(IAFuel.itemPowderDrum));
 		if(silo > 0)
-			Block.spawnAsEntity(world, pos, ItemGraded.withGrade(INFuel.itemEnrichedUraniumDioxide, siloGrade, silo));
+			Block.spawnAsEntity(world, pos, ItemGraded.withGrade(IAFuel.itemEnrichedUraniumDioxide, siloGrade, silo));
 		progress = silo = cabin.tick = cabin.fill = 0;
 		cabin.inside = false;
 		for(int i = 0; i < SLOTS; i++)
@@ -861,11 +866,11 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 		NBTTagCompound items = m.getCompoundTag("inventory");
 		items.setInteger("Size", SLOTS);          // older saves had no module slots
 		inventory.deserializeNBT(items);
-		uf6.readFromNBT(m.getCompoundTag("uf6"));
-		steam.readFromNBT(m.getCompoundTag("steam"));
-		h2.readFromNBT(m.getCompoundTag("h2"));
-		hf.readFromNBT(m.getCompoundTag("hf"));
-		oil.readFromNBT(m.getCompoundTag("oil"));
+		readTank(uf6, m.getCompoundTag("uf6"));
+		readTank(steam, m.getCompoundTag("steam"));
+		readTank(h2, m.getCompoundTag("h2"));
+		readTank(hf, m.getCompoundTag("hf"));
+		readTank(oil, m.getCompoundTag("oil"));
 		energy.set(m.getInteger("energy"));
 		selected = m.getInteger("selected");
 		running = m.getBoolean("running");

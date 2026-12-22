@@ -2,7 +2,7 @@ package immersiveatomic.common.wire;
 
 import blusunrize.immersiveengineering.api.energy.wires.ImmersiveNetHandler.Connection;
 import blusunrize.immersiveengineering.api.energy.wires.WireType;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
@@ -60,7 +60,7 @@ public class LinkWireType extends WireType
 	@Override
 	public ItemStack getWireCoil()
 	{
-		return new ItemStack(INContent.itemComputerParts[6]);
+		return new ItemStack(IAContent.itemComputerParts[6]);
 	}
 
 	@Override

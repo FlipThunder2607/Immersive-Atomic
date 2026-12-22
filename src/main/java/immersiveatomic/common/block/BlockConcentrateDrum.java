@@ -3,8 +3,8 @@ package immersiveatomic.common.block;
 import javax.annotation.Nullable;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INGuiHandler;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAGuiHandler;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -43,7 +43,7 @@ public class BlockConcentrateDrum extends Block
 		setHarvestLevel("pickaxe", 1);
 		setRegistryName(ImmersiveAtomic.MODID, "concentrate_drum");
 		setTranslationKey(ImmersiveAtomic.MODID + ".concentrate_drum");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	@Override
@@ -64,7 +64,7 @@ public class BlockConcentrateDrum extends Block
 		if(player.isSneaking())
 			return false;
 		if(!world.isRemote)
-			player.openGui(ImmersiveAtomic.instance, INGuiHandler.CONCENTRATE_DRUM, world, pos.getX(), pos.getY(), pos.getZ());
+			player.openGui(ImmersiveAtomic.instance, IAGuiHandler.CONCENTRATE_DRUM, world, pos.getX(), pos.getY(), pos.getZ());
 		return true;
 	}
 

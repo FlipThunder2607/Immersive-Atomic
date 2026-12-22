@@ -6,7 +6,6 @@ import blusunrize.immersiveengineering.ImmersiveEngineering;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -17,7 +16,7 @@ import net.minecraft.world.World;
  */
 public final class AchesonEffects
 {
-	static final double RANGE = 48, BED_X = 4.8, HOOD_Y = 8.3, MIDDLE_Z = -1, COLLAR_X = 8.3, COLLAR_Y = 3.8;
+	static final double BED_X = 4.8, HOOD_Y = 8.3, MIDDLE_Z = -1, COLLAR_X = 8.3, COLLAR_Y = 3.8;
 
 	private AchesonEffects()
 	{
@@ -27,8 +26,7 @@ public final class AchesonEffects
 	{
 		float heat = te.heat();
 		Minecraft mc = Minecraft.getMinecraft();
-		Entity eye = mc.getRenderViewEntity();
-		if(heat <= .15F || mc.gameSettings.particleSetting == 2 || eye == null || eye.getDistanceSq(te.getPos()) > RANGE * RANGE)
+		if(heat <= .15F || mc.gameSettings.particleSetting == 2 || !ViewDistance.particles(te.getPos()))
 			return;
 		Random r = te.getWorld().rand;
 		if(mc.gameSettings.particleSetting == 1 && r.nextBoolean())

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileConduit;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
@@ -106,7 +106,7 @@ public class ConduitLinks extends WorldSavedData
 				((TileConduit)tile).removeWire(id);
 		}
 		if(link.items > 0)
-			Block.spawnAsEntity(world, dropAt, new ItemStack(INContent.itemComputerParts[link.kind == ConduitRules.POWER ? 7 : 6], link.items));
+			Block.spawnAsEntity(world, dropAt, new ItemStack(IAContent.itemComputerParts[link.kind == ConduitRules.POWER ? 7 : 6], link.items));
 	}
 
 	/** Takes out every wire running through the conduit at pos. */

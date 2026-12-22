@@ -1,6 +1,6 @@
 package immersiveatomic.common.gui;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileConversionUnit;
 import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
@@ -89,10 +89,10 @@ public class ContainerConversionUnit extends Container
 	{
 		switch(id)
 		{
-			case 0: h2.setFluid(data > 0 ? new FluidStack(INContent.fluidHydrogen, data) : null); break;
-			case 1: hf.setFluid(data > 0 ? new FluidStack(INContent.fluidHydrofluoricAcid, data) : null); break;
-			case 2: uf6.setFluid(data > 0 ? new FluidStack(INContent.fluidUF6, data) : null); break;
-			case 3: effluent.setFluid(data > 0 ? new FluidStack(INContent.fluidFluorinatedEffluent, data) : null); break;
+			case 0: h2.setFluid(data > 0 ? new FluidStack(IAContent.fluidHydrogen, data) : null); break;
+			case 1: hf.setFluid(data > 0 ? new FluidStack(IAContent.fluidHydrofluoricAcid, data) : null); break;
+			case 2: uf6.setFluid(data > 0 ? new FluidStack(IAContent.fluidUF6, data) : null); break;
+			case 3: effluent.setFluid(data > 0 ? new FluidStack(IAContent.fluidFluorinatedEffluent, data) : null); break;
 			case 4: energy = data; break;
 			case 5: progress = data; break;
 			case 6: state = data; break;

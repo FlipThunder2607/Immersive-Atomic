@@ -1,0 +1,228 @@
+package immersiveatomic.client.jei;
+
+import immersiveatomic.common.block.TileChemicalProcessor;
+
+import java.util.Collections;
+
+import immersiveatomic.client.GuiChemicalProcessor;
+import immersiveatomic.client.GuiChemicalSeparator;
+import immersiveatomic.client.GuiFilterPress;
+import immersiveatomic.client.GuiIndustrialDryer;
+import immersiveatomic.client.GuiStandard;
+import immersiveatomic.client.GuiSulfuricAcidUnit;
+import immersiveatomic.client.GuiMetalExtractor;
+import immersiveatomic.client.GuiPrecipitationUnit;
+import immersiveatomic.common.IAContent;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.IModRegistry;
+import mezz.jei.api.JEIPlugin;
+import mezz.jei.api.ingredients.VanillaTypes;
+import mezz.jei.api.recipe.IRecipeCategoryRegistration;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+
+/** Found by JEI only (nothing else loads this class): recipe pages, machines, arrows of the interfaces, item notes. */
+@JEIPlugin
+public class IAJeiPlugin implements IModPlugin
+{
+	@Override
+	public void registerCategories(IRecipeCategoryRegistration registry)
+	{
+		registry.addRecipeCategories(new ChemicalProcessorCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new FilterPressCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new ChemicalSeparatorCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new MetalExtractorCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new PrecipitationUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new IndustrialDryerCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new InstrumentationWorkbenchCategory(registry.getJeiHelpers().getGuiHelper()));
+		if(immersiveatomic.common.IARelease.PREVIEW)
+			registry.addRecipeCategories(new AssemblyStationCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new SulfuricAcidUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new HFKilnCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new AchesonFurnaceCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new ConversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new ElectrolyzerCategory(registry.getJeiHelpers().getGuiHelper()));
+	}
+
+	/** Liquids with recipe pages now (our machines, IE's Mixer), not the "coming later" note. */
+	static boolean hasRecipes(Fluid f)
+	{
+		return f == IAContent.fluidSolvent || f == IAContent.fluidStrippingSolution || f == IAContent.fluidPurifiedSolution || f == IAContent.fluidEffluent
+				|| f == IAContent.fluidSludge || f == IAContent.fluidDepletedEffluent
+				|| f == IAContent.fluidSulfuricAcid || f == IAContent.fluidSteam || f == IAContent.fluidHydrofluoricAcid
+				|| f == IAContent.fluidHydrogen || f == IAContent.fluidOxygen || f == immersiveatomic.common.IAPlantFluids.heavyWater || f == IAContent.fluidUF6 || f == IAContent.fluidFluorinatedEffluent
+				|| f == IAContent.fluidUF6Low || f == IAContent.fluidUF6Medium || f == IAContent.fluidUF6High || f == IAContent.fluidUF6VeryHigh || f == IAContent.fluidUF6Depleted;
+	}
+
+	@Override
+	public void register(IModRegistry registry)
+	{
+		// JEI lists every registered item, in a creative tab or not
+		for(Item item : immersiveatomic.common.IARelease.hiddenItems())
+			registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(item));
+		registry.addRecipes(java.util.Arrays.asList(new ChemicalProcessorRecipe(false), new ChemicalProcessorRecipe(true), new ChemicalProcessorRecipe(true, true),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_ZIRCONIUM),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_BORON),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SILICA),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_PHOSPHATE), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SODA),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_TCP), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_HYDROGENATION),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_SAPONIFICATION), new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_DEGUMMING),
+				new ChemicalProcessorRecipe(false, false, TileChemicalProcessor.MAT_NEUTRALIZATION)),
+				ChemicalProcessorCategory.UID);
+		ItemStack machine = new ItemStack(IAContent.itemChemicalProcessor);
+		registry.addRecipeCatalyst(machine, ChemicalProcessorCategory.UID);
+		// Clicking the arrow of the interface shows the recipes, like IE's machines
+		registry.addRecipeClickArea(GuiChemicalProcessor.class, GuiChemicalProcessor.ARROW_X, GuiChemicalProcessor.ARROW_Y, GuiChemicalProcessor.ARROW_W, GuiChemicalProcessor.ARROW_H, ChemicalProcessorCategory.UID);
+		registry.addIngredientInfo(machine, VanillaTypes.ITEM, "jei.immersiveatomic.chemical_processor.info");
+
+		registry.addRecipes(java.util.Arrays.asList(new FilterPressRecipe(FilterPressRecipe.SLURRY), new FilterPressRecipe(FilterPressRecipe.SLUDGE), new FilterPressRecipe(FilterPressRecipe.CLAY_OIL), new FilterPressRecipe(FilterPressRecipe.PHOSPHORIC)), FilterPressCategory.UID);
+		ItemStack press = new ItemStack(IAContent.itemFilterPress);
+		registry.addRecipeCatalyst(press, FilterPressCategory.UID);
+		registry.addRecipeClickArea(GuiFilterPress.class, GuiFilterPress.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, FilterPressCategory.UID);
+		registry.addIngredientInfo(press, VanillaTypes.ITEM, "jei.immersiveatomic.filter_press.info");
+		registry.addRecipes(java.util.Arrays.asList(new ChemicalSeparatorRecipe(), new ChemicalSeparatorRecipe(immersiveatomic.common.block.TileChemicalSeparator.MAT_ZIRCONIUM),
+				new ChemicalSeparatorRecipe(immersiveatomic.common.block.TileChemicalSeparator.MAT_CRESOL)),
+				ChemicalSeparatorCategory.UID);
+		ItemStack separator = new ItemStack(IAContent.itemChemicalSeparator);
+		registry.addRecipeCatalyst(separator, ChemicalSeparatorCategory.UID);
+		registry.addRecipeClickArea(GuiChemicalSeparator.class, GuiChemicalSeparator.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, ChemicalSeparatorCategory.UID);
+		registry.addIngredientInfo(separator, VanillaTypes.ITEM, "jei.immersiveatomic.chemical_separator.info");
+		registry.addRecipes(java.util.Arrays.asList(new MetalExtractorRecipe(IAContent.itemElectrodeSteel), new MetalExtractorRecipe(IAContent.itemElectrodeLeadSilver),
+				new MetalExtractorRecipe(IAContent.itemElectrodeElectrum)), MetalExtractorCategory.UID);
+		ItemStack extractor = new ItemStack(IAContent.itemMetalExtractor);
+		registry.addRecipeCatalyst(extractor, MetalExtractorCategory.UID);
+		// Clicking the vat of the interface shows the recipe
+		registry.addRecipeClickArea(GuiMetalExtractor.class, GuiMetalExtractor.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, MetalExtractorCategory.UID);
+		registry.addIngredientInfo(extractor, VanillaTypes.ITEM, "jei.immersiveatomic.metal_extractor.info");
+		java.util.List<PrecipitationUnitRecipe> precipitationRecipes = new java.util.ArrayList<>();
+		for(int m = 0; m < immersiveatomic.common.block.TilePrecipitationUnit.MATERIALS; m++)
+			precipitationRecipes.add(new PrecipitationUnitRecipe(m));
+		registry.addRecipes(precipitationRecipes, PrecipitationUnitCategory.UID);
+		ItemStack precipitation = new ItemStack(IAContent.itemPrecipitationUnit);
+		registry.addRecipeCatalyst(precipitation, PrecipitationUnitCategory.UID);
+		// Clicking the agitated tank of the interface shows the recipe
+		registry.addRecipeClickArea(GuiPrecipitationUnit.class, GuiPrecipitationUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, PrecipitationUnitCategory.UID);
+		registry.addIngredientInfo(precipitation, VanillaTypes.ITEM, "jei.immersiveatomic.precipitation_unit.info");
+		registry.addRecipes(Collections.singletonList(new IndustrialDryerRecipe()), IndustrialDryerCategory.UID);
+		registry.addRecipes(InstrumentationWorkbenchCategory.recipes(), InstrumentationWorkbenchCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(immersiveatomic.common.IAAssembly.itemInstrumentationWorkbench), InstrumentationWorkbenchCategory.UID);
+		// the Modular Assembly Station: every item it makes, with blueprint, jig and modules
+		if(immersiveatomic.common.IARelease.PREVIEW)
+		{
+			registry.addRecipes(AssemblyStationCategory.recipes(), AssemblyStationCategory.UID);
+			registry.addRecipeCatalyst(new ItemStack(IAContent.itemAssemblyStation), AssemblyStationCategory.UID);
+			registry.addIngredientInfo(new ItemStack(IAContent.itemAssemblyStation), VanillaTypes.ITEM, "jei.immersiveatomic.assembly_station.info");
+		}
+		ItemStack dryer = new ItemStack(IAContent.itemIndustrialDryer);
+		registry.addRecipeCatalyst(dryer, IndustrialDryerCategory.UID);
+		// Clicking the drying chamber of the interface shows the recipe
+		registry.addRecipeClickArea(GuiIndustrialDryer.class, GuiIndustrialDryer.CHAMBER_X, GuiIndustrialDryer.CHAMBER_Y, GuiIndustrialDryer.CHAMBER_W,
+				GuiIndustrialDryer.CHAMBER_H, IndustrialDryerCategory.UID);
+		registry.addIngredientInfo(dryer, VanillaTypes.ITEM, "jei.immersiveatomic.industrial_dryer.info");
+		// Sulfur in any form: one cycle per dust, nine in one long cycle per block (only the forms some mod has)
+		java.util.List<SulfuricAcidUnitRecipe> acid = new java.util.ArrayList<>();
+		for(boolean block : new boolean[]{false, true})
+			if(new SulfuricAcidUnitRecipe(block).hasSulfur())
+				acid.add(new SulfuricAcidUnitRecipe(block));
+		registry.addRecipes(acid, SulfuricAcidUnitCategory.UID);
+		ItemStack acidUnit = new ItemStack(IAContent.itemSulfuricAcidUnit);
+		registry.addRecipeCatalyst(acidUnit, SulfuricAcidUnitCategory.UID);
+		// Clicking the converter of the interface shows the recipes
+		registry.addRecipeClickArea(GuiSulfuricAcidUnit.class, GuiSulfuricAcidUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, SulfuricAcidUnitCategory.UID);
+		registry.addIngredientInfo(acidUnit, VanillaTypes.ITEM, "jei.immersiveatomic.sulfuric_acid_unit.info");
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidSteam, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.steam.info");
+		registry.addRecipes(java.util.Arrays.asList(new EnrichmentUnitCategory.Recipe(2), new EnrichmentUnitCategory.Recipe(4), new EnrichmentUnitCategory.Recipe(6)), EnrichmentUnitCategory.UID);
+		for(Item unit : new Item[]{IAContent.itemEnrichmentUnit, IAContent.itemEnrichmentUnit4, IAContent.itemEnrichmentUnit6})
+		{
+			registry.addRecipeCatalyst(new ItemStack(unit), EnrichmentUnitCategory.UID);
+			registry.addIngredientInfo(new ItemStack(unit), VanillaTypes.ITEM, "jei.immersiveatomic.enrichment_unit.info");
+		}
+		registry.addRecipeClickArea(immersiveatomic.client.GuiEnrichmentUnit.class, immersiveatomic.client.GuiEnrichmentUnit.AREA_X, immersiveatomic.client.GuiEnrichmentUnit.AREA_Y,
+				immersiveatomic.client.GuiEnrichmentUnit.AREA_W, immersiveatomic.client.GuiEnrichmentUnit.AREA_H, EnrichmentUnitCategory.UID);
+		registry.addRecipes(Collections.singletonList(new ConversionUnitCategory.Recipe()), ConversionUnitCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemConversionUnit), ConversionUnitCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiConversionUnit.class, immersiveatomic.client.GuiConversionUnit.AREA_X, immersiveatomic.client.GuiConversionUnit.AREA_Y,
+				immersiveatomic.client.GuiConversionUnit.AREA_W, immersiveatomic.client.GuiConversionUnit.AREA_H, ConversionUnitCategory.UID);
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidFluorinatedEffluent, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.fluorinated_effluent.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemConversionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.conversion_unit.info");
+		registry.addRecipes(Collections.singletonList(new HFKilnCategory.Recipe()), HFKilnCategory.UID);
+		ItemStack kiln = new ItemStack(IAContent.itemHFKiln);
+		registry.addRecipeCatalyst(kiln, HFKilnCategory.UID);
+		// Clicking the drum of the interface shows the recipe
+		registry.addRecipeClickArea(immersiveatomic.client.GuiHFKiln.class, immersiveatomic.client.GuiHFKiln.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, HFKilnCategory.UID);
+		registry.addIngredientInfo(kiln, VanillaTypes.ITEM, "jei.immersiveatomic.hf_kiln.info");
+		registry.addRecipes(ReconversionUnitCategory.recipes(registry.getJeiHelpers().getGuiHelper()), ReconversionUnitCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemReconversionUnit), ReconversionUnitCategory.UID);
+		// Clicking the progress bar on the screen shows the recipes
+		registry.addRecipeClickArea(immersiveatomic.client.GuiReconversionUnit.class, immersiveatomic.client.GuiReconversionUnit.SX + 4,
+				immersiveatomic.client.GuiReconversionUnit.SY + immersiveatomic.client.GuiReconversionUnit.BAR_Y, immersiveatomic.client.GuiReconversionUnit.BAR_W, 6, ReconversionUnitCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemReconversionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.reconversion_unit.info");
+		registry.addRecipes(Collections.singletonList(new DeconversionUnitCategory.Recipe()), DeconversionUnitCategory.UID);
+		ItemStack deconversion = new ItemStack(IAContent.itemDeconversionUnit);
+		registry.addRecipeCatalyst(deconversion, DeconversionUnitCategory.UID);
+		// Clicking the kiln of the interface shows the recipe
+		registry.addRecipeClickArea(immersiveatomic.client.GuiDeconversionUnit.class, immersiveatomic.client.GuiDeconversionUnit.ARROW_X, immersiveatomic.client.GuiDeconversionUnit.ARROW_Y,
+				immersiveatomic.client.GuiDeconversionUnit.ARROW_W, immersiveatomic.client.GuiDeconversionUnit.ARROW_H, DeconversionUnitCategory.UID);
+		registry.addIngredientInfo(deconversion, VanillaTypes.ITEM, "jei.immersiveatomic.deconversion_unit.info");
+		registry.addRecipes(immersiveatomic.common.AchesonRecipe.RECIPES.stream().map(AchesonFurnaceCategory.Recipe::new).collect(java.util.stream.Collectors.toList()),
+				AchesonFurnaceCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemAchesonFurnace), AchesonFurnaceCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiAchesonFurnace.class, immersiveatomic.client.GuiAchesonFurnace.ARROW_X,
+				immersiveatomic.client.GuiAchesonFurnace.ARROW_Y, immersiveatomic.client.GuiAchesonFurnace.ARROW_W,
+				immersiveatomic.client.GuiAchesonFurnace.ARROW_H, AchesonFurnaceCategory.UID);
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidHydrofluoricAcid, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.hydrofluoric_acid.info");
+		registry.addRecipes(ElectrolyzerCategory.recipes(), ElectrolyzerCategory.UID);
+		ItemStack electrolyzer = new ItemStack(IAContent.itemElectrolyzer);
+		registry.addRecipeCatalyst(electrolyzer, ElectrolyzerCategory.UID);
+		// Clicking the cell stacks of the interface shows the recipes
+		registry.addRecipeClickArea(immersiveatomic.client.GuiElectrolyzer.class, immersiveatomic.client.GuiElectrolyzer.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, ElectrolyzerCategory.UID);
+		for(Item item : new Item[]{IAContent.itemFluoriteOre, IAContent.itemFluorite, IAContent.itemFluoriteDust, IAContent.itemGypsum, IAContent.itemPlaster,
+				IAContent.itemUraniumDioxide, IAContent.itemGreenSalt, IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot})
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		for(Item item : immersiveatomic.common.IARawMaterials.infoItems())
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		for(Item item : immersiveatomic.common.IAAssembly.infoItems())
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemConcentrateDrum), VanillaTypes.ITEM, "jei.immersiveatomic.concentrate_drum.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemAgglomerateBlock), VanillaTypes.ITEM, "jei.immersiveatomic.agglomerate_block.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemAgglomerateTile), VanillaTypes.ITEM, "jei.immersiveatomic.agglomerate_tile.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemAgglomerateBricks), VanillaTypes.ITEM, "jei.immersiveatomic.agglomerate_bricks.info");
+
+		// What each of our materials is for
+		registry.addIngredientInfo(new ItemStack(IAContent.itemFilter), VanillaTypes.ITEM, "jei.immersiveatomic.filter.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemReagent), VanillaTypes.ITEM, "jei.immersiveatomic.processing_reagent.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemResidue), VanillaTypes.ITEM, "jei.immersiveatomic.wet_mineral_residue.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemNeutralizedResidue), VanillaTypes.ITEM, "jei.immersiveatomic.neutralized_residue.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemMixedDeposit), VanillaTypes.ITEM, "jei.immersiveatomic.mixed_metal_deposit.info");
+		for(Item plate : new Item[]{IAContent.itemElectrodeSteel, IAContent.itemElectrodeLeadSilver, IAContent.itemElectrodeElectrum})
+			registry.addIngredientInfo(new ItemStack(plate), VanillaTypes.ITEM, "jei.immersiveatomic.electrode.info");
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidDepletedEffluent, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.depleted_effluent.info");
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidSlurry, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.uranium_slurry.info");
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidCrudeSolution, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.crude_uranium_solution.info");
+		// Next stages of the line: registered already, no machine uses them yet
+		for(Item item : new Item[]{IAContent.itemQuicklime, IAContent.itemCake, IAContent.itemAgglomerate, IAContent.itemPrecipitatingAgent,
+				IAContent.itemWetConcentrate, IAContent.itemYellowcake})
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		// The electronic and relay modules have a recipe and a use now (the Control Engineering block); the rest wait for the computers
+		for(Item item : IAContent.itemComputerParts)
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, item == IAContent.itemComputerParts[0] || item == IAContent.itemComputerParts[1]
+					? "jei." + item.getTranslationKey().substring(5) + ".info" : "jei.immersiveatomic.computer_part.info");
+		for(Item item : new Item[]{IAContent.itemLeadedGlass, IAContent.itemRemoteManipulator, IAContent.itemPrecisionBearing})
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		for(Item item : new Item[]{IAContent.itemLinkConnector, IAContent.itemLinkRelay})
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei.immersiveatomic.computer_part.info");
+		for(Item item : IAContent.itemEngineering)
+			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemNuclearGraphite), VanillaTypes.ITEM, "jei.immersiveatomic.nuclear_graphite.info");
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidSludge, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.neutralized_sludge.info");
+		for(Fluid fluid : IAContent.fluids)
+			if(fluid != IAContent.fluidSlurry && fluid != IAContent.fluidCrudeSolution)
+				if(!hasRecipes(fluid))
+					registry.addIngredientInfo(new FluidStack(fluid, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.fluid_upcoming.info");
+	}
+}

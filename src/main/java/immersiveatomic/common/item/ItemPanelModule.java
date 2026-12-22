@@ -1,7 +1,7 @@
 package immersiveatomic.common.item;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -32,7 +32,7 @@ public class ItemPanelModule extends Item
 		this.cellsHigh = cellsHigh;
 		setRegistryName(ImmersiveAtomic.MODID, "panel_module_" + id);
 		setTranslationKey(ImmersiveAtomic.MODID + ".panel_module_" + id);
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 	}
 
 	@Override

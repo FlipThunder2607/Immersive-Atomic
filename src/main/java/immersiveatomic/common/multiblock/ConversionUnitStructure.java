@@ -293,12 +293,12 @@ public final class ConversionUnitStructure
 	 */
 	public static int[] rotate(int dx, int dz, int turns, boolean mirror)
 	{
-		return ChemicalProcessorStructure.rotate(dx, dz, turns, mirror);
+		return MachineStructure.rotate(dx, dz, turns, mirror);
 	}
 
 	/** Inverse of {@link #rotate}: template {dx, dz} of a world offset. */
 	public static int[] unrotate(int x, int z, int turns, boolean mirror)
 	{
-		return ChemicalProcessorStructure.unrotate(x, z, turns, mirror);
+		return MachineStructure.unrotate(x, z, turns, mirror);
 	}
 }

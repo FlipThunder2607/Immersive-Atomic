@@ -3,7 +3,7 @@ package immersiveatomic.client;
 import java.util.Map;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.BlockChemicalProcessor;
 import immersiveatomic.common.block.MachinePartBlock;
 import immersiveatomic.common.block.TileChemicalProcessor;
@@ -46,7 +46,7 @@ public class ClientEvents
 	public static void onModelRegistry(ModelRegistryEvent event)
 	{
 		// The placed fluids use Forge's fluid model, one variant per fluid in blockstates/fluid.json
-		for(net.minecraft.block.Block b : INContent.fluidBlocks)
+		for(net.minecraft.block.Block b : IAContent.fluidBlocks)
 		{
 			String name = b.getRegistryName().getPath();
 			ModelLoader.setCustomStateMapper(b, new net.minecraft.client.renderer.block.statemap.StateMapperBase()
@@ -60,74 +60,74 @@ public class ClientEvents
 		}
 		// The formed unit is drawn from models/block/obj/*.obj
 		ModelLoaderRegistry.registerLoader(MachineObjLoader.INSTANCE);
-		ModelLoader.setCustomModelResourceLocation(INContent.itemChemicalProcessor, 0, new ModelResourceLocation(INContent.itemChemicalProcessor.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemFilterPress, 0, new ModelResourceLocation(INContent.itemFilterPress.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemChemicalSeparator, 0, new ModelResourceLocation(INContent.itemChemicalSeparator.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemMetalExtractor, 0, new ModelResourceLocation(INContent.itemMetalExtractor.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemPrecipitationUnit, 0, new ModelResourceLocation(INContent.itemPrecipitationUnit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemIndustrialDryer, 0, new ModelResourceLocation(INContent.itemIndustrialDryer.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemSulfuricAcidUnit, 0, new ModelResourceLocation(INContent.itemSulfuricAcidUnit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemHFKiln, 0, new ModelResourceLocation(INContent.itemHFKiln.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemElectrolyzer, 0, new ModelResourceLocation(INContent.itemElectrolyzer.getRegistryName(), "inventory"));
-		for(Item item : INContent.itemComputerMachines)
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemChemicalProcessor, 0, new ModelResourceLocation(IAContent.itemChemicalProcessor.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemFilterPress, 0, new ModelResourceLocation(IAContent.itemFilterPress.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemChemicalSeparator, 0, new ModelResourceLocation(IAContent.itemChemicalSeparator.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemMetalExtractor, 0, new ModelResourceLocation(IAContent.itemMetalExtractor.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemPrecipitationUnit, 0, new ModelResourceLocation(IAContent.itemPrecipitationUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemIndustrialDryer, 0, new ModelResourceLocation(IAContent.itemIndustrialDryer.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemSulfuricAcidUnit, 0, new ModelResourceLocation(IAContent.itemSulfuricAcidUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemHFKiln, 0, new ModelResourceLocation(IAContent.itemHFKiln.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemElectrolyzer, 0, new ModelResourceLocation(IAContent.itemElectrolyzer.getRegistryName(), "inventory"));
+		for(Item item : IAContent.itemComputerMachines)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemConversionUnit, 0, new ModelResourceLocation(INContent.itemConversionUnit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemEnrichmentUnit, 0, new ModelResourceLocation(INContent.itemEnrichmentUnit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemEnrichmentUnit4, 0, new ModelResourceLocation(INContent.itemEnrichmentUnit4.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemEnrichmentUnit6, 0, new ModelResourceLocation(INContent.itemEnrichmentUnit6.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemDeconversionUnit, 0, new ModelResourceLocation(INContent.itemDeconversionUnit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemAssemblyStation, 0, new ModelResourceLocation(INContent.itemAssemblyStation.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemReconversionUnit, 0, new ModelResourceLocation(INContent.itemReconversionUnit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemAchesonFurnace, 0, new ModelResourceLocation(INContent.itemAchesonFurnace.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemNuclearGraphite, 0, new ModelResourceLocation(INContent.itemNuclearGraphite.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemConversionUnit, 0, new ModelResourceLocation(IAContent.itemConversionUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemEnrichmentUnit, 0, new ModelResourceLocation(IAContent.itemEnrichmentUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemEnrichmentUnit4, 0, new ModelResourceLocation(IAContent.itemEnrichmentUnit4.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemEnrichmentUnit6, 0, new ModelResourceLocation(IAContent.itemEnrichmentUnit6.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemDeconversionUnit, 0, new ModelResourceLocation(IAContent.itemDeconversionUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemAssemblyStation, 0, new ModelResourceLocation(IAContent.itemAssemblyStation.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemReconversionUnit, 0, new ModelResourceLocation(IAContent.itemReconversionUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemAchesonFurnace, 0, new ModelResourceLocation(IAContent.itemAchesonFurnace.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemNuclearGraphite, 0, new ModelResourceLocation(IAContent.itemNuclearGraphite.getRegistryName(), "inventory"));
 		// The formed machines' whole models, for FormedPreview
-		java.util.List<Item> previews = new java.util.ArrayList<>(java.util.Arrays.asList(INContent.itemChemicalProcessor, INContent.itemFilterPress, INContent.itemChemicalSeparator, INContent.itemMetalExtractor, INContent.itemPrecipitationUnit,
-				INContent.itemIndustrialDryer, INContent.itemSulfuricAcidUnit, INContent.itemHFKiln, INContent.itemElectrolyzer, INContent.itemConversionUnit, INContent.itemEnrichmentUnit, INContent.itemEnrichmentUnit4, INContent.itemEnrichmentUnit6, INContent.itemDeconversionUnit, INContent.itemAssemblyStation, INContent.itemReconversionUnit, INContent.itemAchesonFurnace));
-		previews.addAll(java.util.Arrays.asList(INContent.itemComputerMachines));
+		java.util.List<Item> previews = new java.util.ArrayList<>(java.util.Arrays.asList(IAContent.itemChemicalProcessor, IAContent.itemFilterPress, IAContent.itemChemicalSeparator, IAContent.itemMetalExtractor, IAContent.itemPrecipitationUnit,
+				IAContent.itemIndustrialDryer, IAContent.itemSulfuricAcidUnit, IAContent.itemHFKiln, IAContent.itemElectrolyzer, IAContent.itemConversionUnit, IAContent.itemEnrichmentUnit, IAContent.itemEnrichmentUnit4, IAContent.itemEnrichmentUnit6, IAContent.itemDeconversionUnit, IAContent.itemAssemblyStation, IAContent.itemReconversionUnit, IAContent.itemAchesonFurnace));
+		previews.addAll(java.util.Arrays.asList(IAContent.itemComputerMachines));
 		// the Chemical Processing Unit's ends, drawn where no other machine is joined on (JoinedMachineModel)
 		for(String end : new String[]{"left", "right"})
 			for(net.minecraft.util.EnumFacing f : net.minecraft.util.EnumFacing.HORIZONTALS)
 				for(boolean mirrored : new boolean[]{false, true})
-					net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(INContent.itemChemicalProcessor, processorEnd(end, f, mirrored));
+					net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(IAContent.itemChemicalProcessor, processorEnd(end, f, mirrored));
 		for(Item item : previews)
 			net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(item, new ModelResourceLocation(item.getRegistryName(), "preview"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemReagent, 0, new ModelResourceLocation(INContent.itemReagent.getRegistryName(), "inventory"));
-		for(Item item : new Item[]{INContent.itemResidue, INContent.itemNeutralizedResidue, INContent.itemMixedDeposit, INContent.itemElectrodeSteel,
-				INContent.itemElectrodeLeadSilver, INContent.itemElectrodeElectrum, INContent.itemQuicklime, INContent.itemCake, INContent.itemPrecipitatingAgent,
-				INContent.itemWetConcentrate, INContent.itemYellowcake, INContent.itemAgglomerate, INContent.itemConcentrateDrum,
-				INContent.itemAgglomerateBlock, INContent.itemAgglomerateTile, INContent.itemAgglomerateBricks, INContent.itemAgglomerateStairs, INContent.itemAgglomerateSlab,
-				INContent.itemLeadedGlass, INContent.itemRemoteManipulator, INContent.itemPrecisionBearing, INContent.itemFluorite, INContent.itemFluoriteDust, INContent.itemGypsum, INContent.itemUraniumDioxide, INContent.itemGreenSalt, INContent.itemFluorinationAsh, INContent.itemDepletedUraniumOxide, INContent.itemDepletedUraniumIngot, INContent.itemPlaster, INContent.itemPlasterTile, INContent.itemPlasterBricks, INContent.itemPlasterSlab, INContent.itemPlasterStairs,
-				INContent.itemFluoriteOre})
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemReagent, 0, new ModelResourceLocation(IAContent.itemReagent.getRegistryName(), "inventory"));
+		for(Item item : new Item[]{IAContent.itemResidue, IAContent.itemNeutralizedResidue, IAContent.itemMixedDeposit, IAContent.itemElectrodeSteel,
+				IAContent.itemElectrodeLeadSilver, IAContent.itemElectrodeElectrum, IAContent.itemQuicklime, IAContent.itemCake, IAContent.itemPrecipitatingAgent,
+				IAContent.itemWetConcentrate, IAContent.itemYellowcake, IAContent.itemAgglomerate, IAContent.itemConcentrateDrum,
+				IAContent.itemAgglomerateBlock, IAContent.itemAgglomerateTile, IAContent.itemAgglomerateBricks, IAContent.itemAgglomerateStairs, IAContent.itemAgglomerateSlab,
+				IAContent.itemLeadedGlass, IAContent.itemRemoteManipulator, IAContent.itemPrecisionBearing, IAContent.itemFluorite, IAContent.itemFluoriteDust, IAContent.itemGypsum, IAContent.itemUraniumDioxide, IAContent.itemGreenSalt, IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot, IAContent.itemPlaster, IAContent.itemPlasterTile, IAContent.itemPlasterBricks, IAContent.itemPlasterSlab, IAContent.itemPlasterStairs,
+				IAContent.itemFluoriteOre})
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
-		for(Item item : immersiveatomic.common.INCrops.items())
+		for(Item item : immersiveatomic.common.IACrops.items())
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		// The filled powder drum: one 3D model, the label by its grade
-		Item drum = immersiveatomic.common.INFuel.itemEnrichedPowderDrum;
+		Item drum = immersiveatomic.common.IAFuel.itemEnrichedPowderDrum;
 		ModelResourceLocation[] drums = new ModelResourceLocation[4];
 		for(int grade = 0; grade < drums.length; grade++)
 			drums[grade] = new ModelResourceLocation(drum.getRegistryName(), "inventory_" + grade);
 		net.minecraft.client.renderer.block.model.ModelBakery.registerItemVariants(drum, drums);
 		ModelLoader.setCustomMeshDefinition(drum, stack -> drums[immersiveatomic.common.item.ItemGraded.grade(stack)]);
-		for(Item item : immersiveatomic.common.INRawMaterials.modelItems())
+		for(Item item : immersiveatomic.common.IARawMaterials.modelItems())
 			if(item != drum)
 				ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
-		for(Item item : INContent.itemEngineering)
+		for(Item item : IAContent.itemEngineering)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
-		for(Item item : INContent.itemComputerParts)
+		for(Item item : IAContent.itemComputerParts)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		// The computers' single-block devices and the panel modules (items only)
-		ModelLoader.setCustomModelResourceLocation(INContent.itemConduit, 0, new ModelResourceLocation(INContent.itemConduit.getRegistryName(), "inventory"));
-		ModelLoader.setCustomModelResourceLocation(INContent.itemDataCoil, 0, new ModelResourceLocation(INContent.itemDataCoil.getRegistryName(), "inventory"));
-		for(Item item : INContent.itemComputerDevices)
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemConduit, 0, new ModelResourceLocation(IAContent.itemConduit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemDataCoil, 0, new ModelResourceLocation(IAContent.itemDataCoil.getRegistryName(), "inventory"));
+		for(Item item : IAContent.itemComputerDevices)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
-		for(Item item : INContent.itemPanelModules)
+		for(Item item : IAContent.itemPanelModules)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		// The item shows the connector's 3D model, like IE's connectors
-		for(Item item : new Item[]{INContent.itemLinkConnector, INContent.itemLinkRelay})
+		for(Item item : new Item[]{IAContent.itemLinkConnector, IAContent.itemLinkRelay})
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		// Like IE's engineering: with CTM the placed blocks join into one surface (blockstates/engineering_ctm.json)
 		if(Loader.isModLoaded("ctm"))
-			for(Block block : INContent.blockEngineering)
+			for(Block block : IAContent.blockEngineering)
 				ModelLoader.setCustomStateMapper(block, new StateMapperBase()
 				{
 					@Override
@@ -137,8 +137,8 @@ public class ClientEvents
 					}
 				});
 		// New, used and spent looks come from the "wear" property (models/item/filter.json)
-		INContent.itemFilter.addWearProperty();
-		ModelLoader.setCustomModelResourceLocation(INContent.itemFilter, 0, new ModelResourceLocation(INContent.itemFilter.getRegistryName(), "inventory"));
+		IAContent.itemFilter.addWearProperty();
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemFilter, 0, new ModelResourceLocation(IAContent.itemFilter.getRegistryName(), "inventory"));
 		// The wires in the conduits are baked into the chunk with the tray (ConduitBakedModel, wrapped in onModelBake)
 		// Liquid behind the tank windows
 		ClientRegistry.bindTileEntitySpecialRenderer(TileChemicalProcessor.class, new RenderChemicalProcessor());
@@ -158,8 +158,8 @@ public class ClientEvents
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileAssemblyStation.class, new RenderAssemblyStation());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileReconversionUnit.class, new RenderReconversionUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TilePelletPress.class, new RenderPelletPress());
-		// the IN Workbench: the chosen item drawn on the blueprint, the materials on the stone, the tape on its holder
-		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileINWorkbench.class, new RenderINWorkbench());
+		// the Instrumentation Workbench: the chosen item drawn on the blueprint, the materials on the stone, the tape on its holder
+		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileInstrumentationWorkbench.class, new RenderInstrumentationWorkbench());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileSulfuricAcidUnit.class, new RenderSulfuricAcidUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileConversionUnit.class, new RenderConversionUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileEnrichmentUnit.class, new RenderEnrichmentUnit());
@@ -170,7 +170,7 @@ public class ClientEvents
 
 	static ModelResourceLocation processorEnd(String end, net.minecraft.util.EnumFacing facing, boolean mirrored)
 	{
-		return new ModelResourceLocation(INContent.itemChemicalProcessor.getRegistryName(), "end_" + end + "_" + facing.getName() + (mirrored ? "_mirrored" : ""));
+		return new ModelResourceLocation(IAContent.itemChemicalProcessor.getRegistryName(), "end_" + end + "_" + facing.getName() + (mirrored ? "_mirrored" : ""));
 	}
 
 	/** Textures are stitched by now (the item variant of the blockstate names them all). */
@@ -210,22 +210,22 @@ public class ClientEvents
 		RenderIndustrialDryer.bake();
 		// The conduits: the tray of each state with its wires baked in
 		ConduitBakedModel.clearCache();
-		for(ModelResourceLocation location : new java.util.HashSet<>(event.getModelManager().getBlockModelShapes().getBlockStateMapper().getVariants(INContent.blockConduit).values()))
+		for(ModelResourceLocation location : new java.util.HashSet<>(event.getModelManager().getBlockModelShapes().getBlockStateMapper().getVariants(IAContent.blockConduit).values()))
 		{
 			IBakedModel tray = event.getModelRegistry().getObject(location);
 			if(tray != null && !(tray instanceof ConduitBakedModel))
 				event.getModelRegistry().putObject(location, new ConduitBakedModel(tray));
 		}
 		// Every part of a formed machine draws its own slice of the machine's model
-		java.util.List<Block> sliced = new java.util.ArrayList<>(java.util.Arrays.asList(INContent.blockChemicalProcessor, INContent.blockFilterPress, INContent.blockChemicalSeparator,
-				INContent.blockPrecipitationUnit, INContent.blockIndustrialDryer, INContent.blockSulfuricAcidUnit, INContent.blockHFKiln, INContent.blockElectrolyzer, INContent.blockConversionUnit, INContent.blockEnrichmentUnit, INContent.blockEnrichmentUnit4, INContent.blockEnrichmentUnit6, INContent.blockDeconversionUnit));
-		sliced.addAll(java.util.Arrays.asList(INContent.blockComputerMachines));
-		sliced.addAll(java.util.Arrays.asList(INContent.blockFuelLine));
+		java.util.List<Block> sliced = new java.util.ArrayList<>(java.util.Arrays.asList(IAContent.blockChemicalProcessor, IAContent.blockFilterPress, IAContent.blockChemicalSeparator, IAContent.blockMetalExtractor,
+				IAContent.blockPrecipitationUnit, IAContent.blockIndustrialDryer, IAContent.blockSulfuricAcidUnit, IAContent.blockHFKiln, IAContent.blockElectrolyzer, IAContent.blockConversionUnit, IAContent.blockEnrichmentUnit, IAContent.blockEnrichmentUnit4, IAContent.blockEnrichmentUnit6, IAContent.blockDeconversionUnit));
+		sliced.addAll(java.util.Arrays.asList(IAContent.blockComputerMachines));
+		sliced.addAll(java.util.Arrays.asList(IAContent.blockFuelLine));
 		for(Block b : sliced)
 			for(Map.Entry<IBlockState, ModelResourceLocation> e : event.getModelManager().getBlockModelShapes().getBlockStateMapper().getVariants(b).entrySet())
 			{
 				IBakedModel whole = event.getModelRegistry().getObject(e.getValue());
-				if(b == INContent.blockChemicalProcessor && whole != null && !(whole instanceof SlicedMachineModel))
+				if(b == IAContent.blockChemicalProcessor && whole != null && !(whole instanceof SlicedMachineModel))
 				{
 					net.minecraft.util.EnumFacing f = e.getKey().getValue(BlockChemicalProcessor.FACING);
 					boolean m = e.getKey().getValue(BlockChemicalProcessor.MIRRORED);
@@ -258,7 +258,7 @@ public class ClientEvents
 		// Textures only the machines' renderers use (the lit and emissive layers of the glowing parts)
 		for(String t : new String[]{"chemical_separator_led_emissive", "chemical_processor_led_emissive", "acheson_leito_grafite_emissive", "acheson_leito_coque_emissive", "acheson_electrode_hot", "converter_bed_lit", "reconversion_24_metal_decoration1_steel_scaffolding_open", "reconversion_gauge_lit", "reconversion_10_kiln_coil_glow", "reconversion_led_green", "reconversion_led_amber", "reconversion_led_red", "reconversion_54_balanca_envase", "reconversion_55_niquel_chapa", "red_led_emissive", "enrichment_led_green_emissive", "conversion_coil_heat", "common_lamp_red", "common_lamp_orange", "common_lamp_green", "conversion_glass", "conversion_window_reactor", "conversion_window_hotcell", "conversion_window_hidro", "conversion_window_cell", "conversion_window_fire", "computers/cabo_energia", "computers/cabo_dados", "furnace_heater_active", "furnace_heater_active_emissive", "kiln_coil_glow", "kiln_coil_glow_emissive", "kiln_coil_off", "mixer_gauge_glass_emissive", "burner_sight_glass", "burner_firebox_glow", "burner_flame", "transparent", "arc_furnace_lamp_emissive", "electrolyzer_battery_emissive", "filter_press_led_red_emissive", "metal_extractor_led_emissive", "chemical_processor_led_red_emissive"})
 			event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(ImmersiveAtomic.MODID, "blocks/" + t));
-		for(Fluid f : INContent.fluids)
+		for(Fluid f : IAContent.fluids)
 			for(Fluid g : new Fluid[]{f, FluidRegistry.getFluid(f.getName())})
 				if(g != null)
 				{

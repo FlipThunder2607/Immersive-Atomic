@@ -16,7 +16,7 @@ import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecor
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileConversionUnit;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -53,8 +53,8 @@ public class MultiblockConversionUnit implements IMultiblock
 			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
 			case 'f': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_FENCE.getMeta());
 			case 'v': return new ItemStack(IEContent.blockConnectors, 1, blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_Connector.RELAY_HV.getMeta());
-			case 'Q': return new ItemStack(INContent.blockEngineering[4]);
-			case 'X': return new ItemStack(INContent.blockEngineering[3]);
+			case 'Q': return new ItemStack(IAContent.blockEngineering[4]);
+			case 'X': return new ItemStack(IAContent.blockEngineering[3]);
 			case 'T': return new ItemStack(IEContent.blockStorage, 1, blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsIE.STEEL.getMeta());
 			case 'L': return new ItemStack(IEContent.blockMetalLadder, 1, blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalLadder.NORMAL.getMeta());
 			case 'M': return new ItemStack(IEContent.blockMetalLadder, 1, blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalLadder.COVERED_STEEL.getMeta());
@@ -97,7 +97,7 @@ public class MultiblockConversionUnit implements IMultiblock
 	@Override
 	public String getUniqueName()
 	{
-		return "IN:ConversionUnit";
+		return "IA:ConversionUnit";
 	}
 
 	@Override
@@ -146,7 +146,7 @@ public class MultiblockConversionUnit implements IMultiblock
 					TileEntity originalTile = world.getTileEntity(partPos);
 					NBTTagCompound originalNbt = originalTile != null ? originalTile.writeToNBT(new NBTTagCompound()) : null;
 					world.removeTileEntity(partPos);
-					IBlockState formed = INContent.blockConversionUnit.getDefaultState();
+					IBlockState formed = IAContent.blockConversionUnit.getDefaultState();
 					world.setBlockState(partPos, formed);
 					TileEntity te = world.getTileEntity(partPos);
 					if(te instanceof TileConversionUnit)
@@ -196,7 +196,7 @@ public class MultiblockConversionUnit implements IMultiblock
 			BlockPos partPos = toWorld(trigger, facing, mirror, c[0], c[1], c[2]);
 			if(!world.getBlockState(partPos).getBlock().isReplaceable(world, partPos))
 				continue;
-			IBlockState formed = INContent.blockConversionUnit.getDefaultState();
+			IBlockState formed = IAContent.blockConversionUnit.getDefaultState();
 			world.setBlockState(partPos, formed);
 			TileEntity te = world.getTileEntity(partPos);
 			if(te instanceof TileConversionUnit)
@@ -218,7 +218,7 @@ public class MultiblockConversionUnit implements IMultiblock
 					if(!isPart(dx, dy, dz) && !isCollisionOnly(dx, dy, dz))
 						continue;
 					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
-					if(partPos.equals(broken) || world.getBlockState(partPos).getBlock() != INContent.blockConversionUnit)
+					if(partPos.equals(broken) || world.getBlockState(partPos).getBlock() != IAContent.blockConversionUnit)
 						continue;
 					TileEntity te = world.getTileEntity(partPos);
 					IBlockState original = te instanceof TileConversionUnit ? ((TileConversionUnit)te).getOriginalState() : null;
@@ -316,6 +316,6 @@ public class MultiblockConversionUnit implements IMultiblock
 	@SideOnly(Side.CLIENT)
 	public void renderFormedStructure()
 	{
-		immersiveatomic.client.FormedPreview.render(new ItemStack(INContent.itemConversionUnit), MASTER_DX - MIN_DX, MASTER_DY - MIN_DY, MASTER_DZ - MIN_DZ, MAX_DX - MIN_DX + 1);
+		immersiveatomic.client.FormedPreview.render(new ItemStack(IAContent.itemConversionUnit), MASTER_DX - MIN_DX, MASTER_DY - MIN_DY, MASTER_DZ - MIN_DZ, MAX_DX - MIN_DX + 1);
 	}
 }

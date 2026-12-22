@@ -1,8 +1,8 @@
 package immersiveatomic.client.jei;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INFuel;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAFuel;
 import immersiveatomic.common.block.TileReconversionUnit;
 import immersiveatomic.common.item.ItemGraded;
 import java.util.ArrayList;
@@ -49,12 +49,12 @@ public class ReconversionUnitCategory implements IRecipeCategory<ReconversionUni
 		public void getIngredients(IIngredients ingredients)
 		{
 			ingredients.setInputs(VanillaTypes.FLUID, Arrays.asList(new FluidStack(TileReconversionUnit.hexafluoride(grade), TileReconversionUnit.UF6_PER_CYCLE * batches),
-					new FluidStack(INContent.fluidSteam, TileReconversionUnit.STEAM_PER_CYCLE * batches), new FluidStack(INContent.fluidHydrogen, TileReconversionUnit.H2_PER_CYCLE * batches)));
+					new FluidStack(IAContent.fluidSteam, TileReconversionUnit.STEAM_PER_CYCLE * batches), new FluidStack(IAContent.fluidHydrogen, TileReconversionUnit.H2_PER_CYCLE * batches)));
 			if(drum)
-				ingredients.setInputs(VanillaTypes.ITEM, Arrays.asList(new ItemStack(INFuel.itemPowderDrum), TileReconversionUnit.newModule(TileReconversionUnit.SLOT_ARM), TileReconversionUnit.newModule(TileReconversionUnit.SLOT_FEEDER)));
-			ingredients.setOutput(VanillaTypes.ITEM, drum ? ItemGraded.withGrade(INFuel.itemEnrichedPowderDrum, grade, 1)
-					: ItemGraded.withGrade(INFuel.itemEnrichedUraniumDioxide, grade, TileReconversionUnit.POWDER_PER_CYCLE));
-			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(INContent.fluidHydrofluoricAcid, TileReconversionUnit.HF_PER_CYCLE * batches));
+				ingredients.setInputs(VanillaTypes.ITEM, Arrays.asList(new ItemStack(IAFuel.itemPowderDrum), TileReconversionUnit.newModule(TileReconversionUnit.SLOT_ARM), TileReconversionUnit.newModule(TileReconversionUnit.SLOT_FEEDER)));
+			ingredients.setOutput(VanillaTypes.ITEM, drum ? ItemGraded.withGrade(IAFuel.itemEnrichedPowderDrum, grade, 1)
+					: ItemGraded.withGrade(IAFuel.itemEnrichedUraniumDioxide, grade, TileReconversionUnit.POWDER_PER_CYCLE));
+			ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(IAContent.fluidHydrofluoricAcid, TileReconversionUnit.HF_PER_CYCLE * batches));
 		}
 
 		@Override
@@ -62,7 +62,7 @@ public class ReconversionUnitCategory implements IRecipeCategory<ReconversionUni
 		{
 			for(int i = 0; drum && i < 3; i++)
 				g.slotFramed(mc, DRUM_X + 18 * i, DRUM_Y);
-			JeiGraphite.model(mc, new ItemStack(INContent.itemReconversionUnit), 69, drum ? 3 : TANK_Y, HF_X - 70, drum ? 34 : 51);
+			JeiGraphite.model(mc, new ItemStack(IAContent.itemReconversionUnit), 69, drum ? 3 : TANK_Y, HF_X - 70, drum ? 34 : 51);
 			JeiGraphite.info(mc, W, TileReconversionUnit.CYCLE_TICKS * batches, TileReconversionUnit.ENERGY_PER_TICK + (drum ? TileReconversionUnit.CABIN_ENERGY_PER_TICK : 0));
 		}
 	}
@@ -74,7 +74,7 @@ public class ReconversionUnitCategory implements IRecipeCategory<ReconversionUni
 	{
 		g = new JeiGraphite(helper);
 		background = helper.createBlankDrawable(W, H);
-		icon = helper.createDrawableIngredient(new ItemStack(INContent.itemReconversionUnit));
+		icon = helper.createDrawableIngredient(new ItemStack(IAContent.itemReconversionUnit));
 	}
 
 	static List<Recipe> recipes(IGuiHelper helper)
@@ -82,7 +82,7 @@ public class ReconversionUnitCategory implements IRecipeCategory<ReconversionUni
 		JeiGraphite g = new JeiGraphite(helper);
 		List<Recipe> l = new ArrayList<>();
 		for(boolean drum : new boolean[]{false, true})
-			for(int grade = 0; grade < INFuel.GRADES.length; grade++)
+			for(int grade = 0; grade < IAFuel.GRADES.length; grade++)
 				l.add(new Recipe(grade, drum, g));
 		return l;
 	}

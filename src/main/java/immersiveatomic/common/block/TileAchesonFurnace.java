@@ -7,10 +7,11 @@ import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
 import immersiveatomic.common.AchesonRecipe;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INPlantFluids;
-import immersiveatomic.common.INRecipes;
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAPlantFluids;
+import immersiveatomic.common.IARecipes;
+import immersiveatomic.common.IASounds;
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.OilWear;
 import immersiveatomic.common.multiblock.FuelLineStructure;
@@ -61,28 +62,36 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	static final int BASE_ENERGY_PER_TICK = 256, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 	/** Its control systems while it waits: the panels go dark when the power runs out. */
-	public static final int IDLE_PER_TICK = 1;
+	public static int IDLE_PER_TICK = 1;
 	/** Cold to hot; cooling takes COOLING times as long. */
-	public static final int ACID_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAT_TICKS = 160, COOLING = 3;
+	public static int ACID_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAT_TICKS = 160;
+	public static double OIL_WEAR = 1;
+	public static final int COOLING = 3;
 	/** The electrodes' wear is written once every WEAR_STEP ticks of work; a gap in the power shorter than RUN_HOLD does not flicker the lights. */
 	static final int WEAR_STEP = 20, RUN_HOLD = 10, PUSH_EVERY = 8;
 	static final int TRANSFORMER = 0, ARC = 1, BED = 2, DRAUGHT = 3, PUMP = 4;
-	/** Where each sound plays: the part's dx, dy, dz and the index in INSounds.soundAcheson. */
+	/** Where each sound plays: the part's dx, dy, dz and the index in IASounds.soundAcheson. */
 	static final int[][] SOUND_PARTS = {{0, 0, 3, TRANSFORMER}, {-2, 0, 1, ARC}, {-2, 0, 7, ARC}, {-2, 2, 3, BED}, {0, 2, 7, DRAUGHT}, {0, 0, 5, PUMP}};
 	/** From this heat on the current sparks at the electrodes. */
 	public static final float ARC_HEAT = .6F;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.AchesonFurnace c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		ACID_CAPACITY = c.tankCapacity;
+		OIL_CAPACITY = c.oilTankCapacity;
+		HEAT_TICKS = c.heatingTicks;
+		IDLE_PER_TICK = c.idleEnergy;
+		OIL_WEAR = c.oilWearModifier;
 	}
 
 	/** IE's slag, what the acid and the heat drive out of the graphite. */
 	public static ItemStack slag(int count)
 	{
-		return new ItemStack(IEContent.itemMaterial, count, INRecipes.SLAG_META);
+		return new ItemStack(IEContent.itemMaterial, count, IARecipes.SLAG_META);
 	}
 
 	public static boolean matches(ItemStack stack, String ore)
@@ -183,7 +192,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	{
 		@Override public boolean canFillFluidType(FluidStack stack)
 		{
-			return stack != null && INContent.isFluid(stack.getFluid(), INContent.fluidHydrofluoricAcid);
+			return stack != null && IAContent.isFluid(stack.getFluid(), IAContent.fluidHydrofluoricAcid);
 		}
 		@Override protected void onContentsChanged() { changed = true; markDirty(); }
 	};
@@ -192,7 +201,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	{
 		@Override public boolean canFillFluidType(FluidStack stack)
 		{
-			return stack != null && stack.getFluid() == INPlantFluids.insulatingOil;
+			return stack != null && stack.getFluid() == IAPlantFluids.insulatingOil;
 		}
 		@Override protected void onContentsChanged() { markDirty(); }
 	};
@@ -503,7 +512,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	{
 		if(!energy.use(ENERGY_PER_TICK))
 			return false;
-		int worn = oilWear.use(ENERGY_PER_TICK, oil.getFluidAmount());
+		int worn = oilWear.use(OilWear.scaled(ENERGY_PER_TICK, OIL_WEAR), oil.getFluidAmount());
 		if(worn > 0)
 			oil.drainInternal(worn, true);
 		return true;
@@ -571,7 +580,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			changed = false;
 			plan();
 		}
-		if(actives > 0 && electrode(LEFT) && electrode(RIGHT) && oil.getFluidAmount() > 0 && world.isBlockPowered(getTriggerPos()) == redstoneInverted && work())
+		if(actives > 0 && electrode(LEFT) && electrode(RIGHT) && oil.getFluidAmount() > 0 && signalled() == redstoneInverted && work())
 		{
 			hold = RUN_HOLD;
 			if(++worked >= WEAR_STEP)
@@ -683,7 +692,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		if(sound < 0)
 			return;
 		if(loop == null)
-			loop = new LoopSound(() -> INSounds.soundAcheson[sound][0], () -> INSounds.soundAcheson[sound][1], () -> INSounds.soundAcheson[sound][2], 24);
+			loop = new LoopSound(() -> IASounds.soundAcheson[sound][0], () -> IASounds.soundAcheson[sound][1], () -> IASounds.soundAcheson[sound][2], 24);
 		loop.update(this, m != null && m.sounds(sound));
 	}
 
@@ -759,7 +768,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		return v;
 	}
 
-	void dropContents()
+	public void dropContents()
 	{
 		for(int slot = 0; slot < inventory.getSlots(); slot++)
 			Block.spawnAsEntity(world, pos, inventory.getStackInSlot(slot));
@@ -794,8 +803,8 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			NBTTagCompound saved = nbt.getCompoundTag("inventory").copy();
 			saved.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(saved);
-			acid.readFromNBT(nbt.getCompoundTag("acid"));
-			oil.readFromNBT(nbt.getCompoundTag("oil"));
+			readTank(acid, nbt.getCompoundTag("acid"));
+			readTank(oil, nbt.getCompoundTag("oil"));
 			oilWear.energy = nbt.getInteger("oilWear");
 			energy.set(nbt.getInteger("energy"));
 			int[] batches = nbt.getIntArray("batches");

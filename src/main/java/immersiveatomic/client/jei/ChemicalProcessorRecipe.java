@@ -3,7 +3,7 @@ package immersiveatomic.client.jei;
 import java.util.Arrays;
 import java.util.Collections;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileChemicalProcessor;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
@@ -70,7 +70,7 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 			return;
 		}
 		int share = recycled ? TileChemicalProcessor.MAX_RECYCLED : 0;
-		FluidStack liquor = recycled ? new FluidStack(depleted ? INContent.fluidDepletedEffluent : INContent.fluidEffluent, share) : null;
+		FluidStack liquor = recycled ? new FluidStack(depleted ? IAContent.fluidDepletedEffluent : IAContent.fluidEffluent, share) : null;
 		java.util.List<ItemStack> uranium = new java.util.ArrayList<>();
 		String dust = material == TileChemicalProcessor.MAT_ZIRCONIUM ? "dustZircon" : material == TileChemicalProcessor.MAT_BORON ? "dustBorax"
 				: material == TileChemicalProcessor.MAT_SILICA ? "dustQuartz" : "dustUranium";
@@ -81,10 +81,10 @@ public class ChemicalProcessorRecipe implements IRecipeWrapper
 			uranium.add(c);
 		}
 		if(material == TileChemicalProcessor.MAT_URANIUM)
-			uranium.add(new ItemStack(INContent.itemFluorinationAsh, TileChemicalProcessor.BATCH_SOLIDS));
+			uranium.add(new ItemStack(IAContent.itemFluorinationAsh, TileChemicalProcessor.BATCH_SOLIDS));
 		boolean acid = material == TileChemicalProcessor.MAT_SILICA;     // quartz in hydrofluoric acid: no reagent
 		ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(uranium, acid ? Collections.<ItemStack>emptyList()
-				: Collections.singletonList(new ItemStack(INContent.itemReagent, TileChemicalProcessor.reagentFor(share, liquor)))));
+				: Collections.singletonList(new ItemStack(IAContent.itemReagent, TileChemicalProcessor.reagentFor(share, liquor)))));
 		if(recycled)
 			ingredients.setInputLists(VanillaTypes.FLUID, Arrays.asList(Collections.singletonList(new FluidStack(FluidRegistry.WATER, TileChemicalProcessor.BATCH_WATER - share)),
 					Collections.singletonList(liquor)));

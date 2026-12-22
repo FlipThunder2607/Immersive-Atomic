@@ -3,7 +3,7 @@ package immersiveatomic.client;
 import java.util.HashMap;
 import java.util.Map;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileSulfuricAcidUnit;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 
@@ -63,7 +63,8 @@ public class RenderSulfuricAcidUnit extends TileEntitySpecialRenderer<TileSulfur
 					BEDS.renderFaded(heat, te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, i == 0, i == 1, i == 2);
 			}
 		}
-		LEVEL.render(INContent.fluidSulfuricAcid, te.lastLevel + (te.shownLevel - te.lastLevel) * partialTicks, te.getWorld().getCombinedLight(te.getPos(), 0), te.getFacing(), te.isMirrored(), x, y, z);
+		if(ViewDistance.moving(x, y, z))
+			LEVEL.render(IAContent.fluidSulfuricAcid, te.lastLevel + (te.shownLevel - te.lastLevel) * partialTicks, te.getWorld().getCombinedLight(te.getPos(), 0), te.getFacing(), te.isMirrored(), x, y, z);
 		GLASS.renderLitBy(te.getWorld().getCombinedLight(te.getPos(), 0), te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, true);
 	}
 

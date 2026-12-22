@@ -13,7 +13,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -123,6 +123,8 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 			return;
 		boolean mirrored = te.isMirrored(), running = te.clientRunning, powered = te.clientPowered || running;
 		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), mirrored, x, y, z, powered && !running, running, powered);
+		if(!ViewDistance.moving(x, y, z))
+			return;
 		// Ease towards the synced level so it rises and falls smoothly
 		float now = te.getWorld().getTotalWorldTime() + partialTicks;
 		te.shownLevel = LevelEasing.step(te.shownLevel, te.clientMixer / (float)TilePrecipitationUnit.BATCH_SOLUTION, te.shownAt, now);

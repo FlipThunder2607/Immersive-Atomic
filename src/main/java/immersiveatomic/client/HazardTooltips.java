@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -30,51 +30,51 @@ public class HazardTooltips
 	static void build()
 	{
 		items = new HashMap<>();
-		items.put(INContent.itemReagent, new String[]{OXID});
-		items.put(INContent.itemResidue, new String[]{RAD, CORR});
-		items.put(INContent.itemNeutralizedResidue, new String[]{RAD});
-		items.put(INContent.itemQuicklime, new String[]{CAUSTIC});
-		items.put(INContent.itemCake, new String[]{TRACE});
-		items.put(INContent.itemMixedDeposit, new String[]{TRACE});
-		items.put(INContent.itemAgglomerate, new String[]{TRACE});
-		items.put(INContent.itemWetConcentrate, new String[]{RAD, TOXIC});
-		items.put(INContent.itemYellowcake, new String[]{RAD, TOXIC});
-		items.put(INContent.itemUraniumDioxide, new String[]{RAD, TOXIC});
-		items.put(INContent.itemGreenSalt, new String[]{RAD, TOXIC});
-		items.put(INContent.itemFluorinationAsh, new String[]{RAD, TOXIC});
-		items.put(INContent.itemDepletedUraniumOxide, new String[]{TRACE, TOXIC});
-		items.put(INContent.itemDepletedUraniumIngot, new String[]{TRACE});
-		immersiveatomic.common.INRawMaterials.Metal du = immersiveatomic.common.INRawMaterials.Metal.DEPLETED_URANIUM;
+		items.put(IAContent.itemReagent, new String[]{OXID});
+		items.put(IAContent.itemResidue, new String[]{RAD, CORR});
+		items.put(IAContent.itemNeutralizedResidue, new String[]{RAD});
+		items.put(IAContent.itemQuicklime, new String[]{CAUSTIC});
+		items.put(IAContent.itemCake, new String[]{TRACE});
+		items.put(IAContent.itemMixedDeposit, new String[]{TRACE});
+		items.put(IAContent.itemAgglomerate, new String[]{TRACE});
+		items.put(IAContent.itemWetConcentrate, new String[]{RAD, TOXIC});
+		items.put(IAContent.itemYellowcake, new String[]{RAD, TOXIC});
+		items.put(IAContent.itemUraniumDioxide, new String[]{RAD, TOXIC});
+		items.put(IAContent.itemGreenSalt, new String[]{RAD, TOXIC});
+		items.put(IAContent.itemFluorinationAsh, new String[]{RAD, TOXIC});
+		items.put(IAContent.itemDepletedUraniumOxide, new String[]{TRACE, TOXIC});
+		items.put(IAContent.itemDepletedUraniumIngot, new String[]{TRACE});
+		immersiveatomic.common.IARawMaterials.Metal du = immersiveatomic.common.IARawMaterials.Metal.DEPLETED_URANIUM;
 		for(Item i : new Item[]{du.plate, du.storageItem, du.sheetmetalItem, du.slabItem})
 			items.put(i, new String[]{TRACE});
 		// the fuel line: the enriched powder is radioactive and toxic; pellets, rods and elements radioactive (sealed in the rod: no dust)
-		items.put(immersiveatomic.common.INFuel.itemEnrichedUraniumDioxide, new String[]{RAD, TOXIC});
-		items.put(immersiveatomic.common.INFuel.itemEnrichedPowderDrum, new String[]{RAD, TOXIC});
-		for(Item i : new Item[]{immersiveatomic.common.INFuel.itemGreenPellet, immersiveatomic.common.INFuel.itemSinteredPellet,
-				immersiveatomic.common.INFuel.itemFuelRod, immersiveatomic.common.INFuel.itemFuelElement})
+		items.put(immersiveatomic.common.IAFuel.itemEnrichedUraniumDioxide, new String[]{RAD, TOXIC});
+		items.put(immersiveatomic.common.IAFuel.itemEnrichedPowderDrum, new String[]{RAD, TOXIC});
+		for(Item i : new Item[]{immersiveatomic.common.IAFuel.itemGreenPellet, immersiveatomic.common.IAFuel.itemSinteredPellet,
+				immersiveatomic.common.IAFuel.itemFuelRod, immersiveatomic.common.IAFuel.itemFuelElement})
 			items.put(i, new String[]{RAD});
 		fluids = new HashMap<>();
-		fluids.put(INContent.fluidSlurry.getName(), new String[]{CORR, RAD});
-		fluids.put(INContent.fluidCrudeSolution.getName(), new String[]{CORR, RAD});
-		fluids.put(INContent.fluidPurifiedSolution.getName(), new String[]{CORR, RAD});
-		fluids.put(INContent.fluidEffluent.getName(), new String[]{CORR, TRACE});
-		fluids.put(INContent.fluidDepletedEffluent.getName(), new String[]{CORR});
-		fluids.put(INContent.fluidSolvent.getName(), new String[]{FIRE});
-		fluids.put(INContent.fluidSludge.getName(), new String[]{TRACE});
-		fluids.put(INContent.fluidSulfuricAcid.getName(), new String[]{CORR, OXID});
-		fluids.put(INContent.fluidSteam.getName(), new String[]{HOT});
-		fluids.put(INContent.fluidHydrofluoricAcid.getName(), new String[]{CORR, TOXIC});
-		fluids.put(INContent.fluidDiluteHydrofluoricAcid.getName(), new String[]{CORR, TOXIC});
-		for(net.minecraftforge.fluids.Fluid f : new net.minecraftforge.fluids.Fluid[]{immersiveatomic.common.INRawMaterials.fluidZirconiumSolution,
-				immersiveatomic.common.INRawMaterials.fluidZirconiumSolutionPurified, immersiveatomic.common.INRawMaterials.fluidHafniumSolution,
-				immersiveatomic.common.INRawMaterials.fluidBoricAcidSolution})
+		fluids.put(IAContent.fluidSlurry.getName(), new String[]{CORR, RAD});
+		fluids.put(IAContent.fluidCrudeSolution.getName(), new String[]{CORR, RAD});
+		fluids.put(IAContent.fluidPurifiedSolution.getName(), new String[]{CORR, RAD});
+		fluids.put(IAContent.fluidEffluent.getName(), new String[]{CORR, TRACE});
+		fluids.put(IAContent.fluidDepletedEffluent.getName(), new String[]{CORR});
+		fluids.put(IAContent.fluidSolvent.getName(), new String[]{FIRE});
+		fluids.put(IAContent.fluidSludge.getName(), new String[]{TRACE});
+		fluids.put(IAContent.fluidSulfuricAcid.getName(), new String[]{CORR, OXID});
+		fluids.put(IAContent.fluidSteam.getName(), new String[]{HOT});
+		fluids.put(IAContent.fluidHydrofluoricAcid.getName(), new String[]{CORR, TOXIC});
+		fluids.put(IAContent.fluidDiluteHydrofluoricAcid.getName(), new String[]{CORR, TOXIC});
+		for(net.minecraftforge.fluids.Fluid f : new net.minecraftforge.fluids.Fluid[]{immersiveatomic.common.IARawMaterials.fluidZirconiumSolution,
+				immersiveatomic.common.IARawMaterials.fluidZirconiumSolutionPurified, immersiveatomic.common.IARawMaterials.fluidHafniumSolution,
+				immersiveatomic.common.IARawMaterials.fluidBoricAcidSolution})
 			fluids.put(f.getName(), new String[]{CORR});
-		fluids.put(INContent.fluidHydrogen.getName(), new String[]{FIRE});
-		fluids.put(INContent.fluidOxygen.getName(), new String[]{OXID});
-		for(net.minecraftforge.fluids.Fluid f : new net.minecraftforge.fluids.Fluid[]{INContent.fluidUF6, INContent.fluidUF6Low, INContent.fluidUF6Medium, INContent.fluidUF6High, INContent.fluidUF6VeryHigh})
+		fluids.put(IAContent.fluidHydrogen.getName(), new String[]{FIRE});
+		fluids.put(IAContent.fluidOxygen.getName(), new String[]{OXID});
+		for(net.minecraftforge.fluids.Fluid f : new net.minecraftforge.fluids.Fluid[]{IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6VeryHigh})
 			fluids.put(f.getName(), new String[]{RAD, CORR, TOXIC});
-		fluids.put(INContent.fluidUF6Depleted.getName(), new String[]{TRACE, CORR, TOXIC});
-		fluids.put(INContent.fluidFluorinatedEffluent.getName(), new String[]{CORR, TOXIC, TRACE});
+		fluids.put(IAContent.fluidUF6Depleted.getName(), new String[]{TRACE, CORR, TOXIC});
+		fluids.put(IAContent.fluidFluorinatedEffluent.getName(), new String[]{CORR, TOXIC, TRACE});
 	}
 
 	@SubscribeEvent
@@ -95,9 +95,9 @@ public class HazardTooltips
 		if(hazards != null)
 			for(String h : hazards)
 				event.getToolTip().add(I18n.format("desc.immersiveatomic.hazard." + h));
-		// Unfinished content (INRelease): the last line says so
+		// Unfinished content (IARelease): the last line says so
 		FluidStack contained = FluidUtil.getFluidContained(stack);
-		if(immersiveatomic.common.INRelease.unfinished(stack.getItem()) || contained != null && immersiveatomic.common.INRelease.unfinished(contained.getFluid()))
+		if(immersiveatomic.common.IARelease.unfinished(stack.getItem()) || contained != null && immersiveatomic.common.IARelease.unfinished(contained.getFluid()))
 			event.getToolTip().add(I18n.format("desc.immersiveatomic.work_in_progress"));
 	}
 }

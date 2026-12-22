@@ -20,18 +20,11 @@ package immersiveatomic.common.multiblock;
  */
 public final class ElectrolyzerStructure
 {
-	public static final int MIN_DX = -4, MAX_DX = 0;
-	public static final int MIN_DY = -1, MAX_DY = 3;
-	public static final int MIN_DZ = 0, MAX_DZ = 8;
-
-	/** Master part (copper sheetmetal in the middle of the batteries); holds the machine. */
-	public static final int MASTER_DX = -2, MASTER_DY = 0, MASTER_DZ = 4;
-
 	/**
 	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, i iron sheetmetal slab, C copper sheetmetal, r radiator,
 	 * H heavy engineering, l light engineering, R redstone engineering (trigger), G generator, c HV capacitor,
 	 * p fluid pipe, Q chemical engineering, . air (not checked).
-	 * LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX); layer 0 is the bottom, row 0 the north end, the first
+	 * layer 0 is the bottom, row 0 the north end, the first
 	 * column the front (west).
 	 * Read from the dev world "Saa S", x388..392, y4..8, z1246..1254 (21/12/2026).
 	 */
@@ -108,77 +101,10 @@ public final class ElectrolyzerStructure
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 
+	/** Master part (copper sheetmetal in the middle of the batteries); holds the machine. */
+	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-4, -1, 0}, new int[]{-2, 0, 4}, LAYERS, PORTS);
+
 	private ElectrolyzerStructure()
 	{
-	}
-
-	public static int portAt(int dx, int dy, int dz)
-	{
-		int[] p = portRow(dx, dy, dz);
-		return p == null ? PORT_NONE : p[3];
-	}
-
-	/** Reference-orientation {dx, dz} of the face a port works on; {0, 0} for every side, null if not a port. */
-	public static int[] portFace(int dx, int dy, int dz)
-	{
-		int[] p = portRow(dx, dy, dz);
-		return p == null ? null : new int[]{p[4], p[5]};
-	}
-
-	private static int[] portRow(int dx, int dy, int dz)
-	{
-		for(int[] p : PORTS)
-			if(p[0] == dx && p[1] == dy && p[2] == dz)
-				return p;
-		return null;
-	}
-
-	public static char get(int dx, int dy, int dz)
-	{
-		if(dx < MIN_DX || dx > MAX_DX || dy < MIN_DY || dy > MAX_DY || dz < MIN_DZ || dz > MAX_DZ)
-			return '.';
-		return LAYERS[dy - MIN_DY][dz - MIN_DZ].charAt(dx - MIN_DX);
-	}
-
-	public static boolean isPart(int dx, int dy, int dz)
-	{
-		return get(dx, dy, dz) != '.';
-	}
-
-	public static int count(char c)
-	{
-		int n = 0;
-		for(String[] layer : LAYERS)
-			for(String row : layer)
-				for(int i = 0; i < row.length(); i++)
-					if(row.charAt(i) == c)
-						n++;
-		return n;
-	}
-
-	public static int totalParts()
-	{
-		int n = 0;
-		for(String[] layer : LAYERS)
-			for(String row : layer)
-				for(int i = 0; i < row.length(); i++)
-					if(row.charAt(i) != '.')
-						n++;
-		return n;
-	}
-
-	/**
-	 * Horizontal world offset {x, z} of a template offset. {@code turns} = clockwise quarter turns from
-	 * the reference orientation (NORTH 0, EAST 1, SOUTH 2, WEST 3); {@code mirror} flips dx first.
-	 */
-	public static int[] rotate(int dx, int dz, int turns, boolean mirror)
-	{
-		return ChemicalProcessorStructure.rotate(dx, dz, turns, mirror);
-	}
-
-	/** Inverse of {@link #rotate}: template {dx, dz} of a world offset. */
-	public static int[] unrotate(int x, int z, int turns, boolean mirror)
-	{
-		return ChemicalProcessorStructure.unrotate(x, z, turns, mirror);
 	}
 }

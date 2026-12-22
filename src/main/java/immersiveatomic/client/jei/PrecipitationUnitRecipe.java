@@ -1,6 +1,6 @@
 package immersiveatomic.client.jei;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.ingredients.VanillaTypes;
@@ -23,7 +23,7 @@ public class PrecipitationUnitRecipe implements IRecipeWrapper
 	public void getIngredients(IIngredients ingredients)
 	{
 		if(TilePrecipitationUnit.agentFor(material) > 0)
-			ingredients.setInput(VanillaTypes.ITEM, new ItemStack(INContent.itemPrecipitatingAgent, TilePrecipitationUnit.agentFor(material)));
+			ingredients.setInput(VanillaTypes.ITEM, new ItemStack(IAContent.itemPrecipitatingAgent, TilePrecipitationUnit.agentFor(material)));
 		ingredients.setInput(VanillaTypes.FLUID, new FluidStack(TilePrecipitationUnit.solutionOf(material), TilePrecipitationUnit.BATCH_SOLUTION));
 		ingredients.setOutput(VanillaTypes.ITEM, TilePrecipitationUnit.productOf(material));
 		ingredients.setOutput(VanillaTypes.FLUID, new FluidStack(TilePrecipitationUnit.outputOf(material), TilePrecipitationUnit.EFFLUENT_PER_BATCH));

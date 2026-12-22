@@ -144,7 +144,8 @@ public class GlowLayer
 	 */
 	public void render(IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
 	{
-		renderLitBy(240 << 16 | 240, state, facing, isMirrored, x, y, z, lit);
+		if(ViewDistance.lights(x, y, z))
+			draw(240 << 16 | 240, state, facing, isMirrored, x, y, z, lit);
 	}
 
 	/** Full bright at the given strength (0 to 1), for what heats up and cools down: the display lists keep their own colour, so the blending fades them. */
@@ -157,6 +158,12 @@ public class GlowLayer
 
 	/** The same, in the given packed light instead of full bright: for what only reflects the world's light, such as a window's glass. */
 	public void renderLitBy(int packedLight, IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
+	{
+		if(ViewDistance.moving(x, y, z))
+			draw(packedLight, state, facing, isMirrored, x, y, z, lit);
+	}
+
+	private void draw(int packedLight, IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
 	{
 		if(normal == null)
 			return;

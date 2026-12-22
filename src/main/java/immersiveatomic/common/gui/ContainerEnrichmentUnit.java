@@ -1,6 +1,6 @@
 package immersiveatomic.common.gui;
 
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileEnrichmentBase;
 import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.entity.player.EntityPlayer;
@@ -68,9 +68,9 @@ public class ContainerEnrichmentUnit extends Container
 	{
 		switch(id)
 		{
-			case 0: feed.setFluid(data > 0 ? new FluidStack(INContent.fluidUF6, data) : null); break;
+			case 0: feed.setFluid(data > 0 ? new FluidStack(IAContent.fluidUF6, data) : null); break;
 			case 1: product.setFluid(data > 0 ? new FluidStack(tile.productFluid(), data) : null); break;
-			case 2: tails.setFluid(data > 0 ? new FluidStack(INContent.fluidUF6Depleted, data) : null); break;
+			case 2: tails.setFluid(data > 0 ? new FluidStack(IAContent.fluidUF6Depleted, data) : null); break;
 			case 3: energy = data; break;
 			case 4: progress = data; break;
 			case 5: state = data; break;

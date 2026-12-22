@@ -122,7 +122,7 @@ public final class ComputerStructure
 		this.index = index;
 		this.trigger = trigger;
 		this.name = name;
-		this.uniqueName = "IN:" + uniqueName;
+		this.uniqueName = "IA:" + uniqueName;
 		this.masterDx = masterDx;
 		this.masterDy = masterDy;
 		this.masterDz = masterDz;
@@ -178,12 +178,12 @@ public final class ComputerStructure
 	/** See {@link ChemicalProcessorStructure#rotate}. Never mirrored. */
 	public static int[] rotate(int dx, int dz, int turns)
 	{
-		return ChemicalProcessorStructure.rotate(dx, dz, turns, false);
+		return MachineStructure.rotate(dx, dz, turns, false);
 	}
 
 	/** Inverse of {@link #rotate}. */
 	public static int[] unrotate(int x, int z, int turns)
 	{
-		return ChemicalProcessorStructure.unrotate(x, z, turns, false);
+		return MachineStructure.unrotate(x, z, turns, false);
 	}
 }

@@ -1,11 +1,11 @@
 package immersiveatomic.common.block;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
-import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INConfig;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INFuel;
-import immersiveatomic.common.INPlantFluids;
+import immersiveatomic.common.IAAssembly;
+import immersiveatomic.common.IAConfig;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAFuel;
+import immersiveatomic.common.IAPlantFluids;
 import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.PelletPressRecipe;
 import immersiveatomic.common.PressLot;
@@ -47,19 +47,23 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 	public static int PRECISE_ENERGY = BASE_PRECISE_ENERGY, FAST_ENERGY = BASE_FAST_ENERGY, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 	private static double timeModifier = 1;
 
-	public static void configure(double energy, double time)
+	public static void configure(IAConfig.PelletPress c)
 	{
+		double energy = c.energyModifier, time = c.timeModifier;
 		PRECISE_ENERGY = MachineSettings.energy(BASE_PRECISE_ENERGY, energy);
 		FAST_ENERGY = MachineSettings.energy(BASE_FAST_ENERGY, energy);
-		ENERGY_CAPACITY = MachineSettings.capacity(BASE_ENERGY_CAPACITY, energy);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
+		TANK_CAPACITY = c.tankCapacity;
+		IDLE_PER_TICK = c.idleEnergy;
+		PressLot.fastLoss = c.fastModeLoss;
 		timeModifier = time;
 	}
 
-	public static final int TANK_CAPACITY = 16000, IDLE_PER_TICK = 1;
+	public static int TANK_CAPACITY = 16000, IDLE_PER_TICK = 1;
 	/** Loose material that comes in a piece at a time is waited for this long, so a conveyor does not start a lot of one. */
 	static final int GATHER_TICKS = 40;
 	public static final int SLOT_IN = 0, SLOT_DIE = 1, SLOT_PRESS = 2, SLOT_PICK = 3, SLOT_PRODUCT = 4, SLOT_DRUM = 5, SLOTS = 6;
-	/** The Assembly Station's modules it works with (indexes into INAssembly.itemModules), for SLOT_PRESS and SLOT_PICK. */
+	/** The Assembly Station's modules it works with (indexes into IAAssembly.itemModules), for SLOT_PRESS and SLOT_PICK. */
 	static final int[] MODULES = {2, 5};
 	/** A module's use, in wear points: a full lot in the precise mode without oil. */
 	static final int WEAR_USE = 2 * PressLot.BOAT;
@@ -125,7 +129,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 		@Override
 		public boolean canFillFluidType(FluidStack f)
 		{
-			return f != null && (INContent.isFluid(f.getFluid(), INPlantFluids.lubricatingOil) || "lubricant".equals(f.getFluid().getName()));     // Immersive Petroleum's does the same
+			return f != null && (IAContent.isFluid(f.getFluid(), IAPlantFluids.lubricatingOil) || "lubricant".equals(f.getFluid().getName()));     // Immersive Petroleum's does the same
 		}
 
 		@Override
@@ -145,17 +149,17 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 	/** What a stack brings into the machine: a drum's powder, or itself. */
 	static ItemStack material(ItemStack stack)
 	{
-		return isDrum(stack) ? ItemGraded.withGrade(INFuel.itemEnrichedUraniumDioxide, ItemGraded.grade(stack), 1) : stack;
+		return isDrum(stack) ? ItemGraded.withGrade(IAFuel.itemEnrichedUraniumDioxide, ItemGraded.grade(stack), 1) : stack;
 	}
 
 	static boolean isDrum(ItemStack stack)
 	{
-		return !stack.isEmpty() && stack.getItem() == INFuel.itemEnrichedPowderDrum;
+		return !stack.isEmpty() && stack.getItem() == IAFuel.itemEnrichedPowderDrum;
 	}
 
 	static boolean module(int slot, ItemStack stack)
 	{
-		return !stack.isEmpty() && stack.getItem() == INAssembly.itemModules[MODULES[slot - SLOT_PRESS]];
+		return !stack.isEmpty() && stack.getItem() == IAAssembly.itemModules[MODULES[slot - SLOT_PRESS]];
 	}
 
 	boolean moduleReady(int slot)
@@ -414,7 +418,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 
 	int process()
 	{
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			return STATE_DISABLED;
 		if(!running)
 			return STATE_PAUSED;
@@ -498,7 +502,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 	/** The empty drum goes out when there is room for it. */
 	void dropDrum()
 	{
-		ItemStack have = inventory.getStackInSlot(SLOT_DRUM), drum = new ItemStack(INFuel.itemPowderDrum);
+		ItemStack have = inventory.getStackInSlot(SLOT_DRUM), drum = new ItemStack(IAFuel.itemPowderDrum);
 		if(have.getCount() >= drum.getMaxStackSize())
 			return;
 		inventory.setStackInSlot(SLOT_DRUM, ItemHandlerHelper.copyStackWithSize(drum, have.getCount() + 1));
@@ -516,7 +520,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 	/** So many pieces of material worked with the modules: their share of a full lot's wear and oil. */
 	void wear(int finished)
 	{
-		int dose = (INConfig.machines.pelletPress.oilPerLot * finished + lotCapacity - 1) / lotCapacity;
+		int dose = (IAConfig.machines.pelletPress.oilPerLot * finished + lotCapacity - 1) / lotCapacity;
 		boolean oiled = oil.getFluidAmount() >= dose;
 		if(oiled)
 			oil.drainInternal(dose, true);
@@ -583,7 +587,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 		return state == STATE_RUNNING ? 1 : energy.getEnergyStored() <= 0 ? 0 : state == STATE_NO_INPUT ? 2 : 3;
 	}
 
-	/** In ContainerPelletPress' order (window properties: each below 32767). */
+	/** In ContainerPelletPress' order. */
 	public int[] guiValues()
 	{
 		ItemStack in = inventory.getStackInSlot(SLOT_IN), graded = lot.active() ? lotInput : in;
@@ -615,7 +619,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 		{
 			drop(lotOutput, lot.pressed() - lot.taken);
 			drop(lotInput, lot.unused());
-			drop(new ItemStack(INFuel.itemPowderDrum), drumInside ? 1 : 0);
+			drop(new ItemStack(IAFuel.itemPowderDrum), drumInside ? 1 : 0);
 			clearLot();
 		}
 		for(int i = 0; i < SLOTS; i++)
@@ -640,7 +644,7 @@ public class TilePelletPress extends TileFuelLine implements ITickable, IHammerI
 			return;
 		NBTTagCompound m = nbt.getCompoundTag("machine");
 		inventory.deserializeNBT(m.getCompoundTag("inventory"));
-		oil.readFromNBT(m.getCompoundTag("oil"));
+		readTank(oil, m.getCompoundTag("oil"));
 		energy.set(m.getInteger("energy"));
 		running = m.getBoolean("running");
 		fast = m.getBoolean("fast");

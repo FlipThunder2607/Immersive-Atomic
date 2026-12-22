@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import net.minecraft.block.BlockStairs;
 import net.minecraft.block.state.IBlockState;
 
@@ -13,7 +13,7 @@ public class BlockChromiteStairs extends BlockStairs
 		super(bricks);
 		setRegistryName(ImmersiveAtomic.MODID, "chromite_brick_stairs");
 		setTranslationKey(ImmersiveAtomic.MODID + ".chromite_brick_stairs");
-		setCreativeTab(INContent.TAB);
+		setCreativeTab(IAContent.TAB);
 		useNeighborBrightness = true;
 	}
 }

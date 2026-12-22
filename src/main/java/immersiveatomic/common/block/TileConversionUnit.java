@@ -2,11 +2,11 @@ package immersiveatomic.common.block;
 
 import immersiveatomic.common.MachineSettings;
 
-import immersiveatomic.common.INSounds;
+import immersiveatomic.common.IASounds;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.multiblock.ConversionUnitStructure;
 import immersiveatomic.common.multiblock.MultiblockConversionUnit;
 import net.minecraft.block.Block;
@@ -108,15 +108,15 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 			switch(slot)
 			{
 				case SLOT_CAKE:
-					return stack.getItem() == INContent.itemYellowcake;
+					return stack.getItem() == IAContent.itemYellowcake;
 				case SLOT_H2_IN:
-					return TileHFKiln.emptyOr(stack, INContent.fluidHydrogen);
+					return TileMachinePart.emptyOr(stack, IAContent.fluidHydrogen);
 				case SLOT_HF_IN:
-					return TileHFKiln.emptyOr(stack, INContent.fluidHydrofluoricAcid);
+					return TileMachinePart.emptyOr(stack, IAContent.fluidHydrofluoricAcid);
 				case SLOT_UF6_IN:
-					return TileHFKiln.emptyOr(stack, INContent.fluidUF6);
+					return TileMachinePart.emptyOr(stack, IAContent.fluidUF6);
 				case SLOT_EFF_IN:
-					return TileHFKiln.emptyOr(stack, INContent.fluidFluorinatedEffluent);
+					return TileMachinePart.emptyOr(stack, IAContent.fluidFluorinatedEffluent);
 				default:
 					return false;
 			}
@@ -134,7 +134,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 			markDirty();
 		}
 	};
-	final FluidTank h2 = inputTank(H2_CAPACITY, INContent.fluidHydrogen), hf = inputTank(HF_CAPACITY, INContent.fluidHydrofluoricAcid);
+	final FluidTank h2 = inputTank(H2_CAPACITY, IAContent.fluidHydrogen), hf = inputTank(HF_CAPACITY, IAContent.fluidHydrofluoricAcid);
 	final FluidTank uf6 = outputTank(UF6_CAPACITY), effluent = outputTank(EFFLUENT_CAPACITY);
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
@@ -162,11 +162,11 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 	 * scrubber's column. */
 	static final int[] FLUORINATOR_PART = {-5, 1, -3}, CELLS_PART = {-1, 1, -5}, COLD_TRAP_PART = {-1, 1, -1}, SCRUBBER_PART = {-1, 1, 1};
 	static final int[] CHIMNEY = {4125, 10700, 8750};
-	final LoopSound reactor = new LoopSound(() -> INSounds.soundConversionReactorStart, () -> INSounds.soundConversionReactorLoop, () -> INSounds.soundConversionReactorStop, 26);
-	final LoopSound fluorinator = new LoopSound(() -> INSounds.soundConversionFluorinatorStart, () -> INSounds.soundConversionFluorinatorLoop, () -> INSounds.soundConversionFluorinatorStop, 16);
-	final LoopSound cells = new LoopSound(() -> INSounds.soundConversionCellsStart, () -> INSounds.soundConversionCellsLoop, () -> INSounds.soundConversionCellsStop, 16);
-	final LoopSound coldTrap = new LoopSound(() -> INSounds.soundConversionColdTrapStart, () -> INSounds.soundConversionColdTrapLoop, () -> INSounds.soundConversionColdTrapStop, 20);
-	final LoopSound scrubber = new LoopSound(() -> INSounds.soundConversionScrubberStart, () -> INSounds.soundConversionScrubberLoop, () -> INSounds.soundConversionScrubberStop, 20);
+	final LoopSound reactor = new LoopSound(() -> IASounds.soundConversionReactorStart, () -> IASounds.soundConversionReactorLoop, () -> IASounds.soundConversionReactorStop, 26);
+	final LoopSound fluorinator = new LoopSound(() -> IASounds.soundConversionFluorinatorStart, () -> IASounds.soundConversionFluorinatorLoop, () -> IASounds.soundConversionFluorinatorStop, 16);
+	final LoopSound cells = new LoopSound(() -> IASounds.soundConversionCellsStart, () -> IASounds.soundConversionCellsLoop, () -> IASounds.soundConversionCellsStop, 16);
+	final LoopSound coldTrap = new LoopSound(() -> IASounds.soundConversionColdTrapStart, () -> IASounds.soundConversionColdTrapLoop, () -> IASounds.soundConversionColdTrapStop, 20);
+	final LoopSound scrubber = new LoopSound(() -> IASounds.soundConversionScrubberStart, () -> IASounds.soundConversionScrubberLoop, () -> IASounds.soundConversionScrubberStop, 20);
 
 	/** The hatch on top of the reactor tower: yellowcake in, nothing out. */
 	final IItemHandler itemPort = new IItemHandler()
@@ -384,7 +384,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 	void process()
 	{
 		int before = state;
-		if(world.isBlockPowered(getTriggerPos()) != redstoneInverted)
+		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
 		else if(progress == 0 && !start())
 		{
@@ -400,11 +400,11 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 				trapped += UF6_PER_CYCLE;
 				if(trapped >= TRAP_CAPACITY)
 					beginDrain();
-				effluent.fillInternal(new FluidStack(INContent.fluidFluorinatedEffluent, EFFLUENT_PER_CYCLE), true);
+				effluent.fillInternal(new FluidStack(IAContent.fluidFluorinatedEffluent, EFFLUENT_PER_CYCLE), true);
 				if(++ashCount >= CYCLES_PER_ASH)
 				{
 					ashCount = 0;
-					output(SLOT_ASH, new ItemStack(INContent.itemFluorinationAsh));
+					output(SLOT_ASH, new ItemStack(IAContent.itemFluorinationAsh));
 				}
 				progress = 0;
 			}
@@ -420,7 +420,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 			return;
 		draining = true;
 		idleWithTrapped = 0;
-		world.playSound(null, pos, INSounds.soundConversionColdTrapDrain, SoundCategory.BLOCKS, 1F, 1F);
+		world.playSound(null, pos, IASounds.soundConversionColdTrapDrain, SoundCategory.BLOCKS, 1F, 1F);
 	}
 
 	/** The batch thaws into the tank while production goes on; a stopped machine lets out what is left, so no hexafluoride stays stuck in the traps. */
@@ -435,7 +435,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 		int amount = Math.min(Math.min(DRAIN_PER_TICK, trapped), uf6.getCapacity() - uf6.getFluidAmount());
 		if(amount > 0)
 		{
-			uf6.fillInternal(new FluidStack(INContent.fluidUF6, amount), true);
+			uf6.fillInternal(new FluidStack(IAContent.fluidUF6, amount), true);
 			trapped -= amount;
 			markDirty();
 		}
@@ -452,7 +452,7 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 			return false;
 		}
 		if(trapped > TRAP_CAPACITY || effluent.getCapacity() - effluent.getFluidAmount() < EFFLUENT_PER_CYCLE
-				|| ashCount == CYCLES_PER_ASH - 1 && !canOutput(SLOT_ASH, new ItemStack(INContent.itemFluorinationAsh)))
+				|| ashCount == CYCLES_PER_ASH - 1 && !canOutput(SLOT_ASH, new ItemStack(IAContent.itemFluorinationAsh)))
 		{
 			state = STATE_OUTPUT_FULL;
 			return false;
@@ -568,6 +568,8 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 	/** Cold vapour out of the radiators while they thaw: every gap and outer side of the three columns, over their whole height and width. */
 	void thawVapour()
 	{
+		if(!immersiveatomic.client.ViewDistance.particles(pos))
+			return;
 		int turns = MultiblockConversionUnit.turns(facing);
 		for(int side : RADIATOR_SIDES_DZ)
 			for(int i = 0; i < 3; i++)
@@ -582,6 +584,8 @@ public class TileConversionUnit extends TileMachinePart implements ITickable, IH
 
 	void smoke()
 	{
+		if(!immersiveatomic.client.ViewDistance.particles(pos))
+			return;
 		int[] w = ConversionUnitStructure.rotate(CHIMNEY[0], CHIMNEY[2], MultiblockConversionUnit.turns(facing), mirrored);
 		for(int i = 0; i < 3; i++)
 		{

@@ -5,11 +5,11 @@ import blusunrize.immersiveengineering.api.ManualPageMultiblock;
 import blusunrize.lib.manual.IManualPage;
 import blusunrize.lib.manual.ManualInstance;
 import blusunrize.lib.manual.ManualPages;
-import immersiveatomic.common.INAssembly;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INFuel;
-import immersiveatomic.common.INRelease;
-import immersiveatomic.common.INRawMaterials;
+import immersiveatomic.common.IAAssembly;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAFuel;
+import immersiveatomic.common.IARelease;
+import immersiveatomic.common.IARawMaterials;
 import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import immersiveatomic.common.block.TileChemicalProcessor;
@@ -50,8 +50,8 @@ import java.util.List;
  */
 public class ManualEntries
 {
-	public static final String RESOURCES = "in_resources", MACHINES = "in_machines", PURIFICATION = "in_purification",
-			ENRICHMENT = "in_enrichment", FUEL = "in_fuel", REACTOR = "in_reactor", POWER = "in_power", CONTROL = "in_control";
+	public static final String RESOURCES = "ia_resources", MACHINES = "ia_machines", PURIFICATION = "ia_purification",
+			ENRICHMENT = "ia_enrichment", FUEL = "ia_fuel", REACTOR = "ia_reactor", POWER = "ia_power", CONTROL = "ia_control";
 	/** Items per page of a related items list (IE's item display keeps them big up to this many). */
 	static final int PER_PAGE = 8;
 
@@ -67,7 +67,7 @@ public class ManualEntries
 		fuel();
 		reactor();
 		power();
-		if(INRelease.PREVIEW)
+		if(IARelease.PREVIEW)
 			control();
 	}
 
@@ -75,211 +75,211 @@ public class ManualEntries
 	static void resources()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(text("in_res_blocks0"));
-		items(p, "in_res_blocks1", cat(INContent.itemEngineering, INContent.itemLeadedGlass));
-		items(p, "in_res_blocks2", INContent.itemAgglomerate, INContent.itemAgglomerateBlock, INContent.itemAgglomerateTile, INContent.itemAgglomerateBricks,
-				INContent.itemPlaster, INContent.itemPlasterTile, INContent.itemPlasterBricks);
-		items(p, "in_res_blocks3", INRawMaterials.chromiteBrickItems());
-		entry("in_res_blocks", RESOURCES, p);
+		p.add(text("ia_res_blocks0"));
+		items(p, "ia_res_blocks1", cat(IAContent.itemEngineering, IAContent.itemLeadedGlass));
+		items(p, "ia_res_blocks2", IAContent.itemAgglomerate, IAContent.itemAgglomerateBlock, IAContent.itemAgglomerateTile, IAContent.itemAgglomerateBricks,
+				IAContent.itemPlaster, IAContent.itemPlasterTile, IAContent.itemPlasterBricks);
+		items(p, "ia_res_blocks3", IARawMaterials.chromiteBrickItems());
+		entry("ia_res_blocks", RESOURCES, p);
 		p = new ArrayList<>();
-		p.add(text("in_res_materials0"));
-		items(p, "in_res_materials1", cat(new Item[]{INContent.itemFluoriteOre, INContent.itemFluorite, INContent.itemFluoriteDust}, INRawMaterials.oreItems()));
-		items(p, "in_res_materials2", INRawMaterials.ingotItems());
-		items(p, "in_res_materials3", INRawMaterials.plateItems());
-		items(p, "in_res_materials4", cat(INRawMaterials.dustItems(), INContent.itemQuicklime, INContent.itemGypsum));
-		items(p, "in_res_materials5", INAssembly.itemSilica, INAssembly.itemSilicon, INAssembly.itemSiliconWafer, INAssembly.itemMoldWafer, INAssembly.itemFerriteIngot);
-		entry("in_res_materials", RESOURCES, p);
-		add("in_supplies", RESOURCES,
-				text("in_supplies0"), text("in_supplies1"),
-				new ManualPages.Crafting(manual, "in_supplies2", new ItemStack(INContent.itemPrecipitatingAgent)),
-				text("in_supplies3"), table("in_supplies4"));
-		add("in_hazards", RESOURCES,
-				text("in_hazards0"), text("in_hazards1"));
+		p.add(text("ia_res_materials0"));
+		items(p, "ia_res_materials1", cat(new Item[]{IAContent.itemFluoriteOre, IAContent.itemFluorite, IAContent.itemFluoriteDust}, IARawMaterials.oreItems()));
+		items(p, "ia_res_materials2", IARawMaterials.ingotItems());
+		items(p, "ia_res_materials3", IARawMaterials.plateItems());
+		items(p, "ia_res_materials4", cat(IARawMaterials.dustItems(), IAContent.itemQuicklime, IAContent.itemGypsum));
+		items(p, "ia_res_materials5", IAAssembly.itemSilica, IAAssembly.itemSilicon, IAAssembly.itemSiliconWafer, IAAssembly.itemMoldWafer, IAAssembly.itemFerriteIngot);
+		entry("ia_res_materials", RESOURCES, p);
+		add("ia_supplies", RESOURCES,
+				text("ia_supplies0"), text("ia_supplies1"),
+				new ManualPages.Crafting(manual, "ia_supplies2", new ItemStack(IAContent.itemPrecipitatingAgent)),
+				text("ia_supplies3"), table("ia_supplies4"));
+		add("ia_hazards", RESOURCES,
+				text("ia_hazards0"), text("ia_hazards1"));
 	}
 
 	// ---------- General machines: the ones that serve every line ----------
 	static void machines()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(new ManualPages.ItemDisplay(manual, "in_workbench0", new ItemStack(INAssembly.itemINWorkbench)));
-		p.add(text("in_workbench1"));
-		items(p, "in_workbench2", INAssembly.itemComponents);
-		items(p, "in_workbench3", cat(new Item[]{INAssembly.itemEmptyReel, INAssembly.itemComponentTape}, INAssembly.itemJigs));
-		items(p, "in_workbench4", INAssembly.itemModules);
-		items(p, "in_workbench5", INAssembly.blueprintGroup());
-		entry("in_workbench", MACHINES, p);
-		if(INRelease.PREVIEW)
-			add("in_assembly_station", MACHINES,
-				text("in_assembly_station0"),
-				new ManualPageMultiblock(manual, "in_assembly_station1", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind()]),
-				text("in_assembly_station2"), text("in_assembly_station3"), text("in_assembly_station4"));
-		add("in_acheson", MACHINES,
-				text("in_acheson0"),
-				new ManualPageMultiblock(manual, "in_acheson1", immersiveatomic.common.multiblock.MultiblockFuelLine.ACHESON),
-				text("in_acheson2"), text("in_acheson3"), text("in_acheson4"),
-				table("in_acheson5", () -> new Object[]{seconds(TileAchesonFurnace.CYCLE_TICKS), TileAchesonFurnace.ENERGY_PER_TICK, OilWear.perCycle(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK),
+		p.add(new ManualPages.ItemDisplay(manual, "ia_workbench0", new ItemStack(IAAssembly.itemInstrumentationWorkbench)));
+		p.add(text("ia_workbench1"));
+		items(p, "ia_workbench2", IAAssembly.itemComponents);
+		items(p, "ia_workbench3", cat(new Item[]{IAAssembly.itemEmptyReel, IAAssembly.itemComponentTape}, IAAssembly.itemJigs));
+		items(p, "ia_workbench4", IAAssembly.itemModules);
+		items(p, "ia_workbench5", IAAssembly.blueprintGroup());
+		entry("ia_workbench", MACHINES, p);
+		if(IARelease.PREVIEW)
+			add("ia_assembly_station", MACHINES,
+				text("ia_assembly_station0"),
+				new ManualPageMultiblock(manual, "ia_assembly_station1", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.ASSEMBLY_STATION.kind()]),
+				text("ia_assembly_station2"), text("ia_assembly_station3"), text("ia_assembly_station4"));
+		add("ia_acheson", MACHINES,
+				text("ia_acheson0"),
+				new ManualPageMultiblock(manual, "ia_acheson1", immersiveatomic.common.multiblock.MultiblockFuelLine.ACHESON),
+				text("ia_acheson2"), text("ia_acheson3"), text("ia_acheson4"),
+				table("ia_acheson5", () -> new Object[]{seconds(TileAchesonFurnace.CYCLE_TICKS), TileAchesonFurnace.ENERGY_PER_TICK, OilWear.perCycle(OilWear.scaled(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK, TileAchesonFurnace.OIL_WEAR)),
 						seconds(TileAchesonFurnace.HEAT_TICKS), TileAchesonFurnace.IDLE_PER_TICK}),
-				table("in_acheson6"));
-		add("in_sulfuric_acid_unit", MACHINES,
-				text("in_sulfuric_acid_unit0"),
-				new ManualPageMultiblock(manual, "in_sulfuric_acid_unit1", MultiblockSulfuricAcidUnit.instance),
-				text("in_sulfuric_acid_unit2"), text("in_sulfuric_acid_unit3"), text("in_sulfuric_acid_unit4"));
-		add("in_hf_kiln", MACHINES,
-				text("in_hf_kiln0"),
-				new ManualPageMultiblock(manual, "in_hf_kiln1", MultiblockHFKiln.instance),
-				text("in_hf_kiln2"), text("in_hf_kiln3"), text("in_hf_kiln4"));
-		add("in_electrolyzer", MACHINES,
-				text("in_electrolyzer0"),
-				new ManualPageMultiblock(manual, "in_electrolyzer1", MultiblockElectrolyzer.instance),
-				text("in_electrolyzer2"), text("in_electrolyzer3"), text("in_electrolyzer4"),
-				table("in_electrolyzer5", () -> new Object[]{seconds(TileElectrolyzer.CYCLE_TICKS), TileElectrolyzer.ENERGY_PER_TICK, OilWear.perCycle(TileElectrolyzer.ENERGY_PER_TICK * TileElectrolyzer.CYCLE_TICKS),
-						TileElectrolyzer.ENERGY_PER_TICK_STEAM, OilWear.perCycle(TileElectrolyzer.ENERGY_PER_TICK_STEAM * TileElectrolyzer.CYCLE_TICKS), TileElectrolyzer.IDLE_PER_TICK}),
-				table("in_electrolyzer6"));
-		add("in_metal_extractor", MACHINES,
-				text("in_metal_extractor0"),
-				new ManualPageMultiblock(manual, "in_metal_extractor1", MultiblockMetalExtractor.instance),
-				text("in_metal_extractor2"), text("in_metal_extractor3"), text("in_metal_extractor4"),
-				table("in_metal_extractor5", () -> new Object[]{seconds(TileMetalExtractor.batchTicks()), recovery(INContent.itemElectrodeSteel), oil(INContent.itemElectrodeSteel),
-						recovery(INContent.itemElectrodeLeadSilver), oil(INContent.itemElectrodeLeadSilver), recovery(INContent.itemElectrodeElectrum), oil(INContent.itemElectrodeElectrum), TileMetalExtractor.PANEL_ENERGY}),
-				table("in_metal_extractor6", () -> new Object[]{deposits(INContent.itemElectrodeSteel), deposits(INContent.itemElectrodeLeadSilver), deposits(INContent.itemElectrodeElectrum)}));
+				table("ia_acheson6"));
+		add("ia_sulfuric_acid_unit", MACHINES,
+				text("ia_sulfuric_acid_unit0"),
+				new ManualPageMultiblock(manual, "ia_sulfuric_acid_unit1", MultiblockSulfuricAcidUnit.instance),
+				text("ia_sulfuric_acid_unit2"), text("ia_sulfuric_acid_unit3"), text("ia_sulfuric_acid_unit4"));
+		add("ia_hf_kiln", MACHINES,
+				text("ia_hf_kiln0"),
+				new ManualPageMultiblock(manual, "ia_hf_kiln1", MultiblockHFKiln.instance),
+				text("ia_hf_kiln2"), text("ia_hf_kiln3"), text("ia_hf_kiln4"));
+		add("ia_electrolyzer", MACHINES,
+				text("ia_electrolyzer0"),
+				new ManualPageMultiblock(manual, "ia_electrolyzer1", MultiblockElectrolyzer.instance),
+				text("ia_electrolyzer2"), text("ia_electrolyzer3"), text("ia_electrolyzer4"),
+				table("ia_electrolyzer5", () -> new Object[]{seconds(TileElectrolyzer.CYCLE_TICKS), TileElectrolyzer.ENERGY_PER_TICK, OilWear.perCycle(OilWear.scaled(TileElectrolyzer.ENERGY_PER_TICK * TileElectrolyzer.CYCLE_TICKS, TileElectrolyzer.OIL_WEAR)),
+						TileElectrolyzer.ENERGY_PER_TICK_STEAM, OilWear.perCycle(OilWear.scaled(TileElectrolyzer.ENERGY_PER_TICK_STEAM * TileElectrolyzer.CYCLE_TICKS, TileElectrolyzer.OIL_WEAR)), TileElectrolyzer.IDLE_PER_TICK}),
+				table("ia_electrolyzer6"));
+		add("ia_metal_extractor", MACHINES,
+				text("ia_metal_extractor0"),
+				new ManualPageMultiblock(manual, "ia_metal_extractor1", MultiblockMetalExtractor.instance),
+				text("ia_metal_extractor2"), text("ia_metal_extractor3"), text("ia_metal_extractor4"),
+				table("ia_metal_extractor5", () -> new Object[]{seconds(TileMetalExtractor.batchTicks()), recovery(IAContent.itemElectrodeSteel), oil(IAContent.itemElectrodeSteel),
+						recovery(IAContent.itemElectrodeLeadSilver), oil(IAContent.itemElectrodeLeadSilver), recovery(IAContent.itemElectrodeElectrum), oil(IAContent.itemElectrodeElectrum), TileMetalExtractor.PANEL_ENERGY}),
+				table("ia_metal_extractor6", () -> new Object[]{deposits(IAContent.itemElectrodeSteel), deposits(IAContent.itemElectrodeLeadSilver), deposits(IAContent.itemElectrodeElectrum)}));
 	}
 
 	// ---------- Line 1: ore to yellowcake ----------
 	static void purification()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(text("in_purification_items0"));
-		items(p, "in_purification_items1", INContent.itemReagent, INContent.itemFilter, INContent.itemPrecipitatingAgent, INContent.itemWetConcentrate,
-				INContent.itemYellowcake, INContent.itemConcentrateDrum);
-		items(p, "in_purification_items2", buckets(INContent.fluidSlurry, INContent.fluidCrudeSolution, INContent.fluidSolvent, INContent.fluidStrippingSolution,
-				INContent.fluidPurifiedSolution, INContent.fluidEffluent, INContent.fluidSludge, INContent.fluidDepletedEffluent));
-		items(p, "in_purification_items3", cat(new Item[]{INContent.itemResidue, INContent.itemNeutralizedResidue, INContent.itemCake, INContent.itemMixedDeposit},
-				INRawMaterials.precipitateItems()));
-		entry("in_purification_items", PURIFICATION, p);
-		add("in_chemical_processor", PURIFICATION,
-				text("in_chemical_processor0"),
-				new ManualPageMultiblock(manual, "in_chemical_processor1", MultiblockChemicalProcessor.instance),
-				text("in_chemical_processor2"), text("in_chemical_processor3"), text("in_chemical_processor4"),
-				table("in_chemical_processor5", () -> new Object[]{seconds(TileChemicalProcessor.BATCH_TICKS), TileChemicalProcessor.REACT_ENERGY, TileChemicalProcessor.PUMP_ENERGY, TileChemicalProcessor.IDLE_PER_TICK}),
-				table("in_chemical_processor6"),
-				table("in_chemical_processor7"),
-				table("in_chemical_processor8"),
-				table("in_chemical_processor9"));
-		add("in_filter_press", PURIFICATION,
-				text("in_filter_press0"),
-				new ManualPageMultiblock(manual, "in_filter_press1", MultiblockFilterPress.instance),
-				text("in_filter_press2"), text("in_filter_press3"), text("in_filter_press4"), text("in_filter_press5"),
-				table("in_filter_press6", () -> new Object[]{seconds(TileFilterPress.batchTicks(true)), perTick(TileFilterPress.batchEnergy(true), TileFilterPress.batchTicks(true)),
+		p.add(text("ia_purification_items0"));
+		items(p, "ia_purification_items1", IAContent.itemReagent, IAContent.itemFilter, IAContent.itemPrecipitatingAgent, IAContent.itemWetConcentrate,
+				IAContent.itemYellowcake, IAContent.itemConcentrateDrum);
+		items(p, "ia_purification_items2", buckets(IAContent.fluidSlurry, IAContent.fluidCrudeSolution, IAContent.fluidSolvent, IAContent.fluidStrippingSolution,
+				IAContent.fluidPurifiedSolution, IAContent.fluidEffluent, IAContent.fluidSludge, IAContent.fluidDepletedEffluent));
+		items(p, "ia_purification_items3", cat(new Item[]{IAContent.itemResidue, IAContent.itemNeutralizedResidue, IAContent.itemCake, IAContent.itemMixedDeposit},
+				IARawMaterials.precipitateItems()));
+		entry("ia_purification_items", PURIFICATION, p);
+		add("ia_chemical_processor", PURIFICATION,
+				text("ia_chemical_processor0"),
+				new ManualPageMultiblock(manual, "ia_chemical_processor1", MultiblockChemicalProcessor.instance),
+				text("ia_chemical_processor2"), text("ia_chemical_processor3"), text("ia_chemical_processor4"),
+				table("ia_chemical_processor5", () -> new Object[]{seconds(TileChemicalProcessor.BATCH_TICKS), TileChemicalProcessor.REACT_ENERGY, TileChemicalProcessor.PUMP_ENERGY, TileChemicalProcessor.IDLE_PER_TICK}),
+				table("ia_chemical_processor6"),
+				table("ia_chemical_processor7"),
+				table("ia_chemical_processor8"),
+				table("ia_chemical_processor9"));
+		add("ia_filter_press", PURIFICATION,
+				text("ia_filter_press0"),
+				new ManualPageMultiblock(manual, "ia_filter_press1", MultiblockFilterPress.instance),
+				text("ia_filter_press2"), text("ia_filter_press3"), text("ia_filter_press4"), text("ia_filter_press5"),
+				table("ia_filter_press6", () -> new Object[]{seconds(TileFilterPress.batchTicks(true)), perTick(TileFilterPress.batchEnergy(true), TileFilterPress.batchTicks(true)),
 						seconds(TileFilterPress.batchTicks(false)), perTick(TileFilterPress.batchEnergy(false), TileFilterPress.batchTicks(false)),
 						TileFilterPress.OIL_PER_CLOSE, TileFilterPress.WATER_PER_CLOSE, TileFilterPress.WASH_WATER, TileFilterPress.WASH_EVERY, TileFilterPress.IDLE_PER_TICK}),
-				table("in_filter_press7"));
-		add("in_chemical_separator", PURIFICATION,
-				text("in_chemical_separator0"),
-				new ManualPageMultiblock(manual, "in_chemical_separator1", MultiblockChemicalSeparator.instance),
-				text("in_chemical_separator2"), text("in_chemical_separator3"), text("in_chemical_separator4"),
-				table("in_chemical_separator5", () -> new Object[]{seconds(TileChemicalSeparator.batchTicks(TileChemicalSeparator.MAT_URANIUM)),
-						perTick(TileChemicalSeparator.batchEnergy(TileChemicalSeparator.MAT_URANIUM), TileChemicalSeparator.batchTicks(TileChemicalSeparator.MAT_URANIUM)), TileChemicalProcessor.IDLE_PER_TICK,
+				table("ia_filter_press7"));
+		add("ia_chemical_separator", PURIFICATION,
+				text("ia_chemical_separator0"),
+				new ManualPageMultiblock(manual, "ia_chemical_separator1", MultiblockChemicalSeparator.instance),
+				text("ia_chemical_separator2"), text("ia_chemical_separator3"), text("ia_chemical_separator4"),
+				table("ia_chemical_separator5", () -> new Object[]{seconds(TileChemicalSeparator.batchTicks(TileChemicalSeparator.MAT_URANIUM)),
+						perTick(TileChemicalSeparator.batchEnergy(TileChemicalSeparator.MAT_URANIUM), TileChemicalSeparator.batchTicks(TileChemicalSeparator.MAT_URANIUM)), TileChemicalSeparator.IDLE_PER_TICK,
 						TileChemicalSeparator.solventLoss(TileChemicalSeparator.MAT_URANIUM), TileChemicalSeparator.solventLoss(TileChemicalSeparator.MAT_ZIRCONIUM)}),
-				table("in_chemical_separator6"),
-				table("in_chemical_separator7"));
-		add("in_precipitation_unit", PURIFICATION,
-				text("in_precipitation_unit0"),
-				new ManualPageMultiblock(manual, "in_precipitation_unit1", MultiblockPrecipitationUnit.instance),
-				text("in_precipitation_unit2"), text("in_precipitation_unit3"), text("in_precipitation_unit4"),
-				table("in_precipitation_unit5", () -> new Object[]{seconds(TilePrecipitationUnit.PRECIPITATE_TICKS), TilePrecipitationUnit.PRECIPITATE_ENERGY,
+				table("ia_chemical_separator6"),
+				table("ia_chemical_separator7"));
+		add("ia_precipitation_unit", PURIFICATION,
+				text("ia_precipitation_unit0"),
+				new ManualPageMultiblock(manual, "ia_precipitation_unit1", MultiblockPrecipitationUnit.instance),
+				text("ia_precipitation_unit2"), text("ia_precipitation_unit3"), text("ia_precipitation_unit4"),
+				table("ia_precipitation_unit5", () -> new Object[]{seconds(TilePrecipitationUnit.PRECIPITATE_TICKS), TilePrecipitationUnit.PRECIPITATE_ENERGY,
 						seconds(TilePrecipitationUnit.DEWATER_TICKS), TilePrecipitationUnit.DEWATER_ENERGY, TilePrecipitationUnit.IDLE_ENERGY}),
-				table("in_precipitation_unit6"),
-				table("in_precipitation_unit7"));
-		add("in_industrial_dryer", PURIFICATION,
-				text("in_industrial_dryer0"),
-				new ManualPageMultiblock(manual, "in_industrial_dryer1", MultiblockIndustrialDryer.instance),
-				text("in_industrial_dryer2"), text("in_industrial_dryer3"), text("in_industrial_dryer4"));
-		add("in_byproducts", PURIFICATION,
-				text("in_byproducts0"), text("in_byproducts1"), text("in_byproducts2"),
-				new ManualPages.Crafting(manual, "in_byproducts3", new ItemStack(INContent.itemNeutralizedResidue), new ItemStack(INContent.itemAgglomerate)),
-				table("in_byproducts4"));
+				table("ia_precipitation_unit6"),
+				table("ia_precipitation_unit7"));
+		add("ia_industrial_dryer", PURIFICATION,
+				text("ia_industrial_dryer0"),
+				new ManualPageMultiblock(manual, "ia_industrial_dryer1", MultiblockIndustrialDryer.instance),
+				text("ia_industrial_dryer2"), text("ia_industrial_dryer3"), text("ia_industrial_dryer4"));
+		add("ia_byproducts", PURIFICATION,
+				text("ia_byproducts0"), text("ia_byproducts1"), text("ia_byproducts2"),
+				new ManualPages.Crafting(manual, "ia_byproducts3", new ItemStack(IAContent.itemNeutralizedResidue), new ItemStack(IAContent.itemAgglomerate)),
+				table("ia_byproducts4"));
 	}
 
 	// ---------- Line 2: yellowcake to enriched hexafluoride ----------
 	static void enrichment()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(text("in_enrichment_items0"));
-		items(p, "in_enrichment_items1", buckets(INContent.fluidSulfuricAcid, INContent.fluidHydrofluoricAcid, INContent.fluidHydrogen, INContent.fluidOxygen,
-				INContent.fluidSteam));
-		items(p, "in_enrichment_items2", buckets(INContent.fluidUF6, INContent.fluidUF6Low, INContent.fluidUF6Medium, INContent.fluidUF6High, INContent.fluidUF6Depleted));
-		items(p, "in_enrichment_items3", INContent.itemFluorinationAsh, INContent.itemDepletedUraniumOxide, INContent.itemDepletedUraniumIngot);
-		entry("in_enrichment_items", ENRICHMENT, p);
-		add("in_conversion_unit", ENRICHMENT,
-				text("in_conversion_unit0"),
-				new ManualPageMultiblock(manual, "in_conversion_unit1", immersiveatomic.common.multiblock.MultiblockConversionUnit.instance),
-				text("in_conversion_unit2"), text("in_conversion_unit3"), text("in_conversion_unit4"));
-		add("in_enrichment_unit", ENRICHMENT,
-				text("in_enrichment_unit0"),
-				new ManualPageMultiblock(manual, "in_enrichment_unit1", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance),
-				new ManualPageMultiblock(manual, "in_enrichment_unit2", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4.instance),
-				new ManualPageMultiblock(manual, "in_enrichment_unit3", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit6.instance),
-				text("in_enrichment_unit4"), text("in_enrichment_unit5"), text("in_enrichment_unit6"));
-		add("in_deconversion_unit", ENRICHMENT,
-				text("in_deconversion_unit0"),
-				new ManualPageMultiblock(manual, "in_deconversion_unit1", immersiveatomic.common.multiblock.MultiblockDeconversionUnit.instance),
-				text("in_deconversion_unit2"), text("in_deconversion_unit3"), text("in_deconversion_unit4"));
+		p.add(text("ia_enrichment_items0"));
+		items(p, "ia_enrichment_items1", buckets(IAContent.fluidSulfuricAcid, IAContent.fluidHydrofluoricAcid, IAContent.fluidHydrogen, IAContent.fluidOxygen,
+				IAContent.fluidSteam));
+		items(p, "ia_enrichment_items2", buckets(IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6Depleted));
+		items(p, "ia_enrichment_items3", IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot);
+		entry("ia_enrichment_items", ENRICHMENT, p);
+		add("ia_conversion_unit", ENRICHMENT,
+				text("ia_conversion_unit0"),
+				new ManualPageMultiblock(manual, "ia_conversion_unit1", immersiveatomic.common.multiblock.MultiblockConversionUnit.instance),
+				text("ia_conversion_unit2"), text("ia_conversion_unit3"), text("ia_conversion_unit4"));
+		add("ia_enrichment_unit", ENRICHMENT,
+				text("ia_enrichment_unit0"),
+				new ManualPageMultiblock(manual, "ia_enrichment_unit1", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance),
+				new ManualPageMultiblock(manual, "ia_enrichment_unit2", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4.instance),
+				new ManualPageMultiblock(manual, "ia_enrichment_unit3", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit6.instance),
+				text("ia_enrichment_unit4"), text("ia_enrichment_unit5"), text("ia_enrichment_unit6"));
+		add("ia_deconversion_unit", ENRICHMENT,
+				text("ia_deconversion_unit0"),
+				new ManualPageMultiblock(manual, "ia_deconversion_unit1", immersiveatomic.common.multiblock.MultiblockDeconversionUnit.instance),
+				text("ia_deconversion_unit2"), text("ia_deconversion_unit3"), text("ia_deconversion_unit4"));
 	}
 
 	// ---------- Line 3: the fuel (machines to come) ----------
 	static void fuel()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(text("in_fuel_items0"));
-		items(p, "in_fuel_items1", INFuel.items());
-		entry("in_fuel_items", FUEL, p);
-		add("in_reconversion_unit", FUEL,
-				text("in_reconversion_unit0"),
-				new ManualPageMultiblock(manual, "in_reconversion_unit1", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.RECONVERSION.kind()]),
-				text("in_reconversion_unit2"), text("in_reconversion_unit3"), text("in_reconversion_unit4"));
-		add("in_fuel_dev", FUEL, text("in_fuel_dev0"), text("in_fuel_dev1"));
+		p.add(text("ia_fuel_items0"));
+		items(p, "ia_fuel_items1", IAFuel.items());
+		entry("ia_fuel_items", FUEL, p);
+		add("ia_reconversion_unit", FUEL,
+				text("ia_reconversion_unit0"),
+				new ManualPageMultiblock(manual, "ia_reconversion_unit1", immersiveatomic.common.multiblock.MultiblockFuelLine.ALL[immersiveatomic.common.multiblock.FuelLineStructure.RECONVERSION.kind()]),
+				text("ia_reconversion_unit2"), text("ia_reconversion_unit3"), text("ia_reconversion_unit4"));
+		add("ia_fuel_dev", FUEL, text("ia_fuel_dev0"), text("ia_fuel_dev1"));
 	}
 
 	// ---------- Line 4: the reactor (in development) ----------
 	static void reactor()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(text("in_reactor_items0"));
-		items(p, "in_reactor_items1", INFuel.itemFuelElement, INFuel.itemHafniumControlRod);
-		entry("in_reactor_items", REACTOR, p);
-		add("in_reactor_dev", REACTOR, text("in_reactor_dev0"), text("in_reactor_dev1"));
+		p.add(text("ia_reactor_items0"));
+		items(p, "ia_reactor_items1", IAFuel.itemFuelElement, IAFuel.itemHafniumControlRod);
+		entry("ia_reactor_items", REACTOR, p);
+		add("ia_reactor_dev", REACTOR, text("ia_reactor_dev0"), text("ia_reactor_dev1"));
 	}
 
 	// ---------- Line 5: power generation (in development) ----------
 	static void power()
 	{
-		add("in_power_items", POWER, text("in_power_items0"));
-		add("in_power_dev", POWER, text("in_power_dev0"));
+		add("ia_power_items", POWER, text("ia_power_items0"));
+		add("ia_power_dev", POWER, text("ia_power_dev0"));
 	}
 
 	// ---------- Control and automation: the computers ----------
 	static void control()
 	{
 		List<IManualPage> p = new ArrayList<>();
-		p.add(text("in_control_items0"));
-		items(p, "in_control_items1", INContent.itemComputerParts);
-		items(p, "in_control_items2", INContent.itemComputerDevices);
-		items(p, "in_control_items3", INContent.itemConduit, INContent.itemDataCoil, INContent.itemLinkConnector, INContent.itemLinkRelay);
-		entry("in_control_items", CONTROL, p);
+		p.add(text("ia_control_items0"));
+		items(p, "ia_control_items1", IAContent.itemComputerParts);
+		items(p, "ia_control_items2", IAContent.itemComputerDevices);
+		items(p, "ia_control_items3", IAContent.itemConduit, IAContent.itemDataCoil, IAContent.itemLinkConnector, IAContent.itemLinkRelay);
+		entry("ia_control_items", CONTROL, p);
 		p = new ArrayList<>();
-		p.add(text("in_console_modules0"));
+		p.add(text("ia_console_modules0"));
 		List<Item> commands = new ArrayList<>(), indicators = new ArrayList<>(), text = new ArrayList<>();
-		for(Item m : INContent.itemPanelModules)
+		for(Item m : IAContent.itemPanelModules)
 		{
 			int kind = ((immersiveatomic.common.item.ItemPanelModule)m).kind;
 			(kind == 0 ? commands : kind == 1 ? indicators : text).add(m);
 		}
-		items(p, "in_console_modules1", commands.toArray(new Item[0]));
-		items(p, "in_console_modules2", indicators.toArray(new Item[0]));
-		items(p, "in_console_modules3", text.toArray(new Item[0]));
-		entry("in_console_modules", CONTROL, p);
+		items(p, "ia_console_modules1", commands.toArray(new Item[0]));
+		items(p, "ia_console_modules2", indicators.toArray(new Item[0]));
+		items(p, "ia_console_modules3", text.toArray(new Item[0]));
+		entry("ia_console_modules", CONTROL, p);
 		for(immersiveatomic.common.multiblock.MultiblockComputer m : immersiveatomic.common.multiblock.MultiblockComputer.ALL)
-			add("in_" + m.structure.name, CONTROL, new ManualPageMultiblock(manual, "in_" + m.structure.name + "0", m));
+			add("ia_" + m.structure.name, CONTROL, new ManualPageMultiblock(manual, "ia_" + m.structure.name + "0", m));
 	}
 
 	// ---------- helpers ----------
@@ -316,7 +316,7 @@ public class ManualEntries
 
 	static int oil(ItemElectrode plate)
 	{
-		return OilWear.perCycle(TileMetalExtractor.batchEnergy(plate));
+		return OilWear.perCycle(OilWear.scaled(TileMetalExtractor.batchEnergy(plate), TileMetalExtractor.OIL_WEAR));
 	}
 
 	static int deposits(ItemElectrode plate)
@@ -372,7 +372,7 @@ public class ManualEntries
 	{
 		List<ItemStack> stacks = new ArrayList<>();
 		for(Item i : items)
-			if(i != null && !INRelease.hidden(i))
+			if(i != null && !IARelease.hidden(i))
 				stacks.add(new ItemStack(i));
 		items(pages, key, stacks);
 	}

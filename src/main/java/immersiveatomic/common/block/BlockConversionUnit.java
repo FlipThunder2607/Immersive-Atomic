@@ -3,8 +3,8 @@ package immersiveatomic.common.block;
 import blusunrize.immersiveengineering.api.Lib;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
-import immersiveatomic.common.INGuiHandler;
+import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IAGuiHandler;
 import immersiveatomic.common.multiblock.ConversionUnitStructure;
 import immersiveatomic.common.multiblock.MultiblockConversionUnit;
 import net.minecraft.block.Block;
@@ -146,7 +146,7 @@ public class BlockConversionUnit extends Block implements MachinePartBlock
 		if(!world.isRemote)
 		{
 			BlockPos m = master.getPos();
-			player.openGui(ImmersiveAtomic.instance, INGuiHandler.CONVERSION_UNIT, world, m.getX(), m.getY(), m.getZ());
+			player.openGui(ImmersiveAtomic.instance, IAGuiHandler.CONVERSION_UNIT, world, m.getX(), m.getY(), m.getZ());
 		}
 		return true;
 	}

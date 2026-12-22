@@ -3,7 +3,7 @@ package immersiveatomic.common.block;
 import blusunrize.immersiveengineering.api.Lib;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import immersiveatomic.ImmersiveAtomic;
-import immersiveatomic.common.INContent;
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.multiblock.EnrichmentUnit4Structure;
 import immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4;
 import net.minecraft.block.Block;
@@ -142,7 +142,7 @@ public class BlockEnrichmentUnit4 extends Block implements MachinePartBlock
 		if(!world.isRemote)
 		{
 			BlockPos m = ((TileEnrichmentBase)te).getMaster().getPos();
-			player.openGui(ImmersiveAtomic.instance, immersiveatomic.common.INGuiHandler.ENRICHMENT_UNIT, world, m.getX(), m.getY(), m.getZ());
+			player.openGui(ImmersiveAtomic.instance, immersiveatomic.common.IAGuiHandler.ENRICHMENT_UNIT, world, m.getX(), m.getY(), m.getZ());
 		}
 		return true;
 	}
