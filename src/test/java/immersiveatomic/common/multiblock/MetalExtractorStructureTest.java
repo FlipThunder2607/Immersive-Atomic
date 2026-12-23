@@ -7,13 +7,14 @@ public class MetalExtractorStructureTest
 {
 	public static void main(String[] args)
 	{
-		expect(SHAPE.totalParts(), 123, "total parts");
+		expect(SHAPE.totalParts(), 129, "total parts");
 		expect(SHAPE.count('S'), 40, "steel sheetmetal");
 		expect(SHAPE.count('I'), 12, "iron sheetmetal");
 		expect(SHAPE.count('P'), 2, "one pump, two halves");
 		expect(SHAPE.get(-2, 0, 0), 'P', "pump at the right end (TileMetalExtractor.PUMP_D*)");
 		expect(SHAPE.get(-2, 1, 0), 'P', "pump top half");
-		expect(SHAPE.count('Q'), 2, "chemical engineering");
+		expect(SHAPE.count('Q'), 8, "chemical engineering");
+		expect(SHAPE.get(0, -1, -4), 'l', "deposit port on light engineering");
 		expect(SHAPE.get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), 'S', "master in the base of the vat");
 		expect(SHAPE.portAt(-3, -1, -6), PORT_EFFLUENT, "effluent port");

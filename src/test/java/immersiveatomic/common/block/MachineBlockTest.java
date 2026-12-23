@@ -17,7 +17,7 @@ public class MachineBlockTest
 	{
 		Bootstrap.register();
 		BlockMachine[] blocks = {new BlockChemicalProcessor(), new BlockMetalExtractor(), new BlockFilterPress(), new BlockChemicalSeparator(), new BlockPrecipitationUnit(),
-				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit(), new BlockEnrichmentUnit()};
+				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit(), new BlockEnrichmentUnit(), new BlockReductionUnit()};
 		for(BlockMachine b : blocks)
 		{
 			String name = b.getRegistryName().getPath();

@@ -1,13 +1,13 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Hydrofluoric Acid Kiln, block by block: 5 wide x 9 long x 5 high, 153 blocks (the octagonal model, 14/11/2026). On a
+ * Hydrofluoric Acid Kiln, block by block: 5 wide x 9 long x 5 high, 151 blocks (the octagonal model; the user's build of 23/12/2026). On a
  * scaffolding and steel sheetmetal floor, the rotary kiln runs from the north end (feed) to the south end (discharge): a
- * drum of copper sheetmetal with the heating coils (LV coils) round its middle and furnace heaters under it, the feed head
+ * drum of nickel sheetmetal (it stands hydrofluoric acid) round a chemical engineering core, with the heating coils (LV coils) round its middle and furnace heaters under it, the feed head
  * (heavy engineering over steel blocks) at the north end with the fluorite elevator (steel fences) behind it and the
- * motor (generator) and gearbox (steel block) beside them, the discharge head at the south end; along the back the
- * electrical cabinet (heavy engineering, the redstone engineering at its foot), the condenser (aluminium sheetmetal) and
- * the hydrofluoric acid tank (steel sheetmetal, slabs on top), and the gas line (fluid pipes).
+ * motor (generator) and gearbox (light engineering) beside them, the discharge head at the south end; along the back the
+ * electrical cabinet (heavy engineering, the redstone engineering at its foot), the condenser (nickel sheetmetal) and
+ * the hydrofluoric acid tank (nickel sheetmetal, slabs on top), and the gas line (fluid pipes).
  *
  * Offsets are relative to the trigger (redstone engineering block, at the cabinet's foot on the back, one block above the
  * floor; hit with the hammer), in the reference orientation (facing NORTH): the front is WEST, so the player stands west of
@@ -21,12 +21,12 @@ package immersiveatomic.common.multiblock;
 public final class HFKilnStructure
 {
 	/**
-	 * s steel scaffolding, S steel sheetmetal, C copper sheetmetal (the drum), a aluminium sheetmetal (the condenser),
-	 * b steel sheetmetal slab (lower), A aluminium sheetmetal slab (lower), H heavy engineering, l light engineering,
+	 * s steel scaffolding, S steel sheetmetal, N nickel sheetmetal (the drum, the condenser, the acid tank),
+	 * n nickel sheetmetal slab (lower), H heavy engineering, l light engineering,
 	 * R redstone engineering (trigger), G generator (the motor), T steel block, L LV coil (the heating coils), h furnace
 	 * heater, f steel fence, p fluid pipe, Q chemical engineering (the acid-proof casing), . air (not checked).
 	 * layer 0 is the bottom, row 0 the north end.
-	 * Read from the dev world build, x200..204, y4..8, z469..477 (14/11/2026, the octagonal model's build).
+	 * Read from the dev world build, "Saa S", x380..384, y4..8, z1258..1266 (23/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -41,34 +41,34 @@ public final class HFKilnStructure
 					"slSQs"},
 			{ // y 5
 					"TTTGf",
-					"...T.",
+					"...l.",
 					"lll.R",
 					"hhh.H",
 					"hhh.s",
 					"hhh.s",
 					"lll.s",
-					"....S",
-					"TTT.S"},
+					"....N",
+					"TTT.N"},
 			{ // y 6
 					"HHH.f",
-					"CCCl.",
-					"CCC.H",
-					"LCL.H",
-					"LCL.a",
-					"LCL.a",
-					"CCC.a",
-					"CCC.b",
-					"HHH.b"},
+					"NNNl.",
+					"NNN.H",
+					"LQL.H",
+					"LQL.N",
+					"LQL.N",
+					"NNN.N",
+					"NNN.n",
+					"HHH.n"},
 			{ // y 7
 					"HHH.f",
-					"CCC..",
-					"CCC.H",
+					"NNN..",
+					"NNN.H",
 					"LLL.H",
-					"LLL.A",
-					"LLLpA",
-					"CCCpA",
-					"CCCp.",
-					"HHHp."},
+					"LLL..",
+					"LLL.p",
+					"NNN.p",
+					"NNN.p",
+					"HHHpp"},
 			{ // y 8
 					".lfff",
 					".....",
@@ -100,7 +100,7 @@ public final class HFKilnStructure
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 
-	/** Master part (a drum sheet, in the middle of the machine); holds the machine. */
+	/** Master part (the drum's core, in the middle of the machine); holds the machine. */
 	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-4, -1, -2}, new int[]{-3, 1, 2}, LAYERS, PORTS);
 
 	private HFKilnStructure()

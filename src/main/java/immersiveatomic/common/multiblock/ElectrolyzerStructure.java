@@ -3,10 +3,11 @@ package immersiveatomic.common.multiblock;
 /**
  * Electrolyzer, block by block: 5 wide x 9 long x 5 high (the user's build of 21/12/2026, for the definitive model). On a
  * steel scaffolding and steel sheetmetal floor, two cell batteries (HV capacitors outside, copper sheetmetal inside: the
- * cells' plates) run side by side along the middle, the electrolyte tank (steel sheetmetal) over them. At the north end the
+ * cells' plates) run side by side along the middle, the electrolyte tank (steel sheetmetal round
+ * a chemical engineering core) over them. At the north end the
  * water tank (iron sheetmetal, slabs on top), the transformer-rectifier (generators) and, on the back corner, the electrical
  * panel (heavy engineering, the energy) with the trigger; the coolers (radiators) and gas separators (iron sheetmetal)
- * and the piping (fluid pipes) along the back and across the south end. Chemical engineering only on the three outlets.
+ * and the piping (fluid pipes) along the back and across the south end. Chemical engineering in the tank's core and on the three outlets.
  *
  * Offsets are relative to the trigger (redstone engineering block, second layer, on the back corner of the north end), in
  * the reference orientation (facing NORTH): the front is WEST, so the player stands west of the structure looking east;
@@ -26,7 +27,7 @@ public final class ElectrolyzerStructure
 	 * p fluid pipe, Q chemical engineering, . air (not checked).
 	 * layer 0 is the bottom, row 0 the north end, the first
 	 * column the front (west).
-	 * Read from the dev world "Saa S", x388..392, y4..8, z1246..1254 (21/12/2026).
+	 * Read from the dev world "Saa S", x388..392, y4..8, z1246..1254 (23/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -62,12 +63,12 @@ public final class ElectrolyzerStructure
 			{ // y 7
 					"iiGGH",
 					"iiGGH",
-					"SSSSp",
-					"SSSSI",
-					"SSSSI",
-					"SSSSI",
-					"SSSSp",
-					"SSSS.",
+					"SQQSp",
+					"SQQSI",
+					"SQQSI",
+					"SQQSI",
+					"SQQSp",
+					"SQQS.",
 					"....."},
 			{ // y 8
 					".....",

@@ -3,7 +3,8 @@ package immersiveatomic.common.multiblock;
 /**
  * Chemical Processing Unit, block by block: 4 wide x 4 deep x 7 high, 84 blocks (17/12/2026: the agitator's motor, two
  * generators, stands on the lid). On a scaffolding and steel
- * sheetmetal floor: the reactor (iron sheetmetal) between its portal's legs (steel fences), the agitator's motor on its
+ * sheetmetal floor: the reactor (iron sheetmetal, chemical
+ * engineering core) between its portal's legs (steel fences), the agitator's motor on its
  * lid, the slurry pump (IE fluid pump) and the instrument panel (heavy engineering) at the front, the bucket elevator (steel
  * sheetmetal) and the electric cabinet (redstone and heavy engineering) at the back, the vapour header (fluid pipes) above.
  *
@@ -22,7 +23,7 @@ public final class ChemicalProcessorStructure
 	 * engineering, H heavy engineering, R redstone engineering (trigger), G generator, Q chemical engineering, P fluid
 	 * pump (either half), p fluid pipe, . air (not checked).
 	 * layer 0 is the bottom, row 0 the left side.
-	 * Read from the build in the world "Saa S", x401..404, y4..10, z1246..1249 (20/12/2026).
+	 * Read from the build in the world "Saa S", x401..404, y4..10, z1246..1249 (23/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -32,23 +33,23 @@ public final class ChemicalProcessorStructure
 					"ssss"},
 			{ // y 5
 					"PFFS",
-					"IIIb",
-					"IIIb",
+					"IQIb",
+					"IQIb",
 					"HFFR"},
 			{ // y 6
 					".FFS",
-					"III.",
-					"III.",
+					"IQI.",
+					"IQI.",
 					".FFH"},
 			{ // y 7
 					".FFS",
-					"III.",
-					"III.",
+					"IQI.",
+					"IQI.",
 					".FF."},
 			{ // y 8
 					".FFS",
-					"III.",
-					"III.",
+					"IQI.",
+					"IQI.",
 					".FF."},
 			{ // y 9
 					"bbbS",

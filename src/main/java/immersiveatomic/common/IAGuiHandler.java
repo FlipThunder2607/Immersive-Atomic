@@ -68,7 +68,7 @@ public class IAGuiHandler implements IGuiHandler
 {
 	public static final int CHEMICAL_PROCESSOR = 0, FILTER_PRESS = 1, CHEMICAL_SEPARATOR = 2, METAL_EXTRACTOR = 3, PRECIPITATION_UNIT = 4, INDUSTRIAL_DRYER = 5,
 			CONCENTRATE_DRUM = 6, SULFURIC_ACID_UNIT = 7, HF_KILN = 8, ELECTROLYZER = 9, CONVERSION_UNIT = 10, ENRICHMENT_UNIT = 11,
-			DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14, RECONVERSION_UNIT = 15, ACHESON_FURNACE = 16, PELLET_PRESS = 17;
+			DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14, RECONVERSION_UNIT = 15, ACHESON_FURNACE = 16, PELLET_PRESS = 17, REDUCTION_UNIT = 18;
 
 	/** Null when the tile is not the machine's (it may be gone, or another's, by the time the client opens it). */
 	@Override
@@ -93,6 +93,7 @@ public class IAGuiHandler implements IGuiHandler
 			case CONVERSION_UNIT: return te instanceof TileConversionUnit ? new ContainerConversionUnit(inv, (TileConversionUnit)te) : null;
 			case ENRICHMENT_UNIT: return te instanceof TileEnrichmentUnit ? new ContainerEnrichmentUnit(inv, (TileEnrichmentUnit)te) : null;
 			case DECONVERSION_UNIT: return te instanceof TileDeconversionUnit ? new ContainerDeconversionUnit(inv, (TileDeconversionUnit)te) : null;
+			case REDUCTION_UNIT: return te instanceof immersiveatomic.common.block.TileReductionUnit ? new immersiveatomic.common.gui.ContainerReductionUnit(inv, (immersiveatomic.common.block.TileReductionUnit)te) : null;
 			case IN_WORKBENCH: return te instanceof TileInstrumentationWorkbench ? new ContainerInstrumentationWorkbench(inv, (TileInstrumentationWorkbench)te) : null;
 			case ASSEMBLY_STATION: return te instanceof TileAssemblyStation ? new ContainerAssemblyStation(inv, (TileAssemblyStation)te) : null;
 			case RECONVERSION_UNIT: return te instanceof TileReconversionUnit ? new ContainerReconversionUnit(inv, (TileReconversionUnit)te) : null;
@@ -123,6 +124,7 @@ public class IAGuiHandler implements IGuiHandler
 			case CONVERSION_UNIT: return new GuiConversionUnit((ContainerConversionUnit)c);
 			case ENRICHMENT_UNIT: return new GuiEnrichmentUnit((ContainerEnrichmentUnit)c);
 			case DECONVERSION_UNIT: return new GuiDeconversionUnit((ContainerDeconversionUnit)c);
+			case REDUCTION_UNIT: return new immersiveatomic.client.GuiReductionUnit((immersiveatomic.common.gui.ContainerReductionUnit)c);
 			case IN_WORKBENCH: return new GuiInstrumentationWorkbench((ContainerInstrumentationWorkbench)c);
 			case ASSEMBLY_STATION: return new GuiAssemblyStation((ContainerAssemblyStation)c);
 			case RECONVERSION_UNIT: return new GuiReconversionUnit((ContainerReconversionUnit)c);

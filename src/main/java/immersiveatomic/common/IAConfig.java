@@ -214,6 +214,10 @@ public class IAConfig
 		@Config.Comment("Electrolyzer (line 2 support). Time: the cycle")
 		public Electrolyzer electrolyzer = new Electrolyzer();
 
+		@Config.Name("reduction_unit")
+		@Config.Comment("Reduction Unit (line 2). Time: the cycle (the bed's five seconds and the drums' hoist are not affected)")
+		public CycleMachine reductionUnit = new CycleMachine();
+
 		@Config.Name("conversion_unit")
 		@Config.Comment("Conversion Unit (line 2). Time: the cycle")
 		public Machine conversionUnit = new Machine();

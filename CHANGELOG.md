@@ -18,6 +18,10 @@ the release title always carry the same version.
 - **Config, performance**: how far away the machines' moving parts, lights and particles are drawn, and particles on or off.
 - **CraftTweaker**: scripts can add and remove recipes of the Acheson Furnace (`mods.immersiveatomic.AchesonFurnace`) and the
   Instrumentation Workbench (`mods.immersiveatomic.InstrumentationWorkbench`).
+- **Reduction Unit**, the first of the three machines that will replace the Conversion Unit: a 9x11x13 multiblock (531 blocks) that
+  turns yellowcake and hydrogen into uranium dioxide powder and water. Yellowcake goes in only inside Concentrate Drums: a hoist tips
+  each one into the hopper and sends it back empty. The hydrogen lifts the powder bed before the work starts; without power or
+  hydrogen the bed settles and the cycle waits. A comparator on the redstone block reads the hopper. Nothing uses the powder yet.
 - **Pellet Press**, the second machine of the fuel line: a 4x9x4 multiblock (113 blocks) that presses enriched powder, loose or in
   drums, into green fuel pellets, and silicon into wafers, each with its die. Two modes: precise, or three times faster with a
   quarter of the product lost. The Press Actuator and Pick-and-Place modules double its pace and open the drums. Its recipes are
@@ -52,6 +56,13 @@ the release title always carry the same version.
   needs insulating oil, which wears with the energy used; without oil the furnace stops. A furnace formed before this version
   has to be taken down and built again: empty it before updating.
 - **Filter Press**, **Electrolyzer** and **Metal Extractor**: the wiring now rests on the machine; no more copper bars in the air.
+- Structures of six machines, so that each engineering block stands where its work is done; a machine already formed keeps working
+  and gives back the blocks it was built with. **Chemical Processing Unit**: eight chemical engineering blocks are the reactor's core.
+  **Chemical Separation Unit** (165 blocks): the solvent's and stripping solution's inputs are chemical engineering, and the mixers
+  are closed on top with steel sheetmetal. **Metal Extractor** (129 blocks): six chemical engineering blocks at the bottom of the vat.
+  **Precipitation Unit**: the drum filter's trough is iron sheetmetal. **Electrolyzer**: chemical engineering fills the electrolyte tank.
+  **Hydrofluoric Acid Kiln** (151 blocks): nickel sheetmetal, which stands the acid, for the drum, the condenser and the acid tank, and
+  chemical engineering in the drum's heated middle.
 - Main machine tanks hold 16,000 mB.
 
 ### Fixed

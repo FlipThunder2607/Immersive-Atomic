@@ -13,6 +13,7 @@ import immersiveatomic.common.block.TileChemicalProcessor;
 import immersiveatomic.common.block.TileChemicalSeparator;
 import immersiveatomic.common.block.TileConversionUnit;
 import immersiveatomic.common.block.TileDeconversionUnit;
+import immersiveatomic.common.block.TileReductionUnit;
 import immersiveatomic.common.block.TileElectrolyzer;
 import immersiveatomic.common.block.TileEnrichmentUnit;
 import immersiveatomic.common.block.TileFilterPress;
@@ -143,6 +144,7 @@ public final class MachineSettings
 		TileSulfuricAcidUnit.configure(m.sulfuricAcidUnit);
 		TileHFKiln.configure(m.hfKiln);
 		TileElectrolyzer.configure(m.electrolyzer);
+		TileReductionUnit.configure(m.reductionUnit);
 		TileConversionUnit.configure(m.conversionUnit.energyModifier, m.conversionUnit.timeModifier);
 		TileEnrichmentUnit.configure(m.enrichmentUnit);
 		TileDeconversionUnit.configure(m.deconversionUnit);

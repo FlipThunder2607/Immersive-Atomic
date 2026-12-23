@@ -87,6 +87,7 @@ public class IAContent
 	public static immersiveatomic.common.block.BlockFuelLine[] blockFuelLine;
 	public static immersiveatomic.common.block.BlockConversionUnit blockConversionUnit;
 	public static immersiveatomic.common.block.BlockEnrichmentUnit blockEnrichmentUnit;
+	public static immersiveatomic.common.block.BlockReductionUnit blockReductionUnit;
 	public static BlockConcentrateDrum blockConcentrateDrum;
 	public static BlockLeadedGlass blockLeadedGlass;
 
@@ -223,6 +224,7 @@ public class IAContent
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
 	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite;
 	public static Item itemEnrichmentUnit;
+	public static Item itemReductionUnit;
 	public static Item itemConcentrateDrum;
 
 	/** Processing Reagent: consumed one per cycle by the Chemical Processing Unit. */
@@ -445,6 +447,8 @@ public class IAContent
 		event.getRegistry().register(itemHFKiln);
 		itemElectrolyzer = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "electrolyzer").setTranslationKey(ImmersiveAtomic.MODID + ".electrolyzer");
 		event.getRegistry().register(itemElectrolyzer);
+		itemReductionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "reduction_unit").setTranslationKey(ImmersiveAtomic.MODID + ".reduction_unit");
+		event.getRegistry().register(itemReductionUnit);
 		itemConversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "conversion_unit").setTranslationKey(ImmersiveAtomic.MODID + ".conversion_unit");
 		event.getRegistry().register(itemConversionUnit);
 		itemEnrichmentUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "enrichment_unit").setTranslationKey(ImmersiveAtomic.MODID + ".enrichment_unit");
@@ -632,6 +636,9 @@ public class IAContent
 		blockConversionUnit = new immersiveatomic.common.block.BlockConversionUnit();
 		event.getRegistry().register(blockConversionUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileConversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "conversion_unit"));
+		blockReductionUnit = new immersiveatomic.common.block.BlockReductionUnit();
+		event.getRegistry().register(blockReductionUnit);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReductionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reduction_unit"));
 		blockEnrichmentUnit = new immersiveatomic.common.block.BlockEnrichmentUnit();
 		event.getRegistry().register(blockEnrichmentUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileEnrichmentUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "enrichment_unit"));
@@ -726,6 +733,7 @@ public class IAContent
 		for(immersiveatomic.common.multiblock.MultiblockFuelLine m : immersiveatomic.common.multiblock.MultiblockFuelLine.ALL)
 			if(IARelease.forms(m.structure))
 				MultiblockHandler.registerMultiblock(m);
+		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockReductionUnit.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockConversionUnit.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance);
 		for(immersiveatomic.common.multiblock.MultiblockComputer m : immersiveatomic.common.multiblock.MultiblockComputer.ALL)

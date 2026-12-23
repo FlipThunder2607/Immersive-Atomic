@@ -44,6 +44,7 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new AchesonFurnaceCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new ReductionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ConversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ElectrolyzerCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -143,6 +144,10 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCatalyst(new ItemStack(IAContent.itemEnrichmentUnit), EnrichmentUnitCategory.UID);
 		registry.addIngredientInfo(new ItemStack(IAContent.itemEnrichmentUnit), VanillaTypes.ITEM, "jei.immersiveatomic.enrichment_unit.info");
 		registry.addRecipeClickArea(immersiveatomic.client.GuiEnrichmentUnit.class, immersiveatomic.client.GuiEnrichmentUnit.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiEnrichmentUnit.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, EnrichmentUnitCategory.UID);
+		registry.addRecipes(Collections.singletonList(new ReductionUnitCategory.Recipe()), ReductionUnitCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemReductionUnit), ReductionUnitCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiReductionUnit.class, immersiveatomic.client.GuiReductionUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, ReductionUnitCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemReductionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.reduction_unit.info");
 		registry.addRecipes(Collections.singletonList(new ConversionUnitCategory.Recipe()), ConversionUnitCategory.UID);
 		registry.addRecipeCatalyst(new ItemStack(IAContent.itemConversionUnit), ConversionUnitCategory.UID);
 		registry.addRecipeClickArea(immersiveatomic.client.GuiConversionUnit.class, immersiveatomic.client.GuiConversionUnit.AREA_X, immersiveatomic.client.GuiConversionUnit.AREA_Y,

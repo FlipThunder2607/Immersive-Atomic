@@ -18,6 +18,7 @@ import immersiveatomic.common.block.TileElectrolyzer;
 import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.block.TileMetalExtractor;
 import immersiveatomic.common.block.TileEnrichmentUnit;
+import immersiveatomic.common.block.TileReductionUnit;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import immersiveatomic.common.item.ItemElectrode;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
@@ -209,8 +210,15 @@ public class ManualEntries
 		items(p, "ia_enrichment_items1", buckets(IAContent.fluidSulfuricAcid, IAContent.fluidHydrofluoricAcid, IAContent.fluidHydrogen, IAContent.fluidOxygen,
 				IAContent.fluidSteam));
 		items(p, "ia_enrichment_items2", buckets(IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6VeryHigh, IAContent.fluidUF6Depleted));
-		items(p, "ia_enrichment_items3", IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot);
+		items(p, "ia_enrichment_items3", IAContent.itemUraniumDioxide, IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot);
 		entry("ia_enrichment_items", ENRICHMENT, p);
+		add("ia_reduction_unit", ENRICHMENT,
+				text("ia_reduction_unit0"),
+				new ManualPageMultiblock(manual, "ia_reduction_unit1", immersiveatomic.common.multiblock.MultiblockReductionUnit.instance),
+				text("ia_reduction_unit2"), text("ia_reduction_unit3"), text("ia_reduction_unit4"), text("ia_reduction_unit5"),
+				table("ia_reduction_unit6", () -> new Object[]{seconds(TileReductionUnit.BED_TICKS), TileReductionUnit.ENERGY, seconds(TileReductionUnit.CYCLE_TICKS),
+						TileReductionUnit.ENERGY, TileReductionUnit.HOLD_ENERGY, TileReductionUnit.IDLE_ENERGY}),
+				table("ia_reduction_unit7", () -> new Object[]{TileReductionUnit.HYDROGEN_PER_CYCLE, TileReductionUnit.WATER_PER_CYCLE}));
 		add("ia_conversion_unit", ENRICHMENT,
 				text("ia_conversion_unit0"),
 				new ManualPageMultiblock(manual, "ia_conversion_unit1", immersiveatomic.common.multiblock.MultiblockConversionUnit.instance),

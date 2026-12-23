@@ -12,7 +12,7 @@ public class ChemicalProcessorStructureTest
 	{
 		// Counts read from the dev world build (x401..404, y4..9, z1246..1249)
 		expect(SHAPE.count('F'), 16, "steel fences");
-		expect(SHAPE.count('I'), 24, "iron sheetmetal");
+		expect(SHAPE.count('I'), 16, "iron sheetmetal");
 		expect(SHAPE.count('s'), 6, "steel scaffolding");
 		expect(SHAPE.count('S'), 9, "steel sheetmetal");
 		expect(SHAPE.count('b'), 10, "steel sheetmetal slabs");
@@ -22,12 +22,12 @@ public class ChemicalProcessorStructureTest
 		expect(SHAPE.count('P'), 2, "one pump, two halves");
 		expect(SHAPE.count('p'), 3, "fluid pipes");
 		expect(SHAPE.get(-3, 0, -3), 'P', "pump at the left front corner");
-		expect(SHAPE.count('Q'), 2, "chemical engineering");
+		expect(SHAPE.count('Q'), 10, "chemical engineering");
 		expect(SHAPE.count('R'), 1, "redstone engineering");
 		expect(SHAPE.totalParts(), 84, "total parts");
 
 		expect(SHAPE.get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), 'I', "master is a block of the reactor");
+		expect(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), 'Q', "master is in the reactor's core");
 		// Ports, as on the model
 		port(-1, -1, -3, 'l', PORT_WATER, 0, -1);
 		port(-2, -1, -3, 'Q', PORT_EFFLUENT, 0, -1);

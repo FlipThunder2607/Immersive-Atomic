@@ -246,6 +246,10 @@ public final class IASounds
 			soundReconversion[i] = soundSet(event, "reconversion_" + RECONVERSION_LOOPS[i]);
 		for(int i = 0; i < RECONVERSION_SHOTS.length; i++)
 			soundReconversionCabin[i] = sound(event, "reconversion_cabin_" + RECONVERSION_SHOTS[i]);
+		for(int i = 0; i < REDUCTION_LOOPS.length; i++)
+			soundReduction[i] = soundSet(event, "reduction_" + REDUCTION_LOOPS[i]);
+		for(int i = 0; i < REDUCTION_SHOTS.length; i++)
+			soundReductionShots[i] = sound(event, "reduction_" + REDUCTION_SHOTS[i]);
 		soundConversionScrubberStart = sound(event, "conversion_scrubber_start");
 		soundConversionScrubberLoop = sound(event, "conversion_scrubber_loop");
 		soundConversionScrubberStop = sound(event, "conversion_scrubber_stop");
@@ -259,6 +263,11 @@ public final class IASounds
 	static final String[] RECONVERSION_LOOPS = {"hydrolysis", "reduction", "pump", "cabin"}, RECONVERSION_SHOTS = {"door", "lift", "clamps", "screw", "servo", "label", "vacuum", "pour", "pour_short"};
 	public static final SoundEvent[][] soundReconversion = new SoundEvent[RECONVERSION_LOOPS.length][];
 	public static final SoundEvent[] soundReconversionCabin = new SoundEvent[RECONVERSION_SHOTS.length];
+
+	/** The Reduction Unit's loops (start, loop, stop), each from its own part, and its hoist's and filter's short sounds. */
+	static final String[] REDUCTION_LOOPS = {"bed", "heater", "screw"}, REDUCTION_SHOTS = {"hoist_down", "hoist_up", "hoist_travel", "clamp", "pour", "push", "blast", "unclamp"};
+	public static final SoundEvent[][] soundReduction = new SoundEvent[REDUCTION_LOOPS.length][];
+	public static final SoundEvent[] soundReductionShots = new SoundEvent[REDUCTION_SHOTS.length];
 
 	static net.minecraft.util.SoundEvent[] soundSet(RegistryEvent.Register<SoundEvent> event, String name)
 	{

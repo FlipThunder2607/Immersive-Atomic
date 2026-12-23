@@ -15,7 +15,7 @@ public class MachineSettingsTest
 {
 	static final Class<?>[] TILES = {TileChemicalProcessor.class, TileFilterPress.class, TileChemicalSeparator.class, TileMetalExtractor.class,
 			TilePrecipitationUnit.class, TileIndustrialDryer.class, TileSulfuricAcidUnit.class, TileHFKiln.class, TileElectrolyzer.class, TileConversionUnit.class,
-			TileDeconversionUnit.class, TileAssemblyStation.class, TileReconversionUnit.class, TileAchesonFurnace.class, TilePelletPress.class, PressLot.class};
+			TileDeconversionUnit.class, TileAssemblyStation.class, TileReconversionUnit.class, TileAchesonFurnace.class, TilePelletPress.class, PressLot.class, TileReductionUnit.class};
 
 	/** Every number the config can change in the machines. */
 	static Map<String, Double> numbers() throws Exception
@@ -81,6 +81,7 @@ public class MachineSettingsTest
 		check(TilePrecipitationUnit.STORAGE_CAPACITY >= TilePrecipitationUnit.BATCH_SOLUTION && TilePrecipitationUnit.EFFLUENT_CAPACITY >= TilePrecipitationUnit.EFFLUENT_PER_BATCH, "precipitation");
 		check(TileSulfuricAcidUnit.WATER_CAPACITY >= 9 * TileSulfuricAcidUnit.WATER_PER_CYCLE && TileSulfuricAcidUnit.STEAM_CAPACITY >= 9 * TileSulfuricAcidUnit.STEAM_PER_CYCLE, "acid unit, a block of sulfur");
 		check(TileElectrolyzer.H2_CAPACITY >= TileElectrolyzer.H2_PER_CYCLE && TileElectrolyzer.HEAVY_WATER_CAPACITY >= TileElectrolyzer.HEAVY_WATER_PER_CYCLE, "electrolyzer");
+		check(TileReductionUnit.TANK_CAPACITY >= TileReductionUnit.HYDROGEN_PER_CYCLE && TileReductionUnit.TANK_CAPACITY >= TileReductionUnit.WATER_PER_CYCLE, "reduction");
 		check(TileReconversionUnit.TANK_CAPACITY >= TileReconversionUnit.UF6_PER_CYCLE, "reconversion");
 		System.out.println("MachineSettingsTest OK");
 	}

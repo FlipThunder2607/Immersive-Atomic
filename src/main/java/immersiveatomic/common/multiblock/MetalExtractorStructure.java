@@ -1,12 +1,12 @@
 package immersiveatomic.common.multiblock;
 
-/** Saved 5 x 7 footprint, 123 blocks (the dev world build of 20/12/2026, x401..405 y4..9 z1277..1283), with the trigger on the back-right corner in the north-facing template. */
+/** Saved 5 x 7 footprint, 129 blocks (the dev world build of 23/12/2026, x401..405 y4..9 z1277..1283), with the trigger on the back-right corner in the north-facing template. */
 public final class MetalExtractorStructure
 {
-	// Rows run north to south, columns west to east. I = iron sheetmetal.
+	// Rows run north to south, columns west to east. I = iron sheetmetal, Q = chemical engineering (the ports of the effluent and the bottom of the vat).
 	static final String[][] LAYERS = {
-		{"sQSSs", "sSSSl", "sSSSs", "sSSSs", "sSSSl", "sSSSl", "sQSSs"},
-		{"STSSS", "S..SS", "H..SS", "S..SS", "STSGG", "IIpGG", "IIPHR"},
+		{"sQSSs", "sSSSs", "sSSSl", "sSSSs", "sSSSl", "sSSSs", "sQSSs"},
+		{"STSSS", "SQQSS", "HQQSS", "SQQSS", "STSGG", "IIpGG", "IIPHR"},
 		{"STSHH", "S..HH", "S..HH", "S..HH", "STSGG", "II.GG", "IIPHH"},
 		{"sls..", ".....", ".....", ".....", "slsGG", "II.GG", "II.HH"},
 		{"sls..", ".....", ".....", ".....", "sls..", ".....", "....."},

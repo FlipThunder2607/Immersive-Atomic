@@ -7,28 +7,28 @@ public class ChemicalSeparatorStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (save "Saa S", x401..406, y4..8, z1265..1273, 20/12/2026)
+		// Counts read from the dev world build (save "Saa S", x401..406, y4..8, z1265..1273, 23/12/2026)
 		expect(SHAPE.count('s'), 17, "steel scaffolding");
-		expect(SHAPE.count('l'), 4, "light engineering");
+		expect(SHAPE.count('l'), 2, "light engineering");
 		expect(SHAPE.count('H'), 7, "heavy engineering");
 		expect(SHAPE.count('R'), 1, "redstone engineering");
 		expect(SHAPE.count('G'), 2, "generators");
-		expect(SHAPE.count('S'), 46, "steel sheetmetal");
+		expect(SHAPE.count('S'), 52, "steel sheetmetal");
 		expect(SHAPE.count('I'), 40, "iron sheetmetal");
 		expect(SHAPE.count('i'), 20, "iron sheetmetal slabs");
 		expect(SHAPE.count('T'), 1, "steel block");
 		expect(SHAPE.count('B'), 2, "metal barrels");
 		expect(SHAPE.count('P'), 4, "fluid pump halves");
 		expect(SHAPE.count('p'), 12, "fluid pipes");
-		expect(SHAPE.count('Q'), 3, "chemical engineering");
-		expect(SHAPE.totalParts(), 159, "total parts");
+		expect(SHAPE.count('Q'), 5, "chemical engineering");
+		expect(SHAPE.totalParts(), 165, "total parts");
 
 		expect(SHAPE.get(0, 0, 0), TRIGGER, "trigger at origin");
 		expect(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), 'S', "master is the middle base sheetmetal");
 		// Ports, as on the model
 		expect(SHAPE.get(-1, -1, 0), 'Q', "crude solution input");
-		expect(SHAPE.get(2, -1, 0), 'l', "stripping solution input");
-		expect(SHAPE.get(3, -1, 4), 'l', "solvent input");
+		expect(SHAPE.get(2, -1, 0), 'Q', "stripping solution input");
+		expect(SHAPE.get(3, -1, 4), 'Q', "solvent input");
 		expect(SHAPE.get(-1, -1, 8), 'Q', "effluent output");
 		expect(SHAPE.get(2, -1, 8), 'Q', "purified solution output");
 		expect(SHAPE.get(0, 2, 0), 'H', "energy, left top heavy engineering");

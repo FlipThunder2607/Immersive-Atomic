@@ -34,6 +34,7 @@ public class IAWailaPlugin implements IWailaPlugin
 		machine(registrar, immersiveatomic.common.block.BlockDeconversionUnit.class, () -> IAContent.itemDeconversionUnit);
 		machine(registrar, BlockElectrolyzer.class, () -> IAContent.itemElectrolyzer);
 		machine(registrar, immersiveatomic.common.block.BlockConversionUnit.class, () -> IAContent.itemConversionUnit);
+		machine(registrar, immersiveatomic.common.block.BlockReductionUnit.class, () -> IAContent.itemReductionUnit);
 		machine(registrar, immersiveatomic.common.block.BlockEnrichmentUnit.class, () -> IAContent.itemEnrichmentUnit);
 		registrar.registerStackProvider(new IWailaDataProvider()
 		{

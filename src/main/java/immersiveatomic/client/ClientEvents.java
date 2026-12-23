@@ -73,6 +73,7 @@ public class ClientEvents
 		for(Item item : IAContent.itemComputerMachines)
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
 		ModelLoader.setCustomModelResourceLocation(IAContent.itemConversionUnit, 0, new ModelResourceLocation(IAContent.itemConversionUnit.getRegistryName(), "inventory"));
+		ModelLoader.setCustomModelResourceLocation(IAContent.itemReductionUnit, 0, new ModelResourceLocation(IAContent.itemReductionUnit.getRegistryName(), "inventory"));
 		ModelLoader.setCustomModelResourceLocation(IAContent.itemEnrichmentUnit, 0, new ModelResourceLocation(IAContent.itemEnrichmentUnit.getRegistryName(), "inventory"));
 		ModelLoader.setCustomModelResourceLocation(IAContent.itemDeconversionUnit, 0, new ModelResourceLocation(IAContent.itemDeconversionUnit.getRegistryName(), "inventory"));
 		ModelLoader.setCustomModelResourceLocation(IAContent.itemAssemblyStation, 0, new ModelResourceLocation(IAContent.itemAssemblyStation.getRegistryName(), "inventory"));
@@ -81,7 +82,7 @@ public class ClientEvents
 		ModelLoader.setCustomModelResourceLocation(IAContent.itemNuclearGraphite, 0, new ModelResourceLocation(IAContent.itemNuclearGraphite.getRegistryName(), "inventory"));
 		// The formed machines' whole models, for FormedPreview
 		java.util.List<Item> previews = new java.util.ArrayList<>(java.util.Arrays.asList(IAContent.itemChemicalProcessor, IAContent.itemFilterPress, IAContent.itemChemicalSeparator, IAContent.itemMetalExtractor, IAContent.itemPrecipitationUnit,
-				IAContent.itemIndustrialDryer, IAContent.itemSulfuricAcidUnit, IAContent.itemHFKiln, IAContent.itemElectrolyzer, IAContent.itemConversionUnit, IAContent.itemEnrichmentUnit, IAContent.itemDeconversionUnit, IAContent.itemAssemblyStation, IAContent.itemReconversionUnit, IAContent.itemAchesonFurnace));
+				IAContent.itemIndustrialDryer, IAContent.itemSulfuricAcidUnit, IAContent.itemHFKiln, IAContent.itemElectrolyzer, IAContent.itemReductionUnit, IAContent.itemConversionUnit, IAContent.itemEnrichmentUnit, IAContent.itemDeconversionUnit, IAContent.itemAssemblyStation, IAContent.itemReconversionUnit, IAContent.itemAchesonFurnace));
 		previews.addAll(java.util.Arrays.asList(IAContent.itemComputerMachines));
 		// the Chemical Processing Unit's ends, drawn where no other machine is joined on (JoinedMachineModel)
 		for(String end : new String[]{"left", "right"})
@@ -173,6 +174,7 @@ public class ClientEvents
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileInstrumentationWorkbench.class, new RenderInstrumentationWorkbench());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileSulfuricAcidUnit.class, new RenderSulfuricAcidUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileConversionUnit.class, new RenderConversionUnit());
+		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileReductionUnit.class, new RenderReductionUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileEnrichmentUnit.class, new RenderEnrichmentUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileIndustrialDryer.class, new RenderIndustrialDryer());
 	}
@@ -215,6 +217,7 @@ public class ClientEvents
 		RenderConversionUnit.GLASS.bake();
 		RenderConversionUnit.LEDS.bake();
 		RenderConversionUnit.COILS.bake();
+		RenderReductionUnit.bake();
 		RenderEnrichmentUnit.GLOW.bake();
 		RenderEnrichmentUnit.COPPER.bake();
 		RenderIndustrialDryer.bake();
@@ -228,7 +231,7 @@ public class ClientEvents
 		}
 		// Every part of a formed machine draws its own slice of the machine's model
 		java.util.List<Block> sliced = new java.util.ArrayList<>(java.util.Arrays.asList(IAContent.blockChemicalProcessor, IAContent.blockFilterPress, IAContent.blockChemicalSeparator, IAContent.blockMetalExtractor,
-				IAContent.blockPrecipitationUnit, IAContent.blockIndustrialDryer, IAContent.blockSulfuricAcidUnit, IAContent.blockHFKiln, IAContent.blockElectrolyzer, IAContent.blockConversionUnit, IAContent.blockEnrichmentUnit, IAContent.blockDeconversionUnit));
+				IAContent.blockPrecipitationUnit, IAContent.blockIndustrialDryer, IAContent.blockSulfuricAcidUnit, IAContent.blockHFKiln, IAContent.blockElectrolyzer, IAContent.blockReductionUnit, IAContent.blockConversionUnit, IAContent.blockEnrichmentUnit, IAContent.blockDeconversionUnit));
 		sliced.addAll(java.util.Arrays.asList(IAContent.blockComputerMachines));
 		sliced.addAll(java.util.Arrays.asList(IAContent.blockFuelLine));
 		for(Block b : sliced)

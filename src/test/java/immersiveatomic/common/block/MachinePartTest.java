@@ -47,6 +47,8 @@ public class MachinePartTest
 				ConversionUnitStructure.MASTER_DY, ConversionUnitStructure.MIN_DZ, ConversionUnitStructure.MAX_DZ, ConversionUnitStructure.MASTER_DZ) <= 14, "Conversion Unit's reach");
 		MachineStructure e = EnrichmentUnitStructure.shape(EnrichmentUnitStructure.MAX_MODULES);
 		check(farthest(e.minDx, e.maxDx, e.masterDx, e.minDy, e.maxDy, e.masterDy, e.minDz, e.maxDz, e.masterDz) <= immersiveatomic.common.gui.ContainerEnrichmentUnit.REACH, "Enrichment Unit's reach");
+		immersiveatomic.common.multiblock.MachineStructure r = immersiveatomic.common.multiblock.ReductionUnitStructure.SHAPE;
+		check(farthest(r.minDx, r.maxDx, r.masterDx, r.minDy, r.maxDy, r.masterDy, r.minDz, r.maxDz, r.masterDz) <= immersiveatomic.common.gui.ContainerReductionUnit.REACH, "Reduction Unit's reach");
 		check(farthest(SulfuricAcidUnitStructure.SHAPE.minDx, SulfuricAcidUnitStructure.SHAPE.maxDx, SulfuricAcidUnitStructure.SHAPE.masterDx, SulfuricAcidUnitStructure.SHAPE.minDy, SulfuricAcidUnitStructure.SHAPE.maxDy,
 				SulfuricAcidUnitStructure.SHAPE.masterDy, SulfuricAcidUnitStructure.SHAPE.minDz, SulfuricAcidUnitStructure.SHAPE.maxDz, SulfuricAcidUnitStructure.SHAPE.masterDz) <= 9, "Sulfuric Acid Unit's reach");
 		MachineStructure p = PrecipitationUnitStructure.SHAPE;

@@ -20,7 +20,7 @@ import java.util.Set;
 /**
  * Content that is in the game but not finished (16/11/2026, release 0.2.0): its tooltip ends with "Work in progress"
  * (HazardTooltips). The computers' blocks with 3D models (devices, conduit, data coil, link connector and relay) and the
- * new line 2 chain's items and fluids that nothing makes or uses yet (uranium dioxide, green salt, dilute hydrofluoric
+ * new line 2 chain's items and fluids that nothing uses yet (uranium dioxide, which the Reduction Unit makes, green salt, dilute hydrofluoric
  * acid, 90% hexafluoride; the fluids through their buckets).
  * Releases also leave out what cannot be used at all ({@link #PREVIEW}): the computers, the Modular Assembly Station, the
  * Pellet Press and the Sintering Furnace cannot be formed, and their items have no recipe, creative tab or manual entry.

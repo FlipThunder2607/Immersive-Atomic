@@ -1,0 +1,42 @@
+newmtl common_cables_worn
+map_Kd #common_cables_worn
+
+newmtl concentrate_drum_band_yellow
+map_Kd #concentrate_drum_band_yellow
+
+newmtl concentrate_drum_clamp
+map_Kd #concentrate_drum_clamp
+
+newmtl concentrate_drum_lid
+map_Kd #concentrate_drum_lid
+
+newmtl concentrate_drum_metal
+map_Kd #concentrate_drum_metal
+
+newmtl concentrate_drum_sign_yellow
+map_Kd #concentrate_drum_sign_yellow
+
+newmtl crusher
+map_Kd #crusher
+
+newmtl enrichment_unit_red_led
+map_Kd #enrichment_unit_red_led
+
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl reduction_unit_additions_2
+map_Kd #reduction_unit_additions_2
+
+newmtl reduction_unit_drum_station
+map_Kd #reduction_unit_drum_station
+

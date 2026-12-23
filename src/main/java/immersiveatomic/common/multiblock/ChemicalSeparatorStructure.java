@@ -1,7 +1,7 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Chemical Separation Unit, block by block: 6 deep x 5 high x 9 long, 159 blocks (the 20/12/2026 build, x401..406
+ * Chemical Separation Unit, block by block: 6 deep x 5 high x 9 long, 165 blocks (the 23/12/2026 build, x401..406
  * y4..8 z1265..1273). Two mixer-settlers side by side along the machine: the extraction settler at the front, the
  * stripping one at the back, each with its mixer at the left (north) end; the solvent tank, the two pumps and the
  * exhaust stack between them; the electrical cabinet on the left end.
@@ -24,11 +24,11 @@ public final class ChemicalSeparatorStructure
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
-					"sQSSls",
+					"sQSSQs",
 					"sSSSSs",
 					"sSSSSs",
 					"sSSSSs",
-					"sSSSSl",
+					"sSSSSQ",
 					"sSSSSs",
 					"sSSSSs",
 					"sSPPSs",
@@ -55,8 +55,8 @@ public final class ChemicalSeparatorStructure
 					"......"},
 			{ // y 7
 					"..HH..",
-					".l..l.",
-					"......",
+					"Sl..lS",
+					"SS..SS",
 					"ii..ii",
 					"ii..ii",
 					"ii.pii",

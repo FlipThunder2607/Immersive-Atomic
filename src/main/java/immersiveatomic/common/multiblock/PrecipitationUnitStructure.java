@@ -2,7 +2,7 @@ package immersiveatomic.common.multiblock;
 
 /**
  * Precipitation Unit, block by block: 5 wide x 9 long x 7 high, 145 blocks (the dev world build in save Saa S,
- * x401..405 y4..10 z1287..1295, read 22/12/2026). On a scaffolding and steel floor: the drum filter (radiators) at the
+ * x401..405 y4..10 z1287..1295, read 23/12/2026). On a scaffolding and steel floor: the drum filter (radiators over an iron sheetmetal trough) at the
  * south end, the thickener (iron sheetmetal on steel fences) in the middle, the crystalliser (iron sheetmetal, chemical
  * engineering core, slabs on top) at the north end with the control panel in front of it, the electrical cabinet (heavy engineering,
  * redstone engineering trigger) at the south-east corner, the filtrate pump beside it.
@@ -27,7 +27,7 @@ public final class PrecipitationUnitStructure
 			{ // y 4
 					"sSQSs", "sSSSl", "sSSSs", "sSSSs", "sSSSQ", "sSSSs", "sSSSP", "sSSSs", "slSSs"},
 			{ // y 5
-					".SSS.", "HSSSS", ".SSS.", ".f.f.", "..S.p", "..S..", ".f.fP", "llllR", "llllH"},
+					".SSS.", "HSSSS", ".SSS.", ".f.f.", "..S.p", "..S..", ".f.fP", "lIIIR", "lIIIH"},
 			{ // y 6
 					".III.", ".IQIS", ".III.", ".III.", ".IlIp", ".IlI.", ".III.", "GrrrH", "GrrrH"},
 			{ // y 7

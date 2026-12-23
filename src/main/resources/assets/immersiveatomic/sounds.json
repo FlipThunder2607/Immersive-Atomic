@@ -973,5 +973,107 @@
     "sounds": [
       "immersiveatomic:precipitation_pump_stop"
     ]
+  },
+  "reduction_bed_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_bed_start"
+    ]
+  },
+  "reduction_bed_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_bed_loop"
+    ]
+  },
+  "reduction_bed_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_bed_stop"
+    ]
+  },
+  "reduction_heater_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_heater_start"
+    ]
+  },
+  "reduction_heater_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_heater_loop"
+    ]
+  },
+  "reduction_heater_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_heater_stop"
+    ]
+  },
+  "reduction_screw_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_screw_start"
+    ]
+  },
+  "reduction_screw_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_screw_loop"
+    ]
+  },
+  "reduction_screw_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_screw_stop"
+    ]
+  },
+  "reduction_hoist_down": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_hoist_down"
+    ]
+  },
+  "reduction_hoist_up": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_hoist_up"
+    ]
+  },
+  "reduction_hoist_travel": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_hoist_travel"
+    ]
+  },
+  "reduction_clamp": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_clamp"
+    ]
+  },
+  "reduction_pour": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_pour"
+    ]
+  },
+  "reduction_push": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_push"
+    ]
+  },
+  "reduction_blast": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_blast"
+    ]
+  },
+  "reduction_unclamp": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:reduction_unclamp"
+    ]
   }
 }

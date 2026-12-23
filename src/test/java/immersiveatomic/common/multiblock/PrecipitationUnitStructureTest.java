@@ -7,10 +7,10 @@ public class PrecipitationUnitStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build (save Saa S, x401..405 y4..10 z1287..1295, 22/12/2026)
+		// Counts read from the dev world build (save Saa S, x401..405 y4..10 z1287..1295, 23/12/2026)
 		expect(SHAPE.count('s'), 15, "steel scaffolding");
 		expect(SHAPE.count('f'), 4, "steel fences");
-		expect(SHAPE.count('l'), 13, "light engineering");
+		expect(SHAPE.count('l'), 7, "light engineering");
 		expect(SHAPE.count('H'), 6, "heavy engineering");
 		expect(SHAPE.count('R'), 1, "redstone engineering");
 		expect(SHAPE.count('G'), 5, "generators");
@@ -18,7 +18,7 @@ public class PrecipitationUnitStructureTest
 		expect(SHAPE.count('P'), 2, "fluid pump halves (1 pump)");
 		expect(SHAPE.count('p'), 5, "fluid pipes");
 		expect(SHAPE.count('S'), 41, "steel sheetmetal");
-		expect(SHAPE.count('I'), 34, "iron sheetmetal");
+		expect(SHAPE.count('I'), 40, "iron sheetmetal");
 		expect(SHAPE.count('a'), 8, "iron sheetmetal slabs");
 		expect(SHAPE.count('Q'), 5, "chemical engineering");
 		expect(SHAPE.totalParts(), 145, "total parts");
@@ -44,7 +44,7 @@ public class PrecipitationUnitStructureTest
 		// The parts that sound (TilePrecipitationUnit) must be there, or the machine is silent
 		expect(SHAPE.get(-2, 5, -6), 'G', "agitator's motor");
 		expect(SHAPE.get(0, 0, -1), 'P', "filtrate pump");
-		expect(SHAPE.get(-2, 0, 0), 'l', "drum filter");
+		expect(SHAPE.get(-2, 0, 0), 'I', "drum filter");
 		// The pumps are two high: every pump half has its other half above or below
 		for(int dy = SHAPE.minDy; dy <= SHAPE.maxDy; dy++)
 			for(int dz = SHAPE.minDz; dz <= SHAPE.maxDz; dz++)
