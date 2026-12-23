@@ -219,8 +219,8 @@ public class IAConfig
 		public Machine conversionUnit = new Machine();
 
 		@Config.Name("enrichment_unit")
-		@Config.Comment("Enrichment Units, every size (line 2). Time: the cycle (the centrifuges' spin-up is not affected)")
-		public Machine enrichmentUnit = new Machine();
+		@Config.Comment("Enrichment Unit (line 2). Time: the cycle (the centrifuges' spin-up is not affected)")
+		public EnrichmentUnit enrichmentUnit = new EnrichmentUnit();
 
 		@Config.Name("deconversion_unit")
 		@Config.Comment("Deconversion Unit (line 2). Time: the cycle")
@@ -243,7 +243,7 @@ public class IAConfig
 		public AssemblyStation assemblyStation = new AssemblyStation();
 	}
 
-	/** The line 2 machines still to be redone (Conversion, Enrichment): the two modifiers only. */
+	/** The line 2 machine still to be redone (Conversion): the two modifiers only. */
 	public static class Machine
 	{
 		@Config.Comment("A modifier to apply to the energy this machine uses (its energy buffer grows with it)")
@@ -334,6 +334,30 @@ public class IAConfig
 		@Config.Comment(RATE)
 		@Config.RangeInt(min = 1, max = 100000)
 		public int outputRate = 100;
+		@Config.Comment(IDLE)
+		@Config.RangeInt(min = 0, max = 1000)
+		public int idleEnergy = 1;
+	}
+
+	public static class EnrichmentUnit
+	{
+		@Config.Comment(ENERGY)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double energyModifier = 1;
+		@Config.Comment(TIME)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double timeModifier = 1;
+		@Config.Comment(BUFFER)
+		@Config.RangeInt(min = 16000, max = 100000000)
+		@Config.RequiresWorldRestart
+		public int energyCapacity = 32000;
+		@Config.Comment(TANK)
+		@Config.RangeInt(min = 10000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int tankCapacity = 16000;
+		@Config.Comment(RATE)
+		@Config.RangeInt(min = 1, max = 100000)
+		public int outputRate = 200;
 		@Config.Comment(IDLE)
 		@Config.RangeInt(min = 0, max = 1000)
 		public int idleEnergy = 1;

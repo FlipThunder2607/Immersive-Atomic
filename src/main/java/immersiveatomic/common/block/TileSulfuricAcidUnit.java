@@ -525,6 +525,12 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		markDirty();
 	}
 
+	@Override
+	public float arrowDone()
+	{
+		return progress / (float)(CYCLE_TICKS * cycleSize);
+	}
+
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)

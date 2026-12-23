@@ -30,9 +30,11 @@ import net.minecraftforge.common.property.IExtendedBlockState;
 
 /**
  * A formed machine's whole model (baked in the master block's space, already turned by the blockstate), cut into one
- * slice per block: a part gets the quads whose middle lies inside its own block, moved into its own space. Quads in a
- * block that is not part of the structure (a chimney above the roof) go to the master. A quad on a block's face counts
- * for the block behind it. Slices are cut once and kept.
+ * slice per block: a part gets the quads whose middle lies inside its own block, moved into its own space. A quad that
+ * reaches past its block is cut at the blocks' sides first: the game hides a chunk section that is out of view, and a long
+ * pipe drawn by a block of that section went with it, although its other end was in sight (22/12/2026). Quads in a block
+ * that is not part of the structure (a chimney above the roof) go to the nearest part. A quad on a block's face counts for
+ * the block behind it. Slices are cut once and kept.
  */
 public class SlicedMachineModel implements IBakedModel
 {
@@ -89,10 +91,6 @@ public class SlicedMachineModel implements IBakedModel
 		Map<BlockPos, List<BakedQuad>> cells = byCell.computeIfAbsent(side == null ? 6 : side.ordinal(), k -> group(side));
 		for(BakedQuad q : cells.getOrDefault(offset, Collections.emptyList()))
 			out.add(master ? q : moved(q, -offset.getX(), -offset.getY(), -offset.getZ()));
-		if(master)
-			for(Map.Entry<BlockPos, List<BakedQuad>> e : cells.entrySet())
-				if(!e.getKey().equals(offset) && !block.isPartAt(facing, mirrored, e.getKey()))
-					out.addAll(e.getValue());
 		return out;
 	}
 
@@ -107,9 +105,82 @@ public class SlicedMachineModel implements IBakedModel
 			quads = whole.getQuads(null, side, 0);
 		}
 		Map<BlockPos, List<BakedQuad>> cells = new java.util.HashMap<>();
-		for(BakedQuad q : quads)
-			cells.computeIfAbsent(cell(q), k -> new ArrayList<>()).add(q);
+		for(BakedQuad quad : quads)
+			for(BakedQuad q : cut(quad))
+				cells.computeIfAbsent(nearestPart(cell(q)), k -> new ArrayList<>()).add(q);
 		return cells;
+	}
+
+	/** The part closest to a block of the model, itself if it is one; the master when none is within FAR blocks. */
+	private BlockPos nearestPart(BlockPos p)
+	{
+		if(block.isPartAt(facing, mirrored, p))
+			return p;
+		BlockPos best = BlockPos.ORIGIN;
+		double least = Double.MAX_VALUE;
+		for(BlockPos b : BlockPos.getAllInBox(p.add(-FAR, -FAR, -FAR), p.add(FAR, FAR, FAR)))
+			if(b.distanceSq(p) < least && block.isPartAt(facing, mirrored, b))
+			{
+				least = b.distanceSq(p);
+				best = b;
+			}
+		return best;
+	}
+
+	private static final int FAR = 3;
+	/** How far a quad may reach past its block, in blocks, before it is cut. */
+	static final float REACH = .5F;
+
+	/** The quad in pieces that stay in their blocks; one it cannot cut straight across (a corner over the side) stays whole. */
+	static List<BakedQuad> cut(BakedQuad q)
+	{
+		List<BakedQuad> out = new ArrayList<>();
+		cut(q, out);
+		return out;
+	}
+
+	private static void cut(BakedQuad q, List<BakedQuad> out)
+	{
+		int[] data = q.getVertexData();
+		VertexFormat format = q.getFormat();
+		int stride = format.getIntegerSize(), pos = positionOffset(format);
+		BlockPos cell = cell(q);
+		int[] corner = {cell.getX(), cell.getY(), cell.getZ()};
+		for(int axis = 0; axis < 3; axis++)
+		{
+			float[] at = new float[4];
+			for(int v = 0; v < 4; v++)
+				at[v] = Float.intBitsToFloat(data[v * stride + pos + axis]);
+			float below = corner[axis] - Math.min(Math.min(at[0], at[1]), Math.min(at[2], at[3])), above = Math.max(Math.max(at[0], at[1]), Math.max(at[2], at[3])) - corner[axis] - 1;
+			if(Math.max(below, above) <= REACH)
+				continue;
+			float side = above >= below ? corner[axis] + 1 : corner[axis];
+			boolean[] under = {at[0] < side, at[1] < side, at[2] < side, at[3] < side};
+			for(int first = 0; first < 2; first++)          // the two opposite edges it crosses: 0-1 and 3-2, or 1-2 and 0-3
+			{
+				int a = first, b = first + 1, c = (first + 2) % 4, d = (first + 3) % 4;
+				if(under[a] == under[b] || under[d] != under[a] || under[c] != under[b])
+					continue;
+				int[] near = data.clone(), rest = data.clone();
+				between(data, format, stride, pos, a, b, (side - at[a]) / (at[b] - at[a]), near, b, rest, a);
+				between(data, format, stride, pos, d, c, (side - at[d]) / (at[c] - at[d]), near, c, rest, d);
+				cut(new BakedQuad(near, q.getTintIndex(), q.getFace(), q.getSprite(), q.shouldApplyDiffuseLighting(), format), out);
+				cut(new BakedQuad(rest, q.getTintIndex(), q.getFace(), q.getSprite(), q.shouldApplyDiffuseLighting(), format), out);
+				return;
+			}
+		}
+		out.add(q);
+	}
+
+	/** Puts the point t of the way from corner a to corner b (place and texture) in both pieces. */
+	private static void between(int[] data, VertexFormat format, int stride, int pos, int a, int b, float t, int[] near, int nearCorner, int[] rest, int restCorner)
+	{
+		int uv = format.getUvOffsetById(0) / 4;
+		for(int i : new int[]{pos, pos + 1, pos + 2, uv, uv + 1})
+		{
+			float from = Float.intBitsToFloat(data[a * stride + i]), to = Float.intBitsToFloat(data[b * stride + i]);
+			near[nearCorner * stride + i] = rest[restCorner * stride + i] = Float.floatToRawIntBits(from + (to - from) * t);
+		}
 	}
 
 	static int positionOffset(VertexFormat format)

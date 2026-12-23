@@ -14,7 +14,7 @@ import immersiveatomic.common.block.TileChemicalSeparator;
 import immersiveatomic.common.block.TileConversionUnit;
 import immersiveatomic.common.block.TileDeconversionUnit;
 import immersiveatomic.common.block.TileElectrolyzer;
-import immersiveatomic.common.block.TileEnrichmentBase;
+import immersiveatomic.common.block.TileEnrichmentUnit;
 import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.block.TileHFKiln;
 import immersiveatomic.common.block.TileIndustrialDryer;
@@ -144,7 +144,7 @@ public final class MachineSettings
 		TileHFKiln.configure(m.hfKiln);
 		TileElectrolyzer.configure(m.electrolyzer);
 		TileConversionUnit.configure(m.conversionUnit.energyModifier, m.conversionUnit.timeModifier);
-		TileEnrichmentBase.configure(m.enrichmentUnit.energyModifier, m.enrichmentUnit.timeModifier);
+		TileEnrichmentUnit.configure(m.enrichmentUnit);
 		TileDeconversionUnit.configure(m.deconversionUnit);
 		TileAssemblyStation.configure(m.assemblyStation);
 		TileReconversionUnit.configure(m.reconversionUnit);

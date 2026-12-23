@@ -1175,6 +1175,22 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	}
 
 	@Override
+	public float arrowDone()
+	{
+		int move = moveTicks(), filter = filterTicks();
+		float all = 2 * move + filter + FALL_TICKS;
+		switch(phase)
+		{
+			case PHASE_OPEN: return 0;
+			case PHASE_CLOSING: return phaseTicks / all;
+			case PHASE_CLOSED: return move / all;
+			case PHASE_OPENING: return (move + filter + phaseTicks) / all;
+			case PHASE_WASHING: return 1;
+			default: return (move + phaseTicks) / all;
+		}
+	}
+
+	@Override
 	public void onChunkUnload()
 	{
 		super.onChunkUnload();

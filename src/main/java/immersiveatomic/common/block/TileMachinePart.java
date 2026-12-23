@@ -223,6 +223,12 @@ public abstract class TileMachinePart extends TileEntity implements MachinePartT
 		return master();
 	}
 
+	/** Master: how much of the batch under way is done, 0 to 1: the interface's arrow. */
+	public float arrowDone()
+	{
+		return 0;
+	}
+
 	/** Drops what the machine holds, on the master, as it comes apart. */
 	public abstract void dropContents();
 

@@ -10,6 +10,7 @@ import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
@@ -28,6 +29,10 @@ public abstract class MachineContainer extends Container
 	private final int machineSlots;
 	private int[] sent;
 	private final WideValues wide = new WideValues();
+	/** How much of the interface's arrow is filled, in pixels: sent only as it grows by one. */
+	public static final int ARROW_LENGTH = 18;
+	private static final int ARROW_ID = 1000;
+	public int arrow;
 
 	/**
 	 * @param slotIds the inventory's slot behind each machine slot
@@ -66,12 +71,21 @@ public abstract class MachineContainer extends Container
 					WideValues.send(this, l, i, v[i]);
 		sent = v;
 		read();
+		int now = tile instanceof TileMachinePart ? MathHelper.ceil(((TileMachinePart)tile).arrowDone() * ARROW_LENGTH) : 0;
+		if(now != arrow)
+			for(IContainerListener l : listeners)
+				WideValues.send(this, l, ARROW_ID, now);
+		arrow = now;
 	}
 
 	@Override
 	public final void updateProgressBar(int id, int data)
 	{
-		if(wide.receive(id, data))
+		if(!wide.receive(id, data))
+			return;
+		if(id / 2 == ARROW_ID)
+			arrow = wide.value;
+		else
 			update(id / 2, wide.value);
 	}
 

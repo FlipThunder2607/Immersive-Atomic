@@ -152,9 +152,7 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 			// The client only confirms the hammer use; the server places the parts and syncs them
 			if(world.isRemote)
 				return true;
-			ItemStack held = player.getHeldItemMainhand();
-			ItemStack hammer = held.getItem().getToolClasses(held).contains(Lib.TOOL_HAMMER) ? held : player.getHeldItemOffhand();
-			if(MultiblockHandler.fireMultiblockFormationEventPost(player, this, pos, hammer).isCanceled())
+			if(!allowed(player, pos))
 				return false;
 			form(world, pos, facing, mirror);
 			return true;
@@ -162,10 +160,24 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 		return false;
 	}
 
+	/** Server: whether no other mod stops the formation. */
+	boolean allowed(EntityPlayer player, BlockPos pos)
+	{
+		ItemStack held = player.getHeldItemMainhand();
+		ItemStack hammer = held.getItem().getToolClasses(held).contains(Lib.TOOL_HAMMER) ? held : player.getHeldItemOffhand();
+		return !MultiblockHandler.fireMultiblockFormationEventPost(player, this, pos, hammer).isCanceled();
+	}
+
 	boolean structureCheck(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
 	{
+		return structureCheck(world, trigger, facing, mirror, structure.minDz);
+	}
+
+	/** Only the rows from {@code fromDz} on: what a machine that grows still lacks. */
+	boolean structureCheck(World world, BlockPos trigger, EnumFacing facing, boolean mirror, int fromDz)
+	{
 		for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
-			for(int dz = structure.minDz; dz <= structure.maxDz; dz++)
+			for(int dz = fromDz; dz <= structure.maxDz; dz++)
 				for(int dx = structure.minDx; dx <= structure.maxDx; dx++)
 				{
 					if(!structure.isPart(dx, dy, dz))
@@ -187,9 +199,19 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 
 	void form(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
 	{
+		form(world, trigger, facing, mirror, structure.minDz);
+	}
+
+	/** A part just placed, before it is sent to the clients. */
+	protected void placed(TileMachinePart part)
+	{
+	}
+
+	void form(World world, BlockPos trigger, EnumFacing facing, boolean mirror, int fromDz)
+	{
 		IBlockState formed = block().getDefaultState();
 		for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
-			for(int dz = structure.minDz; dz <= structure.maxDz; dz++)
+			for(int dz = fromDz; dz <= structure.maxDz; dz++)
 				for(int dx = structure.minDx; dx <= structure.maxDx; dx++)
 				{
 					if(!structure.isPart(dx, dy, dz))
@@ -208,6 +230,7 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 						TileMachinePart part = (TileMachinePart)te;
 						part.setPart(dx, dy, dz, facing, mirror);
 						part.setOriginal(original, originalNbt);
+						placed(part);
 						world.notifyBlockUpdate(partPos, formed, formed, 3);
 					}
 				}

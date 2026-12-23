@@ -711,6 +711,19 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		markDirty();
 	}
 
+	@Override
+	public float arrowDone()
+	{
+		float drain = batchDrainTicks(), all = PREPARE_TICKS + RECOVER_TICKS + drain;
+		switch(phase)
+		{
+			case PHASE_PREPARE: return phaseTicks / all;
+			case PHASE_RECOVER: return (PREPARE_TICKS + phaseTicks) / all;
+			case PHASE_DRAIN: return 1 - drain / all * vat.getFluidAmount() / BATCH;
+			default: return 0;
+		}
+	}
+
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)

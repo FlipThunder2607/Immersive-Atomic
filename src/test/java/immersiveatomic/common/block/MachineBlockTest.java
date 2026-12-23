@@ -17,7 +17,7 @@ public class MachineBlockTest
 	{
 		Bootstrap.register();
 		BlockMachine[] blocks = {new BlockChemicalProcessor(), new BlockMetalExtractor(), new BlockFilterPress(), new BlockChemicalSeparator(), new BlockPrecipitationUnit(),
-				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit()};
+				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit(), new BlockEnrichmentUnit()};
 		for(BlockMachine b : blocks)
 		{
 			String name = b.getRegistryName().getPath();
@@ -27,6 +27,8 @@ public class MachineBlockTest
 				variants = new JsonParser().parse(in).getAsJsonObject().getAsJsonObject("variants");
 			}
 			TreeSet<String> have = new TreeSet<>(), want = new TreeSet<>();
+			if(b instanceof BlockEnrichmentUnit)   // one file per module count (ClientEvents)
+				want.add(BlockEnrichmentUnit.MODULES.getName());
 			for(IProperty<?> p : b.getDefaultState().getPropertyKeys())
 				have.add(p.getName());
 			for(java.util.Map.Entry<String, com.google.gson.JsonElement> e : variants.entrySet())

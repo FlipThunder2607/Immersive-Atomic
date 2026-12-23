@@ -14,7 +14,7 @@ the release title always carry the same version.
 - **Config, machines**: each machine's tab also sets its energy buffer, tank sizes, output flow and standby energy, and where it
   applies the reactor's flows, the recycled effluent per batch, the insulating oil's wear, the heavy water per cycle, the
   furnace's heating time and the fast mode's loss. The defaults are the numbers the machines already had; the server's are sent
-  to its players. (The Conversion and Enrichment Units keep the two modifiers for now.)
+  to its players. (The Conversion Unit keeps the two modifiers for now.)
 - **Config, performance**: how far away the machines' moving parts, lights and particles are drawn, and particles on or off.
 - **CraftTweaker**: scripts can add and remove recipes of the Acheson Furnace (`mods.immersiveatomic.AchesonFurnace`) and the
   Instrumentation Workbench (`mods.immersiveatomic.InstrumentationWorkbench`).
@@ -28,6 +28,13 @@ the release title always carry the same version.
 - **Immersive Petroleum**: the Reconversion Unit takes its lubricant as lubricating oil.
 
 ### Changed
+- **Enrichment Unit**: one machine that grows instead of three sizes. New model and structure: a head and one to four centrifuge
+  modules (281 blocks, and 151 for each other module), added with the hammer without taking it apart. Each module opens a
+  grade: 3, 5, 20 and now 90%; a key in the interface picks it, and spare modules raise the output. The centrifuges take a
+  minute to spin up, need nearly full power for it (two HV connectors from three modules on) and stop in 30 seconds without power. New interface, with the rotation on a bar; the lamps show
+  the four states (stopped, spinning up, full speed, working) and the sounds follow the real speed. The autoclave's heater glows while it works and the motors' coils with the speed. Take down a unit formed before this version before updating.
+- The arrow of the interfaces fills with the batch under way.
+- **Engineering blocks:** new textures for the five, in the same colours: layered pipes with bigger parts, lightly worn.
 - The Instrumentation Workbench's id is `instrumentation_workbench` (it was `in_workbench`); worlds convert on their own.
 - Less work per frame near machines: only a machine's master block is asked to draw its moving parts and lights, not every block of it.
 - The Filter Press and the Chemical Separation Unit form with the hammer on any side of the redstone block, like the other machines.
@@ -48,6 +55,7 @@ the release title always carry the same version.
 - Main machine tanks hold 16,000 mB.
 
 ### Fixed
+- Machines: long pipes, beams and tank walls no longer vanish when the block that draws them is out of view.
 - **Metal Extractor:** the whole machine vanished from 64 blocks away; its body is part of the blocks now, like the other machines'.
 - On a server, a machine's interface showed wrong numbers for more than 32,767 IF or mB.
 - The manual's list of materials of the Industrial Dryer missed five kinds of block.

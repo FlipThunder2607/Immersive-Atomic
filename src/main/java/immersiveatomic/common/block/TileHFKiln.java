@@ -413,6 +413,12 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		markDirty();
 	}
 
+	@Override
+	public float arrowDone()
+	{
+		return progress / (float)CYCLE_TICKS;
+	}
+
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)

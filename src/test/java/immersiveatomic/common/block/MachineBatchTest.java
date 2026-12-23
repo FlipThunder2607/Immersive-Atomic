@@ -61,6 +61,17 @@ public class MachineBatchTest
 		energy.set(tick % 9 < 7 ? capacity : 0);
 	}
 
+	static float arrow;
+
+	/** The interface's arrow: from nothing to full in a batch, never back but to start another. */
+	static void arrow(TileMachinePart t)
+	{
+		float now = t.arrowDone();
+		if(!(now >= 0 && now <= 1) || now < arrow - .001F && (now > .05F || arrow < .95F))
+			throw new AssertionError(t.getClass().getSimpleName() + "'s arrow went from " + arrow + " to " + now);
+		arrow = now;
+	}
+
 	static void fill(FluidTank tank, Fluid f, int amount)
 	{
 		expect(tank.fillInternal(new FluidStack(f, amount), true), amount, "filling the tank with " + f.getName());
@@ -97,6 +108,7 @@ public class MachineBatchTest
 
 	static void processor()
 	{
+		arrow = 0;
 		TileChemicalProcessor t = new Processor();
 		t.inventory.setStackInSlot(TileChemicalProcessor.SLOT_URANIUM, new ItemStack(Items.REDSTONE, 17));
 		t.inventory.setStackInSlot(TileChemicalProcessor.SLOT_REAGENT, new ItemStack(IAContent.itemReagent, 20));
@@ -105,6 +117,7 @@ public class MachineBatchTest
 		{
 			power(t.energy, TileChemicalProcessor.ENERGY_CAPACITY, tick);
 			t.process();
+			arrow(t);
 		}
 		expect(t.phase, TileChemicalProcessor.PHASE_IDLE, "processor: both batches done");
 		expect(t.slurry.getFluidAmount(), 16000, "processor: slurry");
@@ -122,6 +135,7 @@ public class MachineBatchTest
 		{
 			power(t.energy, TileChemicalProcessor.ENERGY_CAPACITY, tick);
 			t.process();
+			arrow(t);
 		}
 		expect(t.slurry.getFluidAmount(), 8000, "processor, recycled: slurry");
 		expect(t.water.getFluidAmount() + t.recycled.getFluidAmount(), 2000, "processor, recycled: liquids used");
@@ -131,6 +145,7 @@ public class MachineBatchTest
 
 	static void press(boolean oil)
 	{
+		arrow = 0;
 		TileFilterPress t = new Press();
 		for(int i = 0; i < TileFilterPress.FILTERS; i++)
 			t.inventory.setStackInSlot(i, new ItemStack(IAContent.itemFilter));
@@ -149,6 +164,7 @@ public class MachineBatchTest
 				solution += t.solution.drainInternal(16000, true).amount;
 			power(t.energy, TileFilterPress.ENERGY_CAPACITY, tick);
 			t.process();
+			arrow(t);
 		}
 		String who = oil ? "press with oil: " : "press with water: ";
 		expect(t.storage.getFluidAmount() + t.pressureTank.getFluidAmount() + t.inPlates, 0, who + "slurry left inside");
@@ -163,6 +179,7 @@ public class MachineBatchTest
 
 	static void extractor()
 	{
+		arrow = 0;
 		TileMetalExtractor t = new Extractor();
 		for(int i = 0; i < TileMetalExtractor.PLATES; i++)
 			t.inventory.setStackInSlot(TileMetalExtractor.SLOT_PLATE0 + i, new ItemStack(IAContent.itemElectrodeSteel));
@@ -179,6 +196,7 @@ public class MachineBatchTest
 				out += t.depleted.drainInternal(16000, true).amount;
 			power(t.energy, TileMetalExtractor.ENERGY_CAPACITY, tick);
 			t.process();
+			arrow(t);
 			if(sent == batches && t.phase == TileMetalExtractor.PHASE_FILL && t.vat.getFluidAmount() == 0 && (t.collect < 0 || t.collect >= TileMetalExtractor.TRAY_OUT))
 				break;
 		}
@@ -195,6 +213,7 @@ public class MachineBatchTest
 		{
 			t.energy.set(TileMetalExtractor.ENERGY_CAPACITY);
 			t.process();
+			arrow(t);
 		}
 		expect(t.state, TileMetalExtractor.STATE_NO_PLATES, "extractor: missing plate");
 		expect(t.phase, TileMetalExtractor.PHASE_FILL, "extractor: no batch without the plates");

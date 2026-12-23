@@ -18,7 +18,7 @@ public class GuiElectrolyzer extends GuiStandard
 
 	public GuiElectrolyzer(ContainerElectrolyzer container)
 	{
-		super(container, "electrolyzer", TANK_X, new int[0], new String[0]);
+		super(container, "electrolyzer", ARROW_X, TANK_X, new int[0], new String[0]);
 		this.container = container;
 	}
 

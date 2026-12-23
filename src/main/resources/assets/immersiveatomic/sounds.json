@@ -581,94 +581,22 @@
       "immersiveatomic:conversion_coldtrap_drain"
     ]
   },
-  "enrichment_cascade_2_start": {
+  "enrichment_rotor_loop": {
     "category": "block",
     "sounds": [
-      "immersiveatomic:enrichment_cascade_2_start"
+      "immersiveatomic:enrichment_rotor_loop"
     ]
   },
-  "enrichment_cascade_2_loop": {
+  "enrichment_drive_loop": {
     "category": "block",
     "sounds": [
-      "immersiveatomic:enrichment_cascade_2_loop"
+      "immersiveatomic:enrichment_drive_loop"
     ]
   },
-  "enrichment_cascade_2_stop": {
+  "enrichment_gas_loop": {
     "category": "block",
     "sounds": [
-      "immersiveatomic:enrichment_cascade_2_stop"
-    ]
-  },
-  "enrichment_cascade_4_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_cascade_4_start"
-    ]
-  },
-  "enrichment_cascade_4_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_cascade_4_loop"
-    ]
-  },
-  "enrichment_cascade_4_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_cascade_4_stop"
-    ]
-  },
-  "enrichment_cascade_6_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_cascade_6_start"
-    ]
-  },
-  "enrichment_cascade_6_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_cascade_6_loop"
-    ]
-  },
-  "enrichment_cascade_6_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_cascade_6_stop"
-    ]
-  },
-  "enrichment_converter_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_converter_start"
-    ]
-  },
-  "enrichment_converter_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_converter_loop"
-    ]
-  },
-  "enrichment_converter_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_converter_stop"
-    ]
-  },
-  "enrichment_compressor_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_compressor_start"
-    ]
-  },
-  "enrichment_compressor_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_compressor_loop"
-    ]
-  },
-  "enrichment_compressor_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:enrichment_compressor_stop"
+      "immersiveatomic:enrichment_gas_loop"
     ]
   },
   "deconversion_kiln_start": {

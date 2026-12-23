@@ -1,35 +1,35 @@
-newmtl arc_furnace_active
-map_Kd #arc_furnace_active
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
 
-newmtl base_handwheel
-map_Kd #base_handwheel
+newmtl common_cables_worn
+map_Kd #common_cables_worn
 
-newmtl common_hazard
-map_Kd #common_hazard
+newmtl common_pipes
+map_Kd #common_pipes
 
-newmtl conversion_led_green_off
-map_Kd #conversion_led_green_off
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
 
-newmtl conversion_led_red_off
-map_Kd #conversion_led_red_off
+newmtl enrichment_unit_4
+map_Kd #enrichment_unit_4
 
-newmtl crusher
-map_Kd #crusher
+newmtl enrichment_unit_panel
+map_Kd #enrichment_unit_panel
 
-newmtl metal_decoration0_coil_hv_side
-map_Kd #metal_decoration0_coil_hv_side
+newmtl enrichment_unit_red_led
+map_Kd #enrichment_unit_red_led
 
-newmtl metal_decoration0_coil_hv_top
-map_Kd #metal_decoration0_coil_hv_top
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
 
-newmtl metal_decoration0_radiator_ctm
-map_Kd #metal_decoration0_radiator_ctm
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
 
-newmtl metal_decoration2_steel_post
-map_Kd #metal_decoration2_steel_post
+newmtl metal_device0_fluid_pump_up_none
+map_Kd #metal_device0_fluid_pump_up_none
 
-newmtl metal_device1_fluid_pipe
-map_Kd #metal_device1_fluid_pipe
+newmtl metal_multiblock_arc_furnace
+map_Kd #metal_multiblock_arc_furnace
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
@@ -37,32 +37,8 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl precipitation_tank_wall
-map_Kd #precipitation_tank_wall
-
-newmtl precipitation_tank_wall_dark
-map_Kd #precipitation_tank_wall_dark
-
-newmtl red_led
-map_Kd #red_led
-
-newmtl redstone_conector
-map_Kd #redstone_conector
-
-newmtl sheetmetal_aluminum
-map_Kd #sheetmetal_aluminum
-
-newmtl sheetmetal_copper
-map_Kd #sheetmetal_copper
-
-newmtl sheetmetal_lead
-map_Kd #sheetmetal_lead
-
-newmtl sheetmetal_steel
-map_Kd #sheetmetal_steel
-
-newmtl steel_flor
-map_Kd #steel_flor
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
 
 newmtl storage_steel
 map_Kd #storage_steel

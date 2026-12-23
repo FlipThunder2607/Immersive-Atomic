@@ -1,0 +1,45 @@
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
+
+newmtl common_cables_worn
+map_Kd #common_cables_worn
+
+newmtl common_pipes
+map_Kd #common_pipes
+
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
+
+newmtl enrichment_unit_2
+map_Kd #enrichment_unit_2
+
+newmtl enrichment_unit_panel
+map_Kd #enrichment_unit_panel
+
+newmtl enrichment_unit_red_led
+map_Kd #enrichment_unit_red_led
+
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
+
+newmtl metal_device0_fluid_pump_up_none
+map_Kd #metal_device0_fluid_pump_up_none
+
+newmtl metal_multiblock_arc_furnace
+map_Kd #metal_multiblock_arc_furnace
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
+
+newmtl storage_steel
+map_Kd #storage_steel
+

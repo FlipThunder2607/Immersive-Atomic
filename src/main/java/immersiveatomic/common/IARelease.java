@@ -133,7 +133,7 @@ public final class IARelease
 		if(fluids == null)
 		{
 			fluids = new HashSet<>();
-			fluids.addAll(Arrays.asList(IAContent.fluidDiluteHydrofluoricAcid, IAContent.fluidUF6VeryHigh));
+			fluids.addAll(Arrays.asList(IAContent.fluidDiluteHydrofluoricAcid));
 			fluids.remove(null);
 		}
 		return fluids;

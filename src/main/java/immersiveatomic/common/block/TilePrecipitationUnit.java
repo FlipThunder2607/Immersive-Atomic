@@ -596,6 +596,12 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		markDirty();
 	}
 
+	@Override
+	public float arrowDone()
+	{
+		return phase == PHASE_FILL ? 0 : ((phase == PHASE_DEWATER ? PRECIPITATE_TICKS : 0) + phaseTicks) / (float)(PRECIPITATE_TICKS + DEWATER_TICKS);
+	}
+
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)

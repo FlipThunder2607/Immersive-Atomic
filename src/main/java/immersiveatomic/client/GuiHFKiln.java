@@ -18,7 +18,7 @@ public class GuiHFKiln extends GuiStandard
 
 	public GuiHFKiln(ContainerHFKiln container)
 	{
-		super(container, "hf_kiln", TANK_X, SLOT_X, new String[]{"fluorite", "gypsum"});
+		super(container, "hf_kiln", ARROW_X, TANK_X, SLOT_X, new String[]{"fluorite", "gypsum"});
 		this.container = container;
 	}
 

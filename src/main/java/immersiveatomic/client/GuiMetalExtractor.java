@@ -19,7 +19,7 @@ public class GuiMetalExtractor extends GuiStandard
 
 	public GuiMetalExtractor(ContainerMetalExtractor container)
 	{
-		super(container, "metal_extractor", TANK_X, SLOT_X, new String[]{"deposit"});
+		super(container, "metal_extractor", ARROW_X, TANK_X, SLOT_X, new String[]{"deposit"});
 		this.container = container;
 	}
 

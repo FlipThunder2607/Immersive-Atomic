@@ -1,29 +1,19 @@
 package immersiveatomic.common.multiblock;
 
-import static immersiveatomic.common.multiblock.EnrichmentUnitStructure.*;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import blusunrize.immersiveengineering.api.Lib;
-import blusunrize.immersiveengineering.api.MultiblockHandler;
-import blusunrize.immersiveengineering.api.MultiblockHandler.IMultiblock;
-import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsAll;
-import blusunrize.immersiveengineering.common.blocks.TileEntityIESlab;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
 import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileEnrichmentUnit;
+import immersiveatomic.common.block.TileMachinePart;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemBlock;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -31,291 +21,178 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-/** Hammer formation of the Enrichment Unit (see {@link EnrichmentUnitStructure}). */
-public class MultiblockEnrichmentUnit implements IMultiblock
+/**
+ * Hammer formation of the Enrichment Unit (see {@link EnrichmentUnitStructure}), one of these per module count. The hammer
+ * on the cabinet's redstone engineering forms the machine with every module already there; on a converter of a module
+ * built beside a formed machine it adds that module, without taking the machine apart.
+ */
+public class MultiblockEnrichmentUnit extends MachineMultiblock
 {
-	public static final MultiblockEnrichmentUnit instance = new MultiblockEnrichmentUnit();
+	private static final MultiblockEnrichmentUnit[] SIZES = new MultiblockEnrichmentUnit[EnrichmentUnitStructure.MAX_MODULES];
 
-	/** The block (as an item) that a structure code stands for. Empty for air. */
-	public static ItemStack stackFor(char c)
+	static
 	{
-		switch(c)
+		for(int n = 1; n <= SIZES.length; n++)
+			SIZES[n - 1] = new MultiblockEnrichmentUnit(n);
+	}
+
+	/** One module: the one IE knows, which answers the hammer for every size. */
+	public static final MultiblockEnrichmentUnit instance = of(1);
+
+	/** What to build beside the machine to add a module; only the manual shows it, and never formed. */
+	public static final MultiblockEnrichmentUnit MODULE = new MultiblockEnrichmentUnit(1, EnrichmentUnitStructure.module())
+	{
+		@Override
+		@SideOnly(Side.CLIENT)
+		public boolean canRenderFormedStructure()
 		{
-			case 's': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
-			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
-			case 'b': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
-			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
-			case 'l': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.LIGHT_ENGINEERING.getMeta());
-			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
-			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
-			case 'r': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RADIATOR.getMeta());
-			case 'B': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.BARREL.getMeta());
-			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
-			case 'f': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_FENCE.getMeta());
-			case 'v': return new ItemStack(IEContent.blockConnectors, 1, blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_Connector.RELAY_HV.getMeta());
-			case 'Q': return new ItemStack(IAContent.blockEngineering[4]);
-			case 'X': return new ItemStack(IAContent.blockEngineering[3]);
-			case 'T': return new ItemStack(IEContent.blockStorage, 1, blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsIE.STEEL.getMeta());
-			case 'L': return new ItemStack(IEContent.blockMetalLadder, 1, blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalLadder.NORMAL.getMeta());
-			case 'M': return new ItemStack(IEContent.blockMetalLadder, 1, blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalLadder.COVERED_STEEL.getMeta());
-			case 'P': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.LEAD.getMeta());
-			case 'C': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.COPPER.getMeta());
-			case 'I': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.IRON.getMeta());
-			case 'c': return new ItemStack(IEContent.blockSheetmetalSlabs, 1, BlockTypes_MetalsAll.COPPER.getMeta());
-			default: return ItemStack.EMPTY;
+			return false;
 		}
+	};
+
+	private final int modules;
+
+	private MultiblockEnrichmentUnit(int modules)
+	{
+		this(modules, EnrichmentUnitStructure.shape(modules));
 	}
 
-	/** Required slab half: 0 = lower, -1 = not checked (the unit's slabs are taken as they are). */
-	static int slabTypeFor(char c)
+	private MultiblockEnrichmentUnit(int modules, MachineStructure structure)
 	{
-		return -1;
+		super("IA:EnrichmentUnit", structure);
+		this.modules = modules;
 	}
 
-	/** The block state a structure code stands for, or null for air. */
-	public static IBlockState stateFor(char c)
+	public static MultiblockEnrichmentUnit of(int modules)
 	{
-		ItemStack stack = stackFor(c);
-		if(stack.isEmpty())
-			return null;
-		return Block.getBlockFromItem(stack.getItem()).getStateFromMeta(stack.getMetadata());
-	}
-
-	/** Clockwise quarter turns from the reference orientation (facing NORTH). */
-	public static int turns(EnumFacing facing)
-	{
-		return (facing.getHorizontalIndex() + 2) & 3;
-	}
-
-	/** World position of a template offset, for a structure triggered at {@code trigger}. */
-	public static BlockPos toWorld(BlockPos trigger, EnumFacing facing, boolean mirror, int dx, int dy, int dz)
-	{
-		int[] w = rotate(dx, dz, turns(facing), mirror);
-		return trigger.add(w[0], dy, w[1]);
+		return SIZES[modules - 1];
 	}
 
 	@Override
-	public String getUniqueName()
+	protected Block block()
 	{
-		return "IA:EnrichmentUnit";
+		return IAContent.blockEnrichmentUnit;
 	}
 
+	@Override
+	protected Item item()
+	{
+		return IAContent.itemEnrichmentUnit;
+	}
+
+	// ---------- forming and growing ----------
 	@Override
 	public boolean isBlockTrigger(IBlockState state)
 	{
-		return state.getBlock() == IEContent.blockMetalDecoration0 && state.getBlock().getMetaFromState(state) == BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta();
+		return super.isBlockTrigger(state) || matches(state, stateFor(EnrichmentUnitStructure.CONVERTER));
 	}
 
 	@Override
 	public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
 	{
-		// The front is the trigger's WEST face in the reference orientation (facing NORTH)
-		if(side.getAxis() == EnumFacing.Axis.Y)
-			side = player.getHorizontalFacing().getOpposite();
-		EnumFacing facing = side.rotateY();
-
-		// The trigger stands on a corner, so two of its faces are open: the hit face is tried first, then every turn
-		boolean mirror = false, ok = false;
-		for(int turn = 0; turn < 4 && !ok; turn++, facing = facing.rotateY())
-			for(int m = 0; m < 2 && !ok; m++)
-			{
-				mirror = m == 1;
-				ok = structureCheck(world, pos, facing, mirror);
-			}
-		if(!ok)
-			return false;
-		// The loop turned once more after the match
-		facing = facing.rotateYCCW();
-		// The client only confirms the hammer use; the server places the parts and syncs them
-		if(world.isRemote)
-			return true;
-
-		ItemStack hammer = player.getHeldItemMainhand().getItem().getToolClasses(player.getHeldItemMainhand()).contains(Lib.TOOL_HAMMER) ? player.getHeldItemMainhand() : player.getHeldItemOffhand();
-		if(MultiblockHandler.fireMultiblockFormationEventPost(player, this, pos, hammer).isCanceled())
-			return false;
-
-		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
-			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-				{
-					if(!isPart(dx, dy, dz))
-						continue;
-					BlockPos partPos = toWorld(pos, facing, mirror, dx, dy, dz);
-					// Keep the replaced block exactly (slab half, barrel contents) to put it back on disassembly
-					IBlockState original = world.getBlockState(partPos);
-					TileEntity originalTile = world.getTileEntity(partPos);
-					NBTTagCompound originalNbt = originalTile != null ? originalTile.writeToNBT(new NBTTagCompound()) : null;
-					world.removeTileEntity(partPos);
-					IBlockState formed = IAContent.blockEnrichmentUnit.getDefaultState();
-					world.setBlockState(partPos, formed);
-					TileEntity te = world.getTileEntity(partPos);
-					if(te instanceof TileEnrichmentUnit)
-					{
-						TileEnrichmentUnit part = (TileEnrichmentUnit)te;
-						part.setPart(dx, dy, dz, facing, mirror);
-						part.setOriginal(original, originalNbt);
-						world.notifyBlockUpdate(partPos, formed, formed, 3);
-					}
-				}
-		return true;
-	}
-
-	boolean structureCheck(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
-	{
-		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
-			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-				{
-					char c = get(dx, dy, dz);
-					if(c == '.')
-						continue;
-					IBlockState expected = stateFor(c);
-					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
-					IBlockState actual = world.getBlockState(partPos);
-					if(actual.getBlock() != expected.getBlock() || actual.getBlock().getMetaFromState(actual) != expected.getBlock().getMetaFromState(expected))
-						return false;
-					int slab = slabTypeFor(c);
-					if(slab >= 0)
-					{
-						TileEntity te = world.getTileEntity(partPos);
-						if(!(te instanceof TileEntityIESlab) || ((TileEntityIESlab)te).slabType != slab)
-							return false;
-					}
-				}
-		return true;
-	}
-
-	/**
-	 * Puts the original blocks back, except at {@code broken} (the part being removed).
-	 * Only parts still formed are restored, so a partly broken structure does not duplicate blocks.
-	 */
-	public static void placeCollisionParts(World world, BlockPos trigger, EnumFacing facing, boolean mirror)
-	{
-		for(int[] c : COLLISION_ONLY)
-		{
-			BlockPos partPos = toWorld(trigger, facing, mirror, c[0], c[1], c[2]);
-			if(!world.getBlockState(partPos).getBlock().isReplaceable(world, partPos))
-				continue;
-			IBlockState formed = IAContent.blockEnrichmentUnit.getDefaultState();
-			world.setBlockState(partPos, formed);
-			TileEntity te = world.getTileEntity(partPos);
-			if(te instanceof TileEnrichmentUnit)
-			{
-				TileEnrichmentUnit part = (TileEnrichmentUnit)te;
-				part.setPart(c[0], c[1], c[2], facing, mirror);
-				part.setOriginal(net.minecraft.init.Blocks.AIR.getDefaultState(), null);
-				world.notifyBlockUpdate(partPos, formed, formed, 3);
-			}
-		}
-	}
-
-	public static void disassemble(World world, BlockPos trigger, EnumFacing facing, boolean mirror, BlockPos broken)
-	{
-		for(int dy = MIN_DY; dy <= MAX_DY; dy++)
-			for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
-				for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-				{
-					if(!isPart(dx, dy, dz) && !isCollisionOnly(dx, dy, dz))
-						continue;
-					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
-					if(partPos.equals(broken) || world.getBlockState(partPos).getBlock() != IAContent.blockEnrichmentUnit)
-						continue;
-					TileEntity te = world.getTileEntity(partPos);
-					IBlockState original = te instanceof TileEnrichmentUnit ? ((TileEnrichmentUnit)te).getOriginalState() : null;
-					NBTTagCompound originalNbt = te instanceof TileEnrichmentUnit ? ((TileEnrichmentUnit)te).getOriginalNbt() : null;
-					if(original == null)
-						original = isPart(dx, dy, dz) ? stateFor(get(dx, dy, dz)) : net.minecraft.init.Blocks.AIR.getDefaultState();
-					world.setBlockState(partPos, original);
-					if(originalNbt != null)
-					{
-						TileEntity restored = world.getTileEntity(partPos);
-						if(restored != null)
-						{
-							NBTTagCompound nbt = originalNbt.copy();
-							nbt.setInteger("x", partPos.getX());
-							nbt.setInteger("y", partPos.getY());
-							nbt.setInteger("z", partPos.getZ());
-							restored.readFromNBT(nbt);
-							restored.markDirty();
-							world.notifyBlockUpdate(partPos, original, original, 3);
-						}
-					}
-				}
-	}
-
-	static ItemStack[][][] manualStructure;
-
-	/** structure[h][l][w]: h = layer from the bottom, l = row (dz), w = column (dx). */
-	@Override
-	public ItemStack[][][] getStructureManual()
-	{
-		if(manualStructure == null)
-		{
-			manualStructure = new ItemStack[MAX_DY - MIN_DY + 1][MAX_DZ - MIN_DZ + 1][MAX_DX - MIN_DX + 1];
-			for(int dy = MIN_DY; dy <= MAX_DY; dy++)
-				for(int dz = MIN_DZ; dz <= MAX_DZ; dz++)
-					for(int dx = MIN_DX; dx <= MAX_DX; dx++)
-						manualStructure[dy - MIN_DY][dz - MIN_DZ][MAX_DX - dx] = stackFor(get(dx, dy, dz));
-		}
-		return manualStructure;
-	}
-
-	@Override
-	public IBlockState getBlockstateFromStack(int index, ItemStack stack)
-	{
-		if(!stack.isEmpty() && stack.getItem() instanceof ItemBlock)
-			return ((ItemBlock)stack.getItem()).getBlock().getStateFromMeta(stack.getItemDamage());
-		return null;
-	}
-
-	static IngredientStack[] materials;
-
-	@Override
-	public IngredientStack[] getTotalMaterials()
-	{
-		if(materials == null)
-		{
-			Map<Character, Integer> counts = new LinkedHashMap<>();
-			for(char c : "sSPCIbcHlRGrBpfLMTQX".toCharArray())
-				counts.put(c, count(c));
-			counts.values().removeIf(v -> v <= 0);  // codes the build no longer uses
-			materials = new IngredientStack[counts.size()];
-			int i = 0;
-			for(Map.Entry<Character, Integer> e : counts.entrySet())
-			{
-				ItemStack s = stackFor(e.getKey()).copy();
-				s.setCount(e.getValue());
-				materials[i++] = new IngredientStack(s);
-			}
-		}
-		return materials;
-	}
-
-	@Override
-	@SideOnly(Side.CLIENT)
-	public boolean overwriteBlockRender(ItemStack stack, int iterator)
-	{
+		if(!super.isBlockTrigger(world.getBlockState(pos)))
+			return grow(world, pos, player);
+		for(int n = SIZES.length; n > 0; n--)   // the biggest first: each fits inside the next
+			if(of(n).createThisSize(world, pos, side, player))
+				return true;
 		return false;
+	}
+
+	private boolean createThisSize(World world, BlockPos pos, EnumFacing side, EntityPlayer player)
+	{
+		return super.createStructure(world, pos, side, player);
+	}
+
+	/** The same converter of a module already formed stands one module's length (or two, or three) towards the machine's head. */
+	private static boolean grow(World world, BlockPos pos, EntityPlayer player)
+	{
+		for(EnumFacing towards : EnumFacing.HORIZONTALS)
+			for(int k = 1; k < SIZES.length; k++)
+			{
+				TileEntity te = world.getTileEntity(pos.offset(towards, k * EnrichmentUnitStructure.MODULE_LENGTH));
+				if(te instanceof TileEnrichmentUnit && grow(world, pos, player, (TileEnrichmentUnit)te, k))
+					return true;
+			}
+		return false;
+	}
+
+	private static boolean grow(World world, BlockPos pos, EntityPlayer player, TileEnrichmentUnit part, int k)
+	{
+		BlockPos trigger = part.getTriggerPos();
+		EnumFacing facing = part.getFacing();
+		boolean mirror = part.isMirrored();
+		int[] at = part.offset();
+		int dz = at[2] + k * EnrichmentUnitStructure.MODULE_LENGTH, had = part.modules();
+		MultiblockEnrichmentUnit now = of(had);
+		if(dz <= now.structure.maxDz || !now.toWorld(trigger, facing, mirror, at[0], at[1], dz).equals(pos))
+			return false;
+		for(int n = SIZES.length; n > had && dz <= of(n).structure.maxDz; n--)
+		{
+			MultiblockEnrichmentUnit next = of(n);
+			if(!next.structureCheck(world, trigger, facing, mirror, now.structure.maxDz + 1))
+				continue;
+			if(world.isRemote)
+				return true;
+			if(!next.allowed(player, pos))
+				return false;
+			next.form(world, trigger, facing, mirror, now.structure.maxDz + 1);
+			now.resize(world, trigger, facing, mirror, n);
+			return true;
+		}
+		return false;
+	}
+
+	/** Tells every part of this size that the machine now has {@code modules}: each draws the bigger model's slice. */
+	private void resize(World world, BlockPos trigger, EnumFacing facing, boolean mirror, int modules)
+	{
+		for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
+			for(int dz = structure.minDz; dz <= structure.maxDz; dz++)
+				for(int dx = structure.minDx; dx <= structure.maxDx; dx++)
+				{
+					TileEntity te = structure.isPart(dx, dy, dz) ? world.getTileEntity(toWorld(trigger, facing, mirror, dx, dy, dz)) : null;
+					if(te instanceof TileEnrichmentUnit)
+						((TileEnrichmentUnit)te).setModules(modules);
+				}
+	}
+
+	@Override
+	protected void placed(TileMachinePart part)
+	{
+		((TileEnrichmentUnit)part).setModules(modules);
+	}
+
+	/** The block (as an item) that a structure code stands for. Empty for air. */
+	@Override
+	public ItemStack stackFor(char c)
+	{
+		switch(c)
+		{
+			case 's': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
+			case 'f': return new ItemStack(IEContent.blockMetalDecoration1, 1, BlockTypes_MetalDecoration1.STEEL_FENCE.getMeta());
+			case 'l': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.LIGHT_ENGINEERING.getMeta());
+			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
+			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
+			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
+			case 'P': return new ItemStack(IEContent.blockMetalDevice0, 1, BlockTypes_MetalDevice0.FLUID_PUMP.getMeta());
+			case 'p': return new ItemStack(IEContent.blockMetalDevice1, 1, BlockTypes_MetalDevice1.FLUID_PIPE.getMeta());
+			case 'S': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'N': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.NICKEL.getMeta());
+			case 'A': return new ItemStack(IEContent.blockSheetmetal, 1, BlockTypes_MetalsAll.ALUMINUM.getMeta());
+			case 'u': return new ItemStack(IEContent.blockStorageSlabs, 1, BlockTypes_MetalsAll.STEEL.getMeta());
+			case 'Q': return new ItemStack(IAContent.blockEngineering[4]);
+			default: return ItemStack.EMPTY;
+		}
+	}
+
+	@Override
+	protected int slabTypeFor(char c)
+	{
+		return c == 'u' ? 1 : -1;
 	}
 
 	@Override
 	public float getManualScale()
 	{
-		return 10;
-	}
-
-	@Override
-	@SideOnly(Side.CLIENT)
-	public boolean canRenderFormedStructure()
-	{
-		return true;
-	}
-
-	/** The formed machine in IE's manual and the projector's preview, as our 3D item model. */
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void renderFormedStructure()
-	{
-		immersiveatomic.client.FormedPreview.render(new ItemStack(IAContent.itemEnrichmentUnit), MASTER_DX - MIN_DX, MASTER_DY - MIN_DY, MASTER_DZ - MIN_DZ, MAX_DX - MIN_DX + 1);
+		return 7;
 	}
 }

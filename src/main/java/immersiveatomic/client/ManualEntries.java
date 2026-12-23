@@ -17,6 +17,7 @@ import immersiveatomic.common.block.TileChemicalSeparator;
 import immersiveatomic.common.block.TileElectrolyzer;
 import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.block.TileMetalExtractor;
+import immersiveatomic.common.block.TileEnrichmentUnit;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import immersiveatomic.common.item.ItemElectrode;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
@@ -207,7 +208,7 @@ public class ManualEntries
 		p.add(text("ia_enrichment_items0"));
 		items(p, "ia_enrichment_items1", buckets(IAContent.fluidSulfuricAcid, IAContent.fluidHydrofluoricAcid, IAContent.fluidHydrogen, IAContent.fluidOxygen,
 				IAContent.fluidSteam));
-		items(p, "ia_enrichment_items2", buckets(IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6Depleted));
+		items(p, "ia_enrichment_items2", buckets(IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6VeryHigh, IAContent.fluidUF6Depleted));
 		items(p, "ia_enrichment_items3", IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot);
 		entry("ia_enrichment_items", ENRICHMENT, p);
 		add("ia_conversion_unit", ENRICHMENT,
@@ -217,9 +218,13 @@ public class ManualEntries
 		add("ia_enrichment_unit", ENRICHMENT,
 				text("ia_enrichment_unit0"),
 				new ManualPageMultiblock(manual, "ia_enrichment_unit1", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance),
-				new ManualPageMultiblock(manual, "ia_enrichment_unit2", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4.instance),
-				new ManualPageMultiblock(manual, "ia_enrichment_unit3", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit6.instance),
-				text("ia_enrichment_unit4"), text("ia_enrichment_unit5"), text("ia_enrichment_unit6"));
+				text("ia_enrichment_unit2"), text("ia_enrichment_unit3"), text("ia_enrichment_unit4"),
+				new ManualPageMultiblock(manual, "ia_enrichment_unit10", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.MODULE),
+				text("ia_enrichment_unit5"), text("ia_enrichment_unit6"),
+				table("ia_enrichment_unit7", () -> new Object[]{seconds(TileEnrichmentUnit.SPIN_UP_TICKS), TileEnrichmentUnit.SPIN_UP_ENERGY,
+						seconds(TileEnrichmentUnit.CYCLE_TICKS), TileEnrichmentUnit.ENERGY, TileEnrichmentUnit.HOLD_ENERGY, TileEnrichmentUnit.IDLE_ENERGY}),
+				table("ia_enrichment_unit8"),
+				table("ia_enrichment_unit9"));
 		add("ia_deconversion_unit", ENRICHMENT,
 				text("ia_deconversion_unit0"),
 				new ManualPageMultiblock(manual, "ia_deconversion_unit1", immersiveatomic.common.multiblock.MultiblockDeconversionUnit.instance),

@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.2-dev.96"
+version = "0.2.2-dev.110"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -190,16 +190,6 @@ task enrichmentUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn enrichmentUnitStructureTest
-task enrichmentUnit4StructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersiveatomic.common.multiblock.EnrichmentUnit4StructureTest'
-    classpath = sourceSets.test.runtimeClasspath
-}
-check.dependsOn enrichmentUnit4StructureTest
-task enrichmentUnit6StructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersiveatomic.common.multiblock.EnrichmentUnit6StructureTest'
-    classpath = sourceSets.test.runtimeClasspath
-}
-check.dependsOn enrichmentUnit6StructureTest
 task fuelLineStructureTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.FuelLineStructureTest'
     classpath = sourceSets.test.runtimeClasspath
@@ -258,6 +248,18 @@ task machineBatchTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn machineBatchTest
+
+task enrichmentUnitTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.EnrichmentUnitTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn enrichmentUnitTest
+
+task slicedMachineModelTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.client.SlicedMachineModelTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn slicedMachineModelTest
 
 task machineMultiblockTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.MachineMultiblockTest'

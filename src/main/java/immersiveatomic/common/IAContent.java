@@ -87,8 +87,6 @@ public class IAContent
 	public static immersiveatomic.common.block.BlockFuelLine[] blockFuelLine;
 	public static immersiveatomic.common.block.BlockConversionUnit blockConversionUnit;
 	public static immersiveatomic.common.block.BlockEnrichmentUnit blockEnrichmentUnit;
-	public static immersiveatomic.common.block.BlockEnrichmentUnit4 blockEnrichmentUnit4;
-	public static immersiveatomic.common.block.BlockEnrichmentUnit6 blockEnrichmentUnit6;
 	public static BlockConcentrateDrum blockConcentrateDrum;
 	public static BlockLeadedGlass blockLeadedGlass;
 
@@ -225,8 +223,6 @@ public class IAContent
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
 	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite;
 	public static Item itemEnrichmentUnit;
-	public static Item itemEnrichmentUnit4;
-	public static Item itemEnrichmentUnit6;
 	public static Item itemConcentrateDrum;
 
 	/** Processing Reagent: consumed one per cycle by the Chemical Processing Unit. */
@@ -453,10 +449,6 @@ public class IAContent
 		event.getRegistry().register(itemConversionUnit);
 		itemEnrichmentUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "enrichment_unit").setTranslationKey(ImmersiveAtomic.MODID + ".enrichment_unit");
 		event.getRegistry().register(itemEnrichmentUnit);
-		itemEnrichmentUnit4 = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "enrichment_unit_4").setTranslationKey(ImmersiveAtomic.MODID + ".enrichment_unit_4");
-		event.getRegistry().register(itemEnrichmentUnit4);
-		itemEnrichmentUnit6 = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "enrichment_unit_6").setTranslationKey(ImmersiveAtomic.MODID + ".enrichment_unit_6");
-		event.getRegistry().register(itemEnrichmentUnit6);
 		itemDeconversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "deconversion_unit").setTranslationKey(ImmersiveAtomic.MODID + ".deconversion_unit");
 		event.getRegistry().register(itemDeconversionUnit);
 		itemAssemblyStation = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "modular_assembly_station").setTranslationKey(ImmersiveAtomic.MODID + ".modular_assembly_station");
@@ -643,12 +635,6 @@ public class IAContent
 		blockEnrichmentUnit = new immersiveatomic.common.block.BlockEnrichmentUnit();
 		event.getRegistry().register(blockEnrichmentUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileEnrichmentUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "enrichment_unit"));
-		blockEnrichmentUnit4 = new immersiveatomic.common.block.BlockEnrichmentUnit4();
-		event.getRegistry().register(blockEnrichmentUnit4);
-		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileEnrichmentUnit4.class, new ResourceLocation(ImmersiveAtomic.MODID, "enrichment_unit_4"));
-		blockEnrichmentUnit6 = new immersiveatomic.common.block.BlockEnrichmentUnit6();
-		event.getRegistry().register(blockEnrichmentUnit6);
-		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileEnrichmentUnit6.class, new ResourceLocation(ImmersiveAtomic.MODID, "enrichment_unit_6"));
 		blockLeadedGlass = new BlockLeadedGlass();
 		event.getRegistry().register(blockLeadedGlass);
 		// The computers' single-block devices (selection boxes in blocks, for a device facing north; the two with a glass window are translucent)
@@ -741,9 +727,6 @@ public class IAContent
 			if(IARelease.forms(m.structure))
 				MultiblockHandler.registerMultiblock(m);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockConversionUnit.instance);
-		// The biggest assembly first: each fits inside the next, and the hammer forms the first structure that matches
-		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit6.instance);
-		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit4.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance);
 		for(immersiveatomic.common.multiblock.MultiblockComputer m : immersiveatomic.common.multiblock.MultiblockComputer.ALL)
 			if(IARelease.PREVIEW)

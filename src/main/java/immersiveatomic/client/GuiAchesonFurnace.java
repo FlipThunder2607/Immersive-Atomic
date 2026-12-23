@@ -32,7 +32,7 @@ public class GuiAchesonFurnace extends GuiStandard
 
 	public GuiAchesonFurnace(ContainerAchesonFurnace container)
 	{
-		super(container, "acheson_furnace", new int[]{TANK_X}, frameX(), slotTips());
+		super(container, "acheson_furnace", -1, new int[]{TANK_X}, frameX(), slotTips());
 		this.container = container;
 		ySize = ContainerAchesonFurnace.HEIGHT;
 	}

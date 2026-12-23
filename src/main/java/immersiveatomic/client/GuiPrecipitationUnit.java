@@ -18,7 +18,7 @@ public class GuiPrecipitationUnit extends GuiStandard
 
 	public GuiPrecipitationUnit(ContainerPrecipitationUnit container)
 	{
-		super(container, "precipitation_unit", TANK_X, SLOT_X, new String[]{"slot_agent", "slot_concentrate"});
+		super(container, "precipitation_unit", ARROW_X, TANK_X, SLOT_X, new String[]{"slot_agent", "slot_concentrate"});
 		this.container = container;
 	}
 

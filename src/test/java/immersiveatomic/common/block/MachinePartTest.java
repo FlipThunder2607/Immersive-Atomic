@@ -1,7 +1,7 @@
 package immersiveatomic.common.block;
 
 import immersiveatomic.common.multiblock.ConversionUnitStructure;
-import immersiveatomic.common.multiblock.EnrichmentUnit6Structure;
+import immersiveatomic.common.multiblock.EnrichmentUnitStructure;
 import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.PrecipitationUnitStructure;
 import immersiveatomic.common.multiblock.SulfuricAcidUnitStructure;
@@ -45,8 +45,8 @@ public class MachinePartTest
 		// The numbers the containers give to canUse
 		check(farthest(ConversionUnitStructure.MIN_DX, ConversionUnitStructure.MAX_DX, ConversionUnitStructure.MASTER_DX, ConversionUnitStructure.MIN_DY, ConversionUnitStructure.MAX_DY,
 				ConversionUnitStructure.MASTER_DY, ConversionUnitStructure.MIN_DZ, ConversionUnitStructure.MAX_DZ, ConversionUnitStructure.MASTER_DZ) <= 14, "Conversion Unit's reach");
-		check(farthest(EnrichmentUnit6Structure.MIN_DX, EnrichmentUnit6Structure.MAX_DX, EnrichmentUnit6Structure.MASTER_DX, EnrichmentUnit6Structure.MIN_DY, EnrichmentUnit6Structure.MAX_DY,
-				EnrichmentUnit6Structure.MASTER_DY, EnrichmentUnit6Structure.MIN_DZ, EnrichmentUnit6Structure.MAX_DZ, EnrichmentUnit6Structure.MASTER_DZ) <= 17, "Enrichment Unit's reach");
+		MachineStructure e = EnrichmentUnitStructure.shape(EnrichmentUnitStructure.MAX_MODULES);
+		check(farthest(e.minDx, e.maxDx, e.masterDx, e.minDy, e.maxDy, e.masterDy, e.minDz, e.maxDz, e.masterDz) <= immersiveatomic.common.gui.ContainerEnrichmentUnit.REACH, "Enrichment Unit's reach");
 		check(farthest(SulfuricAcidUnitStructure.SHAPE.minDx, SulfuricAcidUnitStructure.SHAPE.maxDx, SulfuricAcidUnitStructure.SHAPE.masterDx, SulfuricAcidUnitStructure.SHAPE.minDy, SulfuricAcidUnitStructure.SHAPE.maxDy,
 				SulfuricAcidUnitStructure.SHAPE.masterDy, SulfuricAcidUnitStructure.SHAPE.minDz, SulfuricAcidUnitStructure.SHAPE.maxDz, SulfuricAcidUnitStructure.SHAPE.masterDz) <= 9, "Sulfuric Acid Unit's reach");
 		MachineStructure p = PrecipitationUnitStructure.SHAPE;

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.client.gui.GuiIEContainerBase;
 import immersiveatomic.ImmersiveAtomic;
+import immersiveatomic.common.gui.MachineContainer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
@@ -33,20 +34,23 @@ public abstract class GuiStandard extends GuiIEContainerBase
 	static final int[] IE_SLOT = {35, 13, 20, 20}, IE_TANK = {11, 18, 20, 51};
 
 	final String sheet, key;
+	final int arrowX;
 	final int[] tankX, slotX;
 	final String[] slotTips;
 
 	/**
 	 * @param machine  the machine's name: its sheet <machine>_simple_gui.png and its lang keys gui.immersiveatomic.<machine>.
+	 * @param arrowX   the arrow, which fills with the batch; -1: its arrow is not the standard's
 	 * @param tankX    the tanks' frame x, in the order tanks() gives them
 	 * @param slotX    the machine slots' frame x (the item at +2, y SLOT_Y + 2), in the container's slot order
 	 * @param slotTips each machine slot's hint key (under gui.immersiveatomic.<machine>.), shown while it is empty
 	 */
-	protected GuiStandard(Container container, String machine, int[] tankX, int[] slotX, String[] slotTips)
+	protected GuiStandard(Container container, String machine, int arrowX, int[] tankX, int[] slotX, String[] slotTips)
 	{
 		super(container);
 		this.sheet = ImmersiveAtomic.MODID + ":textures/gui/" + machine + "_simple_gui.png";
 		this.key = "gui.immersiveatomic." + machine + ".";
+		this.arrowX = arrowX;
 		this.tankX = tankX;
 		this.slotX = slotX;
 		this.slotTips = slotTips;
@@ -97,6 +101,13 @@ public abstract class GuiStandard extends GuiIEContainerBase
 		GlStateManager.enableBlend();
 		ClientUtils.bindTexture(sheet);
 		Gui.drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
+
+		int done = arrowX < 0 ? 0 : ((MachineContainer)inventorySlots).arrow;
+		if(done > 0)
+		{
+			ClientUtils.bindTexture(GuiGraphite.SHEET);
+			GuiGraphite.arrow(guiLeft + arrowX, guiTop + ARROW_Y + tankY() - TANK_Y, done);
+		}
 
 		// IE's pieces, a little darker: the inventory cells' inside (the cells are ours, in the sheet), slots, tanks
 		drawFrames();

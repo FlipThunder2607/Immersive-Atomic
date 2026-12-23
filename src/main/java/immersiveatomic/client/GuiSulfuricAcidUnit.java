@@ -18,7 +18,7 @@ public class GuiSulfuricAcidUnit extends GuiStandard
 
 	public GuiSulfuricAcidUnit(ContainerSulfuricAcidUnit container)
 	{
-		super(container, "sulfuric_acid_unit", TANK_X, SLOT_X, new String[]{"sulfur"});
+		super(container, "sulfuric_acid_unit", ARROW_X, TANK_X, SLOT_X, new String[]{"sulfur"});
 		this.container = container;
 	}
 

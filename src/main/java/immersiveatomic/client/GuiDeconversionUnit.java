@@ -15,7 +15,7 @@ public class GuiDeconversionUnit extends GuiStandard
 
 	public GuiDeconversionUnit(ContainerDeconversionUnit container)
 	{
-		super(container, "deconversion_unit", TANK_X, SLOT_X, new String[]{"oxide"});
+		super(container, "deconversion_unit", ARROW_X, TANK_X, SLOT_X, new String[]{"oxide"});
 		this.container = container;
 	}
 

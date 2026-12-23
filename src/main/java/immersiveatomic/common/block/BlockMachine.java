@@ -65,6 +65,12 @@ public abstract class BlockMachine extends Block implements MachinePartBlock
 		setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(MASTER, false).withProperty(MIRRORED, false));
 	}
 
+	/** The build a part belongs to, for a machine that comes in more than one size. */
+	protected MachineMultiblock multiblockOf(TileMachinePart part)
+	{
+		return multiblock;
+	}
+
 	@Override
 	protected BlockStateContainer createBlockState()
 	{
@@ -115,7 +121,7 @@ public abstract class BlockMachine extends Block implements MachinePartBlock
 			disassembling = true;
 			try
 			{
-				multiblock.disassemble(world, part.getTriggerPos(), part.getFacing(), part.isMirrored(), pos);
+				multiblockOf(part).disassemble(world, part.getTriggerPos(), part.getFacing(), part.isMirrored(), pos);
 			}
 			finally
 			{

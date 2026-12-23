@@ -98,6 +98,8 @@ public final class IARemap
 		RENAMED.put("atomic_symbol", "data_coil");
 		// test builds up to 0.2.2-dev.95
 		RENAMED.put("in_workbench", "instrumentation_workbench");
+		for(String part : new String[]{"start", "loop", "stop"})
+			RENAMED.put("enrichment_cascade_2_" + part, "enrichment_cascade_" + part);
 	}
 
 	/** The mod id before the rename to Immersive Atomic (03/12/2026): worlds saved with it keep their blocks, items and machines. */
@@ -105,7 +107,10 @@ public final class IARemap
 
 	/** Registry names taken out of the mod: worlds that had them load without Forge's missing-entries prompt. */
 	static final java.util.Set<String> REMOVED = new java.util.HashSet<>(java.util.Arrays.asList(
-			"process_condensate"));   // the Dryer gives plain water since the line 1 rebalance (16/12/2026)
+			"process_condensate",   // the Dryer gives plain water since the line 1 rebalance (16/12/2026)
+			// one Enrichment Unit that grows, for the three sizes (22/12/2026)
+			"enrichment_unit_4", "enrichment_unit_6", "enrichment_cascade_4_start", "enrichment_cascade_4_loop", "enrichment_cascade_4_stop",
+			"enrichment_cascade_6_start", "enrichment_cascade_6_loop", "enrichment_cascade_6_stop"));
 
 	/** The current name for an old registry name, or null when it is not one of ours. */
 	static ResourceLocation current(ResourceLocation key)

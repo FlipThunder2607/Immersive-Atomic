@@ -940,6 +940,20 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 			m.slurry.drainInternal(taken, true);
 	}
 
+	@Override
+	public float arrowDone()
+	{
+		int in = batchTotal(material), out = outputAmount(material);
+		float fill = in / (float)FILL_PER_TICK, drain = out / (float)DRAIN_PER_TICK, all = fill + REACT_TICKS + drain;
+		switch(phase)
+		{
+			case PHASE_FILL: return fill / all * reactor / in;
+			case PHASE_REACT: return (fill + phaseTicks) / all;
+			case PHASE_DRAIN: return 1 - drain / all * reactor / out;
+			default: return 0;
+		}
+	}
+
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)

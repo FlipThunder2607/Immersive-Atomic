@@ -29,7 +29,7 @@ public class GuiChemicalSeparator extends GuiStandard
 
 	public GuiChemicalSeparator(ContainerChemicalSeparator container)
 	{
-		super(container, "chemical_separator", TANK_X, new int[0], new String[0]);
+		super(container, "chemical_separator", ARROW_X, TANK_X, new int[0], new String[0]);
 		this.container = container;
 	}
 

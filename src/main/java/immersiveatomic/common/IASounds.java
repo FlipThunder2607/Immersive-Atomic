@@ -80,9 +80,8 @@ public final class IASounds
 	{
 	}
 
-	/** The Enrichment Unit's sounds, each {start, loop, stop}; the cascade's by size (2, 4, 6 banks). */
-	public static net.minecraft.util.SoundEvent[][] soundEnrichmentCascade = new net.minecraft.util.SoundEvent[3][];
-	public static net.minecraft.util.SoundEvent[] soundEnrichmentConverter, soundEnrichmentCompressor;
+	/** The Enrichment Unit's loops: the centrifuges, their motors, the pumps (client/EnrichmentSound). */
+	public static SoundEvent[] soundEnrichment;
 
 	/** The Filtration Unit's steps: close, release, filter (loop), open; the pressurising is the pump sound. */
 	public static SoundEvent soundFpClose, soundFpRelease, soundFpFilterLoop, soundFpOpen, soundFpCartLoop, soundFpWashLoop, soundFpCloseOil;
@@ -240,16 +239,13 @@ public final class IASounds
 		soundConversionColdTrapLoop = sound(event, "conversion_coldtrap_loop");
 		soundConversionColdTrapStop = sound(event, "conversion_coldtrap_stop");
 		soundConversionColdTrapDrain = sound(event, "conversion_coldtrap_drain");
-		for(int i = 0; i < 3; i++)
-			soundEnrichmentCascade[i] = soundSet(event, "enrichment_cascade_" + (i * 2 + 2));
+		soundEnrichment = new SoundEvent[]{sound(event, "enrichment_rotor_loop"), sound(event, "enrichment_drive_loop"), sound(event, "enrichment_gas_loop")};
 		for(int i = 0; i < ACHESON_LOOPS.length; i++)
 			soundAcheson[i] = soundSet(event, "acheson_" + ACHESON_LOOPS[i]);
 		for(int i = 0; i < RECONVERSION_LOOPS.length; i++)
 			soundReconversion[i] = soundSet(event, "reconversion_" + RECONVERSION_LOOPS[i]);
 		for(int i = 0; i < RECONVERSION_SHOTS.length; i++)
 			soundReconversionCabin[i] = sound(event, "reconversion_cabin_" + RECONVERSION_SHOTS[i]);
-		soundEnrichmentConverter = soundSet(event, "enrichment_converter");
-		soundEnrichmentCompressor = soundSet(event, "enrichment_compressor");
 		soundConversionScrubberStart = sound(event, "conversion_scrubber_start");
 		soundConversionScrubberLoop = sound(event, "conversion_scrubber_loop");
 		soundConversionScrubberStop = sound(event, "conversion_scrubber_stop");

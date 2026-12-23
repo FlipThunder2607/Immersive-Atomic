@@ -15,7 +15,7 @@ public class GuiChemicalProcessor extends GuiStandard
 
 	public GuiChemicalProcessor(ContainerChemicalProcessor container)
 	{
-		super(container, "chemical_processor", TANK_X, SLOT_X, new String[]{"solids", "reagent"});
+		super(container, "chemical_processor", ARROW_X, TANK_X, SLOT_X, new String[]{"solids", "reagent"});
 		this.container = container;
 	}
 

@@ -26,7 +26,7 @@ import immersiveatomic.common.block.TileConcentrateDrum;
 import immersiveatomic.common.block.TileConversionUnit;
 import immersiveatomic.common.block.TileDeconversionUnit;
 import immersiveatomic.common.block.TileElectrolyzer;
-import immersiveatomic.common.block.TileEnrichmentBase;
+import immersiveatomic.common.block.TileEnrichmentUnit;
 import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.block.TileHFKiln;
 import immersiveatomic.common.block.TileInstrumentationWorkbench;
@@ -75,7 +75,7 @@ public class IAGuiHandler implements IGuiHandler
 	public Container getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
 	{
 		TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
-		if(te instanceof TileMachinePart && !((TileMachinePart)te).isMaster() || te instanceof TileEnrichmentBase && !((TileEnrichmentBase)te).isMaster())
+		if(te instanceof TileMachinePart && !((TileMachinePart)te).isMaster())
 			return null;
 		InventoryPlayer inv = player.inventory;
 		switch(id)
@@ -91,7 +91,7 @@ public class IAGuiHandler implements IGuiHandler
 			case HF_KILN: return te instanceof TileHFKiln ? new ContainerHFKiln(inv, (TileHFKiln)te) : null;
 			case ELECTROLYZER: return te instanceof TileElectrolyzer ? new ContainerElectrolyzer(inv, (TileElectrolyzer)te) : null;
 			case CONVERSION_UNIT: return te instanceof TileConversionUnit ? new ContainerConversionUnit(inv, (TileConversionUnit)te) : null;
-			case ENRICHMENT_UNIT: return te instanceof TileEnrichmentBase ? new ContainerEnrichmentUnit(inv, (TileEnrichmentBase)te) : null;
+			case ENRICHMENT_UNIT: return te instanceof TileEnrichmentUnit ? new ContainerEnrichmentUnit(inv, (TileEnrichmentUnit)te) : null;
 			case DECONVERSION_UNIT: return te instanceof TileDeconversionUnit ? new ContainerDeconversionUnit(inv, (TileDeconversionUnit)te) : null;
 			case IN_WORKBENCH: return te instanceof TileInstrumentationWorkbench ? new ContainerInstrumentationWorkbench(inv, (TileInstrumentationWorkbench)te) : null;
 			case ASSEMBLY_STATION: return te instanceof TileAssemblyStation ? new ContainerAssemblyStation(inv, (TileAssemblyStation)te) : null;

@@ -759,6 +759,26 @@ public class TileChemicalSeparator extends TileMachinePart implements ITickable,
 		markDirty();
 	}
 
+	/** The first settler's batch; the second's once the first has nothing left to do. */
+	@Override
+	public float arrowDone()
+	{
+		return settlerA.phase != PHASE_FILL || settlerA.total() > 0
+				? done(settlerA, aAqueous(settlerA.material) + aSolvent(settlerA.material), A_FILL_TICKS, effluentAmount(settlerA.material), bSolvent(settlerA.material))
+				: done(settlerB, bAqueous(settlerB.material) + bSolvent(settlerB.material), bSolvent(settlerB.material) / B_SOLVENT_RATE, purifiedAmount(settlerB.material), bSolvent(settlerB.material));
+	}
+
+	/** One settler's round: filling with {@code in}, settling, draining both layers at once. */
+	private static float done(Settler s, int in, float fill, int bottom, int top)
+	{
+		float drain = Math.max(bottom, top) / (float)DRAIN_PER_TICK, all = fill + SETTLE_TICKS + drain;
+		if(s.phase == PHASE_FILL)
+			return fill / all * s.total() / in;
+		if(s.phase == PHASE_SETTLE)
+			return (fill + s.ticks) / all;
+		return 1 - drain / all * Math.min(1, Math.max(s.bottom, s.top) / (float)Math.max(bottom, top));
+	}
+
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)

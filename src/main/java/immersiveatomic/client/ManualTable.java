@@ -31,7 +31,7 @@ public class ManualTable extends ManualPages
 		String[] rows = I18n.format("ie.manual.entry." + text + ".rows", figures.get()).split("<br>");
 		String[][] cells = new String[rows.length][];
 		for(int i = 0; i < rows.length; i++)
-			cells[i] = rows[i].split("\\|");
+			cells[i] = rows[i].replace("%", "%%").split("\\|");   // IE formats every cell once more
 		table = new ManualPages.Table(manual, text, cells, true);
 		table.initPage(gui, x, y, buttons);
 	}

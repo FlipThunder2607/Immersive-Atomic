@@ -19,7 +19,7 @@ public class GuiFilterPress extends GuiStandard
 
 	public GuiFilterPress(ContainerFilterPress container)
 	{
-		super(container, "filter_press", TANK_X, SLOT_X, new String[]{"residue"});
+		super(container, "filter_press", ARROW_X, TANK_X, SLOT_X, new String[]{"residue"});
 		this.container = container;
 	}
 
