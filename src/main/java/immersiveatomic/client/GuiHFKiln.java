@@ -5,14 +5,14 @@ import immersiveatomic.common.gui.ContainerHFKiln;
 import net.minecraftforge.fluids.FluidTank;
 
 /**
- * Interface of the HF Kiln in THE standard (05/12/2026, GuiStandard): fluorite slot, sulfuric acid | arrow | hydrofluoric
- * acid, gypsum slot | energy. Pipes only (line 2): fluorite in and gypsum out are the only container slots.
+ * Interface of the HF Kiln in THE standard (GuiStandard, gui_padrao.py hf_kiln): the sulfuric acid, which both recipes use, in a slim
+ * well at the left, fluorite slot, dilute acid | arrow | hydrofluoric acid, gypsum slot | energy. Pipes only (line 2): fluorite in and gypsum out are the only container slots.
  */
 public class GuiHFKiln extends GuiStandard
 {
-	static final int[] TANK_X = {39, 92}, SLOT_X = {15, 116};
+	static final int[] TANK_X = {51, 104}, SLOT_X = {27, 128};
 	/** The arrow; also JEI's click area. */
-	public static final int ARROW_X = 66;
+	public static final int ARROW_X = 78;
 
 	final ContainerHFKiln container;
 
@@ -25,7 +25,13 @@ public class GuiHFKiln extends GuiStandard
 	@Override
 	protected FluidTank[] tanks()
 	{
-		return new FluidTank[]{container.acid, container.hf};
+		return new FluidTank[]{container.dilute, container.hf};
+	}
+
+	@Override
+	protected FluidTank[] wells()
+	{
+		return new FluidTank[]{container.acid};
 	}
 
 	@Override

@@ -3,10 +3,13 @@ package immersiveatomic.common.multiblock;
 import java.util.HashMap;
 import java.util.Map;
 
+import blusunrize.immersiveengineering.api.crafting.IngredientStack;
+import blusunrize.immersiveengineering.common.blocks.TileEntityIESlab;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityConveyorBelt;
 import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.BlockReductionUnit;
 import immersiveatomic.common.block.ReductionUnitProcess;
+import immersiveatomic.common.block.TileMachinePart;
 import immersiveatomic.common.block.TileReductionUnit;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -32,11 +35,11 @@ public class ReductionUnitTest
 
 	static void structure()
 	{
-		String codes = "sSNATfpHQCXGchlLR";
-		int[] counts = {123, 105, 75, 56, 30, 32, 25, 21, 19, 16, 5, 5, 4, 4, 4, 6, 1};
+		String codes = "sSNATfpHQCXGchlbaR";
+		int[] counts = {45, 105, 75, 50, 30, 129, 27, 21, 19, 16, 5, 5, 4, 4, 4, 7, 6, 1};
 		for(int i = 0; i < counts.length; i++)
 			check(SHAPE.count(codes.charAt(i)) == counts[i], codes.charAt(i) + ": " + SHAPE.count(codes.charAt(i)));
-		check(SHAPE.totalParts() == 531, "parts: " + SHAPE.totalParts());
+		check(SHAPE.totalParts() - SHAPE.count('a') == 547, "parts: " + SHAPE.totalParts());
 		check(SHAPE.get(0, 0, 0) == TRIGGER && SHAPE.portAt(0, 0, 0) == PORT_REDSTONE, "trigger");
 		check(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz) == 'Q', "the master is the reactor's core");
 		for(int[] p : PORTS)
@@ -58,44 +61,74 @@ public class ReductionUnitTest
 		IAContent.blockReductionUnit = new BlockReductionUnit();
 		TileEntity.register("test_reduction", TileReductionUnit.class);
 		TileEntity.register("test_conveyor", TileEntityConveyorBelt.class);
-		TileEntity.register("test_ladder", blusunrize.immersiveengineering.common.blocks.metal.TileEntityLadder.class);
 		TileEntity.register("test_heater", blusunrize.immersiveengineering.common.blocks.metal.TileEntityFurnaceHeater.class);
 	}
 
-	static void forms(EnumFacing facing, boolean mirror)
+	/** Built, spoilt by one block, formed and taken apart; `then` looks at the formed machine. Every block has to come back, the ladders' cells empty. */
+	static void forms(MachineMultiblock m, EnumFacing facing, boolean mirror, java.util.function.Consumer<EnrichmentUnitTest.World> then)
 	{
-		String who = facing + (mirror ? " mirrored" : "");
+		String who = m.getUniqueName() + " " + facing + (mirror ? " mirrored" : "");
+		MachineStructure shape = m.structure;
 		EnrichmentUnitTest.World world = new EnrichmentUnitTest.World();
-		MultiblockReductionUnit m = MultiblockReductionUnit.instance;
-		BlockPos trigger = EnrichmentUnitTest.TRIGGER;
-		for(int dy = SHAPE.minDy; dy <= SHAPE.maxDy; dy++)
-			for(int dz = SHAPE.minDz; dz <= SHAPE.maxDz; dz++)
-				for(int dx = SHAPE.minDx; dx <= SHAPE.maxDx; dx++)
-					if(SHAPE.isPart(dx, dy, dz))
-						world.setBlockState(m.toWorld(trigger, facing, mirror, dx, dy, dz), m.stateFor(SHAPE.get(dx, dy, dz)));
+		BlockPos trigger = EnrichmentUnitTest.TRIGGER, ladder = null;
+		build(m, world, trigger, facing, mirror);
+		for(int dy = shape.minDy; dy <= shape.maxDy; dy++)
+			for(int dz = shape.minDz; dz <= shape.maxDz; dz++)
+				for(int dx = shape.minDx; dx <= shape.maxDx; dx++)
+					if(shape.get(dx, dy, dz) == 'a')
+					{
+						ladder = m.toWorld(trigger, facing, mirror, dx, dy, dz);
+						check(shape.isLadder(dx, dy, dz), who + ": an empty part that is no ladder");
+					}
 		Map<BlockPos, IBlockState> before = new HashMap<>(world.blocks);
-		BlockPos some = m.toWorld(trigger, facing, mirror, -5, 7, 1);
+		BlockPos some = m.toWorld(trigger, facing, mirror, shape.masterDx, shape.masterDy, shape.masterDz);
 		IBlockState kept = world.getBlockState(some);
-		check(kept.getBlock() != Blocks.AIR, "the reactor's top");
 		world.setBlockState(some, Blocks.AIR.getDefaultState());
 		check(!m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": unfinished");
 		world.setBlockState(some, kept);
+		world.setBlockState(ladder, kept);
+		check(!m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": something in the ladder's way");
+		world.setBlockState(ladder, Blocks.AIR.getDefaultState());
 		check(m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": forms");
 		int parts = 0, masters = 0;
 		for(TileEntity te : world.tiles.values())
-			if(te instanceof TileReductionUnit)
+			if(te instanceof TileMachinePart)
 			{
-				TileReductionUnit t = (TileReductionUnit)te;
+				TileMachinePart t = (TileMachinePart)te;
 				parts++;
 				masters += t.isMaster() ? 1 : 0;
-				check(t.getFacing() == facing && t.isMirrored() == mirror && t.getMaster() != null, who + ": part");
+				check(t.getFacing() == facing && t.isMirrored() == mirror && t.getTriggerPos().equals(trigger), who + ": part");
 			}
-		check(parts == 531 && masters == 1, who + ": " + parts + " parts, " + masters + " masters");
-		ReductionUnitProcess.ports(world, trigger, facing, mirror);
+		check(parts == shape.totalParts() && masters == 1, who + ": " + parts + " parts, " + masters + " masters");
+		IBlockState climbed = world.getBlockState(ladder);
+		check(climbed.getBlock().isLadder(climbed, world, ladder, null) && !climbed.getBlock().isLadder(climbed, world, some, null), who + ": the ladder");
+		then.accept(world);
 		world.setBlockState(some, Blocks.AIR.getDefaultState());
 		before.remove(some);
 		for(Map.Entry<BlockPos, IBlockState> e : before.entrySet())
 			check(world.getBlockState(e.getKey()) == e.getValue(), who + ": not put back at " + e.getKey() + ": " + world.getBlockState(e.getKey()));
+		check(world.isAirBlock(ladder), who + ": the ladder's cell is empty again");
+		for(TileEntity te : world.tiles.values())
+			check(!(te instanceof TileEntityIESlab) || ((TileEntityIESlab)te).slabType == 1, who + ": slab half");
+		for(IngredientStack stack : m.getTotalMaterials())
+			check(!stack.stack.isEmpty(), "an empty material");
+	}
+
+	static void build(MachineMultiblock m, EnrichmentUnitTest.World world, BlockPos trigger, EnumFacing facing, boolean mirror)
+	{
+		MachineStructure shape = m.structure;
+		for(int dy = shape.minDy; dy <= shape.maxDy; dy++)
+			for(int dz = shape.minDz; dz <= shape.maxDz; dz++)
+				for(int dx = shape.minDx; dx <= shape.maxDx; dx++)
+				{
+					char c = shape.get(dx, dy, dz);
+					if(!shape.isPart(dx, dy, dz) || m.stateFor(c) == null)
+						continue;
+					BlockPos p = m.toWorld(trigger, facing, mirror, dx, dy, dz);
+					world.setBlockState(p, m.stateFor(c));
+					if(m.slabTypeFor(c) >= 0)
+						((TileEntityIESlab)world.getTileEntity(p)).slabType = m.slabTypeFor(c);
+				}
 	}
 
 	public static void main(String[] args)
@@ -106,7 +139,7 @@ public class ReductionUnitTest
 		ReductionUnitProcess.content();
 		for(EnumFacing facing : EnumFacing.HORIZONTALS)
 			for(boolean mirror : new boolean[]{false, true})
-				forms(facing, mirror);
+				forms(MultiblockReductionUnit.instance, facing, mirror, world -> ReductionUnitProcess.ports(world, EnrichmentUnitTest.TRIGGER, facing, mirror));
 		ReductionUnitProcess.run();
 		System.out.println("ReductionUnitTest OK");
 	}

@@ -14,11 +14,15 @@ import immersiveatomic.common.OilWear;
 import immersiveatomic.common.block.TileAchesonFurnace;
 import immersiveatomic.common.block.TileChemicalProcessor;
 import immersiveatomic.common.block.TileChemicalSeparator;
+import immersiveatomic.common.block.TileDeconversionUnit;
 import immersiveatomic.common.block.TileElectrolyzer;
+import immersiveatomic.common.block.TileHFKiln;
 import immersiveatomic.common.block.TileFilterPress;
 import immersiveatomic.common.block.TileMetalExtractor;
 import immersiveatomic.common.block.TileEnrichmentUnit;
 import immersiveatomic.common.block.TileReductionUnit;
+import immersiveatomic.common.block.TileFluorinationUnit;
+import immersiveatomic.common.block.TileHydrofluorinator;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import immersiveatomic.common.item.ItemElectrode;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
@@ -119,9 +123,10 @@ public class ManualEntries
 				text("ia_acheson0"),
 				new ManualPageMultiblock(manual, "ia_acheson1", immersiveatomic.common.multiblock.MultiblockFuelLine.ACHESON),
 				text("ia_acheson2"), text("ia_acheson3"), text("ia_acheson4"),
-				table("ia_acheson5", () -> new Object[]{seconds(TileAchesonFurnace.CYCLE_TICKS), TileAchesonFurnace.ENERGY_PER_TICK, OilWear.perCycle(OilWear.scaled(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK, TileAchesonFurnace.OIL_WEAR)),
+				text("ia_acheson5"),
+				table("ia_acheson6", () -> new Object[]{seconds(TileAchesonFurnace.CYCLE_TICKS), TileAchesonFurnace.ENERGY_PER_TICK, OilWear.perCycle(OilWear.scaled(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK, TileAchesonFurnace.OIL_WEAR)),
 						seconds(TileAchesonFurnace.HEAT_TICKS), TileAchesonFurnace.IDLE_PER_TICK}),
-				table("ia_acheson6"));
+				table("ia_acheson7"), table("ia_acheson8", () -> new Object[]{immersiveatomic.common.AchesonRecipe.BINDER, immersiveatomic.common.item.ItemUHPElectrode.LIFE}));
 		add("ia_sulfuric_acid_unit", MACHINES,
 				text("ia_sulfuric_acid_unit0"),
 				new ManualPageMultiblock(manual, "ia_sulfuric_acid_unit1", MultiblockSulfuricAcidUnit.instance),
@@ -129,7 +134,8 @@ public class ManualEntries
 		add("ia_hf_kiln", MACHINES,
 				text("ia_hf_kiln0"),
 				new ManualPageMultiblock(manual, "ia_hf_kiln1", MultiblockHFKiln.instance),
-				text("ia_hf_kiln2"), text("ia_hf_kiln3"), text("ia_hf_kiln4"));
+				text("ia_hf_kiln2"), text("ia_hf_kiln3"), text("ia_hf_kiln4"),
+				table("ia_hf_kiln5", () -> new Object[]{TileHFKiln.ACID_PER_CYCLE, TileHFKiln.HF_PER_CYCLE, TileHFKiln.DILUTE_PER_RECOVERY, TileHFKiln.ACID_PER_RECOVERY, TileHFKiln.HF_PER_RECOVERY}));
 		add("ia_electrolyzer", MACHINES,
 				text("ia_electrolyzer0"),
 				new ManualPageMultiblock(manual, "ia_electrolyzer1", MultiblockElectrolyzer.instance),
@@ -187,9 +193,10 @@ public class ManualEntries
 		add("ia_precipitation_unit", PURIFICATION,
 				text("ia_precipitation_unit0"),
 				new ManualPageMultiblock(manual, "ia_precipitation_unit1", MultiblockPrecipitationUnit.instance),
-				text("ia_precipitation_unit2"), text("ia_precipitation_unit3"), text("ia_precipitation_unit4"),
+				text("ia_precipitation_unit2"), text("ia_precipitation_unit3"), text("ia_precipitation_unit4"), text("ia_precipitation_unit8"),
 				table("ia_precipitation_unit5", () -> new Object[]{seconds(TilePrecipitationUnit.PRECIPITATE_TICKS), TilePrecipitationUnit.PRECIPITATE_ENERGY,
-						seconds(TilePrecipitationUnit.DEWATER_TICKS), TilePrecipitationUnit.DEWATER_ENERGY, TilePrecipitationUnit.IDLE_ENERGY}),
+						seconds(TilePrecipitationUnit.DEWATER_TICKS), TilePrecipitationUnit.DEWATER_ENERGY, TilePrecipitationUnit.IDLE_ENERGY,
+						seconds(TilePrecipitationUnit.precipitateTicks(TilePrecipitationUnit.BED_FULL)), TilePrecipitationUnit.BED_AGENT}),
 				table("ia_precipitation_unit6"),
 				table("ia_precipitation_unit7"));
 		add("ia_industrial_dryer", PURIFICATION,
@@ -210,7 +217,7 @@ public class ManualEntries
 		items(p, "ia_enrichment_items1", buckets(IAContent.fluidSulfuricAcid, IAContent.fluidHydrofluoricAcid, IAContent.fluidHydrogen, IAContent.fluidOxygen,
 				IAContent.fluidSteam));
 		items(p, "ia_enrichment_items2", buckets(IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6VeryHigh, IAContent.fluidUF6Depleted));
-		items(p, "ia_enrichment_items3", IAContent.itemUraniumDioxide, IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot);
+		items(p, "ia_enrichment_items3", IAContent.itemUraniumDioxide, IAContent.itemGreenSalt, IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot);
 		entry("ia_enrichment_items", ENRICHMENT, p);
 		add("ia_reduction_unit", ENRICHMENT,
 				text("ia_reduction_unit0"),
@@ -219,10 +226,21 @@ public class ManualEntries
 				table("ia_reduction_unit6", () -> new Object[]{seconds(TileReductionUnit.BED_TICKS), TileReductionUnit.ENERGY, seconds(TileReductionUnit.CYCLE_TICKS),
 						TileReductionUnit.ENERGY, TileReductionUnit.HOLD_ENERGY, TileReductionUnit.IDLE_ENERGY}),
 				table("ia_reduction_unit7", () -> new Object[]{TileReductionUnit.HYDROGEN_PER_CYCLE, TileReductionUnit.WATER_PER_CYCLE}));
-		add("ia_conversion_unit", ENRICHMENT,
-				text("ia_conversion_unit0"),
-				new ManualPageMultiblock(manual, "ia_conversion_unit1", immersiveatomic.common.multiblock.MultiblockConversionUnit.instance),
-				text("ia_conversion_unit2"), text("ia_conversion_unit3"), text("ia_conversion_unit4"));
+		add("ia_hydrofluorinator", ENRICHMENT,
+				text("ia_hydrofluorinator0"),
+				new ManualPageMultiblock(manual, "ia_hydrofluorinator1", immersiveatomic.common.multiblock.MultiblockHydrofluorinator.instance),
+				text("ia_hydrofluorinator2"), text("ia_hydrofluorinator3"), text("ia_hydrofluorinator4"),
+				table("ia_hydrofluorinator5", () -> new Object[]{seconds(TileHydrofluorinator.HEAT_TICKS), TileHydrofluorinator.ENERGY, seconds(TileHydrofluorinator.CYCLE_TICKS),
+						TileHydrofluorinator.ENERGY, TileHydrofluorinator.IDLE_ENERGY}),
+				table("ia_hydrofluorinator6", () -> new Object[]{TileHydrofluorinator.ACID_PER_CYCLE, TileHydrofluorinator.DILUTE_PER_CYCLE}));
+		add("ia_fluorination_unit", ENRICHMENT,
+				text("ia_fluorination_unit0"),
+				new ManualPageMultiblock(manual, "ia_fluorination_unit1", immersiveatomic.common.multiblock.MultiblockFluorinationUnit.instance),
+				text("ia_fluorination_unit2"), text("ia_fluorination_unit3"), text("ia_fluorination_unit4"), text("ia_fluorination_unit5"),
+				table("ia_fluorination_unit6", () -> new Object[]{seconds(TileFluorinationUnit.CHARGE_FULL / TileFluorinationUnit.ELECTRODES), TileFluorinationUnit.ENERGY, seconds(TileFluorinationUnit.CYCLE_TICKS),
+						TileFluorinationUnit.ENERGY, OilWear.perCycle(OilWear.scaled(TileFluorinationUnit.ENERGY * TileFluorinationUnit.CYCLE_TICKS, TileFluorinationUnit.OIL_WEAR)), TileFluorinationUnit.IDLE_ENERGY}),
+				table("ia_fluorination_unit7", () -> new Object[]{TileFluorinationUnit.ACID_PER_CYCLE, TileFluorinationUnit.HEXAFLUORIDE_PER_CYCLE, TileFluorinationUnit.HYDROGEN_PER_CYCLE,
+						TileFluorinationUnit.CYCLES_PER_ASH}));
 		add("ia_enrichment_unit", ENRICHMENT,
 				text("ia_enrichment_unit0"),
 				new ManualPageMultiblock(manual, "ia_enrichment_unit1", immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance),
@@ -236,7 +254,10 @@ public class ManualEntries
 		add("ia_deconversion_unit", ENRICHMENT,
 				text("ia_deconversion_unit0"),
 				new ManualPageMultiblock(manual, "ia_deconversion_unit1", immersiveatomic.common.multiblock.MultiblockDeconversionUnit.instance),
-				text("ia_deconversion_unit2"), text("ia_deconversion_unit3"), text("ia_deconversion_unit4"));
+				text("ia_deconversion_unit2"), text("ia_deconversion_unit3"), text("ia_deconversion_unit4"),
+				table("ia_deconversion_unit5", () -> new Object[]{seconds(TileDeconversionUnit.CYCLE_TICKS), TileDeconversionUnit.ENERGY_PER_TICK, seconds(TileDeconversionUnit.CLOGGED_TICKS), TileDeconversionUnit.IDLE_PER_TICK}),
+				table("ia_deconversion_unit6", () -> new Object[]{TileDeconversionUnit.UF6_PER_CYCLE, TileDeconversionUnit.STEAM_PER_CYCLE, TileDeconversionUnit.OXIDE_PER_CYCLE, TileDeconversionUnit.HF_PER_CYCLE,
+						TileDeconversionUnit.DUST_FULL, TileDeconversionUnit.STEAM_PER_CLEANING, TileDeconversionUnit.OXIDE_PER_CLEANING}));
 	}
 
 	// ---------- Line 3: the fuel (machines to come) ----------

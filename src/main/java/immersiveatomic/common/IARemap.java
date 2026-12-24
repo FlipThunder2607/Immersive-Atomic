@@ -110,7 +110,14 @@ public final class IARemap
 			"process_condensate",   // the Dryer gives plain water since the line 1 rebalance (16/12/2026)
 			// one Enrichment Unit that grows, for the three sizes (22/12/2026)
 			"enrichment_unit_4", "enrichment_unit_6", "enrichment_cascade_4_start", "enrichment_cascade_4_loop", "enrichment_cascade_4_stop",
-			"enrichment_cascade_6_start", "enrichment_cascade_6_loop", "enrichment_cascade_6_stop"));
+			"enrichment_cascade_6_start", "enrichment_cascade_6_loop", "enrichment_cascade_6_stop",
+			// the Conversion Unit, whose place the Reduction Unit, the Hydrofluorinator and the Fluorination Unit took (23/12/2026)
+			"conversion_unit",
+			"fluorinated_effluent",   // its effluent, which nothing else made
+			"conversion_reactor_start", "conversion_reactor_loop", "conversion_reactor_stop", "conversion_fluorinator_start", "conversion_fluorinator_loop",
+			"conversion_fluorinator_stop", "conversion_cells_start", "conversion_cells_loop", "conversion_cells_stop", "conversion_coldtrap_start",
+			"conversion_coldtrap_loop", "conversion_coldtrap_stop", "conversion_scrubber_start", "conversion_scrubber_loop", "conversion_scrubber_stop",
+			"conversion_coldtrap_drain"));
 
 	/** The current name for an old registry name, or null when it is not one of ours. */
 	static ResourceLocation current(ResourceLocation key)

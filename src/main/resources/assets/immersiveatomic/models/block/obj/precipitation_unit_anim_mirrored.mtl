@@ -1,8 +1,8 @@
 newmtl espessador_vidro_cristais
 map_Kd #espessador_vidro_cristais
 
-newmtl filtro_rolante
-map_Kd #filtro_rolante
+newmtl precipitation_filter_worn
+map_Kd #precipitation_filter_worn
 
 newmtl precipitation_unit_processamento_atlas
 map_Kd #precipitation_unit_processamento_atlas

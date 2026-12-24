@@ -42,6 +42,11 @@ public class MachineBatchTest
 		@Override boolean signalled() { return false; }
 	}
 
+	static class Kiln extends TileHFKiln
+	{
+		@Override boolean signalled() { return false; }
+	}
+
 	static Fluid fluid(String name)
 	{
 		Fluid f = new Fluid(name, new ResourceLocation("test"), new ResourceLocation("test"));
@@ -219,6 +224,41 @@ public class MachineBatchTest
 		expect(t.phase, TileMetalExtractor.PHASE_FILL, "extractor: no batch without the plates");
 	}
 
+	/** The dilute acid goes first, through the sulfuric acid's port; then fluorite. The two never mix up what they make. */
+	static void kiln()
+	{
+		arrow = 0;
+		TileHFKiln t = new Kiln();
+		expect(t.acidPort.fill(new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, 2500), true), 2500, "kiln: dilute acid through the port");
+		expect(t.acidPort.fill(new FluidStack(IAContent.fluidSulfuricAcid, 2 * TileHFKiln.ACID_PER_RECOVERY + 3 * TileHFKiln.ACID_PER_CYCLE), true), 2000, "kiln: sulfuric acid through the port");
+		expect(t.acidPort.fill(new FluidStack(FluidRegistry.WATER, 100), true), 0, "kiln: water refused");
+		t.inventory.setStackInSlot(TileHFKiln.SLOT_FLUORITE, new ItemStack(Items.QUARTZ, 5));
+		// a full gypsum slot does not stop the recovery, only the fluorite
+		t.inventory.setStackInSlot(TileHFKiln.SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, 64));
+		for(int tick = 0; tick < 2000; tick++)
+		{
+			power(t.energy, TileHFKiln.ENERGY_CAPACITY, tick);
+			t.process();
+			arrow(t);
+		}
+		expect(t.hf.getFluidAmount(), 2 * TileHFKiln.HF_PER_RECOVERY, "kiln: acid recovered");
+		expect(t.dilute.getFluidAmount(), 500, "kiln: dilute acid left over");
+		expect(t.inventory.getStackInSlot(TileHFKiln.SLOT_FLUORITE).getCount(), 5, "kiln: fluorite kept");
+		expect(t.state, TileHFKiln.STATE_OUTPUT_FULL, "kiln: gypsum full");
+		t.inventory.setStackInSlot(TileHFKiln.SLOT_GYPSUM, ItemStack.EMPTY);
+		for(int tick = 0; tick < 2000; tick++)
+		{
+			power(t.energy, TileHFKiln.ENERGY_CAPACITY, tick);
+			t.process();
+			arrow(t);
+		}
+		expect(t.hf.getFluidAmount(), 2 * TileHFKiln.HF_PER_RECOVERY + 3 * TileHFKiln.HF_PER_CYCLE, "kiln: acid from fluorite");
+		expect(t.inventory.getStackInSlot(TileHFKiln.SLOT_GYPSUM).getCount(), 3, "kiln: gypsum");
+		expect(t.inventory.getStackInSlot(TileHFKiln.SLOT_FLUORITE).getCount(), 2, "kiln: fluorite left over");
+		expect(t.acid.getFluidAmount(), 0, "kiln: sulfuric acid used up");
+		expect(t.state, TileHFKiln.STATE_NO_INPUT, "kiln: waiting for acid");
+	}
+
 	public static void main(String[] args)
 	{
 		Bootstrap.register();
@@ -237,13 +277,19 @@ public class MachineBatchTest
 		IAContent.itemFluorinationAsh = Items.DYE;
 		IAContent.itemFilter = new ItemFilter();
 		IAContent.itemElectrodeSteel = new ItemElectrode("electrode_test", 1, 32, 1F, 1F, new float[]{1F, 1F, 1F});
+		IAContent.fluidSulfuricAcid = fluid("test_sulfuric");
+		IAContent.fluidHydrofluoricAcid = fluid("test_hydrofluoric");
+		IAContent.fluidDiluteHydrofluoricAcid = fluid("test_dilute");
+		IAContent.itemGypsum = Items.FLINT;
 		OreDictionary.registerOre("dustUranium", Items.REDSTONE);
+		OreDictionary.registerOre(TileHFKiln.FLUORITE, Items.QUARTZ);
 
 		dryer();
 		processor();
 		press(true);
 		press(false);
 		extractor();
+		kiln();
 		System.out.println("MachineBatchTest OK");
 	}
 }

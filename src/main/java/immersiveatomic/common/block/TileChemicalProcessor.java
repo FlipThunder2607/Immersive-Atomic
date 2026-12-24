@@ -503,7 +503,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		if(stack.isEmpty())
 			return false;
-		if(stack.getItem() == IAContent.itemFluorinationAsh)     // the Conversion Unit's ash: its leftover uranium is leached out like the ore's
+		if(stack.getItem() == IAContent.itemFluorinationAsh)     // the fluorination ash: its leftover uranium is leached out like the ore's
 			return true;
 		int id = OreDictionary.getOreID("dustUranium");
 		for(int i : OreDictionary.getOreIDs(stack))
@@ -1173,9 +1173,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 		soundOn = on;
 		if(loopDelay > 0)
 			loopDelay--;
-		if(on && loopDelay == 0 && !isInvalid())
-			immersiveatomic.client.TileSounds.revive(this);
-		ImmersiveEngineering.proxy.handleTileSound(IASounds.soundLoop, this, on && loopDelay == 0 && !isInvalid(), SOUND_VOLUME, SOUND_PITCH);
+		immersiveatomic.client.TileSounds.loop(IASounds.soundLoop, this, on && loopDelay == 0 && !isInvalid(), SOUND_VOLUME, SOUND_PITCH);
 	}
 
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false (or the tile is not an ISoundTile). */

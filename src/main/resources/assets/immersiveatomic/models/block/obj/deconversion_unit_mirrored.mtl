@@ -1,20 +1,44 @@
-newmtl base_vent_cap
-map_Kd #base_vent_cap
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
 
-newmtl metal_decoration0_radiator_ctm
-map_Kd #metal_decoration0_radiator_ctm
+newmtl acheson_steel
+map_Kd #acheson_steel
 
-newmtl metal_decoration2_steel_post
-map_Kd #metal_decoration2_steel_post
+newmtl common_beam
+map_Kd #common_beam
+
+newmtl common_cables_worn
+map_Kd #common_cables_worn
+
+newmtl common_catwalk
+map_Kd #common_catwalk
+
+newmtl common_pipes
+map_Kd #common_pipes
+
+newmtl crusher
+map_Kd #crusher
+
+newmtl deconversion_unit_sheet
+map_Kd #deconversion_unit_sheet
+
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
+
+newmtl enrichment_unit_red_led
+map_Kd #enrichment_unit_red_led
+
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
 
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
 
 newmtl metal_multiblock_arc_furnace
 map_Kd #metal_multiblock_arc_furnace
-
-newmtl metal_multiblock_crusher
-map_Kd #metal_multiblock_crusher
 
 newmtl metal_multiblock_excavator
 map_Kd #metal_multiblock_excavator
@@ -25,54 +49,12 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl precipitation_tank_wall
-map_Kd #precipitation_tank_wall
-
-newmtl precipitation_tank_wall_dark
-map_Kd #precipitation_tank_wall_dark
-
-newmtl precipitation_tank_window_side_bottom
-map_Kd #precipitation_tank_window_side_bottom
-
-newmtl precipitation_tank_window_side_top
-map_Kd #precipitation_tank_window_side_top
-
-newmtl quadro_eletrico
-map_Kd #quadro_eletrico
-
-newmtl red_led
-map_Kd #red_led
-
-newmtl redstone_conector
-map_Kd #redstone_conector
-
-newmtl sheetmetal_copper
-map_Kd #sheetmetal_copper
-
-newmtl sheetmetal_steel
-map_Kd #sheetmetal_steel
-
-newmtl steel_flor
-map_Kd #steel_flor
-
-newmtl stone_decoration_blastbrick
-map_Kd #stone_decoration_blastbrick
+newmtl precipitation_unit_processamento_atlas
+map_Kd #precipitation_unit_processamento_atlas
 
 newmtl stone_decoration_coke
 map_Kd #stone_decoration_coke
 
 newmtl storage_steel
 map_Kd #storage_steel
-
-newmtl tubo_faixa_gas
-map_Kd #tubo_faixa_gas
-
-newmtl tubo_faixa_hf
-map_Kd #tubo_faixa_hf
-
-newmtl tubo_faixa_uf6
-map_Kd #tubo_faixa_uf6
-
-newmtl tubo_faixa_vapor
-map_Kd #tubo_faixa_vapor
 

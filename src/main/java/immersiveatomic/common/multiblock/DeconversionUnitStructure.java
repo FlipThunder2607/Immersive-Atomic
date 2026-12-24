@@ -1,104 +1,159 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Deconversion Unit, block by block: 5 wide x 9 long x 7 high, 156 blocks. A rotary kiln plant: the depleted uranium
- * hexafluoride and steam come in at the north end (the feed hood and hydrolysis reactor), the kiln runs along the machine
- * through its electric furnace (the LV coils) turned by its motor (generator), the oxide leaves at the south end's discharge
- * hood into a screw to the back, and the gas goes through the filters and the condenser to the hydrofluoric acid port at
- * the south end. The electrical cabinet (heavy engineering) stands at the back with the redstone engineering block (the
- * trigger) at its foot.
+ * Deconversion Unit, block by block: 9 deep x 11 long x 11 high, 491 blocks. Depleted hexafluoride meets superheated steam in the
+ * hydrolysis reactor on its tower; the powder falls into the rotary kiln, which runs along the machine through the electric furnace,
+ * and leaves by the discharge hood. The gas goes through two candle filters to the condenser and comes out as hydrofluoric acid.
  *
- * Offsets are relative to the trigger (redstone engineering block, the cabinet's foot, hit with the hammer on its back
- * face), in the reference orientation (facing NORTH): the front is WEST, so the player stands west of the structure
- * looking east; back = east, left = north. dx grows east, dz grows south.
- * Ports, where the model draws them: depleted UF6 (-3,-1,-4, radioactive handling) and steam (-1,-1,-4, light
- * engineering) in on the north face; hydrofluoric
- * acid (-3,-1,4, chemical engineering) out on the south face; the oxide (0,-1,3) out on the east (back) face; energy on the cabinet's top
- * heavy engineering block (0,2,1), where the model draws the roof connector.
+ * Read from the build in the world (24/12/2026, x416..424 y4..14 z1311..1321).
+ *
+ * Offsets are relative to the trigger (redstone engineering block, the foot of the electrical cabinet, hit with the hammer
+ * on its back face), in the reference orientation (facing NORTH): the front is WEST, so the player stands west of the
+ * structure looking east; back = east, left = north. dx grows east, dz grows south.
  * No Minecraft classes here, so it can be tested on its own.
  */
 public final class DeconversionUnitStructure
 {
 	/**
-	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, P lead sheetmetal (the kiln's shielding), T steel block,
-	 * b steel sheetmetal slab, i iron sheetmetal slab, q lead sheetmetal slab, c copper sheetmetal slab (the bus bars),
-	 * t steel block slab (all slabs lower), h furnace heater (under the electric furnace), L LV coil, f steel fence,
-	 * l light engineering, G generator, H heavy engineering, R redstone engineering (trigger), X radioactive handling
-	 * (the ports), Q chemical engineering, B metal barrel (the tanks), C copper sheetmetal, p fluid pipe, . air (not checked).
-	 * layer 0 is the bottom, row 0 the north end.
-	 * Read from the build in the world "Saa S", x388..392, y4..10, z1258..1266 (07/12/2026, the 5x9 base).
+	 * s steel scaffolding, S steel sheetmetal, N nickel sheetmetal (what is hot or holds fluorine), A aluminium sheetmetal, C copper
+	 * sheetmetal (what heats), T steel block, f steel fence, p fluid pipe, G generator, H heavy engineering, L light engineering,
+	 * B reinforced chromite bricks (round the furnace),
+	 * R redstone engineering (trigger), X radioactive handling, Q chemical engineering, b steel scaffolding slab (upper half), a air
+	 * (the empty column beside the model's ladder, which the player climbs in), . air (not checked). layer 0 is the bottom, row 0 the north end.
 	 */
 	static final String[][] LAYERS = {
-			{ // y 4
-					"sXSls",
-					"sSSSs",
-					"sSSSs",
-					"shhSs",
-					"shhSs",
-					"shhSs",
-					"sSSSs",
-					"sSSSX",
-					"sQSSs"},
-			{ // y 5
-					"BTT.B",
-					"BllG.",
-					"B..ls",
-					".SL.s",
-					".SLfR",
-					".SLfH",
-					"...G.",
-					".lllb",
-					"BTT.B"},
-			{ // y 6
-					"pHHpB",
-					".PPp.",
-					".PPpB",
-					".SLpB",
-					".SLfH",
-					".SLfH",
-					".PP..",
-					".PP..",
-					"BHH.B"},
-			{ // y 7
-					"pHH.B",
-					".qq..",
-					".qq.B",
-					".SL.B",
-					".SLcH",
-					".SLcH",
-					".qq..",
-					".qq..",
-					".HH.B"},
-			{ // y 8
-					"pII.B",
-					".....",
-					"...pp",
-					"...pp",
-					"...p.",
-					"...p.",
-					"...p.",
-					"...pp",
-					"....B"},
-			{ // y 9
-					".IIpp",
-					".....",
-					".....",
-					".....",
-					".....",
-					".....",
-					".....",
-					".....",
-					"....p"},
-			{ // y 10
-					".ii..",
-					".....",
-					".....",
-					".....",
-					".....",
-					".....",
-					".....",
-					".....",
-					"....."},
+			{ // layer 0
+					"sQSSSSSSs",
+					"sSSSSSSSQ",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sSSSSSSSs",
+					"sQSXSSSSs"},
+			{ // layer 1
+					"AfTTTf...",
+					"A.TTT.TTp",
+					"AaLLL.TT.",
+					".s...fT..",
+					"..TTTssHR",
+					".HTTTssHH",
+					"..TTTssHH",
+					".....ss..",
+					"..LLLLs..",
+					"TTTTTGTTT",
+					"TT.X...TT"},
+			{ // layer 2
+					"AfHHHf...",
+					"A.HHH.NN.",
+					"AaNNN.NN.",
+					".sNNNfG..",
+					"..BCBsAHH",
+					"..BCBsAHH",
+					"..BCBsAHH",
+					"..NNNsA..",
+					"..NNN.A..",
+					"AAHHH.TAA",
+					"AApppppAA"},
+			{ // layer 3
+					".fHHHf...",
+					"pfHHHfNN.",
+					".aNQNfNN.",
+					".sNQNf...",
+					"..CQCssHH",
+					"..CQCssHH",
+					"..CQCssHH",
+					"..NQNss..",
+					"..NQN....",
+					"AAHHH..AA",
+					"AA.....AA"},
+			{ // layer 4
+					".fHHHf...",
+					"p.HHH.NN.",
+					".aNNN.NN.",
+					".sNNNf...",
+					"..BCBAA..",
+					"..BCBAA..",
+					"..BCBAA..",
+					"..NNNAA..",
+					"..NNN....",
+					"AAHHH..AA",
+					"AA.....AA"},
+			{ // layer 5
+					".f...f...",
+					"pppS...p.",
+					".a.......",
+					".s...f...",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".........",
+					".......AA",
+					".......AA"},
+			{ // layer 6
+					".bNNNb...",
+					".bNNNb.p.",
+					".bbbbb...",
+					".sbbbb...",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".........",
+					".......AA",
+					".......AA"},
+			{ // layer 7
+					".fCCCf...",
+					".fCCCf.p.",
+					".f...f...",
+					".fffff...",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".........",
+					".......AA",
+					".......AA"},
+			{ // layer 8
+					"..NNN....",
+					"..NNNppp.",
+					"......p..",
+					"......p..",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".....p...",
+					".....p.AA",
+					".....ppAA"},
+			{ // layer 9
+					"..NNN....",
+					"..NNN..p.",
+					".........",
+					".........",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".....AA..",
+					".........",
+					".......AA",
+					".......AA"},
+			{ // layer 10
+					".........",
+					"......pp.",
+					"......p..",
+					"......p..",
+					"......p..",
+					"......p..",
+					"......p..",
+					".........",
+					".........",
+					".........",
+					"........."},
 	};
 
 	public static final char TRIGGER = 'R';
@@ -106,22 +161,20 @@ public final class DeconversionUnitStructure
 	/** What a part does besides being structure. */
 	public static final int PORT_NONE = 0, PORT_UF6 = 1, PORT_STEAM = 2, PORT_HF = 3, PORT_OXIDE = 4, PORT_ENERGY = 5, PORT_REDSTONE = 6;
 
-	/**
-	 * Port parts and the face they work on, as a reference-orientation {dx, dz} step out of the part
-	 * ({0, 0} = every side). Faces follow the model's port marks (blue in, orange out).
-	 */
+	/** Port parts and the face they work on, where the model draws them, as a reference-orientation {dx, dz} step out of the part ({0, 0} = every side). */
 	static final int[][] PORTS = {
 			// dx, dy, dz, port, face dx, face dz
-			{-3, -1, -4, PORT_UF6, 0, -1},
-			{-1, -1, -4, PORT_STEAM, 0, -1},
-			{-3, -1, 4, PORT_HF, 0, 1},
-			{0, -1, 3, PORT_OXIDE, 1, 0},
-			{0, 2, 1, PORT_ENERGY, 0, 0},
+			{-7, -1, -4, PORT_UF6, 0, -1},
+			{0, -1, -3, PORT_STEAM, 1, 0},
+			{-7, -1, 6, PORT_HF, 0, 1},
+			{-5, -1, 6, PORT_OXIDE, 0, 1},
+			{0, 2, 1, PORT_ENERGY, 0, 0},       // the socket on the cabinet's roof: upwards only (TileDeconversionUnit)
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 
-	/** Master part (an LV coil of the furnace, in the middle of the machine); holds the machine. */
-	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-4, -1, -4}, new int[]{-2, 0, 0}, LAYERS, PORTS);
+	/** Master part (the kiln's middle, in the furnace); holds the machine. The ladder up to the reactor's platform, across two cells. */
+	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-8, -1, -4}, new int[]{-5, 2, 1}, LAYERS, PORTS,
+			new int[][]{{-7, -2, 0, 5}, {-7, -1, 0, 5}});
 
 	private DeconversionUnitStructure()
 	{

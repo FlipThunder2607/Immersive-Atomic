@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
  * The Sulfuric Acid Unit's glowing parts (drawn by the master only), full bright so they shine in the dark: while it
  * runs, the blue flame in the burner's sight window and the firebox's glow behind it (their textures glow whole; the
  * static model draws the dark firebox, burner_glow_off, and no flame) and a faint heat over the sulfur melter's copper
- * steam jacket (as the Conversion Unit's coils); the manometers' faint backlight while it has power (only their glass,
+ * steam jacket; the manometers' faint backlight while it has power (only their glass,
  * the needle stays dark). On the panel, the two LEDs (red: power
  * but not running, green: running). The converter's three catalyst beds light up one after another in each cycle, and the
  * absorption tower's window shows the acid tank's level (07/12/2026). Over the flame, the burner's dark wired sight glass:

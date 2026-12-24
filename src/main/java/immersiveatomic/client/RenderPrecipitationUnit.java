@@ -49,8 +49,11 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 	/** The control panel (copied from the Chemical Processing Unit, same atlas texels): red powered but idle, green working, the gauges while powered. */
 	static final GlowLayer GLOW = new GlowLayer("precipitation_unit", new String[]{"led_red", "led_green", "gauges"}, ImmutableMap.of(
 			"#precipitation_unit_processamento_atlas", "immersiveatomic:blocks/chemical_processor_led_emissive")).offsetPanelFaces();
-	static final String[] PARTS = {"agitator", "rake", "drum", "pulp"};
-	static final IBakedModel[][] parts = new IBakedModel[2][4];   // [mirrored][part]
+	static final String[] PARTS = {"agitator", "rake", "drum", "pulp", "bed1", "bed2", "bed3", "bed4", "bed5"};
+	/** The first bed part and the thickener's floor, which its crystals grow from. */
+	static final int BED = 4;
+	static final float BED_FLOOR = -0.5F;
+	static final IBakedModel[][] parts = new IBakedModel[2][PARTS.length];   // [mirrored][part]
 	/** The agitator's and the rake's shafts (x, z), the drum's axle (y, z, along x); mirrored, z becomes 1 - z. */
 	static final float AGITATOR_X = 0.5F, AGITATOR_Z = 0.8125F, RAKE_X = 0.5F, RAKE_Z = 4.125F, DRUM_Y = -0.875F, DRUM_Z = 6.8125F;
 	/**
@@ -128,6 +131,8 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 		// Ease towards the synced level so it rises and falls smoothly
 		float now = te.getWorld().getTotalWorldTime() + partialTicks;
 		te.shownLevel = LevelEasing.step(te.shownLevel, te.clientMixer / (float)TilePrecipitationUnit.BATCH_SOLUTION, te.shownAt, now);
+		// the next level's crystals grow while the batch settles in the thickener
+		te.shownBed = LevelEasing.step(te.shownBed, te.clientPhase == TilePrecipitationUnit.PHASE_DEWATER ? Math.min(TilePrecipitationUnit.BED_FULL, te.clientBed + te.clientPhaseTicks / (float)TilePrecipitationUnit.DEWATER_TICKS) : te.clientBed, te.shownAt, now);
 		te.shownAt = now;
 		float level = Math.min(1, te.shownLevel);
 
@@ -157,9 +162,22 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 					-sign * (te.rakeAngle + te.rakeSpeed * TilePrecipitationUnit.RAKE_DEGREES_PER_TICK * partialTicks));
 			spin(state, m[2], light, 0, DRUM_Y, mirrored ? 1 - DRUM_Z : DRUM_Z, 1, 0, 0,
 					sign * (te.drumAngle + te.drumSpeed * TilePrecipitationUnit.DRUM_DEGREES_PER_TICK * partialTicks));
-			// the pulp (thickener bed, trough, cake) only while it dewaters
+			float[] pulp = tint(PULP_TINT, te.clientMaterial);
+			for(int i = 0; i < TilePrecipitationUnit.BED_FULL; i++)
+			{
+				float height = Math.min(1, te.shownBed - i);
+				if(height < 0.02F || m[BED + i] == null)
+					break;
+				GlStateManager.pushMatrix();
+				GlStateManager.translate(0, BED_FLOOR, 0);
+				GlStateManager.scale(1, height, 1);
+				GlStateManager.translate(0, -BED_FLOOR, 0);
+				ModelLists.drawShaded(state, m[BED + i], light, pulp);
+				GlStateManager.popMatrix();
+			}
+			// the pulp (trough, cake) only while it dewaters
 			if(te.clientPhase == TilePrecipitationUnit.PHASE_DEWATER && m[3] != null)
-				ModelLists.drawShaded(state, m[3], light, tint(PULP_TINT, te.clientMaterial));
+				ModelLists.drawShaded(state, m[3], light, pulp);
 			RenderHelper.enableStandardItemLighting();
 		}
 
@@ -171,7 +189,7 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 				GlStateManager.translate(0, 0, 1);
 				GlStateManager.scale(1, 1, -1);
 			}
-			float p = TilePrecipitationUnit.precipitated(te.clientPhase, te.clientPhaseTicks + (te.clientRunning ? partialTicks : 0));
+			float p = te.precipitated(te.clientPhaseTicks + (te.clientRunning ? partialTicks : 0));
 			float[] c = tint(SETTLED_TINT, te.clientMaterial);
 			int fc = TilePrecipitationUnit.solutionOf(te.clientMaterial).getColor();   // the solution's own tint (white for most)
 			float fr = (fc >> 16 & 255) / 255F, fg = (fc >> 8 & 255) / 255F, fb = (fc & 255) / 255F;

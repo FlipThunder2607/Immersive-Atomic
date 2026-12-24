@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 /**
  * config/immersiveatomic.cfg, by topic (the user, 04/12/2026; IE's file as the model): ores, one tab per mineral with its
  * deposits and its Excavator vein; machines, one tab per machine with its energy and time modifiers (1.0 = the mod's
- * numbers), its energy buffer, tanks and flows, and what is its own; performance, what each player sees; crops. Categories are written in the order of the fields below.
+ * numbers), its energy buffer, tanks and flows, and what is its own; performance, what each player sees and hears; crops. Categories are written in the order of the fields below.
  * The server's machine numbers are sent to every player who joins (MachineSettings), so progress bars and tooltips match.
  * Not here on purpose: recipes (CraftTweaker's job, as in IE), structures and ports, slot counts (old saves would lose
  * items), batch sizes (tied to the recipes and the windows), yields (the recycling loops would make material from nothing), and
@@ -37,7 +37,7 @@ public class IAConfig
 	@Config.Comment("The machines: one tab per machine. Modifiers: 1.0 = the mod's numbers, 2.0 = twice, 0.5 = half. The server's numbers are used by everyone on it. Tank and buffer sizes change when the world is opened again")
 	public static Machines machines = new Machines();
 
-	@Config.Comment("What each player sees of the machines, for slower computers. Only this game's: the server's is not used. The machines' bodies are part of the world and follow Minecraft's own render distance")
+	@Config.Comment("What each player sees and hears of the machines, for slower computers and large factories. Only this game's: the server's is not used. The machines' bodies are part of the world and follow Minecraft's own render distance")
 	public static Performance performance = new Performance();
 
 	@Config.Comment("The crops")
@@ -218,9 +218,13 @@ public class IAConfig
 		@Config.Comment("Reduction Unit (line 2). Time: the cycle (the bed's five seconds and the drums' hoist are not affected)")
 		public CycleMachine reductionUnit = new CycleMachine();
 
-		@Config.Name("conversion_unit")
-		@Config.Comment("Conversion Unit (line 2). Time: the cycle")
-		public Machine conversionUnit = new Machine();
+		@Config.Name("hydrofluorinator")
+		@Config.Comment("Hydrofluorinator (line 2). Time: the cycle (the half minute of heating is not affected)")
+		public CycleMachine hydrofluorinator = new CycleMachine();
+
+		@Config.Name("fluorination_unit")
+		@Config.Comment("Fluorination Unit (line 2). Time: the cycle (the ten seconds of filling with fluorine are not affected)")
+		public FluorinationUnit fluorinationUnit = new FluorinationUnit();
 
 		@Config.Name("enrichment_unit")
 		@Config.Comment("Enrichment Unit (line 2). Time: the cycle (the centrifuges' spin-up is not affected)")
@@ -228,7 +232,7 @@ public class IAConfig
 
 		@Config.Name("deconversion_unit")
 		@Config.Comment("Deconversion Unit (line 2). Time: the cycle")
-		public CycleMachine deconversionUnit = new CycleMachine();
+		public DeconversionUnit deconversionUnit = new DeconversionUnit();
 
 		@Config.Name("reconversion_unit")
 		@Config.Comment("Reconversion Unit (line 3). Time: one batch")
@@ -245,17 +249,6 @@ public class IAConfig
 		@Config.Name("modular_assembly_station")
 		@Config.Comment("Modular Assembly Station. Time: one assembly")
 		public AssemblyStation assemblyStation = new AssemblyStation();
-	}
-
-	/** The line 2 machine still to be redone (Conversion): the two modifiers only. */
-	public static class Machine
-	{
-		@Config.Comment("A modifier to apply to the energy this machine uses (its energy buffer grows with it)")
-		@Config.RangeDouble(min = 0.001, max = 100)
-		public double energyModifier = 1;
-		@Config.Comment("A modifier to apply to this machine's processing time (lower = faster)")
-		@Config.RangeDouble(min = 0.001, max = 100)
-		public double timeModifier = 1;
 	}
 
 	public static class ChemicalProcessor
@@ -341,6 +334,9 @@ public class IAConfig
 		@Config.Comment(IDLE)
 		@Config.RangeInt(min = 0, max = 1000)
 		public int idleEnergy = 1;
+		@Config.Comment("How much shorter (%) the precipitation gets with a full crystal bed, after five batches in a row of one material. 0 turns the bed's speed off")
+		@Config.RangeInt(min = 0, max = 90)
+		public int crystalBedSpeed = 25;
 	}
 
 	public static class EnrichmentUnit
@@ -440,6 +436,33 @@ public class IAConfig
 		public int idleEnergy = 1;
 	}
 
+	public static class DeconversionUnit
+	{
+		@Config.Comment(ENERGY)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double energyModifier = 1;
+		@Config.Comment(TIME)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double timeModifier = 1;
+		@Config.Comment(BUFFER)
+		@Config.RangeInt(min = 4000, max = 100000000)
+		@Config.RequiresWorldRestart
+		public int energyCapacity = 32000;
+		@Config.Comment(TANK)
+		@Config.RangeInt(min = 4000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int tankCapacity = 16000;
+		@Config.Comment(RATE)
+		@Config.RangeInt(min = 1, max = 100000)
+		public int outputRate = 100;
+		@Config.Comment(IDLE)
+		@Config.RangeInt(min = 0, max = 1000)
+		public int idleEnergy = 1;
+		@Config.Comment("How much longer (%) a cycle takes while the candle filters are full of dust, waiting for the steam that cleans them. 0 turns the slowdown off")
+		@Config.RangeInt(min = 0, max = 1000)
+		public int cloggedFilterSlowdown = 50;
+	}
+
 	public static class Electrolyzer
 	{
 		@Config.Comment(ENERGY)
@@ -478,6 +501,37 @@ public class IAConfig
 		public int heavyWaterPerCycle = 5;
 	}
 
+	public static class FluorinationUnit
+	{
+		@Config.Comment(ENERGY)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double energyModifier = 1;
+		@Config.Comment(TIME)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double timeModifier = 1;
+		@Config.Comment(BUFFER)
+		@Config.RangeInt(min = 4000, max = 100000000)
+		@Config.RequiresWorldRestart
+		public int energyCapacity = 32000;
+		@Config.Comment(TANK)
+		@Config.RangeInt(min = 4000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int tankCapacity = 16000;
+		@Config.Comment(RATE)
+		@Config.RangeInt(min = 1, max = 100000)
+		public int outputRate = 100;
+		@Config.Comment(IDLE)
+		@Config.RangeInt(min = 0, max = 1000)
+		public int idleEnergy = 1;
+		@Config.Comment("Size (mB) of the insulating oil tank")
+		@Config.RangeInt(min = 1000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int oilTankCapacity = 4000;
+		@Config.Comment(OIL_WEAR)
+		@Config.RangeDouble(min = 0.01, max = 100)
+		public double oilWearModifier = 1;
+	}
+
 	public static class AchesonFurnace
 	{
 		@Config.Comment(ENERGY)
@@ -508,6 +562,9 @@ public class IAConfig
 		@Config.RangeInt(min = 1, max = 72000)
 		@Config.RequiresWorldRestart
 		public int heatingTicks = 160;
+		@Config.Comment("How many times as long as IE's graphite electrode the UHP electrode lasts, in every machine")
+		@Config.RangeInt(min = 1, max = 1000)
+		public int uhpElectrodeLife = 8;
 	}
 
 	public static class FilterPress
@@ -668,6 +725,13 @@ public class IAConfig
 		@Config.Comment("Blocks away up to which the particles appear (Minecraft itself shows most of them only up to 32)")
 		@Config.RangeInt(min = 8, max = 48)
 		public int particlesDistance = 48;
+		@Config.Comment("Blocks away up to which the machines are heard. Most fade out at 16 by themselves, the Enrichment Unit and the reactors of the conversion line at 32: this only brings them nearer")
+		@Config.RangeInt(min = 8, max = 32)
+		public int soundDistance = 32;
+		@Config.Comment("How many sounds the whole game can play at once, other mods included (Minecraft: 28). When they run out the game cuts sounds that are playing; the machines leave a quarter of them free and the nearest ones play first")
+		@Config.RangeInt(min = 28, max = 128)
+		@Config.RequiresMcRestart
+		public int soundChannels = 64;
 	}
 
 	// ---------------------------------------------------------------- crops

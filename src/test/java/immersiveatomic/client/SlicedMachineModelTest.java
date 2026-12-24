@@ -40,6 +40,18 @@ public class SlicedMachineModelTest
 		}
 		check(pieces.size() == 5 && Math.abs(area - 5.75 * .5) < 1e-4, pieces.size() + " pieces, area " + area);
 		check(SlicedMachineModel.cut(quad(new float[][]{{0, 0, .5F}, {1.4F, 0, .5F}, {1.4F, 1, .5F}, {0, 1, .5F}})).size() == 1, "a short reach is left alone");
+		// the row's machines: a closing plate's sides against the pipe's, and which way is left
+		check(RowMachineModel.isPlate(quad(new float[][]{{.3F, 1 / 16F, 1}, {.7F, 1 / 16F, 1}, {.7F, 7 / 16F, 1}, {.3F, 7 / 16F, 1}}), EnumFacing.SOUTH), "a plate");
+		check(!RowMachineModel.isPlate(quad(new float[][]{{.3F, 2 / 16F, 15 / 16F}, {.3F, 2 / 16F, 1}, {.3F, 6 / 16F, 1}, {.3F, 6 / 16F, 15 / 16F}}), EnumFacing.SOUTH), "the pipe's last unit");
+		check(!RowMachineModel.isPlate(quad(new float[][]{{.3F, 1 / 16F, 1}, {.7F, 1 / 16F, 1}, {.7F, 7 / 16F, 1}, {.3F, 7 / 16F, 1}}), EnumFacing.NORTH), "the other end's stays");
+		for(EnumFacing facing : EnumFacing.HORIZONTALS)
+			for(boolean mirror : new boolean[]{false, true})
+				for(int side = -1; side <= 1; side += 2)
+				{
+					int[] w = immersiveatomic.common.multiblock.MachineStructure.rotate(0, side, immersiveatomic.common.multiblock.MultiblockReductionUnit.instance.turns(facing), mirror);
+					EnumFacing end = RowMachineModel.end(facing, mirror, side < 0 ? immersiveatomic.common.block.TileRowMachine.JOINED_LEFT : immersiveatomic.common.block.TileRowMachine.JOINED_RIGHT);
+					check(end.getXOffset() == w[0] && end.getZOffset() == w[1], "side " + side + " of " + facing + (mirror ? " mirrored" : ""));
+				}
 		System.out.println("SlicedMachineModelTest OK");
 	}
 

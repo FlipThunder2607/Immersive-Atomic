@@ -184,7 +184,9 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 						continue;
 					char c = get(dx, dy, dz);
 					BlockPos partPos = toWorld(trigger, facing, mirror, dx, dy, dz);
-					if(!matches(world.getBlockState(partPos), stateFor(c)))
+					IBlockState expected = stateFor(c);
+					// a part without a block (a cell the model's ladder is climbed in) has to be empty
+					if(expected == null ? !world.isAirBlock(partPos) : !matches(world.getBlockState(partPos), expected))
 						return false;
 					int slab = slabTypeFor(c);
 					if(slab >= 0)
@@ -257,7 +259,7 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 					IBlockState original = te instanceof TileMachinePart ? ((TileMachinePart)te).getOriginalState() : null;
 					NBTTagCompound originalNbt = te instanceof TileMachinePart ? ((TileMachinePart)te).getOriginalNbt() : null;
 					if(original == null)
-						original = stateFor(get(dx, dy, dz));
+						original = stateFor(get(dx, dy, dz)) != null ? stateFor(get(dx, dy, dz)) : Blocks.AIR.getDefaultState();
 					// A machine formed from an older build may have something else than a pump there: that goes back
 					boolean brokenPump = partPos.down().equals(broken) && isPumpTop(dx, dy, dz) || partPos.up().equals(broken) && isPumpTop(dx, dy + 1, dz);
 					if(brokenPump && original.getBlock() == stateFor(get(dx, dy, dz)).getBlock())
@@ -321,7 +323,7 @@ public abstract class MachineMultiblock implements IMultiblock, TileMachinePart.
 			for(int dy = structure.minDy; dy <= structure.maxDy; dy++)
 				for(int dz = structure.minDz; dz <= structure.maxDz; dz++)
 					for(int dx = structure.minDx; dx <= structure.maxDx; dx++)
-						if(structure.isPart(dx, dy, dz) && !isPumpTop(dx, dy, dz))
+						if(!stackFor(get(dx, dy, dz)).isEmpty() && !isPumpTop(dx, dy, dz))
 							add(totals, stackFor(get(dx, dy, dz)), slabTypeFor(get(dx, dy, dz)) == 2 ? 2 : 1);
 			materials = totals.stream().map(IngredientStack::new).toArray(IngredientStack[]::new);
 		}

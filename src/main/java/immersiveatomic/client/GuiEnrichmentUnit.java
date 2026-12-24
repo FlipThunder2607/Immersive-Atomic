@@ -21,9 +21,9 @@ import net.minecraftforge.fml.client.config.GuiUtils;
  */
 public class GuiEnrichmentUnit extends GuiStandard
 {
-	/** How much lower than the standard the machine row stands; the rotation's well (all in the sheet: gui_padrao.py, rpm). */
+	/** How much lower than the standard the machine row stands, for the rotation's well over it (all in the sheet: gui_padrao.py, rpm). */
 	public static final int ROW_DOWN = 4;
-	static final int RPM_X = 56, RPM_Y = 8, RPM_W = 40, RPM_H = 11, FULL_RPM = 10000;
+	static final int FULL_RPM = 10000;
 	static final int[] TANK_X = {39, 92, 116};
 	/** The arrow; also JEI's click area. */
 	public static final int ARROW_X = 66;
@@ -104,14 +104,7 @@ public class GuiEnrichmentUnit extends GuiStandard
 	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mx, int my)
 	{
 		super.drawGuiContainerBackgroundLayer(partialTicks, mx, my);
-		int turning = Math.round((RPM_W - 4) * container.spin / 1000F);      // the energy's gradient, dark to bright, column by column
-		for(int i = 0; i < turning; i++)
-		{
-			float k = i / (float)(RPM_W - 5);
-			int c = 0xff000000 | (int)(0x60 + (0xb5 - 0x60) * k) << 16 | (int)(0x0b + (0x15 - 0x0b) * k) << 8;
-			drawRect(guiLeft + RPM_X + 2 + i, guiTop + RPM_Y + 2, guiLeft + RPM_X + 3 + i, guiTop + RPM_Y + RPM_H - 2, c);
-		}
-		GlStateManager.color(1, 1, 1, 1);
+		lyingBar(container.spin);
 		if(container.modules < 2)
 			return;
 		GlStateManager.enableBlend();
@@ -137,7 +130,7 @@ public class GuiEnrichmentUnit extends GuiStandard
 	public void drawScreen(int mx, int my, float partialTicks)
 	{
 		super.drawScreen(mx, my, partialTicks);
-		boolean rpm = over(mx, my, RPM_X, RPM_Y, RPM_W, RPM_H);
+		boolean rpm = over(mx, my, BAR_X, BAR_Y, BAR_W, BAR_H);
 		if(rpm || overKey(mx, my))
 		{
 			GuiUtils.drawHoveringText(Collections.singletonList(rpm ? container.spin * (FULL_RPM / 1000) + "/" + FULL_RPM + " RPM" : I18n.format(key + "grade")), mx, my, width, height, GuiGraphite.TOOLTIP_WIDTH, fontRenderer);

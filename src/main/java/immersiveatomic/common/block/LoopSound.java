@@ -6,6 +6,7 @@ import blusunrize.immersiveengineering.ImmersiveEngineering;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.Vec3d;
 
 /**
  * A machine part's running sound: start-up once, then IE's looping tile sound, shutdown once. IE keeps one looping
@@ -22,7 +23,9 @@ public class LoopSound
 	final Supplier<SoundEvent> start, loop, stop;
 	/** The loop comes in as the start-up ends. */
 	final int loopDelayTicks;
-	/** This machine's loudness (1 = as recorded). */
+	/** A big machine's reactor: heard as far as the Enrichment Unit, 32 blocks. */
+	static final float BIG = 2;
+	/** This machine's loudness (1 = as recorded; over 1 it carries further instead: 16 blocks times this). */
 	float volume = VOLUME;
 	boolean on;
 	int loopDelay, offTicks;
@@ -33,6 +36,12 @@ public class LoopSound
 		this.loop = loop;
 		this.stop = stop;
 		this.loopDelayTicks = loopDelayTicks;
+	}
+
+	LoopSound volume(float volume)
+	{
+		this.volume = volume;
+		return this;
 	}
 
 	/** Client, every tick: whether the part is working now. */
@@ -51,9 +60,7 @@ public class LoopSound
 		if(loopDelay > 0)
 			loopDelay--;
 		boolean playing = on && loopDelay == 0 && !te.isInvalid();
-		if(playing)
-			immersiveatomic.client.TileSounds.revive(te);
-		ImmersiveEngineering.proxy.handleTileSound(loop.get(), te, playing, volume, PITCH);
+		immersiveatomic.client.TileSounds.loop(loop.get(), te, playing, volume, PITCH);
 	}
 
 	public boolean shouldPlay(TileEntity te, String sound)
@@ -75,6 +82,12 @@ public class LoopSound
 
 	static void play(TileEntity te, SoundEvent sound, float volume)
 	{
-		te.getWorld().playSound(te.getPos().getX() + .5, te.getPos().getY() + .5, te.getPos().getZ() + .5, sound, SoundCategory.BLOCKS, volume, PITCH, false);
+		play(te, new Vec3d(te.getPos()).add(.5, .5, .5), sound, volume);
+	}
+
+	static void play(TileEntity te, Vec3d at, SoundEvent sound, float volume)
+	{
+		immersiveatomic.client.TileSounds.played(sound.getSoundName(), volume);
+		te.getWorld().playSound(at.x, at.y, at.z, sound, SoundCategory.BLOCKS, volume, PITCH, false);
 	}
 }

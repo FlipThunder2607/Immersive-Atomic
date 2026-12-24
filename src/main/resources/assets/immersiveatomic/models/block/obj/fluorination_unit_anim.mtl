@@ -1,0 +1,15 @@
+newmtl enrichment_unit_red_led
+map_Kd #enrichment_unit_red_led
+
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
+newmtl fluorination_unit_sheet
+map_Kd #fluorination_unit_sheet
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+

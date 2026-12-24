@@ -34,6 +34,8 @@ public class EnrichmentSound extends MovingSound
 	private final TileEnrichmentUnit part;
 	private final int kind;
 	private float spin = -1, level, behind = 1;
+	/** Nearer sounds need the channel. */
+	private boolean waits;
 
 	private EnrichmentSound(TileEnrichmentUnit part, int kind)
 	{
@@ -63,7 +65,12 @@ public class EnrichmentSound extends MovingSound
 				all[kind].donePlaying = true;
 				all[kind] = null;
 			}
-			if(all[kind] == null && target(m, kind) > 0 && distance(eye, closest(part, m, kind, eye)) < HEARD)
+			if(target(m, kind) == 0)
+				continue;
+			boolean admitted = TileSounds.admit(distance(eye, closest(part, m, kind, eye)), HEARD, all[kind] != null);
+			if(all[kind] != null)
+				all[kind].waits = !admitted;
+			else if(admitted)
 				Minecraft.getMinecraft().getSoundHandler().playSound(all[kind] = new EnrichmentSound(part, kind));
 		}
 	}
@@ -107,14 +114,14 @@ public class EnrichmentSound extends MovingSound
 		xPosF = (float)at.x;
 		yPosF = (float)at.y;
 		zPosF = (float)at.z;
-		float falloff = MathHelper.clamp((HEARD - distance(eye, p)) / (HEARD - NEAR), 0, 1);
+		float falloff = MathHelper.clamp((TileSounds.reach(HEARD) - distance(eye, p)) / (TileSounds.reach(HEARD) - NEAR), 0, 1);
 		float to = target(m, kind);
 		if(spin < 0)
 			spin = m.clientSpin;
 		spin += MathHelper.clamp(m.clientSpin - spin, -SPIN_STEP, SPIN_STEP);
 		level += MathHelper.clamp(to - level, -FADE, FADE);
 		behind += MathHelper.clamp((kind == ROTOR && target(m, GAS) > 0 ? BEHIND : 1) - behind, -FADE / 2, FADE / 2);
-		donePlaying = to == 0 && level <= 0 || falloff == 0;
+		donePlaying = to == 0 && level <= 0 || falloff == 0 || waits;
 		pitch = kind == GAS ? 1 : .5F + spin;
 		// ferramentas/sons_enriquecimento_motores.py (take C) mixes the preview with these; at full speed the centrifuges are a little louder here
 		float loud = kind == ROTOR ? Math.min(1, spin * 5) * (.6F + .4F * spin) : kind == DRIVE ? .7F : 1;

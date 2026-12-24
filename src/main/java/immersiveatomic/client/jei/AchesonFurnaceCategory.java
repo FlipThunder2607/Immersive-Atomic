@@ -11,7 +11,6 @@ import immersiveatomic.common.block.TileAchesonFurnace;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
 import mezz.jei.api.gui.IGuiItemStackGroup;
@@ -24,7 +23,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.oredict.OreDictionary;
 
 public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCategory.Recipe>
 {
@@ -49,20 +47,11 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 
 		public Recipe(AchesonRecipe recipe) { this.recipe = recipe; }
 
-		private List<ItemStack> ore(String key, int count)
-		{
-			return OreDictionary.getOres(key).stream().map(stack -> {
-				ItemStack copy = stack.copy();
-				copy.setCount(count);
-				return copy;
-			}).collect(Collectors.toList());
-		}
-
 		@Override
 		public void getIngredients(IIngredients ingredients)
 		{
-			List<ItemStack> electrode = Collections.singletonList(new ItemStack(IEContent.itemGraphiteElectrode));
-			ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(recipe.input.getSizedStackList(), ore("dustCoke", 1), electrode, electrode));
+			List<ItemStack> electrode = Arrays.asList(new ItemStack(IEContent.itemGraphiteElectrode), new ItemStack(IAContent.itemUHPElectrode));
+			ingredients.setInputLists(VanillaTypes.ITEM, Arrays.asList(recipe.input.getSizedStackList(), recipe.supply.getSizedStackList(), electrode, electrode));
 			ingredients.setInputs(VanillaTypes.FLUID, recipe.acid > 0 ? Arrays.asList(oil(), acid()) : Collections.singletonList(oil()));
 			ingredients.setOutputs(VanillaTypes.ITEM, recipe.slag > 0 ? Arrays.asList(recipe.output, TileAchesonFurnace.slag(recipe.slag)) : Collections.singletonList(recipe.output));
 		}
@@ -75,7 +64,7 @@ public class AchesonFurnaceCategory implements IRecipeCategory<AchesonFurnaceCat
 
 		FluidStack acid()
 		{
-			return new FluidStack(IAContent.fluidHydrofluoricAcid, recipe.acid);
+			return new FluidStack(recipe.fluid, recipe.acid);
 		}
 
 		@Override

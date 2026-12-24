@@ -14,8 +14,8 @@ import net.minecraftforge.common.config.Config;
 public class MachineSettingsTest
 {
 	static final Class<?>[] TILES = {TileChemicalProcessor.class, TileFilterPress.class, TileChemicalSeparator.class, TileMetalExtractor.class,
-			TilePrecipitationUnit.class, TileIndustrialDryer.class, TileSulfuricAcidUnit.class, TileHFKiln.class, TileElectrolyzer.class, TileConversionUnit.class,
-			TileDeconversionUnit.class, TileAssemblyStation.class, TileReconversionUnit.class, TileAchesonFurnace.class, TilePelletPress.class, PressLot.class, TileReductionUnit.class};
+			TilePrecipitationUnit.class, TileIndustrialDryer.class, TileSulfuricAcidUnit.class, TileHFKiln.class, TileElectrolyzer.class,
+			TileDeconversionUnit.class, TileAssemblyStation.class, TileReconversionUnit.class, TileAchesonFurnace.class, TilePelletPress.class, PressLot.class, TileReductionUnit.class, TileHydrofluorinator.class, TileFluorinationUnit.class};
 
 	/** Every number the config can change in the machines. */
 	static Map<String, Double> numbers() throws Exception
@@ -70,7 +70,7 @@ public class MachineSettingsTest
 			check(Arrays.equals(sent, MachineSettings.write(got)), "the server's numbers changed on the way");
 			MachineSettings.apply(got);
 			for(Map.Entry<String, Double> e : numbers().entrySet())
-				check(e.getValue() >= 0 && (e.getValue() > 0 || e.getKey().matches(".*(IDLE\\w*|PANEL_ENERGY|MAX_RECYCLED|fastLoss)")), e.getKey() + " = " + e.getValue());
+				check(e.getValue() >= 0 && (e.getValue() > 0 || e.getKey().matches(".*(IDLE\\w*|PANEL_ENERGY|MAX_RECYCLED|fastLoss|BED_SPEED)")), e.getKey() + " = " + e.getValue());
 		}
 		// at the smallest sizes (set last) a batch still fits
 		check(TileChemicalProcessor.TANK_CAPACITY >= TileChemicalProcessor.BATCH_WATER, "chemical processor");
@@ -82,6 +82,9 @@ public class MachineSettingsTest
 		check(TileSulfuricAcidUnit.WATER_CAPACITY >= 9 * TileSulfuricAcidUnit.WATER_PER_CYCLE && TileSulfuricAcidUnit.STEAM_CAPACITY >= 9 * TileSulfuricAcidUnit.STEAM_PER_CYCLE, "acid unit, a block of sulfur");
 		check(TileElectrolyzer.H2_CAPACITY >= TileElectrolyzer.H2_PER_CYCLE && TileElectrolyzer.HEAVY_WATER_CAPACITY >= TileElectrolyzer.HEAVY_WATER_PER_CYCLE, "electrolyzer");
 		check(TileReductionUnit.TANK_CAPACITY >= TileReductionUnit.HYDROGEN_PER_CYCLE && TileReductionUnit.TANK_CAPACITY >= TileReductionUnit.WATER_PER_CYCLE, "reduction");
+		check(TileHydrofluorinator.TANK_CAPACITY >= TileHydrofluorinator.ACID_PER_CYCLE && TileHydrofluorinator.TANK_CAPACITY >= TileHydrofluorinator.DILUTE_PER_CYCLE, "hydrofluorinator");
+		check(TileFluorinationUnit.TANK_CAPACITY >= TileFluorinationUnit.HEXAFLUORIDE_PER_CYCLE && TileFluorinationUnit.TANK_CAPACITY / 2 >= TileFluorinationUnit.HYDROGEN_PER_CYCLE, "fluorination");
+		check(TileDeconversionUnit.UF6_CAPACITY >= TileDeconversionUnit.UF6_PER_CYCLE && TileDeconversionUnit.STEAM_CAPACITY >= TileDeconversionUnit.STEAM_PER_CYCLE + TileDeconversionUnit.STEAM_PER_CLEANING, "deconversion");
 		check(TileReconversionUnit.TANK_CAPACITY >= TileReconversionUnit.UF6_PER_CYCLE, "reconversion");
 		System.out.println("MachineSettingsTest OK");
 	}

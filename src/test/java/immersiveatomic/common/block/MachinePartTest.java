@@ -1,6 +1,5 @@
 package immersiveatomic.common.block;
 
-import immersiveatomic.common.multiblock.ConversionUnitStructure;
 import immersiveatomic.common.multiblock.EnrichmentUnitStructure;
 import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.PrecipitationUnitStructure;
@@ -43,12 +42,16 @@ public class MachinePartTest
 		check(TileMachinePart.originalStack(null, null, ItemStack.EMPTY).isEmpty(), "No block at all");
 
 		// The numbers the containers give to canUse
-		check(farthest(ConversionUnitStructure.MIN_DX, ConversionUnitStructure.MAX_DX, ConversionUnitStructure.MASTER_DX, ConversionUnitStructure.MIN_DY, ConversionUnitStructure.MAX_DY,
-				ConversionUnitStructure.MASTER_DY, ConversionUnitStructure.MIN_DZ, ConversionUnitStructure.MAX_DZ, ConversionUnitStructure.MASTER_DZ) <= 14, "Conversion Unit's reach");
 		MachineStructure e = EnrichmentUnitStructure.shape(EnrichmentUnitStructure.MAX_MODULES);
 		check(farthest(e.minDx, e.maxDx, e.masterDx, e.minDy, e.maxDy, e.masterDy, e.minDz, e.maxDz, e.masterDz) <= immersiveatomic.common.gui.ContainerEnrichmentUnit.REACH, "Enrichment Unit's reach");
 		immersiveatomic.common.multiblock.MachineStructure r = immersiveatomic.common.multiblock.ReductionUnitStructure.SHAPE;
 		check(farthest(r.minDx, r.maxDx, r.masterDx, r.minDy, r.maxDy, r.masterDy, r.minDz, r.maxDz, r.masterDz) <= immersiveatomic.common.gui.ContainerReductionUnit.REACH, "Reduction Unit's reach");
+		MachineStructure h = immersiveatomic.common.multiblock.HydrofluorinatorStructure.SHAPE;
+		check(farthest(h.minDx, h.maxDx, h.masterDx, h.minDy, h.maxDy, h.masterDy, h.minDz, h.maxDz, h.masterDz) <= immersiveatomic.common.gui.ContainerHydrofluorinator.REACH, "Hydrofluorinator's reach");
+		MachineStructure f = immersiveatomic.common.multiblock.FluorinationUnitStructure.SHAPE;
+		check(farthest(f.minDx, f.maxDx, f.masterDx, f.minDy, f.maxDy, f.masterDy, f.minDz, f.maxDz, f.masterDz) <= immersiveatomic.common.gui.ContainerFluorinationUnit.REACH, "Fluorination Unit's reach");
+		MachineStructure d = immersiveatomic.common.multiblock.DeconversionUnitStructure.SHAPE;
+		check(farthest(d.minDx, d.maxDx, d.masterDx, d.minDy, d.maxDy, d.masterDy, d.minDz, d.maxDz, d.masterDz) <= immersiveatomic.common.gui.ContainerDeconversionUnit.REACH, "Deconversion Unit's reach");
 		check(farthest(SulfuricAcidUnitStructure.SHAPE.minDx, SulfuricAcidUnitStructure.SHAPE.maxDx, SulfuricAcidUnitStructure.SHAPE.masterDx, SulfuricAcidUnitStructure.SHAPE.minDy, SulfuricAcidUnitStructure.SHAPE.maxDy,
 				SulfuricAcidUnitStructure.SHAPE.masterDy, SulfuricAcidUnitStructure.SHAPE.minDz, SulfuricAcidUnitStructure.SHAPE.maxDz, SulfuricAcidUnitStructure.SHAPE.masterDz) <= 9, "Sulfuric Acid Unit's reach");
 		MachineStructure p = PrecipitationUnitStructure.SHAPE;

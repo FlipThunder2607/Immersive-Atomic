@@ -1,7 +1,7 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Reduction Unit, block by block: 9 deep x 11 long x 13 high, 531 blocks. Yellowcake becomes uranium dioxide powder in a
+ * Reduction Unit, block by block: 9 deep x 11 long x 13 high, 547 blocks. Yellowcake becomes uranium dioxide powder in a
  * bed of hot hydrogen. The Concentrate Drums come in at the left end (north) on a conveyor, a hoist tips them into the
  * hopper, a bucket elevator feeds the fluidised bed reactor in the middle, the powder leaves through the screw cooler at
  * the right end (south), and the gas goes through the cyclone and the filter to the water condenser at the back.
@@ -20,7 +20,7 @@ public final class ReductionUnitStructure
 	 * s steel scaffolding, S steel sheetmetal, N nickel sheetmetal (the hot vessels), A aluminium sheetmetal, C copper
 	 * sheetmetal (the heating coil), T steel block, f steel fence, c conveyor, h furnace heater, p fluid pipe, l light
 	 * engineering, G generator, H heavy engineering, R redstone engineering (trigger), X radioactive handling, Q chemical
-	 * engineering, L metal ladder (up to the reactor's walkway), . air (not checked). layer 0 is the bottom, row 0 the north end.
+	 * engineering, b steel scaffolding slab (upper half), a air (the model's ladder: an empty cell the player climbs in), . air (not checked). layer 0 is the bottom, row 0 the north end.
 	 * Read from the build in the world "Saa S", x416..424, y4..16, z1275..1285 (23/12/2026).
 	 */
 	static final String[][] LAYERS = {
@@ -37,98 +37,98 @@ public final class ReductionUnitStructure
 					"sSSSSSSSs",
 					"sSSXSSSSs"},
 			{ // y 5
-					".sssTs..f",
+					".fssTf..f",
 					"..ssT.ssp",
 					"..TTT.ss.",
-					".s...s..f",
+					".f...f..f",
 					"..TTT..HR",
 					".HTTT..HH",
 					"..TTT..HH",
-					"LsAA.s..f",
-					"..AATT.TT",
-					"..AATT.TT",
-					".s.X.s..f"},
+					"as.A.f..f",
+					"...ATT.TT",
+					"...ATT.TT",
+					".f.Xf...f"},
 			{ // y 6
-					".sccHs..f",
+					".fccHf..f",
 					"..ccH.hhp",
 					"..SSH.hh.",
-					".s...s..f",
+					".f...f..f",
 					"..TTT..HH",
 					"..TQT..HH",
 					"..TTT..HH",
-					"LsAA.s..f",
-					"..AASS.AA",
-					"..AASS.AA",
-					".s.X.s..f"},
+					"as.A.f..f",
+					"...ASS.AA",
+					"...ASS.AA",
+					".f.Xf...f"},
 			{ // y 7
-					".s...s..f",
+					".f...f..f",
 					"..AA..QQp",
 					"..SS..QQ.",
-					".s...s..f",
+					".f...f..f",
 					"..NNN..HH",
 					"..NQN..HH",
 					"..NNN..HH",
-					"Ls...s..f",
+					"as...f..f",
 					"....AA.AA",
 					"...SAA.AA",
-					".s.G.s..f"},
+					".f.Gf...f"},
 			{ // y 8
-					".s...s..f",
-					"..AA..QQp",
-					"..SS..QQ.",
-					".s...s..f",
-					"..CCC....",
-					"..CQC....",
-					"..CCC....",
-					"Ls...s..f",
-					"....AA.AA",
-					"...SAA.AA",
-					".s...s..f"},
+					".fffff..f",
+					".fAA.fQQp",
+					".fSS.fQQ.",
+					".fffff..f",
+					"..CCCf...",
+					"..CQCf...",
+					"..CCCf...",
+					"asffff..f",
+					".f..AA.AA",
+					".f.SAA.AA",
+					".ffff...f"},
 			{ // y 9
-					".s...s..f",
+					".f...f..f",
 					"........p",
 					"..SS.....",
-					".s...s..f",
+					".f...f..f",
 					"..NNN....",
 					"..NQN....",
 					"..NNN....",
-					"Ls...s..f",
+					"as...f..f",
 					"....AA.AA",
-					"...SAApAA",
-					".s...s..f"},
+					"...SAA.AA",
+					".f..fpppf"},
 			{ // y 10
-					".s...s..f",
+					".f...f..f",
 					"........p",
 					"..SS.....",
-					".s...s..f",
+					".f...f..f",
 					"..CCC....",
 					"..CQC....",
 					"..CCC....",
-					"Ls...s..f",
+					"as...f..f",
 					"....AA.AA",
 					"...SAA.AA",
-					".s...s..f"},
+					".f..f...f"},
 			{ // y 11
-					".sssss..f",
-					".s...s..p",
-					".sSS.s...",
-					".sssss..f",
-					"ssNNNs...",
-					"ssNQNs...",
-					"ssNNNs...",
-					".sssss..f",
-					".s...s.AA",
-					".s.S.s.AA",
-					".sssss..f"},
+					".fffff..f",
+					".f...f..p",
+					".fSS.f...",
+					".fffff..f",
+					"bbNNNf...",
+					"bbNQNf...",
+					"bbNNNf...",
+					"bsffff..f",
+					".f..f..AA",
+					".f.Sf..AA",
+					".ffff...f"},
 			{ // y 12
-					"..ll..spf",
+					"..ll.fspf",
 					"..GG..spp",
 					"..SS..sp.",
-					"..SS..spf",
-					"..NNN.sp.",
-					"..NQN.sp.",
-					"..NNN.sp.",
-					"......spf",
+					"..SS.fspf",
+					"f.NNN.sp.",
+					"f.NQN.sp.",
+					"f.NNN.sp.",
+					"f.....spf",
 					"..NNNppp.",
 					"..NNN.sp.",
 					"......spf"},
@@ -203,7 +203,8 @@ public final class ReductionUnitStructure
 	};
 
 	/** Master part (the reactor's core, over its foot); holds the machine. */
-	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-8, -1, -4}, new int[]{-5, 1, 1}, LAYERS, PORTS);
+	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-8, -1, -4}, new int[]{-5, 1, 1}, LAYERS, PORTS,
+			new int[][]{{-8, 3, 0, 5}});
 
 	private ReductionUnitStructure()
 	{

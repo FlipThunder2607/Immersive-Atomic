@@ -9,6 +9,7 @@ import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerIn
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
 import immersiveatomic.common.IAContent;
 import immersiveatomic.common.multiblock.DeconversionUnitStructure;
+import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.MultiblockDeconversionUnit;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -21,6 +22,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
@@ -44,6 +47,10 @@ import net.minecraftforge.items.ItemStackHandler;
  * the rotary kiln through the electric furnace, where it becomes depleted uranium oxide, out of the discharge hood; the
  * hydrofluoric acid gas leaves through the candle filters and the condenser into its tank. It draws power while it runs
  * (the furnace and the kiln's motor); without power the cycle waits; a redstone signal stops it (the hammer inverts that).
+ *
+ * The filters breathe: every cycle leaves some oxide dust on the candles. Once they are full, steam blown back through them
+ * shakes it off before the next cycle and gives one more oxide. Without the steam for that, over what the cycle itself needs,
+ * or without room for the oxide, the machine goes on, only slower, until it can clean them.
  */
 public class TileDeconversionUnit extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
@@ -58,12 +65,12 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		return (TileDeconversionUnit)master();
 	}
 
-	// Provisional values: one enrichment cycle's tails (400 mB) per cycle
+	/** 23/12/2026: one machine takes all the hexafluoride a Fluorination Unit gives. */
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_ENERGY_PER_TICK = 96, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
+	static final int BASE_ENERGY_PER_TICK = 192, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
 	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
-	public static void configure(IAConfig.CycleMachine c)
+	public static void configure(IAConfig.DeconversionUnit c)
 	{
 		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
@@ -72,9 +79,14 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		UF6_CAPACITY = STEAM_CAPACITY = HF_CAPACITY = c.tankCapacity;
 		PUSH_PER_TICK = c.outputRate;
 		IDLE_PER_TICK = c.idleEnergy;
+		CLOGGED_TICKS = MachineSettings.time(CYCLE_TICKS, 1 + c.cloggedFilterSlowdown / 100D);
 	}
 
-	public static final int UF6_PER_CYCLE = 400, STEAM_PER_CYCLE = 400, HF_PER_CYCLE = 250, OXIDE_PER_CYCLE = 1;
+	public static final int UF6_PER_CYCLE = 1000, STEAM_PER_CYCLE = 500, HF_PER_CYCLE = 600, OXIDE_PER_CYCLE = 2;
+	/** The filters: full of dust after so many cycles; the steam that cleans them and the oxide it gives back. */
+	public static final int DUST_FULL = 10, STEAM_PER_CLEANING = 250, OXIDE_PER_CLEANING = 1;
+	/** A cycle with the filters full. */
+	public static int CLOGGED_TICKS = 300;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static int IDLE_PER_TICK = 1;
 	public static int UF6_CAPACITY = 16000, STEAM_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
@@ -117,11 +129,13 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
+	/** The cycles of dust on the filters' candles, 0 to DUST_FULL. */
+	int dust;
 	int state = STATE_IDLE;
 	boolean redstoneInverted;
 	/** Where each sound plays (template offsets): the kiln (the master, in the furnace), the furnace's heating, the
 	 * kiln's motor and gearbox (the base under them), the hydrolysis reactor, the candle filters. */
-	static final int[] HEATER_PART = {-2, 0, 1}, DRIVE_PART = {-1, -1, -3}, REACTOR_PART = {-2, 3, -4}, FILTER_PART = {0, 1, -2};
+	static final int[] HEATER_PART = {-6, 2, 1}, DRIVE_PART = {-4, 1, 4}, REACTOR_PART = {-5, 6, -3}, FILTER_PART = {-3, 5, 1};
 	/** The loops come in as their starts end; the drive keeps the HF Kiln's sound (motor and gears). */
 	final LoopSound kilnSound = new LoopSound(() -> IASounds.soundDeconvKilnStart, () -> IASounds.soundDeconvKilnLoop, () -> IASounds.soundDeconvKilnStop, 40);
 	final LoopSound drive = new LoopSound(() -> IASounds.soundKilnDriveStart, () -> IASounds.soundKilnDriveLoop, () -> IASounds.soundKilnDriveStop, 60);
@@ -137,10 +151,14 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	/** Running, as last sent to the clients (server), or as received (client). */
 	boolean sentRunning, clientRunning, sentPowered, clientPowered;
 
-	/** The hydrofluoric acid's level in its window, in 1/LEVELS of the tank: as last sent / as received, and as drawn (0..1, easing). */
-	static final int LEVELS = 32;
-	int sentLevel, clientLevel;
-	public float shownLevel, lastLevel;
+	/** The filters' dust: as last sent, as received, as drawn (RenderDeconversionUnit, easing); the ticks left of the steam blown back. */
+	int sentDust, signal = -1;
+	public int clientDust, blowing;
+	public float shownDust, dustAt;
+	public static final int BLOW_TICKS = 40;
+	/** The condenser's chimney: how strong its haze is, easing. */
+	private float exhaust;
+	private AxisAlignedBB renderBox;
 
 	public TileDeconversionUnit()
 	{
@@ -213,13 +231,13 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	boolean portServes(Capability<?> cap, EnumFacing side)
 	{
 		int port = getPort();
+		if(cap == CapabilityEnergy.ENERGY)          // the socket on the cabinet's roof
+			return port == DeconversionUnitStructure.PORT_ENERGY && (side == null || side == EnumFacing.UP);
 		boolean right;
 		if(cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
 			right = port == DeconversionUnitStructure.PORT_UF6 || port == DeconversionUnitStructure.PORT_STEAM || port == DeconversionUnitStructure.PORT_HF;
 		else if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 			right = port == DeconversionUnitStructure.PORT_OXIDE;
-		else if(cap == CapabilityEnergy.ENERGY)
-			right = port == DeconversionUnitStructure.PORT_ENERGY;
 		else
 			return false;
 		if(!right)
@@ -260,7 +278,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	public void update()
 	{
 		// parts with nothing to do on this side leave the tick list (TickRetire): the master, the output ports and the animated parts stay
-		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPart(HEATER_PART) || isPart(DRIVE_PART) || isPart(REACTOR_PART) || isPart(FILTER_PART) : isMaster() || getPort() == DeconversionUnitStructure.PORT_HF))
+		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPart(HEATER_PART) || isPart(DRIVE_PART) || isPart(REACTOR_PART) || isPart(FILTER_PART) : isMaster() || getPort() == DeconversionUnitStructure.PORT_HF || getPort() == DeconversionUnitStructure.PORT_OXIDE))
 			return;
 		if(world.isRemote)
 		{
@@ -268,10 +286,14 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			if(isMaster())
 			{
 				drumSpeed += ((on ? 1 : 0) - drumSpeed) * 0.04F;
-				drumAngle = (drumAngle + drumSpeed * DRUM_DEGREES_PER_TICK) % 360;
+				drumAngle = (drumAngle + drumSpeed * DRUM_DEGREES_PER_TICK) % (360 * 36);	// 36 turns bring the pinion (44:18) and the rollers (17:4) round whole, so nothing jumps
 				kilnSound.update(this, on);
-				lastLevel = shownLevel;
-				shownLevel += (clientLevel / (float)LEVELS - shownLevel) * 0.1F;
+				exhaust += ((on ? 1 : 0) - exhaust) * 0.02F;
+				immersiveatomic.client.DeconversionEffects.tick(this, exhaust, blowing > 0);
+				if(blowing == BLOW_TICKS)                   // from between the two filters
+					LoopSound.play(this, modelPoint(-3, 110, 25), IASounds.soundDeconvFiltersBlast, LoopSound.BIG);
+				if(blowing > 0)
+					blowing--;
 			}
 			else if(isPart(HEATER_PART))
 				heater.update(this, on);
@@ -285,12 +307,20 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		}
 		if(getPort() == DeconversionUnitStructure.PORT_HF)
 			push();
+		else if(getPort() == DeconversionUnitStructure.PORT_OXIDE && world.getTotalWorldTime() % 8 == 0)
+			pushOxide();
 		if(isMaster())
 		{
 			process();
 			if(state != STATE_RUNNING)
 				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the panel goes dark when it runs out
 			sync();
+			int now = dustSignal();
+			if(now != signal)
+			{
+				signal = now;
+				world.updateComparatorOutputLevel(getTriggerPos(), getBlockType());
+			}
 		}
 	}
 
@@ -309,8 +339,10 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		else
 		{
 			state = STATE_RUNNING;
-			if(++progress >= CYCLE_TICKS)
+			if(++progress >= cycleTicks())
 			{
+				if(dust < DUST_FULL)
+					dust++;
 				hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
 				output(SLOT_OXIDE, new ItemStack(IAContent.itemDepletedUraniumOxide, OXIDE_PER_CYCLE));
 				progress = 0;
@@ -320,30 +352,30 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			markDirty();
 	}
 
+	/** This cycle's length: the filters only change between two cycles. */
+	int cycleTicks()
+	{
+		return dust >= DUST_FULL ? CLOGGED_TICKS : CYCLE_TICKS;
+	}
+
+	/** The comparator's: the dust on the filters, 15 when full. */
+	int dustSignal()
+	{
+		return dust * 15 / DUST_FULL;
+	}
+
 	/** Tells the clients when the machine starts or stops (its sounds). */
 	void sync()
 	{
 		boolean on = state == STATE_RUNNING, powered = energy.getEnergyStored() > 0;
-		if(on != sentRunning || powered != sentPowered || levelChanged())
+		if(on != sentRunning || powered != sentPowered || dust != sentDust)
 		{
 			sentRunning = on;
 			sentPowered = powered;
-			sentLevel = level();
+			sentDust = dust;
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
-	}
-
-	/** Any hf at all shows at least one step. */
-	int level()
-	{
-		return (hf.getFluidAmount() * LEVELS + HF_CAPACITY - 1) / HF_CAPACITY;
-	}
-
-	/** A new level goes to the clients at most twice a second: a pipe at work changes it all the time. */
-	boolean levelChanged()
-	{
-		return world.getTotalWorldTime() % 10 == 0 && level() != sentLevel;
 	}
 
 	/** Whether the machine has power, as the client knows it (the red LED and the manometers' light). */
@@ -358,6 +390,12 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	{
 		TileDeconversionUnit m = getMaster();
 		return m != null && m.clientRunning;
+	}
+
+	/** Whether the filters are full, as the client knows it (the yellow LED). */
+	public boolean clogged()
+	{
+		return clientDust >= DUST_FULL;
 	}
 
 	/** A cycle starts with its hexafluoride and steam in and room for its acid and oxide; they are used up as it starts. */
@@ -378,9 +416,21 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			state = STATE_NO_POWER;
 			return false;
 		}
+		if(dust >= DUST_FULL)
+			clean();
 		uf6.drainInternal(UF6_PER_CYCLE, true);
 		steam.drainInternal(STEAM_PER_CYCLE, true);
 		return true;
+	}
+
+	/** Blows the full filters clean, unless that would take the steam of the cycle about to start or the oxide has nowhere to go. */
+	private void clean()
+	{
+		if(steam.getFluidAmount() < STEAM_PER_CYCLE + STEAM_PER_CLEANING || !canOutput(SLOT_OXIDE, new ItemStack(IAContent.itemDepletedUraniumOxide, OXIDE_PER_CYCLE + OXIDE_PER_CLEANING)))
+			return;
+		steam.drainInternal(STEAM_PER_CLEANING, true);
+		output(SLOT_OXIDE, new ItemStack(IAContent.itemDepletedUraniumOxide, OXIDE_PER_CLEANING));
+		dust = 0;
 	}
 
 	void output(int slot, ItemStack stack)
@@ -422,6 +472,24 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			m.hf.drainInternal(taken, true);
 	}
 
+	/** The oxide port hands the oxide on, one at a time, to a conveyor, chest or pipe at its face. */
+	void pushOxide()
+	{
+		TileDeconversionUnit m = getMaster();
+		EnumFacing face = portWorldFace();
+		if(m == null || face == null || m.inventory.getStackInSlot(SLOT_OXIDE).isEmpty())
+			return;
+		TileEntity out = loadedTile(world, pos.offset(face));
+		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
+			return;
+		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
+		if(target == null)
+			return;
+		ItemStack one = m.inventory.extractItem(SLOT_OXIDE, 1, true);
+		if(ItemHandlerHelper.insertItem(target, one, true).isEmpty())
+			ItemHandlerHelper.insertItem(target, m.inventory.extractItem(SLOT_OXIDE, 1, false), false);
+	}
+
 	public void toggleRedstone()
 	{
 		redstoneInverted = !redstoneInverted;
@@ -431,7 +499,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	@Override
 	public float arrowDone()
 	{
-		return progress / (float)CYCLE_TICKS;
+		return progress / (float)cycleTicks();
 	}
 
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
@@ -494,6 +562,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			readTank(hf, m.getCompoundTag("hf"));
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");
+			dust = m.getInteger("dust");
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
 		}
@@ -517,6 +586,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 			m.setTag("hf", hf.writeToNBT(new NBTTagCompound()));
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("progress", progress);
+			m.setInteger("dust", dust);
 			m.setInteger("state", state);
 			m.setBoolean("redstoneInverted", redstoneInverted);
 			nbt.setTag("machine", m);
@@ -538,6 +608,8 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 	{
 		super.readFromNBT(nbt);
 		readClient(nbt);
+		blowing = 0;                 // only just loaded: nothing was blown clean now
+		shownDust = clientDust;
 	}
 
 	@Override
@@ -555,7 +627,7 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		{
 			nbt.setBoolean("running", state == STATE_RUNNING);
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
-			nbt.setByte("level", (byte)level());
+			nbt.setByte("dust", (byte)dust);
 		}
 	}
 
@@ -564,7 +636,11 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		readPart(nbt);
 		clientRunning = nbt.getBoolean("running");
 		clientPowered = nbt.getBoolean("powered");
-		clientLevel = nbt.getByte("level");
+		int before = clientDust;
+		clientDust = nbt.getByte("dust");
+		if(clientDust < before)
+			blowing = BLOW_TICKS;
+		renderBox = null;
 	}
 
 	@Override
@@ -624,10 +700,35 @@ public class TileDeconversionUnit extends TileMachinePart implements ITickable, 
 		stopSound();
 	}
 
-	/** The master's box covers the whole machine (any turn): 5 blocks each way, 1 down, 5 up (the model reaches above the build). */
+	private BlockPos at(int dx, int dy, int dz)
+	{
+		return layout().toWorld(getTriggerPos(), facing, mirrored, dx, dy, dz);
+	}
+
+	/** The world's point of one in the Blockbench model's units (16 to the block, the trigger's middle at 16, 24, 64), and a direction. */
+	public Vec3d modelPoint(double x, double y, double z)
+	{
+		BlockPos t = getTriggerPos();
+		return modelDirection(x - 16, y - 24, z - 64).add(t.getX() + .5, t.getY() + .5, t.getZ() + .5);
+	}
+
+	public Vec3d modelDirection(double x, double y, double z)
+	{
+		int turns = layout().turns(facing);
+		int[] ex = layout().rotate(1, 0, turns, mirrored), ez = layout().rotate(0, 1, turns, mirrored);
+		double u = z / 16, v = -x / 16;
+		return new Vec3d(ex[0] * u + ez[0] * v, y / 16, ex[1] * u + ez[1] * v);
+	}
+
+	/** The master's box covers the whole machine. */
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-5, -1, -5), pos.add(6, 7, 6)) : super.getRenderBoundingBox();
+		if(!isMaster())
+			return super.getRenderBoundingBox();
+		MachineStructure s = DeconversionUnitStructure.SHAPE;
+		if(renderBox == null)
+			renderBox = new AxisAlignedBB(at(s.minDx, s.minDy, s.minDz), at(s.maxDx, s.maxDy, s.maxDz)).grow(1);
+		return renderBox;
 	}
 }

@@ -45,7 +45,8 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new AchesonFurnaceCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ReductionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
-		registry.addRecipeCategories(new ConversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new HydrofluorinatorCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new FluorinationUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ElectrolyzerCategory(registry.getJeiHelpers().getGuiHelper()));
 	}
@@ -56,7 +57,7 @@ public class IAJeiPlugin implements IModPlugin
 		return f == IAContent.fluidSolvent || f == IAContent.fluidStrippingSolution || f == IAContent.fluidPurifiedSolution || f == IAContent.fluidEffluent
 				|| f == IAContent.fluidSludge || f == IAContent.fluidDepletedEffluent
 				|| f == IAContent.fluidSulfuricAcid || f == IAContent.fluidSteam || f == IAContent.fluidHydrofluoricAcid
-				|| f == IAContent.fluidHydrogen || f == IAContent.fluidOxygen || f == immersiveatomic.common.IAPlantFluids.heavyWater || f == IAContent.fluidUF6 || f == IAContent.fluidFluorinatedEffluent
+				|| f == IAContent.fluidHydrogen || f == IAContent.fluidOxygen || f == immersiveatomic.common.IAPlantFluids.heavyWater || f == immersiveatomic.common.IAPlantFluids.dephenolizedCreosote || f == IAContent.fluidUF6
 				|| f == IAContent.fluidUF6Low || f == IAContent.fluidUF6Medium || f == IAContent.fluidUF6High || f == IAContent.fluidUF6VeryHigh || f == IAContent.fluidUF6Depleted;
 	}
 
@@ -148,13 +149,15 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCatalyst(new ItemStack(IAContent.itemReductionUnit), ReductionUnitCategory.UID);
 		registry.addRecipeClickArea(immersiveatomic.client.GuiReductionUnit.class, immersiveatomic.client.GuiReductionUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, ReductionUnitCategory.UID);
 		registry.addIngredientInfo(new ItemStack(IAContent.itemReductionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.reduction_unit.info");
-		registry.addRecipes(Collections.singletonList(new ConversionUnitCategory.Recipe()), ConversionUnitCategory.UID);
-		registry.addRecipeCatalyst(new ItemStack(IAContent.itemConversionUnit), ConversionUnitCategory.UID);
-		registry.addRecipeClickArea(immersiveatomic.client.GuiConversionUnit.class, immersiveatomic.client.GuiConversionUnit.AREA_X, immersiveatomic.client.GuiConversionUnit.AREA_Y,
-				immersiveatomic.client.GuiConversionUnit.AREA_W, immersiveatomic.client.GuiConversionUnit.AREA_H, ConversionUnitCategory.UID);
-		registry.addIngredientInfo(new FluidStack(IAContent.fluidFluorinatedEffluent, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.fluorinated_effluent.info");
-		registry.addIngredientInfo(new ItemStack(IAContent.itemConversionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.conversion_unit.info");
-		registry.addRecipes(Collections.singletonList(new HFKilnCategory.Recipe()), HFKilnCategory.UID);
+		registry.addRecipes(Collections.singletonList(new HydrofluorinatorCategory.Recipe()), HydrofluorinatorCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemHydrofluorinator), HydrofluorinatorCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiHydrofluorinator.class, immersiveatomic.client.GuiHydrofluorinator.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiHydrofluorinator.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, HydrofluorinatorCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemHydrofluorinator), VanillaTypes.ITEM, "jei.immersiveatomic.hydrofluorinator.info");
+		registry.addRecipes(Collections.singletonList(new FluorinationUnitCategory.Recipe()), FluorinationUnitCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemFluorinationUnit), FluorinationUnitCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiFluorinationUnit.class, immersiveatomic.client.GuiFluorinationUnit.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiFluorinationUnit.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, FluorinationUnitCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemFluorinationUnit), VanillaTypes.ITEM, "jei.immersiveatomic.fluorination_unit.info");
+		registry.addRecipes(java.util.Arrays.asList(new HFKilnCategory.Recipe(false), new HFKilnCategory.Recipe(true)), HFKilnCategory.UID);
 		ItemStack kiln = new ItemStack(IAContent.itemHFKiln);
 		registry.addRecipeCatalyst(kiln, HFKilnCategory.UID);
 		// Clicking the drum of the interface shows the recipe
@@ -180,6 +183,7 @@ public class IAJeiPlugin implements IModPlugin
 				immersiveatomic.client.GuiAchesonFurnace.ARROW_Y, immersiveatomic.client.GuiAchesonFurnace.ARROW_W,
 				immersiveatomic.client.GuiAchesonFurnace.ARROW_H, AchesonFurnaceCategory.UID);
 		registry.addIngredientInfo(new FluidStack(IAContent.fluidHydrofluoricAcid, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.hydrofluoric_acid.info");
+		registry.addIngredientInfo(new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.dilute_hydrofluoric_acid.info");
 		registry.addRecipes(ElectrolyzerCategory.recipes(), ElectrolyzerCategory.UID);
 		ItemStack electrolyzer = new ItemStack(IAContent.itemElectrolyzer);
 		registry.addRecipeCatalyst(electrolyzer, ElectrolyzerCategory.UID);
@@ -223,6 +227,7 @@ public class IAJeiPlugin implements IModPlugin
 		for(Item item : IAContent.itemEngineering)
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
 		registry.addIngredientInfo(new ItemStack(IAContent.itemNuclearGraphite), VanillaTypes.ITEM, "jei.immersiveatomic.nuclear_graphite.info");
+		registry.addIngredientInfo(new ItemStack(IAContent.itemUHPElectrode), VanillaTypes.ITEM, "jei.immersiveatomic.uhp_electrode.info");
 		registry.addIngredientInfo(new FluidStack(IAContent.fluidSludge, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.neutralized_sludge.info");
 		for(Fluid fluid : IAContent.fluids)
 			if(fluid != IAContent.fluidSlurry && fluid != IAContent.fluidCrudeSolution)

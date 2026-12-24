@@ -3,6 +3,7 @@ package immersiveatomic.common.block;
 import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import immersiveatomic.common.AchesonRecipe;
 import immersiveatomic.common.gui.ContainerAchesonFurnace;
+import immersiveatomic.common.item.ItemUHPElectrode;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -10,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -35,10 +37,10 @@ public class AchesonInventoryTest
 		current.setStackInSlot(0, new ItemStack(Items.STICK, 3));
 		current.setStackInSlot(1, new ItemStack(Items.COAL, 64));
 		current.setStackInSlot(11, new ItemStack(Items.STICK, 5));
-		if(tile.takeOre(MATERIAL, COKE, "achesonTestMaterial", 8, true) != 0
+		if(tile.take(MATERIAL, COKE, new IngredientStack("achesonTestMaterial"), 8, true) != 0
 				|| current.getStackInSlot(0).getCount() != 3)
 			throw new AssertionError("Simulation must count matching stacks without consuming them");
-		if(tile.takeOre(MATERIAL, COKE, "achesonTestMaterial", 8, false) != 0
+		if(tile.take(MATERIAL, COKE, new IngredientStack("achesonTestMaterial"), 8, false) != 0
 				|| !current.getStackInSlot(0).isEmpty() || !current.getStackInSlot(11).isEmpty()
 				|| current.getStackInSlot(1).getCount() != 64)
 			throw new AssertionError("The batch must consume only matching ingredients across the entire grid");
@@ -116,6 +118,111 @@ public class AchesonInventoryTest
 		expect(loaded.oil.getFluidAmount(), 900, "oil after a reload");
 		expect(loaded.oilWear.energy, 700, "oil wear after a reload");
 		expect(loaded.progress[5], CYCLE_TICKS / 2, "progress after a reload");
+		electrodes();
+	}
+
+	/** The UHP electrode: its wear, its renewal (a worn one only), its supply, and the tank changing from one fluid to another. */
+	private static void electrodes()
+	{
+		blusunrize.immersiveengineering.common.items.ItemGraphiteElectrode.electrodeMaxDamage = 96000;
+		Item uhp = new ItemUHPElectrode();
+		net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.register(uhp);
+		ItemStack worn = new ItemStack(uhp);
+		int life = worn.getMaxDamage();
+		expect(life, 8 * blusunrize.immersiveengineering.common.items.ItemGraphiteElectrode.electrodeMaxDamage, "life");
+		worn.setItemDamage(life - 1);
+		expect(new ItemStack(worn.writeToNBT(new NBTTagCompound())).getItemDamage(), life - 1, "wear after a reload");
+		if(!ItemUHPElectrode.isGraphite(worn) || worn.copy().attemptDamageItem(1, new java.util.Random(), null) || !worn.copy().attemptDamageItem(2, new java.util.Random(), null))
+			throw new AssertionError("It must break right after its whole life");
+
+		AchesonRecipe.RECIPES.add(new AchesonRecipe(new ItemStack(uhp), new IngredientStack(worn.copy()), new IngredientStack(new ItemStack(Items.FLINT, 2)), FluidRegistry.WATER, 250, 0, true));
+		AchesonRecipe.RECIPES.add(new AchesonRecipe(new ItemStack(Items.DIAMOND), new IngredientStack(new ItemStack(Items.BONE)), new IngredientStack(new ItemStack(Items.FLINT)), FluidRegistry.LAVA, 60, 0, true));
+		if(AchesonRecipe.of(new ItemStack(uhp)) != null || AchesonRecipe.of(worn) == null)
+			throw new AssertionError("Only a worn electrode is renewed");
+
+		TileAchesonFurnace tile = new Master();
+		ItemStackHandler in = tile.getInventory();
+		in.setStackInSlot(0, worn.copy());
+		in.setStackInSlot(1, worn.copy());
+		in.setStackInSlot(COKE, new ItemStack(Items.FLINT, 1));
+		in.setStackInSlot(COKE + 1, new ItemStack(Items.FLINT, 2));
+		tile.plan();
+		expect(tile.actives, 0, "running without the fluid");
+		FluidTank tank = tile.acid;
+		expect(tank.fill(new FluidStack(FluidRegistry.LAVA, 600), true), 600, "the other fluid");
+		tile.plan();
+		expect(tile.actives, 0, "running on the wrong fluid");
+		expect(tank.fill(new FluidStack(FluidRegistry.WATER, 1000), true), 0, "a second fluid over a full batch");
+		tank.drainInternal(560, true);
+		expect(tank.fill(new FluidStack(FluidRegistry.WATER, 1000), false), 1000, "simulated over a useless rest");
+		expect(tank.getFluidAmount(), 40, "the rest after a simulation");
+		expect(tank.fill(new FluidStack(FluidRegistry.WATER, 1000), true), 1000, "over a useless rest");
+		tile.plan();
+		expect(tile.actives, 1, "electrodes with three supplies for two each");
+		for(int slot = 0; slot < 2; slot++)
+			if(tile.active[slot])
+				tile.finish(slot);
+		expect(tank.getFluidAmount(), 750, "binder left");
+		expect(in.getStackInSlot(COKE).getCount() + in.getStackInSlot(COKE + 1).getCount(), 1, "supply left");
+		if(in.getStackInSlot(OUTPUT).getItem() != uhp || in.getStackInSlot(OUTPUT).isItemDamaged())
+			throw new AssertionError("A renewed electrode is whole");
+
+		// they do not stack: spreading and the port keep each one, with its own wear, in a slot of its own
+		ItemStack other = worn.copy();
+		other.setItemDamage(5);
+		for(int slot = 0; slot < SLOTS; slot++)
+			in.setStackInSlot(slot, ItemStack.EMPTY);
+		in.setStackInSlot(0, worn.copy());
+		in.setStackInSlot(1, worn.copy());
+		in.setStackInSlot(2, other.copy());
+		for(int slot = 3; slot < COKE - 1; slot++)
+			in.setStackInSlot(slot, new ItemStack(Items.BONE, slot));
+		expect(tile.materialIn.insertItem(0, worn.copy(), false).getCount(), 0, "an electrode through the port");
+		tile.spread(false);
+		tile.spread(true);
+		int alike = 0, others = 0;
+		for(int slot = 0; slot < COKE; slot++)
+			if(in.getStackInSlot(slot).getItem() == uhp)
+			{
+				expect(in.getStackInSlot(slot).getCount(), 1, "electrodes in slot " + slot);
+				if(in.getStackInSlot(slot).getItemDamage() == 5)
+					others++;
+				else if(in.getStackInSlot(slot).getItemDamage() == life - 1)
+					alike++;
+			}
+		expect(alike, 3, "electrodes alike after spreading");
+		expect(others, 1, "the electrode with another wear");
+
+		// no more at once than the output has room for
+		for(int slot = 0; slot < COKE; slot++)
+			in.setStackInSlot(slot, worn.copy());
+		in.setStackInSlot(COKE, new ItemStack(Items.FLINT, 64));
+		tank.fill(new FluidStack(FluidRegistry.WATER, 16000), true);
+		tile.plan();
+		expect(tile.actives, BYPRODUCT - OUTPUT, "electrodes at once");
+		boolean[] ran = tile.active.clone();
+		for(int slot = 0; slot < COKE; slot++)
+			if(ran[slot])
+				tile.finish(slot);
+		for(int slot = OUTPUT; slot < BYPRODUCT; slot++)
+			expect(in.getStackInSlot(slot).getItem() == uhp ? in.getStackInSlot(slot).getCount() : 0, 1, "electrodes in output " + slot);
+		tile.plan();
+		expect(tile.actives, 0, "electrodes with the output full");
+
+		// IE's: only a whole one becomes a UHP
+		Item ie = new blusunrize.immersiveengineering.common.items.ItemGraphiteElectrode();
+		blusunrize.immersiveengineering.common.items.ItemGraphiteElectrode.electrodeMaxDamage = 96000;
+		if(ie.getRegistryName() == null)
+			ie.setRegistryName("minecraft", "test_electrode");
+		if(!net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.containsValue(ie))
+			net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS.register(ie);
+		AchesonRecipe.RECIPES.add(new AchesonRecipe(new ItemStack(uhp), new IngredientStack(new ItemStack(ie)), 0, 0, true));
+		ItemStack used = new ItemStack(ie);
+		if(AchesonRecipe.of(used) == null)
+			throw new AssertionError("A whole IE electrode is taken");
+		used.setItemDamage(100);
+		if(AchesonRecipe.of(used) != null)
+			throw new AssertionError("A worn IE electrode is not");
 	}
 
 	private static int count(ItemStackHandler inventory, Item item)

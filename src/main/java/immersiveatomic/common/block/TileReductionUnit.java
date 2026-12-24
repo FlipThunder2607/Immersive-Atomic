@@ -52,7 +52,7 @@ import net.minecraftforge.items.ItemStackHandler;
  * stays up while there is power and hydrogen, also with nothing to do; without either the powder settles, and the cycle
  * waits where it was. What a cycle takes stays in the hopper and the tank until it ends.
  */
-public class TileReductionUnit extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
+public class TileReductionUnit extends TileRowMachine implements ITickable, IHammerInteraction, ISoundTile
 {
 	/** Base numbers, scaled by the config (configure, called by MachineSettings). Holding the bed up takes an eighth of the working power. */
 	static final int BASE_ENERGY = 128, BASE_HOLD_ENERGY = 16, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
@@ -89,6 +89,19 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 	public static final int SLOT_DRUM = 0, SLOT_EMPTY = 1, SLOT_HOPPER = 2, SLOT_POWDER = 3, SLOT_CRANE = 4, SLOTS = 5;
 	/** The client hears of a change at most this often. */
 	static final int SYNC_TICKS = 5;
+
+	@Override
+	int place()
+	{
+		return REDUCTION;
+	}
+
+	/** The hydrogen the Fluorination Unit of a whole row gives back; null in a shorter one. */
+	FluidTank hydrogenBack()
+	{
+		TileRowMachine middle = beside(1), last = middle == null ? null : middle.beside(1);
+		return last == null ? null : ((TileFluorinationUnit)last).hydrogen;
+	}
 
 	@Override
 	protected Layout layout()
@@ -188,7 +201,7 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 
 	/** Where the sounds play: the coil, the cooler's motor (the bed's in the master); the filter, the hoist. */
 	static final int[] HEATER_PART = {-6, 2, 1}, SCREW_PART = {-5, 2, 6}, FILTER_PART = {-3, 2, 4}, HOIST_PART = {-6, 8, -2};
-	final LoopSound bedSound = new LoopSound(() -> IASounds.soundReduction[0][0], () -> IASounds.soundReduction[0][1], () -> IASounds.soundReduction[0][2], 60);
+	final LoopSound bedSound = new LoopSound(() -> IASounds.soundReduction[0][0], () -> IASounds.soundReduction[0][1], () -> IASounds.soundReduction[0][2], 60).volume(LoopSound.BIG);
 	final LoopSound heaterSound = new LoopSound(() -> IASounds.soundReduction[1][0], () -> IASounds.soundReduction[1][1], () -> IASounds.soundReduction[1][2], 24);
 	final LoopSound screwSound = new LoopSound(() -> IASounds.soundReduction[2][0], () -> IASounds.soundReduction[2][1], () -> IASounds.soundReduction[2][2], 60);
 
@@ -335,6 +348,7 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 			{
 				bedSound.update(this, working || clientState == STATE_LIFTING);
 				moveOnClient();
+				immersiveatomic.client.ChimneyEffects.reduction(this, exhaust(working ? 1 : 0));
 			}
 			else if(isPart(HEATER_PART))
 				heaterSound.update(this, working);
@@ -381,7 +395,7 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 			state = STATE_DISABLED;
 			energy.use(IDLE_ENERGY);
 		}
-		else if(hydrogen.getFluidAmount() <= 0)
+		else if(amount(hydrogen, hydrogenBack()) <= 0)
 		{
 			state = STATE_NO_INPUT;
 			energy.use(IDLE_ENERGY);
@@ -421,7 +435,7 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 	/** A cycle needs its yellowcake and hydrogen, and room for its powder and water. */
 	boolean canWork()
 	{
-		if(inventory.getStackInSlot(SLOT_HOPPER).isEmpty() || hydrogen.getFluidAmount() < HYDROGEN_PER_CYCLE)
+		if(inventory.getStackInSlot(SLOT_HOPPER).isEmpty() || amount(hydrogen, hydrogenBack()) < HYDROGEN_PER_CYCLE)
 			state = STATE_NO_INPUT;
 		else if(water.getCapacity() - water.getFluidAmount() < WATER_PER_CYCLE || !fits(SLOT_POWDER, powder()))
 			state = STATE_OUTPUT_FULL;
@@ -439,7 +453,7 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 		ItemStack hopper = inventory.getStackInSlot(SLOT_HOPPER).copy();
 		hopper.shrink(1);
 		inventory.setStackInSlot(SLOT_HOPPER, hopper);
-		hydrogen.drainInternal(HYDROGEN_PER_CYCLE, true);
+		take(HYDROGEN_PER_CYCLE, hydrogenBack(), hydrogen);      // what comes back first, or it would fill up
 		water.fillInternal(new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, WATER_PER_CYCLE), true);
 		add(SLOT_POWDER, powder());
 		if(++cycles >= BLAST_CYCLES)
@@ -625,10 +639,10 @@ public class TileReductionUnit extends TileMachinePart implements ITickable, IHa
 		return inventory;
 	}
 
-	/** Hydrogen, water, energy. */
+	/** Hydrogen (with what the row gives back), water, energy. */
 	public int[] guiValues()
 	{
-		return new int[]{hydrogen.getFluidAmount(), water.getFluidAmount(), energy.getEnergyStored()};
+		return new int[]{Math.min(hydrogen.getCapacity(), amount(hydrogen, hydrogenBack())), water.getFluidAmount(), energy.getEnergyStored()};
 	}
 
 	// ---------- sounds ----------

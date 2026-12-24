@@ -89,12 +89,22 @@ public class ContainerAchesonFurnace extends Container
 
 	private void update(int id, int value)
 	{
-		if(id == 0) acid.setFluid(value > 0 ? new FluidStack(IAContent.fluidHydrofluoricAcid, value) : null);
+		if(id == 0) fill(value, creosote);
 		else if(id == 1) energy = value;
 		else if(id == 2) heat = value;
 		else if(id - 3 < progress.length) progress[id - 3] = value;
 		else if(id == 3 + progress.length) autoSpread = value != 0;
+		else if(id == 5 + progress.length) fill(acid.getFluidAmount(), value != 0);
 		else oil.setFluid(value > 0 ? new FluidStack(IAPlantFluids.insulatingOil, value) : null);
+	}
+
+	/** Client: whether the tank holds creosote, not acid. */
+	private boolean creosote;
+
+	private void fill(int amount, boolean creosote)
+	{
+		this.creosote = creosote;
+		acid.setFluid(amount > 0 ? new FluidStack(creosote ? IAPlantFluids.dephenolizedCreosote : IAContent.fluidHydrofluoricAcid, amount) : null);
 	}
 
 	@Override
@@ -125,7 +135,11 @@ public class ContainerAchesonFurnace extends Container
 		if(index < X.length)
 			mergeItemStack(stack, X.length, inventorySlots.size(), true);
 		else if(inventorySlots.get(TileAchesonFurnace.LEFT).isItemValid(stack))
-			mergeItemStack(stack, TileAchesonFurnace.LEFT, TileAchesonFurnace.OUTPUT, false);
+		{
+			// an electrode goes in as one while there is room, then as material
+			if(!mergeItemStack(stack, TileAchesonFurnace.LEFT, TileAchesonFurnace.OUTPUT, false) && inventorySlots.get(TileAchesonFurnace.MATERIAL).isItemValid(stack))
+				mergeItemStack(stack, TileAchesonFurnace.MATERIAL, TileAchesonFurnace.COKE, false);
+		}
 		else if(inventorySlots.get(TileAchesonFurnace.COKE).isItemValid(stack))
 			mergeItemStack(stack, TileAchesonFurnace.COKE, TileAchesonFurnace.LEFT, false);
 		else if(inventorySlots.get(TileAchesonFurnace.MATERIAL).isItemValid(stack))

@@ -213,8 +213,6 @@ public final class IARecipes
 		// Neutralizing the effluent (or what is left of it after the Metal Extractor) with quicklime
 		for(Fluid effluent : new Fluid[]{fluidEffluent, fluidDepletedEffluent})
 			MixerRecipe.addRecipe(new FluidStack(fluidSludge, SLUDGE_PER_MIX), new FluidStack(effluent, SLUDGE_PER_MIX), new Object[]{new ItemStack(itemQuicklime)}, SLUDGE_MIX_ENERGY);
-		// The Conversion Unit's effluent: lime takes the fluoride out as calcium fluoride, the fluorite dust that goes back to the HF Kiln. IE's Bottling Machine, as the Mixer only makes fluids
-		BottlingMachineRecipe.addRecipe(new ItemStack(itemFluoriteDust), new ItemStack(itemQuicklime), new FluidStack(fluidFluorinatedEffluent, FLUORINATED_EFFLUENT_PER_DUST));
 		// IE's concrete with the neutralization cake in place of the clay (IE: 500 mB water, 2 sand, clay, gravel, 3200 IF)
 		MixerRecipe.addRecipe(new FluidStack(blusunrize.immersiveengineering.common.IEContent.fluidConcrete, CONCRETE_PER_MIX), new FluidStack(FluidRegistry.WATER, CONCRETE_PER_MIX),
 				new Object[]{"sand", "sand", new ItemStack(itemCake), "gravel"}, CONCRETE_MIX_ENERGY);

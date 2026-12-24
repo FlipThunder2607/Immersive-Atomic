@@ -85,9 +85,10 @@ public class IAContent
 	public static immersiveatomic.common.block.BlockElectrolyzer blockElectrolyzer;
 	/** The fuel line machines (line 3), one block each, in FuelLineStructure.ALL order. */
 	public static immersiveatomic.common.block.BlockFuelLine[] blockFuelLine;
-	public static immersiveatomic.common.block.BlockConversionUnit blockConversionUnit;
 	public static immersiveatomic.common.block.BlockEnrichmentUnit blockEnrichmentUnit;
 	public static immersiveatomic.common.block.BlockReductionUnit blockReductionUnit;
+	public static immersiveatomic.common.block.BlockHydrofluorinator blockHydrofluorinator;
+	public static immersiveatomic.common.block.BlockFluorinationUnit blockFluorinationUnit;
 	public static BlockConcentrateDrum blockConcentrateDrum;
 	public static BlockLeadedGlass blockLeadedGlass;
 
@@ -150,7 +151,7 @@ public class IAContent
 					IACrops.items(),
 					IAFuel.items(),
 					IAAssembly.blueprintGroup(),
-					cat(new Item[]{itemElectrodeSteel, itemElectrodeLeadSilver, itemElectrodeElectrum, itemRemoteManipulator, itemPrecisionBearing},
+					cat(new Item[]{itemElectrodeSteel, itemElectrodeLeadSilver, itemElectrodeElectrum, itemUHPElectrode, itemRemoteManipulator, itemPrecisionBearing},
 							IAAssembly.partsGroup()),
 			};
 			for(Item[] group : groups)
@@ -219,12 +220,12 @@ public class IAContent
 
 	/** The same for the Electrolyzer. */
 	public static Item itemElectrolyzer;
-	/** The same for the Conversion Unit. */
-	public static Item itemConversionUnit;
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
-	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite;
+	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite, itemUHPElectrode;
 	public static Item itemEnrichmentUnit;
 	public static Item itemReductionUnit;
+	public static Item itemHydrofluorinator;
+	public static Item itemFluorinationUnit;
 	public static Item itemConcentrateDrum;
 
 	/** Processing Reagent: consumed one per cycle by the Chemical Processing Unit. */
@@ -261,7 +262,7 @@ public class IAContent
 	public static Item itemFluoriteOre, itemFluorite, itemFluoriteDust;
 	/** Gypsum, the Hydrofluoric Acid Kiln's solid by-product (dustGypsum). */
 	public static Item itemGypsum;
-	/** Line 2's uranium by-products: the Conversion Unit's fluorination ash (impurities' fluorides and a little uranium
+	/** Line 2's uranium by-products: the Fluorination Unit's ash (impurities' fluorides and a little uranium
 	 * that did not react, for the Chemical Processing Unit), the Deconversion's depleted uranium oxide and its ingot. */
 	public static Item itemFluorinationAsh, itemDepletedUraniumOxide, itemDepletedUraniumIngot;
 	/** The modular Conversion's stage products (14/11/2026): the Reduction Reactor's UO2 powder, the Hydrofluorinator's UF4. */
@@ -297,10 +298,6 @@ public class IAContent
 	public static Fluid fluidSulfuricAcid, fluidSteam, fluidHydrofluoricAcid, fluidDiluteHydrofluoricAcid, fluidHydrogen, fluidOxygen;
 	/** The uranium hexafluorides of line 2: natural (from the conversion), enriched in three grades and depleted. */
 	public static Fluid fluidUF6, fluidUF6Low, fluidUF6Medium, fluidUF6High, fluidUF6VeryHigh, fluidUF6Depleted;
-	/** What the Conversion Unit's fluorination leaves: spent hydrofluoric acid with the fluorides of the impurities. */
-	public static Fluid fluidFluorinatedEffluent;
-	/** mB of fluorinated effluent that, with one quicklime, give one fluorite dust. */
-	public static final int FLUORINATED_EFFLUENT_PER_DUST = 500;
 
 	/** Every fluid of the mod, for texture stitching and the hazard notes. */
 	public static Fluid[] fluids;
@@ -355,11 +352,10 @@ public class IAContent
 		fluidUF6High = fluid("uranium_hexafluoride_high", 3000, 600);
 		fluidUF6VeryHigh = fluid("uranium_hexafluoride_very_high", 3000, 600);   // 90%: the modular cascade's fourth module (14/11/2026)
 		fluidUF6Depleted = fluid("depleted_uranium_hexafluoride", 3000, 600);
-		fluidFluorinatedEffluent = fluid("fluorinated_effluent", 1200, 1100);
 		if(fluidSteam == null)
 			constructFluids();
 		fluids = new Fluid[]{fluidSlurry, fluidCrudeSolution, fluidSolvent, fluidStrippingSolution, fluidPurifiedSolution, fluidEffluent, fluidSludge, fluidDepletedEffluent, fluidPrecipitationLiquor, fluidSulfuricAcid, fluidSteam, fluidHydrofluoricAcid, fluidDiluteHydrofluoricAcid, fluidHydrogen, fluidOxygen,
-			fluidUF6, fluidUF6Low, fluidUF6Medium, fluidUF6High, fluidUF6VeryHigh, fluidUF6Depleted, fluidFluorinatedEffluent};
+			fluidUF6, fluidUF6Low, fluidUF6Medium, fluidUF6High, fluidUF6VeryHigh, fluidUF6Depleted};
 		// line 3's raw materials: the nuclear scale's solutions
 		Fluid[] raw = IARawMaterials.fluids();
 		fluids = java.util.Arrays.copyOf(fluids, fluids.length + raw.length);
@@ -395,6 +391,12 @@ public class IAContent
 		for(Item[] q : parts)
 			l.addAll(java.util.Arrays.asList(q));
 		return l.toArray(new Item[0]);
+	}
+
+	@SubscribeEvent
+	public static void onContainerOpen(net.minecraftforge.event.entity.player.PlayerContainerEvent.Open event)
+	{
+		immersiveatomic.common.item.ItemUHPElectrode.openTo(event.getContainer());
 	}
 
 	static Item item(RegistryEvent.Register<Item> event, String name)
@@ -449,8 +451,10 @@ public class IAContent
 		event.getRegistry().register(itemElectrolyzer);
 		itemReductionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "reduction_unit").setTranslationKey(ImmersiveAtomic.MODID + ".reduction_unit");
 		event.getRegistry().register(itemReductionUnit);
-		itemConversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "conversion_unit").setTranslationKey(ImmersiveAtomic.MODID + ".conversion_unit");
-		event.getRegistry().register(itemConversionUnit);
+		itemHydrofluorinator = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "hydrofluorinator").setTranslationKey(ImmersiveAtomic.MODID + ".hydrofluorinator");
+		event.getRegistry().register(itemHydrofluorinator);
+		itemFluorinationUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "fluorination_unit").setTranslationKey(ImmersiveAtomic.MODID + ".fluorination_unit");
+		event.getRegistry().register(itemFluorinationUnit);
 		itemEnrichmentUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "enrichment_unit").setTranslationKey(ImmersiveAtomic.MODID + ".enrichment_unit");
 		event.getRegistry().register(itemEnrichmentUnit);
 		itemDeconversionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "deconversion_unit").setTranslationKey(ImmersiveAtomic.MODID + ".deconversion_unit");
@@ -545,6 +549,8 @@ public class IAContent
 		event.getRegistry().register(itemElectrodeSteel);
 		event.getRegistry().register(itemElectrodeLeadSilver);
 		event.getRegistry().register(itemElectrodeElectrum);
+		itemUHPElectrode = new immersiveatomic.common.item.ItemUHPElectrode();
+		event.getRegistry().register(itemUHPElectrode);
 		itemRemoteManipulator = item(event, "remote_manipulator");
 		itemPrecisionBearing = item(event, "precision_bearing");
 		// 9b. The Modular Assembly Station's modules and jigs
@@ -633,12 +639,15 @@ public class IAContent
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReconversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reconversion_unit"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TilePelletPress.class, new ResourceLocation(ImmersiveAtomic.MODID, "pellet_press"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAchesonFurnace.class, new ResourceLocation(ImmersiveAtomic.MODID, "acheson_furnace"));
-		blockConversionUnit = new immersiveatomic.common.block.BlockConversionUnit();
-		event.getRegistry().register(blockConversionUnit);
-		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileConversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "conversion_unit"));
 		blockReductionUnit = new immersiveatomic.common.block.BlockReductionUnit();
 		event.getRegistry().register(blockReductionUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReductionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reduction_unit"));
+		blockHydrofluorinator = new immersiveatomic.common.block.BlockHydrofluorinator();
+		event.getRegistry().register(blockHydrofluorinator);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileHydrofluorinator.class, new ResourceLocation(ImmersiveAtomic.MODID, "hydrofluorinator"));
+		blockFluorinationUnit = new immersiveatomic.common.block.BlockFluorinationUnit();
+		event.getRegistry().register(blockFluorinationUnit);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileFluorinationUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "fluorination_unit"));
 		blockEnrichmentUnit = new immersiveatomic.common.block.BlockEnrichmentUnit();
 		event.getRegistry().register(blockEnrichmentUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileEnrichmentUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "enrichment_unit"));
@@ -734,7 +743,8 @@ public class IAContent
 			if(IARelease.forms(m.structure))
 				MultiblockHandler.registerMultiblock(m);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockReductionUnit.instance);
-		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockConversionUnit.instance);
+		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockHydrofluorinator.instance);
+		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockFluorinationUnit.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockEnrichmentUnit.instance);
 		for(immersiveatomic.common.multiblock.MultiblockComputer m : immersiveatomic.common.multiblock.MultiblockComputer.ALL)
 			if(IARelease.PREVIEW)

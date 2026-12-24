@@ -127,12 +127,6 @@
         "fluid": "depleted_uranium_hexafluoride"
       }
     },
-    "fluorinated_effluent": {
-      "model": "forge:fluid",
-      "custom": {
-        "fluid": "fluorinated_effluent"
-      }
-    },
     "zirconium_solution": {
       "model": "forge:fluid",
       "custom": {

@@ -8,7 +8,6 @@ import blusunrize.immersiveengineering.common.blocks.BlockTypes_MetalsIE;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration0;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDecoration1;
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalDevice1;
-import blusunrize.immersiveengineering.common.blocks.metal.BlockTypes_MetalLadder;
 import immersiveatomic.common.IAContent;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
@@ -56,11 +55,17 @@ public class MultiblockReductionUnit extends MachineMultiblock
 			case 'G': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.GENERATOR.getMeta());
 			case 'H': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.HEAVY_ENGINEERING.getMeta());
 			case 'R': return new ItemStack(IEContent.blockMetalDecoration0, 1, BlockTypes_MetalDecoration0.RS_ENGINEERING.getMeta());
-			case 'L': return new ItemStack(IEContent.blockMetalLadder, 1, BlockTypes_MetalLadder.NORMAL.getMeta());
+			case 'b': return new ItemStack(IEContent.blockMetalDecorationSlabs1, 1, BlockTypes_MetalDecoration1.STEEL_SCAFFOLDING_0.getMeta());
 			case 'X': return new ItemStack(IAContent.blockEngineering[3]);
 			case 'Q': return new ItemStack(IAContent.blockEngineering[4]);
 			default: return ItemStack.EMPTY;
 		}
+	}
+
+	@Override
+	protected int slabTypeFor(char c)
+	{
+		return c == 'b' ? 1 : -1;
 	}
 
 	@Override

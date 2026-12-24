@@ -138,6 +138,22 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		STORAGE_CAPACITY = EFFLUENT_CAPACITY = c.tankCapacity;
 		PUSH_PER_TICK = c.outputRate;
 		IDLE_ENERGY = c.idleEnergy;
+		BED_SPEED = c.crystalBedSpeed;
+	}
+
+	/**
+	 * The crystal bed (20/12/2026): some of the solid stays in the thickener and seeds the next batch. Each batch in a row of
+	 * the same material adds a level, up to BED_FULL; every level takes a share of BED_SPEED (%) off the precipitation, and the
+	 * full bed saves BED_AGENT. Another material loses it; between batches it keeps for BED_KEEP_TICKS, then a level every
+	 * BED_DECAY_TICKS.
+	 */
+	public static final int BED_FULL = 5, BED_AGENT = 1, BED_KEEP_TICKS = 6000, BED_DECAY_TICKS = 1200;
+	public static int BED_SPEED = 25;
+
+	/** The precipitation's length with a bed of this level. */
+	public static int precipitateTicks(int bed)
+	{
+		return Math.max(1, PRECIPITATE_TICKS - (int)((long)PRECIPITATE_TICKS * BED_SPEED * bed / (100 * BED_FULL)));
 	}
 
 	public static int EFFLUENT_CAPACITY = 16000;
@@ -219,21 +235,23 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	int state = STATE_IDLE;
 	/** The material of the batch in the tank (MAT_*). */
 	int material = MAT_URANIUM;
+	/** The crystal bed's level (of that material) and how long the machine has waited for its next batch. */
+	int bed, bedIdle;
 	/** What happened this tick, for the state. */
 	boolean progressed, noPower, outputFull, noInput;
 	boolean redstoneInverted;
-	int sentPhase = -1, sentMixer = -1;
+	int sentPhase = -1, sentMixer = -1, sentBed = -1;
 	boolean sentRunning, sentPowered;
 
 	// ---------- client ----------
-	public int clientPhase = PHASE_FILL, clientPhaseTicks, clientMixer, clientMaterial;
+	public int clientPhase = PHASE_FILL, clientPhaseTicks, clientMixer, clientMaterial, clientBed;
 	public boolean clientRunning, clientPowered;   // powered: the panel's red LED
 	/**
 	 * The moving parts: their turn in degrees and speed (0 stopped .. 1 full), easing up and down; the level shown, easing.
 	 * The agitator while the batch precipitates, the thickener's rake while the machine runs, the drum filter while it
 	 * dewaters.
 	 */
-	public float rotorAngle, rotorSpeed, rakeAngle, rakeSpeed, drumAngle, drumSpeed, shownLevel, shownAt;
+	public float rotorAngle, rotorSpeed, rakeAngle, rakeSpeed, drumAngle, drumSpeed, shownLevel, shownBed, shownAt;
 	/** Full speeds, as in the model's animation: agitator 30 rpm, rake one turn in 8 s, drum one turn in 16 s. */
 	public static final float ROTOR_DEGREES_PER_TICK = 9, RAKE_DEGREES_PER_TICK = 2.25F, DRUM_DEGREES_PER_TICK = 1.125F;
 	/**
@@ -401,6 +419,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		int before = state;
 		progressed = noPower = outputFull = noInput = false;
+		ageBed();
 		if(signalled() != redstoneInverted)
 		{
 			state = STATE_DISABLED;
@@ -415,7 +434,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 				fill();
 				break;
 			case PHASE_PRECIPITATE:
-				if(step(PRECIPITATE_ENERGY, PRECIPITATE_TICKS))
+				if(step(PRECIPITATE_ENERGY, precipitateTicks(bed)))
 					next(PHASE_DEWATER);
 				break;
 			case PHASE_DEWATER:
@@ -438,6 +457,24 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			markDirty();
 	}
 
+	/** The bed wears away only while the machine waits between batches: a batch in the vessel keeps it. */
+	void ageBed()
+	{
+		if(bed == 0 || phase != PHASE_FILL || mixer.getFluidAmount() > 0)
+			bedIdle = 0;
+		else if(++bedIdle >= BED_KEEP_TICKS && (bedIdle - BED_KEEP_TICKS) % BED_DECAY_TICKS == 0)
+		{
+			bed--;
+			markDirty();
+		}
+	}
+
+	/** The agent of a batch of this material: a full bed of the same material does part of its work. */
+	int agentNeeded(int of)
+	{
+		return Math.max(0, agentFor(of) - (bed == BED_FULL && of == material ? BED_AGENT : 0));
+	}
+
 	/**
 	 * A batch only starts with all its solution in the input tank and its agent in the slot; the solution then runs into
 	 * the vessel, the agent is dosed and the precipitation starts.
@@ -446,12 +483,14 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		FluidStack next = storage.getFluid();
 		if(mixer.getFluidAmount() == 0 && (next == null || next.amount < BATCH_SOLUTION
-				|| inventory.getStackInSlot(SLOT_AGENT).getCount() < agentFor(materialOf(next.getFluid()))))
+				|| inventory.getStackInSlot(SLOT_AGENT).getCount() < agentNeeded(materialOf(next.getFluid()))))
 		{
 			noInput = true;
 			return;
 		}
 		int before = mixer.getFluidAmount();
+		if(before == 0 && materialOf(next.getFluid()) != material)
+			bed = 0;
 		if(next != null && mixer.getFluidAmount() < BATCH_SOLUTION && (mixer.getFluid() == null || mixer.getFluid().isFluidEqual(next)))
 			mixer.fillInternal(storage.drainInternal(Math.min(FEED_PER_TICK, BATCH_SOLUTION - mixer.getFluidAmount()), true), true);
 		if(mixer.getFluidAmount() < BATCH_SOLUTION)
@@ -461,13 +500,13 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			return;
 		}
 		int batch = Math.max(MAT_URANIUM, materialOf(mixer.getFluid() == null ? null : mixer.getFluid().getFluid()));
-		if(inventory.getStackInSlot(SLOT_AGENT).getCount() < agentFor(batch))
+		if(inventory.getStackInSlot(SLOT_AGENT).getCount() < agentNeeded(batch))
 		{
 			noInput = true;
 			return;
 		}
+		inventory.extractItem(SLOT_AGENT, agentNeeded(batch), false);
 		material = batch;
-		inventory.extractItem(SLOT_AGENT, agentFor(batch), false);
 		next(PHASE_PRECIPITATE);
 		progressed = true;
 	}
@@ -495,6 +534,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		moveDewatered(DEWATER_TICKS);
 		output(SLOT_CONCENTRATE, productOf(material));
 		mixer.setFluid(null);
+		bed = Math.min(BED_FULL, bed + 1);
 		next(PHASE_FILL);
 	}
 
@@ -599,7 +639,8 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	@Override
 	public float arrowDone()
 	{
-		return phase == PHASE_FILL ? 0 : ((phase == PHASE_DEWATER ? PRECIPITATE_TICKS : 0) + phaseTicks) / (float)(PRECIPITATE_TICKS + DEWATER_TICKS);
+		int precipitate = precipitateTicks(bed);
+		return phase == PHASE_FILL ? 0 : ((phase == PHASE_DEWATER ? precipitate : 0) + phaseTicks) / (float)(precipitate + DEWATER_TICKS);
 	}
 
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
@@ -667,6 +708,8 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
 			material = m.getInteger("material");   // absent in machines from before: 0, the uranium
+			bed = Math.max(0, Math.min(BED_FULL, m.getInteger("bed")));
+			bedIdle = m.getInteger("bedIdle");
 		}
 	}
 
@@ -687,6 +730,8 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			m.setTag("storage", storage.writeToNBT(new NBTTagCompound()));
 			m.setTag("effluent", effluent.writeToNBT(new NBTTagCompound()));
 			m.setInteger("material", material);
+			m.setInteger("bed", bed);
+			m.setInteger("bedIdle", bedIdle);
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("phase", phase);
 			m.setInteger("phaseTicks", phaseTicks);
@@ -743,6 +788,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
 			nbt.setInteger("mixer", mixer.getFluidAmount());
 			nbt.setInteger("material", shownMaterial());
+			nbt.setInteger("bed", bed);
 		}
 	}
 
@@ -767,6 +813,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 			clientPowered = nbt.getBoolean("powered");
 			clientMixer = nbt.getInteger("mixer");
 			clientMaterial = nbt.getInteger("material");
+			clientBed = nbt.getInteger("bed");
 		}
 	}
 
@@ -778,11 +825,12 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		boolean running = state == STATE_RUNNING, powered = energy.getEnergyStored() > 0;
 		int level = mixer.getFluidAmount();
-		if(phase != sentPhase || running != sentRunning || powered != sentPowered || Math.abs(level - sentMixer) >= 100
+		if(phase != sentPhase || bed != sentBed || running != sentRunning || powered != sentPowered || Math.abs(level - sentMixer) >= 100
 				|| level != sentMixer && (level == 0 || level == BATCH_SOLUTION)
 				|| world.getTotalWorldTime() % 40 == 0 && phase != PHASE_FILL && running)
 		{
 			sentPhase = phase;
+			sentBed = bed;
 			sentRunning = running;
 			sentPowered = powered;
 			sentMixer = level;
@@ -791,24 +839,24 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 		}
 	}
 
-	/** Length of each timed step, in ticks (the fill goes by the liquid). */
-	public static int phaseLength(int phase)
+	/** Client: length of the step shown, in ticks (the fill goes by the liquid). */
+	int clientPhaseLength()
 	{
-		return phase == PHASE_PRECIPITATE ? PRECIPITATE_TICKS : phase == PHASE_DEWATER ? DEWATER_TICKS : 0;
+		return clientPhase == PHASE_PRECIPITATE ? precipitateTicks(clientBed) : clientPhase == PHASE_DEWATER ? DEWATER_TICKS : 0;
 	}
 
-	/** How far the uranium has come out of the solution, 0..1 (all of it once the screw takes the slurry). */
-	public static float precipitated(int phase, float ticks)
+	/** Client: how far the uranium has come out of the solution, 0..1 (all of it once the screw takes the slurry). */
+	public float precipitated(float ticks)
 	{
-		if(phase == PHASE_DEWATER)
+		if(clientPhase == PHASE_DEWATER)
 			return 1;
-		return phase == PHASE_PRECIPITATE ? Math.min(1, ticks / PRECIPITATE_TICKS) : 0;
+		return clientPhase == PHASE_PRECIPITATE ? Math.min(1, ticks / precipitateTicks(clientBed)) : 0;
 	}
 
 	/** Master, client side, every tick: the step's clock and the agitator, which spins up and down in about 2 s. */
 	void updateClient()
 	{
-		if(clientRunning && clientPhaseTicks < phaseLength(clientPhase))
+		if(clientRunning && clientPhaseTicks < clientPhaseLength())
 			clientPhaseTicks++;
 		rotorSpeed = ease(rotorSpeed, clientRunning && clientPhase == PHASE_PRECIPITATE);
 		rotorAngle = (rotorAngle + rotorSpeed * ROTOR_DEGREES_PER_TICK) % 360;

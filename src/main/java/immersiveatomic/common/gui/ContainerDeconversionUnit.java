@@ -2,6 +2,8 @@ package immersiveatomic.common.gui;
 
 import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileDeconversionUnit;
+import immersiveatomic.common.block.TileMachinePart;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
@@ -22,6 +24,9 @@ public class ContainerDeconversionUnit extends MachineContainer
 			{123, 35},  // oxide: the waste
 	};
 
+	/** Blocks from the master, in the middle, to the farthest corner. */
+	public static final int REACH = 13;
+	private final TileDeconversionUnit tile;
 	/** Client copies of the master's values (on the server they are read straight from the tile). */
 	public final FluidTank uf6 = new FluidTank(TileDeconversionUnit.UF6_CAPACITY);
 	public final FluidTank steam = new FluidTank(TileDeconversionUnit.STEAM_CAPACITY);
@@ -32,6 +37,7 @@ public class ContainerDeconversionUnit extends MachineContainer
 	public ContainerDeconversionUnit(InventoryPlayer playerInv, TileDeconversionUnit tile)
 	{
 		super(playerInv, tile, tile.getInventory(), tile::guiValues, new int[]{TileDeconversionUnit.SLOT_OXIDE}, SLOT_XY, INV_X, INV_Y);
+		this.tile = tile;
 		read();
 	}
 
@@ -53,5 +59,11 @@ public class ContainerDeconversionUnit extends MachineContainer
 			case 5: state = data; break;
 			case 6: redstoneInverted = data != 0; break;
 		}
+	}
+
+	@Override
+	public boolean canInteractWith(EntityPlayer player)
+	{
+		return TileMachinePart.canUse(tile, player, REACH);
 	}
 }

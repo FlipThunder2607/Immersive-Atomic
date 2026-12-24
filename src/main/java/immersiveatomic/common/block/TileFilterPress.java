@@ -447,10 +447,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 			}
 			else if(partLoop() != null)
 			{
-				boolean on = partLoopOn();
-				if(on)
-					immersiveatomic.client.TileSounds.revive(this);
-				ImmersiveEngineering.proxy.handleTileSound(partLoop(), this, on, 1, 1);
+				immersiveatomic.client.TileSounds.loop(partLoop(), this, partLoopOn(), 1, 1);
 			}
 			return;
 		}
@@ -1058,9 +1055,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 				playOnce(clientOil ? IASounds.soundFpCloseOil : IASounds.soundFpOpen, clientOil ? 1 : WATER_PITCH);
 			playedPhase = clientPhase;
 		}
-		if(filterLoopOn())
-			immersiveatomic.client.TileSounds.revive(this);
-		ImmersiveEngineering.proxy.handleTileSound(IASounds.soundFpFilterLoop, this, filterLoopOn(), 1, 1);
+		immersiveatomic.client.TileSounds.loop(IASounds.soundFpFilterLoop, this, filterLoopOn(), 1, 1);
 		particles();
 	}
 

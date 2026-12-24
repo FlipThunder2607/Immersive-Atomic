@@ -20,8 +20,8 @@ import java.util.Set;
 /**
  * Content that is in the game but not finished (16/11/2026, release 0.2.0): its tooltip ends with "Work in progress"
  * (HazardTooltips). The computers' blocks with 3D models (devices, conduit, data coil, link connector and relay) and the
- * new line 2 chain's items and fluids that nothing uses yet (uranium dioxide, which the Reduction Unit makes, green salt, dilute hydrofluoric
- * acid, 90% hexafluoride; the fluids through their buckets).
+ * new line 2 chain's fluids that nothing uses yet (dilute hydrofluoric acid, which the Hydrofluorinator makes,
+ * 90% hexafluoride; the fluids through their buckets).
  * Releases also leave out what cannot be used at all ({@link #PREVIEW}): the computers, the Modular Assembly Station, the
  * Pellet Press and the Sintering Furnace cannot be formed, and their items have no recipe, creative tab or manual entry.
  * Everything stays registered, so a world made with a development build loses nothing.
@@ -46,8 +46,7 @@ public final class IARelease
 			items = new HashSet<>();
 			if(IAContent.itemComputerDevices != null)
 				items.addAll(Arrays.asList(IAContent.itemComputerDevices));
-			items.addAll(Arrays.asList(IAContent.itemConduit, IAContent.itemDataCoil, IAContent.itemLinkConnector, IAContent.itemLinkRelay,
-					IAContent.itemUraniumDioxide, IAContent.itemGreenSalt));
+			items.addAll(Arrays.asList(IAContent.itemConduit, IAContent.itemDataCoil, IAContent.itemLinkConnector, IAContent.itemLinkRelay));
 			// the modules that do nothing yet (the user, 16/11/2026): the station's modules and jigs (the station is not in
 			// the game), the operator panel's modules, the computer parts without a use (the electronic and relay modules
 			// already work in the Control Engineering block) and the station-only blueprints
@@ -133,8 +132,6 @@ public final class IARelease
 		if(fluids == null)
 		{
 			fluids = new HashSet<>();
-			fluids.addAll(Arrays.asList(IAContent.fluidDiluteHydrofluoricAcid));
-			fluids.remove(null);
 		}
 		return fluids;
 	}

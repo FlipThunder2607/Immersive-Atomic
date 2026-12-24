@@ -229,6 +229,17 @@ public abstract class BlockMachine extends Block implements MachinePartBlock
 		return false;
 	}
 
+	/** The model's own ladders, where the player stands as he climbs them: the build has no ladder blocks. */
+	@Override
+	public boolean isLadder(IBlockState state, IBlockAccess world, BlockPos pos, net.minecraft.entity.EntityLivingBase entity)
+	{
+		TileEntity te = world.getTileEntity(pos);
+		if(!(te instanceof TileMachinePart))
+			return false;
+		TileMachinePart part = (TileMachinePart)te;
+		return multiblock.structure.isLadder(part.dx, part.dy, part.dz);
+	}
+
 	/** Which slice of the machine's model this part draws: its offset from the master. */
 	@Override
 	public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)

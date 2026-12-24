@@ -7,55 +7,40 @@ public class DeconversionUnitStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build ("Saa S", x388..392, y4..10, z1258..1266, 07/12/2026)
-		expect(SHAPE.count('S'), 27, "steel sheetmetal");
-		expect(SHAPE.count('I'), 4, "iron sheetmetal");
-		expect(SHAPE.count('s'), 19, "steel scaffolding");
-		expect(SHAPE.count('p'), 19, "fluid pipes");
-		expect(SHAPE.count('L'), 9, "LV coils");
-		expect(SHAPE.count('T'), 4, "steel blocks");
-		expect(SHAPE.count('h'), 6, "furnace heaters");
-		expect(SHAPE.count('l'), 7, "light engineering");
-		expect(SHAPE.count('P'), 8, "lead sheetmetal");
-		expect(SHAPE.count('q'), 8, "lead sheetmetal slabs");
-		expect(SHAPE.count('H'), 13, "heavy engineering");
-		expect(SHAPE.count('X'), 2, "radioactive handling");
-		expect(SHAPE.count('f'), 4, "steel fences");
-		expect(SHAPE.count('c'), 2, "copper sheetmetal slabs");
-		expect(SHAPE.count('i'), 2, "iron sheetmetal slabs");
+		expect(SHAPE.count('s'), 48, "steel scaffolding");
+		expect(SHAPE.count('S'), 75, "steel sheetmetal");
+		expect(SHAPE.count('N'), 62, "nickel sheetmetal");
+		expect(SHAPE.count('A'), 103, "aluminium sheetmetal");
+		expect(SHAPE.count('C'), 18, "copper sheetmetal");
+		expect(SHAPE.count('T'), 33, "steel blocks");
+		expect(SHAPE.count('f'), 29, "steel fences");
+		expect(SHAPE.count('p'), 31, "fluid pipes");
 		expect(SHAPE.count('G'), 2, "generators");
-		expect(SHAPE.count('b'), 1, "steel sheetmetal slabs");
-		expect(SHAPE.count('t'), 0, "steel block slabs");
+		expect(SHAPE.count('H'), 45, "heavy engineering");
+		expect(SHAPE.count('L'), 7, "light engineering");
+		expect(SHAPE.count('B'), 12, "reinforced chromite bricks");
 		expect(SHAPE.count('R'), 1, "redstone engineering");
-		expect(SHAPE.count('Q'), 1, "chemical engineering");
-		expect(SHAPE.count('B'), 17, "metal barrels");
-		expect(SHAPE.count('C'), 0, "copper sheetmetal");
-		expect(SHAPE.totalParts(), 156, "total parts");
+		expect(SHAPE.count('X'), 2, "radioactive handling");
+		expect(SHAPE.count('Q'), 10, "chemical engineering");
+		expect(SHAPE.count('b'), 13, "steel scaffolding slabs");
+		expect(SHAPE.count('a'), 5, "air for the ladder");
+		expect(SHAPE.totalParts(), 496, "total parts");
 
 		expect(SHAPE.get(0, 0, 0), TRIGGER, "trigger at origin");
-		expect(SHAPE.get(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), 'L', "master is a furnace coil");
-		expect(SHAPE.portAt(-3, -1, -4), PORT_UF6, "depleted UF6 port");
-		expect(SHAPE.get(-3, -1, -4), 'X', "UF6 on radioactive handling");
-		expect(SHAPE.portFace(-3, -1, -4)[1], -1, "UF6 on the north face");
-		expect(SHAPE.portAt(-1, -1, -4), PORT_STEAM, "steam port");
-		expect(SHAPE.get(-1, -1, -4), 'l', "steam on light engineering");
-		expect(SHAPE.portAt(-3, -1, 4), PORT_HF, "hydrofluoric acid port");
-		expect(SHAPE.get(-3, -1, 4), 'Q', "HF on chemical engineering");
-		expect(SHAPE.portFace(-3, -1, 4)[1], 1, "HF on the south face");
-		expect(SHAPE.portAt(0, -1, 3), PORT_OXIDE, "oxide port");
-		expect(SHAPE.get(0, -1, 3), 'X', "oxide on radioactive handling");
-		expect(SHAPE.portFace(0, -1, 3)[0], 1, "oxide on the east (back) face");
-		expect(SHAPE.portAt(0, 2, 1), PORT_ENERGY, "energy port");
-		expect(SHAPE.get(0, 2, 1), 'H', "energy on the cabinet's top heavy engineering");
-		expect(SHAPE.portAt(0, 0, 0), PORT_REDSTONE, "redstone port is the trigger");
+		port(-7, -1, -4, PORT_UF6, 'Q', 0, -1);
+		port(0, -1, -3, PORT_STEAM, 'Q', 1, 0);
+		port(-7, -1, 6, PORT_HF, 'Q', 0, 1);
+		port(-5, -1, 6, PORT_OXIDE, 'X', 0, 1);
+		port(0, 2, 1, PORT_ENERGY, 'H', 0, 0);
+		port(0, 0, 0, PORT_REDSTONE, TRIGGER, 0, 0);
 		expect(SHAPE.portAt(SHAPE.masterDx, SHAPE.masterDy, SHAPE.masterDz), PORT_NONE, "master is not a port");
 		for(int[] p : PORTS)
-		{
-			if(SHAPE.get(p[0], p[1], p[2]) == '.')
-				throw new AssertionError("port on air at " + p[0] + "," + p[1] + "," + p[2]);
 			if((p[4] != 0 || p[5] != 0) && SHAPE.isPart(p[0] + p[4], p[1], p[2] + p[5]))
 				throw new AssertionError("port face blocked at " + p[0] + "," + p[1] + "," + p[2]);
-		}
+		for(int dy = 0; dy <= 5; dy++)
+			for(int dz = -2; dz <= -1; dz++)
+				if(!SHAPE.isLadder(-7, dy, dz) || SHAPE.get(-7, dy, dz) != (dz == -1 ? 's' : dy == 5 ? 'b' : 'a'))
+					throw new AssertionError("ladder at " + dy + "," + dz);
 		for(int turns = 0; turns < 4; turns++)
 			for(boolean mirror : new boolean[]{false, true})
 				for(int dx = SHAPE.minDx; dx <= SHAPE.maxDx; dx++)
@@ -67,6 +52,15 @@ public class DeconversionUnitStructureTest
 							throw new AssertionError("rotate/unrotate mismatch turns=" + turns + " mirror=" + mirror + " dx=" + dx + " dz=" + dz);
 					}
 		System.out.println("DeconversionUnitStructureTest OK");
+	}
+
+	static void port(int dx, int dy, int dz, int port, char block, int faceX, int faceZ)
+	{
+		String at = "port " + port;
+		expect(SHAPE.portAt(dx, dy, dz), port, at);
+		expect(SHAPE.get(dx, dy, dz), block, at + "'s block");
+		expect(SHAPE.portFace(dx, dy, dz)[0], faceX, at + "'s face x");
+		expect(SHAPE.portFace(dx, dy, dz)[1], faceZ, at + "'s face z");
 	}
 
 	static void expect(int actual, int expected, String what)

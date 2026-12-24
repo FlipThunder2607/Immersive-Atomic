@@ -14,14 +14,37 @@ the release title always carry the same version.
 - **Config, machines**: each machine's tab also sets its energy buffer, tank sizes, output flow and standby energy, and where it
   applies the reactor's flows, the recycled effluent per batch, the insulating oil's wear, the heavy water per cycle, the
   furnace's heating time and the fast mode's loss. The defaults are the numbers the machines already had; the server's are sent
-  to its players. (The Conversion Unit keeps the two modifiers for now.)
-- **Config, performance**: how far away the machines' moving parts, lights and particles are drawn, and particles on or off.
+  to its players.
+- **Config, performance**: how far away the machines' moving parts, lights and particles are drawn, particles on or
+  off, how far the machines are heard, and how many sounds the game plays at once (64, up from Minecraft's 28).
 - **CraftTweaker**: scripts can add and remove recipes of the Acheson Furnace (`mods.immersiveatomic.AchesonFurnace`) and the
   Instrumentation Workbench (`mods.immersiveatomic.InstrumentationWorkbench`).
-- **Reduction Unit**, the first of the three machines that will replace the Conversion Unit: a 9x11x13 multiblock (531 blocks) that
+- **Reduction Unit**, the first of the three machines that replace the Conversion Unit: a 9x11x13 multiblock (547 blocks) that
   turns yellowcake and hydrogen into uranium dioxide powder and water. Yellowcake goes in only inside Concentrate Drums: a hoist tips
   each one into the hopper and sends it back empty. The hydrogen lifts the powder bed before the work starts; without power or
-  hydrogen the bed settles and the cycle waits. A comparator on the redstone block reads the hopper. Nothing uses the powder yet.
+  hydrogen the bed settles and the cycle waits. A comparator on the redstone block reads the hopper. The powder goes to the Hydrofluorinator.
+- **Hydrofluorinator**, the second of the three: a 9x11x12 multiblock (581 blocks) that turns the dioxide powder and hydrofluoric acid
+  into green salt and dilute acid. Its two screw reactors take half a minute to heat, shown on a bar in the interface and on the
+  glowing heaters; without power they cool slowly and the cycle goes on where it stopped. Standing against the Reduction Unit it takes
+  the powder straight from it.
+- **Fluorination Unit**, the last of the three: a 9x11x13 multiblock (528 blocks) that turns the green salt and hydrofluoric acid into
+  uranium hexafluoride, with some hydrogen and now and then fluorination ash. Three cells with a graphite electrode each make the fluorine:
+  they fill the machine first, shown on a bar in the interface and in the light and bubbles of the baths, and only then the flame burns.
+  Without power the fluorine falls slowly and the cycle waits. The electrodes wear out and the transformer uses insulating oil. A comparator on the
+  redstone block reads the fluorine.
+- **The conversion in a row**: the Reduction Unit, the Hydrofluorinator and the Fluorination Unit side by side join their pipes. Powder and salt
+  go straight on, the last two share their hydrofluoric acid, and with all three the hydrogen goes back to the reduction.
+- **Precipitation Unit**: a crystal bed. A layer of crystals stays in the thickener after each batch and seeds the next: batches in a
+  row of the same material precipitate up to 25% faster (a setting), and a full bed saves one agent a batch. Another material or a
+  long wait loses it.
+- **Hydrofluoric Acid Kiln**: it recovers the Hydrofluorinator's dilute acid. 1,000 mB of it and 250 mB of sulfuric acid give 400 mB of
+  hydrofluoric acid, without fluorite or gypsum. The dilute acid goes in through the sulfuric acid's port and is used before fluorite.
+- **UHP Electrode**: a graphite electrode that lasts 8 times as long as IE's (a config number), for the Acheson Furnace, the Fluorination
+  Unit and IE's Arc Furnace. The Acheson Furnace makes it from IE's electrode, 2 nuclear graphite and 250 mB of dephenolized creosote, and
+  makes a worn one whole again for 1 nuclear graphite and as much creosote. Its tank takes either liquid, one at a time.
+- **Chimneys**: the Reduction Unit's gives off steam and a small hydrogen flame while it works, the Fluorination Unit's a thin haze.
+- **Ladders of the models**: in the Reduction Unit, the Hydrofluorinator and the Fluorination Unit the model's own ladders can be climbed; the builds need no
+  ladder blocks.
 - **Pellet Press**, the second machine of the fuel line: a 4x9x4 multiblock (113 blocks) that presses enriched powder, loose or in
   drums, into green fuel pellets, and silicon into wafers, each with its die. Two modes: precise, or three times faster with a
   quarter of the product lost. The Press Actuator and Pick-and-Place modules double its pace and open the drums. Its recipes are
@@ -46,6 +69,11 @@ the release title always carry the same version.
 - **Filter Press**: new 9x5x6 model with the plate pack, cloths that darken as they wear, the opening carriage and its own
   sounds, and the simple interface (water and hydraulic oil in; crude solution, chemical effluent and residue out). Idle with
   power it draws 1 IF/t for its gauges and lamps.
+- **Deconversion Unit**: new model and structure (9x11x11, 491 blocks) and two and a half times the output: 1,000 mB of depleted
+  hexafluoride and 500 mB of steam give 2 depleted uranium oxide and 600 mB of hydrofluoric acid in 10 s, at 192 IF/t, so one keeps up
+  with a Fluorination Unit. Its candle filters fill with oxide dust, in view through their windows; when full, steam blown back through
+  them cleans them and gives one more oxide. Without the steam for that it runs slower (a setting). A comparator on the redstone block
+  reads the dust. Take down a unit formed before this version before updating.
 - **Precipitation Unit**: new 5x9x7 model and structure (145 blocks, one pump): the crystalliser with its sight glass, the raised
   thickener and an octagonal drum filter. The solid and the liquid take the colour of the material. Selection and collision follow
   the model. The interface shows its 16,000 mB input tank instead of the batch in the vessel, and a batch only starts with
@@ -66,6 +94,9 @@ the release title always carry the same version.
 - Main machine tanks hold 16,000 mB.
 
 ### Fixed
+- Seen from afar, the bases of the large machines no longer show dots and gaps with the ground through them.
+- With many machines running, their sounds no longer cut each other: a machine too far to be heard takes no sound channel, and when
+  the channels run out the nearest machines play first.
 - Machines: long pipes, beams and tank walls no longer vanish when the block that draws them is out of view.
 - **Metal Extractor:** the whole machine vanished from 64 blocks away; its body is part of the blocks now, like the other machines'.
 - On a server, a machine's interface showed wrong numbers for more than 32,767 IF or mB.
@@ -80,6 +111,11 @@ the release title always carry the same version.
 - Frame drops near the Filter Press and the Metal Extractor: their moving parts were rebuilt with the world's smooth light every
   frame; they are now compiled once and keep the block shading by face direction.
 - Thin rims of the wrong colour on the Filter Press's faces (texture bleeding at the faces' borders).
+
+### Removed
+- **Conversion Unit**: the Reduction Unit, the Hydrofluorinator and the Fluorination Unit do its work. Take a built one apart before
+  updating: its blocks and what it holds are lost otherwise.
+- **Fluorinated Effluent**, which only the Conversion Unit made, and its recipe in IE's Bottling Machine. What is stored in tanks is lost.
 
 ## [0.2.1] - 2026-12-08
 

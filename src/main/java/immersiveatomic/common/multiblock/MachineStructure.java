@@ -15,6 +15,8 @@ public final class MachineStructure
 	public final int masterDx, masterDy, masterDz;
 	final String[][] layers;
 	final int[][] ports;
+	/** Where the model has a ladder: {dx, dz, lowest dy, highest dy}, the cells the player stands in as he climbs. */
+	final int[][] ladders;
 
 	/**
 	 * @param min    the offset of the first character of the first row of the first layer: {dx, dy, dz}
@@ -23,6 +25,11 @@ public final class MachineStructure
 	 * @param ports  {dx, dy, dz, port, face dx, face dz}; face {0, 0} = every side
 	 */
 	public MachineStructure(int[] min, int[] master, String[][] layers, int[][] ports)
+	{
+		this(min, master, layers, ports, new int[0][]);
+	}
+
+	public MachineStructure(int[] min, int[] master, String[][] layers, int[][] ports, int[][] ladders)
 	{
 		minDx = min[0];
 		minDy = min[1];
@@ -35,6 +42,7 @@ public final class MachineStructure
 		masterDz = master[2];
 		this.layers = layers;
 		this.ports = ports;
+		this.ladders = ladders;
 	}
 
 	public char get(int dx, int dy, int dz)
@@ -47,6 +55,14 @@ public final class MachineStructure
 	public boolean isPart(int dx, int dy, int dz)
 	{
 		return get(dx, dy, dz) != AIR;
+	}
+
+	public boolean isLadder(int dx, int dy, int dz)
+	{
+		for(int[] l : ladders)
+			if(l[0] == dx && l[1] == dz && dy >= l[2] && dy <= l[3])
+				return true;
+		return false;
 	}
 
 	public int portAt(int dx, int dy, int dz)

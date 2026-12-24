@@ -485,102 +485,6 @@
       "immersiveatomic:electrolyzer_vent"
     ]
   },
-  "conversion_reactor_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_reactor_start"
-    ]
-  },
-  "conversion_reactor_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_reactor_loop"
-    ]
-  },
-  "conversion_reactor_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_reactor_stop"
-    ]
-  },
-  "conversion_fluorinator_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_fluorinator_start"
-    ]
-  },
-  "conversion_fluorinator_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_fluorinator_loop"
-    ]
-  },
-  "conversion_fluorinator_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_fluorinator_stop"
-    ]
-  },
-  "conversion_cells_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_cells_start"
-    ]
-  },
-  "conversion_cells_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_cells_loop"
-    ]
-  },
-  "conversion_cells_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_cells_stop"
-    ]
-  },
-  "conversion_coldtrap_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_coldtrap_start"
-    ]
-  },
-  "conversion_coldtrap_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_coldtrap_loop"
-    ]
-  },
-  "conversion_coldtrap_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_coldtrap_stop"
-    ]
-  },
-  "conversion_scrubber_start": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_scrubber_start"
-    ]
-  },
-  "conversion_scrubber_loop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_scrubber_loop"
-    ]
-  },
-  "conversion_scrubber_stop": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_scrubber_stop"
-    ]
-  },
-  "conversion_coldtrap_drain": {
-    "category": "block",
-    "sounds": [
-      "immersiveatomic:conversion_coldtrap_drain"
-    ]
-  },
   "enrichment_rotor_loop": {
     "category": "block",
     "sounds": [
@@ -669,6 +573,12 @@
     "category": "block",
     "sounds": [
       "immersiveatomic:deconversion_filters_stop"
+    ]
+  },
+  "deconversion_filters_blast": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:deconversion_filters_blast"
     ]
   },
   "assembly_station_jig_in": {
@@ -1074,6 +984,96 @@
     "category": "block",
     "sounds": [
       "immersiveatomic:reduction_unclamp"
+    ]
+  },
+  "hydrofluorinator_heater_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_heater_start"
+    ]
+  },
+  "hydrofluorinator_heater_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_heater_loop"
+    ]
+  },
+  "hydrofluorinator_heater_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_heater_stop"
+    ]
+  },
+  "hydrofluorinator_elevator_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_elevator_start"
+    ]
+  },
+  "hydrofluorinator_elevator_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_elevator_loop"
+    ]
+  },
+  "hydrofluorinator_elevator_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_elevator_stop"
+    ]
+  },
+  "hydrofluorinator_reactor_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_reactor_start"
+    ]
+  },
+  "hydrofluorinator_reactor_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_reactor_loop"
+    ]
+  },
+  "hydrofluorinator_reactor_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:hydrofluorinator_reactor_stop"
+    ]
+  },
+  "fluorination_cells_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:fluorination_cells_start"
+    ]
+  },
+  "fluorination_cells_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:fluorination_cells_loop"
+    ]
+  },
+  "fluorination_cells_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:fluorination_cells_stop"
+    ]
+  },
+  "fluorination_flame_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:fluorination_flame_start"
+    ]
+  },
+  "fluorination_flame_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:fluorination_flame_loop"
+    ]
+  },
+  "fluorination_flame_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:fluorination_flame_stop"
     ]
   }
 }

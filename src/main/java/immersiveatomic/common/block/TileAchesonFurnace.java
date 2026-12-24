@@ -3,6 +3,7 @@ package immersiveatomic.common.block;
 import java.util.ArrayList;
 import java.util.List;
 
+import blusunrize.immersiveengineering.api.crafting.IngredientStack;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
@@ -14,6 +15,7 @@ import immersiveatomic.common.IASounds;
 import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.OilWear;
+import immersiveatomic.common.item.ItemUHPElectrode;
 import immersiveatomic.common.multiblock.FuelLineStructure;
 import immersiveatomic.common.multiblock.MultiblockFuelLine;
 import net.minecraft.block.Block;
@@ -40,14 +42,13 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.RangedWrapper;
-import net.minecraftforge.oredict.OreDictionary;
 
 import static immersiveatomic.common.multiblock.FuelLineStructure.*;
 
 /**
  * The Acheson Furnace (07/12/2026). Its cycle: with both electrodes fitted, a batch's materials and power, the current first
  * heats the bed ({@link #HEAT_TICKS}); hot, every material slot works at the same time, one item each ({@link #CYCLE_TICKS}), as
- * in IE's Arc Furnace: one of material and one coke dust make one product (the user, 07/12/2026). Each item draws
+ * in IE's Arc Furnace: one of material and its supply, coke dust in most, make one product (the user, 07/12/2026). Each item draws
  * its own power. The material spreads itself over the slots ({@link #spread}) unless the player turns that off.
  * Without work the bed cools slowly, so going on soon after costs little. The electrodes wear by the tick of work, however many
  * items run. The transformer stands in insulating oil, which wears with the energy used ({@link OilWear}): without oil the furnace
@@ -86,17 +87,13 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		HEAT_TICKS = c.heatingTicks;
 		IDLE_PER_TICK = c.idleEnergy;
 		OIL_WEAR = c.oilWearModifier;
+		ItemUHPElectrode.LIFE = c.uhpElectrodeLife;
 	}
 
 	/** IE's slag, what the acid and the heat drive out of the graphite. */
 	public static ItemStack slag(int count)
 	{
 		return new ItemStack(IEContent.itemMaterial, count, IARecipes.SLAG_META);
-	}
-
-	public static boolean matches(ItemStack stack, String ore)
-	{
-		return !stack.isEmpty() && OreDictionary.containsMatch(false, OreDictionary.getOres(ore), stack);
 	}
 
 	/** What an item port gives: pipes put things in or take things out, never both. */
@@ -178,8 +175,8 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			if(slot < COKE)
 				return AchesonRecipe.of(stack) != null;
 			if(slot < LEFT)
-				return matches(stack, "dustCoke");
-			return slot < OUTPUT && stack.getItem() == IEContent.itemGraphiteElectrode;
+				return AchesonRecipe.isSupply(stack);
+			return slot < OUTPUT && ItemUHPElectrode.isGraphite(stack);
 		}
 
 		@Override public int getSlotLimit(int slot) { return slot == LEFT || slot == RIGHT ? 1 : super.getSlotLimit(slot); }
@@ -188,11 +185,23 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 
 	final IItemHandler materialIn = new MaterialPort(), supplyIn = new Port(inventory, COKE, LEFT, false),
 			productOut = new Port(inventory, OUTPUT, BYPRODUCT, true), byproductOut = new Port(inventory, BYPRODUCT, SLOTS, true);
-	private final FluidTank acid = new FluidTank(ACID_CAPACITY)
+	/** The process fluid: hydrofluoric acid for the graphite, dephenolized creosote for the electrodes. */
+	final FluidTank acid = new FluidTank(ACID_CAPACITY)
 	{
 		@Override public boolean canFillFluidType(FluidStack stack)
 		{
-			return stack != null && IAContent.isFluid(stack.getFluid(), IAContent.fluidHydrofluoricAcid);
+			return stack != null && AchesonRecipe.least(stack.getFluid()) > 0;
+		}
+		/** One fluid at a time; a rest too small for any item gives way to another fluid, or it would shut the furnace to it for good. */
+		@Override public int fillInternal(FluidStack in, boolean doFill)
+		{
+			if(in != null && in.amount > 0 && fluid != null && !fluid.isFluidEqual(in) && canFillFluidType(in) && fluid.amount < AchesonRecipe.least(fluid.getFluid()))
+			{
+				if(!doFill)
+					return Math.min(capacity, in.amount);
+				fluid = null;
+			}
+			return super.fillInternal(in, doFill);
 		}
 		@Override protected void onContentsChanged() { changed = true; markDirty(); }
 	};
@@ -305,12 +314,12 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		inventory.setStackInSlot(slot, ItemHandlerHelper.copyStackWithSize(rest, inventory.getStackInSlot(slot).getCount() + rest.getCount()));
 	}
 
-	int takeOre(int start, int end, String ore, int amount, boolean simulate)
+	int take(int start, int end, IngredientStack what, int amount, boolean simulate)
 	{
 		for(int slot = start; slot < end && amount > 0; slot++)
 		{
 			ItemStack stack = inventory.getStackInSlot(slot);
-			if(matches(stack, ore))
+			if(what.matchesItemStackIgnoringSize(stack))
 				amount -= inventory.extractItem(slot, amount, simulate).getCount();
 		}
 		return amount;
@@ -465,12 +474,13 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		return n;
 	}
 
-	/** Shares the coke, the acid and the room for the products among the slots' items, those under way first. */
+	/** Shares the supplies, the fluid and the room for the products among the slots' items, those under way first. */
 	void plan()
 	{
-		int coke = 0, acidLeft = acid.getFluidAmount();
-		for(int i = COKE; i < LEFT; i++)
-			coke += inventory.getStackInSlot(i).getCount();
+		int acidLeft = acid.getFluidAmount();
+		int[] supplies = new int[LEFT - COKE];
+		for(int i = 0; i < supplies.length; i++)
+			supplies[i] = inventory.getStackInSlot(COKE + i).getCount();
 		ItemStackHandler room = new ItemStackHandler(BYPRODUCT + 1 - OUTPUT);
 		for(int i = 0; i < room.getSlots(); i++)
 			room.setStackInSlot(i, inventory.getStackInSlot(OUTPUT + i).copy());
@@ -491,10 +501,10 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 				AchesonRecipe r = batch[i];
 				if(r == null || progress[i] > 0 != (pass == 0))
 					continue;
-				if(coke < 1 || acidLeft < r.acid || store(room, 0, products, r.output, true) > 0
+				if(!share(supplies, r.supply, false) || r.acid > 0 && (acidLeft < r.acid || !IAContent.isFluid(acid.getFluid().getFluid(), r.fluid)) || store(room, 0, products, r.output, true) > 0
 						|| r.slag > 0 && store(room, products, products + 1, slag(r.slag), true) > 0)
 					continue;
-				coke--;
+				share(supplies, r.supply, true);
 				acidLeft -= r.acid;
 				store(room, 0, products, r.output, false);
 				if(r.slag > 0)
@@ -505,6 +515,21 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 			}
 		if(actives > 0)
 			carbide = !graphite;
+	}
+
+	/** Takes one item's supply out of what is left in each slot; false when it is not there. */
+	private boolean share(int[] left, IngredientStack supply, boolean take)
+	{
+		int need = supply.inputSize;
+		for(int i = 0; i < left.length && need > 0; i++)
+			if(supply.matchesItemStackIgnoringSize(inventory.getStackInSlot(COKE + i)))
+			{
+				int n = Math.min(need, left[i]);
+				need -= n;
+				if(take)
+					left[i] -= n;
+			}
+		return need <= 0;
 	}
 
 	/** Draws a tick's current through the transformer, which wears its oil. */
@@ -543,7 +568,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 
 	private boolean electrode(int slot)
 	{
-		return inventory.getStackInSlot(slot).getItem() == IEContent.itemGraphiteElectrode;
+		return ItemUHPElectrode.isGraphite(inventory.getStackInSlot(slot));
 	}
 
 	private void wear(int slot)
@@ -609,13 +634,13 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		}
 	}
 
-	private void finish(int slot)
+	void finish(int slot)
 	{
 		AchesonRecipe r = batch[slot];
 		progress[slot] = 0;
 		inventory.extractItem(slot, 1, false);
 		ranOut |= inventory.getStackInSlot(slot).isEmpty();
-		takeOre(COKE, LEFT, "dustCoke", 1, false);
+		take(COKE, LEFT, r.supply, r.supply.inputSize, false);
 		if(r.acid > 0)
 			acid.drainInternal(r.acid, true);
 		storeProduct(r.output, false);
@@ -752,9 +777,9 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 
 	/** The heat bars' height in the interface, in pixels. */
 	public static final int BAR = 16;
-	public static final int GUI_VALUES = 5 + COKE;
+	public static final int GUI_VALUES = 6 + COKE;
 
-	/** Acid, energy, heat (pixels of the bar); then each slot's progress in pixels, -1 when it has nothing under way (an item that had to stop keeps its bar); then whether the material spreads itself; last, the oil. */
+	/** Acid, energy, heat (pixels of the bar); then each slot's progress in pixels, -1 when it has nothing under way (an item that had to stop keeps its bar); then whether the material spreads itself; the oil; last, whether the tank holds creosote. */
 	public int[] guiValues()
 	{
 		int[] v = new int[GUI_VALUES];
@@ -763,6 +788,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 		v[2] = BAR * heat / HEAT_TICKS;
 		v[3 + COKE] = autoSpread ? 1 : 0;
 		v[4 + COKE] = oil.getFluidAmount();
+		v[5 + COKE] = acid.getFluid() != null && IAContent.isFluid(acid.getFluid().getFluid(), IAPlantFluids.dephenolizedCreosote) ? 1 : 0;
 		for(int i = 0; i < COKE; i++)
 			v[3 + i] = active[i] || progress[i] > 0 ? BAR * progress[i] / CYCLE_TICKS : -1;
 		return v;

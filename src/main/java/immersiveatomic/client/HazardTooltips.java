@@ -74,7 +74,6 @@ public class HazardTooltips
 		for(net.minecraftforge.fluids.Fluid f : new net.minecraftforge.fluids.Fluid[]{IAContent.fluidUF6, IAContent.fluidUF6Low, IAContent.fluidUF6Medium, IAContent.fluidUF6High, IAContent.fluidUF6VeryHigh})
 			fluids.put(f.getName(), new String[]{RAD, CORR, TOXIC});
 		fluids.put(IAContent.fluidUF6Depleted.getName(), new String[]{TRACE, CORR, TOXIC});
-		fluids.put(IAContent.fluidFluorinatedEffluent.getName(), new String[]{CORR, TOXIC, TRACE});
 	}
 
 	@SubscribeEvent

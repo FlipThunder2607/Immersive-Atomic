@@ -28,6 +28,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.FluidHandlerConcatenate;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -42,7 +43,9 @@ import net.minecraftforge.oredict.OreDictionary;
  * A rotary kiln, in cycles of 10 s: a cycle starts with one fluorite dust and its sulfuric acid (and room for its
  * hydrofluoric acid and gypsum); while it runs it draws power (the heating and the motor turning the drum): the fluorite
  * reacts with the acid in the hot drum, the hydrofluoric acid gas goes up the gas line to the condenser and into its
- * tank, the gypsum comes out of the discharge head at the end. Without power the cycle waits; a redstone signal stops it
+ * tank, the gypsum comes out of the discharge head at the end. It also recovers the Hydrofluorinator's dilute acid (fed
+ * through the sulfuric acid's port): the sulfuric acid holds its water back and hydrofluoric acid comes off, no fluorite
+ * and no gypsum; that goes first, so the dilute tank does not stop the Hydrofluorinator. Without power the cycle waits; a redstone signal stops it
  * (the hammer inverts that).
  */
 public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
@@ -75,6 +78,8 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	}
 
 	public static final int ACID_PER_CYCLE = 500, HF_PER_CYCLE = 500, GYPSUM_PER_CYCLE = 1;
+	/** A recovery cycle: less acid back than the Neutralizer's fluorite would give, for half the sulfuric acid. */
+	public static final int DILUTE_PER_RECOVERY = 1000, ACID_PER_RECOVERY = 250, HF_PER_RECOVERY = 400;
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static int IDLE_PER_TICK = 1;
 	public static int ACID_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
@@ -120,6 +125,22 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			markDirty();
 		}
 	};
+	final FluidTank dilute = new FluidTank(ACID_CAPACITY)
+	{
+		@Override
+		public boolean canFillFluidType(FluidStack fluid)
+		{
+			return fluid != null && fluid.getFluid().getName().equals(IAContent.fluidDiluteHydrofluoricAcid.getName());
+		}
+
+		@Override
+		protected void onContentsChanged()
+		{
+			markDirty();
+		}
+	};
+	/** The acid port: each acid into its own tank. */
+	final IFluidHandler acidPort = new FluidHandlerConcatenate(acid, dilute);
 	final FluidTank hf = new FluidTank(HF_CAPACITY)
 	{
 		@Override
@@ -131,6 +152,8 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
+	/** What the current cycle makes: hydrofluoric acid out of the dilute acid, or out of fluorite. */
+	boolean recovering;
 	int state = STATE_IDLE;
 	boolean redstoneInverted;
 	/** Where each sound plays (template offsets): the gearbox beside the motor, a furnace heater under the drum, a heating coil on the drum. */
@@ -152,6 +175,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	public TileHFKiln()
 	{
 		acid.setCanDrain(false);
+		dilute.setCanDrain(false);
 		hf.setCanFill(false);
 	}
 
@@ -252,7 +276,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 					return CapabilityEnergy.ENERGY.cast(m.energy);
 				if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(port == HFKilnStructure.PORT_FLUORITE ? m.fluoritePort : m.gypsumPort);
-				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(port == HFKilnStructure.PORT_ACID ? m.acid : m.hf);
+				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(port == HFKilnStructure.PORT_ACID ? m.acidPort : m.hf);
 			}
 		}
 		return super.getCapability(cap, side);
@@ -307,8 +331,9 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			state = STATE_RUNNING;
 			if(++progress >= CYCLE_TICKS)
 			{
-				hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, HF_PER_CYCLE), true);
-				output(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE));
+				hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, recovering ? HF_PER_RECOVERY : HF_PER_CYCLE), true);
+				if(!recovering)
+					output(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE));
 				progress = 0;
 			}
 		}
@@ -343,16 +368,17 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		return m != null && m.clientRunning;
 	}
 
-	/** A cycle starts with its fluorite and acid in and room for its hydrofluoric acid and gypsum; they are used up as it starts. */
+	/** A cycle starts with its materials in and room for what it makes; they are used up as it starts. Dilute acid goes before fluorite. */
 	boolean start()
 	{
 		ItemStack fluorite = inventory.getStackInSlot(SLOT_FLUORITE);
-		if(!isFluorite(fluorite) || acid.getFluidAmount() < ACID_PER_CYCLE)
+		boolean recover = dilute.getFluidAmount() >= DILUTE_PER_RECOVERY && acid.getFluidAmount() >= ACID_PER_RECOVERY;
+		if(!recover && (!isFluorite(fluorite) || acid.getFluidAmount() < ACID_PER_CYCLE))
 		{
 			state = STATE_NO_INPUT;
 			return false;
 		}
-		if(hf.getCapacity() - hf.getFluidAmount() < HF_PER_CYCLE || !canOutput(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE)))
+		if(hf.getCapacity() - hf.getFluidAmount() < (recover ? HF_PER_RECOVERY : HF_PER_CYCLE) || !recover && !canOutput(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE)))
 		{
 			state = STATE_OUTPUT_FULL;
 			return false;
@@ -362,9 +388,15 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			state = STATE_NO_POWER;
 			return false;
 		}
-		fluorite.shrink(1);
-		inventory.setStackInSlot(SLOT_FLUORITE, fluorite);
-		acid.drainInternal(ACID_PER_CYCLE, true);
+		recovering = recover;
+		if(recover)
+			dilute.drainInternal(DILUTE_PER_RECOVERY, true);
+		else
+		{
+			fluorite.shrink(1);
+			inventory.setStackInSlot(SLOT_FLUORITE, fluorite);
+		}
+		acid.drainInternal(recover ? ACID_PER_RECOVERY : ACID_PER_CYCLE, true);
 		return true;
 	}
 
@@ -454,10 +486,10 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		return inventory;
 	}
 
-	/** Acid, hydrofluoric acid, energy, progress, state, redstone mode. */
+	/** Acid, hydrofluoric acid, energy, progress, state, redstone mode, dilute acid. */
 	public int[] guiValues()
 	{
-		return new int[]{acid.getFluidAmount(), hf.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0};
+		return new int[]{acid.getFluidAmount(), hf.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0, dilute.getFluidAmount()};
 	}
 
 	// ---------- saving and syncing ----------
@@ -475,9 +507,11 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			inv.setInteger("Size", SLOTS);
 			inventory.deserializeNBT(inv);
 			readTank(acid, m.getCompoundTag("acid"));
+			readTank(dilute, m.getCompoundTag("dilute"));
 			readTank(hf, m.getCompoundTag("hf"));
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");
+			recovering = m.getBoolean("recovering");
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
 		}
@@ -497,9 +531,11 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			NBTTagCompound m = new NBTTagCompound();
 			m.setTag("inventory", inventory.serializeNBT());
 			m.setTag("acid", acid.writeToNBT(new NBTTagCompound()));
+			m.setTag("dilute", dilute.writeToNBT(new NBTTagCompound()));
 			m.setTag("hf", hf.writeToNBT(new NBTTagCompound()));
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("progress", progress);
+			m.setBoolean("recovering", recovering);
 			m.setInteger("state", state);
 			m.setBoolean("redstoneInverted", redstoneInverted);
 			nbt.setTag("machine", m);

@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.2-dev.117"
+version = "0.2.2-dev.120"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -83,6 +83,8 @@ processResources {
     // geometry, about a third of the lines for the game to parse at start-up. The source files stay as exported.
     doLast {
         fileTree(destinationDir).matching { include '**/*.obj' }.each { File f -> compactObj(f) }
+        // The empty space around the pieces of the machines' sheets, or it shows as holes from afar (buildSrc)
+        SheetFiller.run(new File(destinationDir, 'assets/immersiveatomic'))
     }
 }
 
@@ -180,11 +182,6 @@ task conduitRulesTest(type: JavaExec, dependsOn: testClasses) {
 }
 check.dependsOn conduitRulesTest
 
-task conversionUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersiveatomic.common.multiblock.ConversionUnitStructureTest'
-    classpath = sourceSets.test.runtimeClasspath
-}
-check.dependsOn conversionUnitStructureTest
 task enrichmentUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.EnrichmentUnitStructureTest'
     classpath = sourceSets.test.runtimeClasspath
@@ -195,6 +192,16 @@ task reductionUnitTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn reductionUnitTest
+task hydrofluorinatorTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.HydrofluorinatorTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn hydrofluorinatorTest
+task fluorinationUnitTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.FluorinationUnitTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn fluorinationUnitTest
 task fuelLineStructureTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.FuelLineStructureTest'
     classpath = sourceSets.test.runtimeClasspath
@@ -242,6 +249,12 @@ task precipitationBatchTest(type: JavaExec, dependsOn: testClasses) {
 }
 check.dependsOn precipitationBatchTest
 
+task deconversionCycleTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.block.DeconversionCycleTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn deconversionCycleTest
+
 task machinePartTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.block.MachinePartTest'
     classpath = sourceSets.test.runtimeClasspath
@@ -265,6 +278,12 @@ task slicedMachineModelTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn slicedMachineModelTest
+
+task tileSoundsTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.client.TileSoundsTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn tileSoundsTest
 
 task machineMultiblockTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.MachineMultiblockTest'

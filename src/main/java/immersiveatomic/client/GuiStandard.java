@@ -76,6 +76,9 @@ public abstract class GuiStandard extends GuiIEContainerBase
 	protected int wellX(int well) { return WELL_X + well * WELL_STEP; }
 	protected int wellY() { return WELL_Y; }
 	protected int wellHeight() { return WELL_H; }
+	/** The inventory's top, for a taller interface (ySize), and the lying well's left. */
+	protected int invY() { return INV_Y; }
+	protected int barX() { return BAR_X; }
 
 	/** IE's pieces and our rings round the slots (the tanks' rings come last). */
 	protected void drawFrames()
@@ -84,7 +87,7 @@ public abstract class GuiStandard extends GuiIEContainerBase
 		GuiGraphite.ieTint();
 		for(int r = 0; r < 4; r++)
 			for(int c = 0; c < 9; c++)
-				drawTexturedModalRect(guiLeft + INV_X + c * 18, guiTop + INV_Y + (r < 3 ? r * 18 : 58), 37, 15, 16, 16);
+				drawTexturedModalRect(guiLeft + INV_X + c * 18, guiTop + invY() + (r < 3 ? r * 18 : 58), 37, 15, 16, 16);
 		for(int i = 0; i < slotX.length; i++)
 			drawTexturedModalRect(guiLeft + slotX[i], guiTop + slotY(i), IE_SLOT[0], IE_SLOT[1], IE_SLOT[2], IE_SLOT[3]);
 		for(int x : tankX)
@@ -131,6 +134,22 @@ public abstract class GuiStandard extends GuiIEContainerBase
 			int h = (int)((wellHeight() - 4) * wells[i].getFluidAmount() / (float)wells[i].getCapacity());
 			if(h > 0)
 				ClientUtils.drawRepeatedFluidSprite(wells[i].getFluid(), guiLeft + wellX(i) + 2, guiTop + wellY() + wellHeight() - 2 - h, 7, h);
+		}
+		GlStateManager.color(1, 1, 1, 1);
+	}
+
+	/** The well lying over the arrow (a rotation, a heat), in the sheets that have one (gui_padrao.py, rpm). */
+	static final int BAR_X = 56, BAR_Y = 8, BAR_W = 40, BAR_H = 11;
+
+	/** Filled so many thousandths with the energy's gradient, dark to bright, column by column. */
+	void lyingBar(int thousandths)
+	{
+		int full = Math.round((BAR_W - 4) * thousandths / 1000F);
+		for(int i = 0; i < full; i++)
+		{
+			float k = i / (float)(BAR_W - 5);
+			int c = 0xff000000 | (int)(0x60 + (0xb5 - 0x60) * k) << 16 | (int)(0x0b + (0x15 - 0x0b) * k) << 8;
+			drawRect(guiLeft + barX() + 2 + i, guiTop + BAR_Y + 2, guiLeft + barX() + 3 + i, guiTop + BAR_Y + BAR_H - 2, c);
 		}
 		GlStateManager.color(1, 1, 1, 1);
 	}

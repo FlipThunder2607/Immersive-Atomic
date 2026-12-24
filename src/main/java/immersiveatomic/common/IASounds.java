@@ -111,17 +111,13 @@ public final class IASounds
 			soundElectrolyzerCellsStart, soundElectrolyzerCellsLoop, soundElectrolyzerCellsStop, soundElectrolyzerRectifierStart,
 			soundElectrolyzerRectifierLoop, soundElectrolyzerRectifierStop, soundElectrolyzerPumpStart, soundElectrolyzerPumpLoop,
 			soundElectrolyzerPumpStop, soundElectrolyzerFeedStart, soundElectrolyzerFeedLoop, soundElectrolyzerFeedStop, soundElectrolyzerVent,
-			soundConversionReactorStart, soundConversionReactorLoop, soundConversionReactorStop, soundConversionFluorinatorStart,
-			soundConversionFluorinatorLoop, soundConversionFluorinatorStop, soundConversionCellsStart, soundConversionCellsLoop,
-			soundConversionCellsStop, soundConversionColdTrapStart, soundConversionColdTrapLoop, soundConversionColdTrapStop, soundConversionColdTrapDrain,
-			soundConversionScrubberStart, soundConversionScrubberLoop, soundConversionScrubberStop,
 			/** The Modular Assembly Station: the jig in and out of its drive (a floppy disk), the blueprint on and off the reader (paper). */
 			soundStationJigIn, soundStationJigOut, soundStationBlueprintIn, soundStationBlueprintOut;
 	/** The Deconversion Unit: the rotary kiln, the electric furnace, the hydrolysis reactor, the candle filters (the kiln's
 	 * motor and gears use the HF Kiln's drive). */
 	public static SoundEvent soundDeconvKilnStart, soundDeconvKilnLoop, soundDeconvKilnStop, soundDeconvFurnaceStart, soundDeconvFurnaceLoop,
 			soundDeconvFurnaceStop, soundDeconvReactorStart, soundDeconvReactorLoop, soundDeconvReactorStop, soundDeconvFiltersStart,
-			soundDeconvFiltersLoop, soundDeconvFiltersStop;
+			soundDeconvFiltersLoop, soundDeconvFiltersStop, soundDeconvFiltersBlast;
 	public static SoundEvent soundDryerLoad, soundDryerHeatStart, soundDryerHeatLoop, soundDryerHeatStop, soundDryerDryStart, soundDryerDryLoop,
 			soundDryerDryStop, soundDryerDischarge, soundDryerFillStart, soundDryerFillLoop, soundDryerFillStop;
 
@@ -226,19 +222,7 @@ public final class IASounds
 		soundDeconvFiltersStart = sound(event, "deconversion_filters_start");
 		soundDeconvFiltersLoop = sound(event, "deconversion_filters_loop");
 		soundDeconvFiltersStop = sound(event, "deconversion_filters_stop");
-		soundConversionReactorStart = sound(event, "conversion_reactor_start");
-		soundConversionReactorLoop = sound(event, "conversion_reactor_loop");
-		soundConversionReactorStop = sound(event, "conversion_reactor_stop");
-		soundConversionFluorinatorStart = sound(event, "conversion_fluorinator_start");
-		soundConversionFluorinatorLoop = sound(event, "conversion_fluorinator_loop");
-		soundConversionFluorinatorStop = sound(event, "conversion_fluorinator_stop");
-		soundConversionCellsStart = sound(event, "conversion_cells_start");
-		soundConversionCellsLoop = sound(event, "conversion_cells_loop");
-		soundConversionCellsStop = sound(event, "conversion_cells_stop");
-		soundConversionColdTrapStart = sound(event, "conversion_coldtrap_start");
-		soundConversionColdTrapLoop = sound(event, "conversion_coldtrap_loop");
-		soundConversionColdTrapStop = sound(event, "conversion_coldtrap_stop");
-		soundConversionColdTrapDrain = sound(event, "conversion_coldtrap_drain");
+		soundDeconvFiltersBlast = sound(event, "deconversion_filters_blast");
 		soundEnrichment = new SoundEvent[]{sound(event, "enrichment_rotor_loop"), sound(event, "enrichment_drive_loop"), sound(event, "enrichment_gas_loop")};
 		for(int i = 0; i < ACHESON_LOOPS.length; i++)
 			soundAcheson[i] = soundSet(event, "acheson_" + ACHESON_LOOPS[i]);
@@ -250,9 +234,10 @@ public final class IASounds
 			soundReduction[i] = soundSet(event, "reduction_" + REDUCTION_LOOPS[i]);
 		for(int i = 0; i < REDUCTION_SHOTS.length; i++)
 			soundReductionShots[i] = sound(event, "reduction_" + REDUCTION_SHOTS[i]);
-		soundConversionScrubberStart = sound(event, "conversion_scrubber_start");
-		soundConversionScrubberLoop = sound(event, "conversion_scrubber_loop");
-		soundConversionScrubberStop = sound(event, "conversion_scrubber_stop");
+		for(int i = 0; i < HYDROFLUORINATOR_LOOPS.length; i++)
+			soundHydrofluorinator[i] = soundSet(event, "hydrofluorinator_" + HYDROFLUORINATOR_LOOPS[i]);
+		for(int i = 0; i < FLUORINATION_LOOPS.length; i++)
+			soundFluorination[i] = soundSet(event, "fluorination_" + FLUORINATION_LOOPS[i]);
 	}
 
 	/** The Acheson Furnace's loops (start, loop, stop); TileAchesonFurnace.SOUND_PARTS says where each plays. */
@@ -268,6 +253,14 @@ public final class IASounds
 	static final String[] REDUCTION_LOOPS = {"bed", "heater", "screw"}, REDUCTION_SHOTS = {"hoist_down", "hoist_up", "hoist_travel", "clamp", "pour", "push", "blast", "unclamp"};
 	public static final SoundEvent[][] soundReduction = new SoundEvent[REDUCTION_LOOPS.length][];
 	public static final SoundEvent[] soundReductionShots = new SoundEvent[REDUCTION_SHOTS.length];
+
+	/** The Hydrofluorinator's loops (start, loop, stop), each from its own part. */
+	static final String[] HYDROFLUORINATOR_LOOPS = {"heater", "elevator", "reactor"};
+	public static final SoundEvent[][] soundHydrofluorinator = new SoundEvent[HYDROFLUORINATOR_LOOPS.length][];
+
+	/** The Fluorination Unit's loops (start, loop, stop): the cells with their transformer, the flame. */
+	static final String[] FLUORINATION_LOOPS = {"cells", "flame"};
+	public static final SoundEvent[][] soundFluorination = new SoundEvent[FLUORINATION_LOOPS.length][];
 
 	static net.minecraft.util.SoundEvent[] soundSet(RegistryEvent.Register<SoundEvent> event, String name)
 	{

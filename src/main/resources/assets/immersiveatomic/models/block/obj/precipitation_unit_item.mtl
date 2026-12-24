@@ -13,14 +13,14 @@ map_Kd #espessador_vidro_cristais
 newmtl filter_press_sheet
 map_Kd #filter_press_sheet
 
-newmtl filtro_rolante
-map_Kd #filtro_rolante
-
 newmtl metal_device0_fluid_pump_up_none
 map_Kd #metal_device0_fluid_pump_up_none
 
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
+
+newmtl precipitation_filter_worn
+map_Kd #precipitation_filter_worn
 
 newmtl precipitation_port_details
 map_Kd #precipitation_port_details
