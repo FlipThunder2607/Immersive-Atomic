@@ -1,50 +1,77 @@
-newmtl arc_furnace_active
-map_Kd #arc_furnace_active
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
 
-newmtl base_actuator
-map_Kd #base_actuator
+newmtl acheson_steel
+map_Kd #acheson_steel
 
-newmtl base_brass
-map_Kd #base_brass
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
 
-newmtl base_handrail
-map_Kd #base_handrail
+newmtl common_beam
+map_Kd #common_beam
 
-newmtl base_handwheel
-map_Kd #base_handwheel
+newmtl common_cables_worn
+map_Kd #common_cables_worn
 
-newmtl base_hatch
-map_Kd #base_hatch
+newmtl common_pipes
+map_Kd #common_pipes
 
-newmtl base_plate_in
-map_Kd #base_plate_in
+newmtl concentrate_drum_band_yellow
+map_Kd #concentrate_drum_band_yellow
 
-newmtl base_vent_cap
-map_Kd #base_vent_cap
+newmtl concentrate_drum_clamp
+map_Kd #concentrate_drum_clamp
 
-newmtl concentrate_drum_side
-map_Kd #concentrate_drum_side
+newmtl concentrate_drum_lid
+map_Kd #concentrate_drum_lid
 
-newmtl concentrate_drum_top
-map_Kd #concentrate_drum_top
+newmtl concentrate_drum_metal
+map_Kd #concentrate_drum_metal
+
+newmtl concentrate_drum_sign_yellow
+map_Kd #concentrate_drum_sign_yellow
+
+newmtl conveyor_casing_side
+map_Kd #conveyor_casing_side
+
+newmtl conveyor_casing_walls
+map_Kd #conveyor_casing_walls
 
 newmtl conveyor_off
 map_Kd #conveyor_off
 
+newmtl crusher
+map_Kd #crusher
+
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
+
 newmtl furnace_heater
 map_Kd #furnace_heater
 
-newmtl metal_decoration0_radiator_ctm
-map_Kd #metal_decoration0_radiator_ctm
+newmtl industrial_dryer_industrial_dryer
+map_Kd #industrial_dryer_industrial_dryer
+
+newmtl industrial_dryer_sulfuric_acid_unit
+map_Kd #industrial_dryer_sulfuric_acid_unit
+
+newmtl metal_device0_fluid_pump_up_none
+map_Kd #metal_device0_fluid_pump_up_none
 
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
 
-newmtl metal_device1_thermoelectric_gen_bottom
-map_Kd #metal_device1_thermoelectric_gen_bottom
+newmtl metal_device1_furnace_heater_active_overlay
+map_Kd #metal_device1_furnace_heater_active_overlay
 
-newmtl metal_multiblock_arc_furnace
-map_Kd #metal_multiblock_arc_furnace
+newmtl metal_device1_furnace_heater_socket
+map_Kd #metal_device1_furnace_heater_socket
+
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
@@ -52,15 +79,12 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl precipitation_tank_wall
-map_Kd #precipitation_tank_wall
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
 
-newmtl sheetmetal_steel
-map_Kd #sheetmetal_steel
+newmtl stone_decoration_coke
+map_Kd #stone_decoration_coke
 
 newmtl storage_steel
 map_Kd #storage_steel
-
-newmtl wooden_device_windmill_advanced
-map_Kd #wooden_device_windmill_advanced
 

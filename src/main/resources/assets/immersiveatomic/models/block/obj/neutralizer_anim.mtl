@@ -1,0 +1,15 @@
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl neutralizer_neutralizer
+map_Kd #neutralizer_neutralizer
+
+newmtl neutralizer_parts
+map_Kd #neutralizer_parts
+

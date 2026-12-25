@@ -1,92 +1,109 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Industrial Dryer, block by block: 5 wide x 7 long x 4 high, 89 blocks. On a scaffolding floor with three furnace
- * heaters under it, the drying chamber (iron sheetmetal, two blocks wide, under a roof of iron slabs; the feed hopper
- * stands up from the roof as a full block) runs from the drive at the north end (generator beside the redstone
- * engineering, two radiators, power on the heavy engineering pair of the north-east corner) to the discharge at the
- * south end. Beside the chamber, the drum loading station: a conveyor runs the empty Concentrate Drums from the north
- * end, under steel slabs, to the discharge, where they are filled, and on under the steel slab at the south end. A
- * steel fence runs along the front. Along the back, the condensate tank (metal barrels); over the conveyor, a
- * radioactive handling block, and above the roof the vapour pipes and the condenser (radiator).
+ * Industrial Dryer, block by block: 6 deep x 9 long x 6 high, 189 blocks. The drying chamber lies along the front over its three
+ * heaters; the bucket elevator behind it lifts the wet concentrate to the feed screw; the fan draws the vapour through the scrubber
+ * and the condenser at the back, right. Between them the drums' conveyor runs from the left end (north), under the filling hood, to
+ * the right end (south).
  *
- * Offsets are relative to the trigger (redstone engineering block, middle layer, hit with the hammer on its front face),
- * in the reference orientation (facing NORTH): the front is WEST, so the player stands west of the structure
- * looking east; right = south, back = east, left = north. dx grows east, dz grows south.
- * Ports, where the model draws them: wet concentrate (1,1,2) in through the feed hopper on the chamber's roof (the
- * slab beside it, (2,1,2), takes it too); empty drums (4,-1,1) in on the
- * back at the north end, onto the conveyor; yellowcake and full drums (2,-1,6) out on the south end, under the
- * discharge; process condensate (4,-1,5) out on the back, by the condensate tank; energy on the heavy engineering pair
- * of the north-east corner (4,-1..0,0).
+ * Offsets are relative to the trigger (redstone engineering block, the foot of the electrical cabinet, hit with the hammer
+ * on its back face), in the reference orientation (facing NORTH): the front is WEST, so the player stands west of the
+ * structure looking east; back = east, left = north. dx grows east, dz grows south.
  * No Minecraft classes here, so it can be tested on its own.
  */
 public final class IndustrialDryerStructure
 {
 	/**
-	 * s steel scaffolding, l light engineering, H heavy engineering, R redstone engineering (trigger), G generator,
-	 * r radiator, F furnace heater, B metal barrel, p fluid pipe, I iron sheetmetal, S steel sheetmetal, c conveyor, f steel fence,
-	 * X radioactive handling (this mod's engineering block), a iron sheetmetal slab (lower), b steel sheetmetal slab (lower),
-	 * T steel block, . air (not checked).
+	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, L light engineering, H heavy engineering, R redstone engineering
+	 * (trigger), G generator, F furnace heater, p fluid pipe, P fluid pump, X radioactive handling, c conveyor, . air (not checked).
 	 * layer 0 is the bottom, row 0 the north end.
+	 * Read from the build in the world "Saa S", x401..406, y4..9, z1289..1297 (24/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
-					"sTrrH",
-					"sSSSl",
-					"sFSSs",
-					"sFSSs",
-					"sFSSs",
-					"sSSSl",
-					"sXSls"},
+					"sSSLSL",
+					"sSSSSs",
+					"sSSSSX",
+					"sSSSSs",
+					"sSSSPs",
+					"sSSSSs",
+					"sSSSLL",
+					"sSSSSs",
+					"sSSLSL"},
 			{ // y 5
-					"RG..H",
-					"fIIcb",
-					"fIIcH",
-					"fIIcB",
-					"fIIcB",
-					"fIIcB",
-					"fIIbB"},
+					"Hssc.p",
+					"sssc.G",
+					"FFFc.S",
+					"sssc.R",
+					"FFFcPH",
+					"ssscII",
+					"FFFcII",
+					"ssscII",
+					"ssscII"},
 			{ // y 6
-					".....",
-					".aa..",
-					".la..",
-					".aa..",
-					".aa.p",
-					".aaX.",
-					".aa.."},
+					".Gpppp",
+					"III...",
+					"IXI..S",
+					"IXI..H",
+					"IXI..H",
+					"IXI.II",
+					"IXI.II",
+					"III.II",
+					"GXX.II"},
 			{ // y 7
-					".....",
-					".....",
-					".....",
-					".....",
-					"..ppp",
-					"...r.",
-					"....."},
+					"......",
+					"III...",
+					"III..S",
+					"III..H",
+					"III..H",
+					"III.II",
+					"III.II",
+					"III.II",
+					"....II"},
+			{ // y 8
+					"......",
+					"......",
+					".X...S",
+					"......",
+					"......",
+					".G....",
+					".Lpppp",
+					"......",
+					"......"},
+			{ // y 9
+					"......",
+					"......",
+					".SSSSS",
+					"......",
+					"......",
+					"......",
+					"......",
+					"......",
+					"......"},
 	};
 
 	public static final char TRIGGER = 'R';
 
-	/** What a part does besides being structure. */
-	public static final int PORT_NONE = 0, PORT_WET = 1, PORT_YELLOWCAKE = 2, PORT_CONDENSATE = 3, PORT_ENERGY = 4, PORT_REDSTONE = 5, PORT_DRUM = 6;
+	/** What a part does besides being structure. PORT_BELT is the conveyor's far end: only the full drums leave there. */
+	public static final int PORT_NONE = 0, PORT_WET = 1, PORT_YELLOWCAKE = 2, PORT_WATER = 3, PORT_ENERGY = 4, PORT_REDSTONE = 5, PORT_DRUM = 6, PORT_STEAM = 7, PORT_SOLUTION = 8, PORT_BELT = 9;
 
-	/**
-	 * Port parts and the face they work on, as a reference-orientation {dx, dz} step out of the part
-	 * ({0, 0} = every side). Faces follow the model's port marks (blue in, orange out).
-	 */
+	/** Port parts and the face they work on, where the model draws them, as a reference-orientation {dx, dz} step out of the part ({0, 0} = every side). */
 	static final int[][] PORTS = {
 			// dx, dy, dz, port, face dx, face dz
-			{2, 1, 2, PORT_WET, 0, 0},
-			{1, 1, 2, PORT_WET, 0, 0},
-			{4, -1, 1, PORT_DRUM, 1, 0},
-			{2, -1, 6, PORT_YELLOWCAKE, 0, 1},
-			{4, -1, 5, PORT_CONDENSATE, 1, 0},
-			{4, -1, 0, PORT_ENERGY, 0, 0},
-			{4, 0, 0, PORT_ENERGY, 0, 0},
+			{-2, -1, -3, PORT_DRUM, 0, -1},
+			{-2, 0, -3, PORT_DRUM, 0, -1},          // a conveyor that ends at the machine's own
+			{0, -1, -3, PORT_STEAM, 1, 0},
+			{0, -1, -1, PORT_WET, 1, 0},
+			{0, -1, 3, PORT_SOLUTION, 1, 0},
+			{-2, -1, 5, PORT_YELLOWCAKE, 0, 1},
+			{-2, 0, 5, PORT_BELT, 0, 1},            // a conveyor that goes on from it
+			{0, -1, 5, PORT_WATER, 0, 1},
+			{0, 2, 1, PORT_ENERGY, 0, 0},           // the socket on the roof: upwards only (TileIndustrialDryer)
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 
-	/** Master part (a roof slab in the middle of the drying chamber); draws the whole model. */
-	public static final MachineStructure SHAPE = new MachineStructure(new int[]{0, -1, 0}, new int[]{1, 1, 3}, LAYERS, PORTS);
+	/** Master part (in the middle of the drying chamber); holds the machine and draws the whole model. */
+	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-5, -1, -3}, new int[]{-4, 1, 1}, LAYERS, PORTS);
 
 	private IndustrialDryerStructure()
 	{

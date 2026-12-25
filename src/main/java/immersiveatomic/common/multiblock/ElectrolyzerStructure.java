@@ -5,8 +5,8 @@ package immersiveatomic.common.multiblock;
  * steel scaffolding and steel sheetmetal floor, two cell batteries (HV capacitors outside, copper sheetmetal inside: the
  * cells' plates) run side by side along the middle, the electrolyte tank (steel sheetmetal round
  * a chemical engineering core) over them. At the north end the
- * water tank (iron sheetmetal, slabs on top), the transformer-rectifier (generators) and, on the back corner, the electrical
- * panel (heavy engineering, the energy) with the trigger; the coolers (radiators) and gas separators (iron sheetmetal)
+ * water tank (aluminium sheetmetal, slabs on top), the transformer-rectifier (generators) and, on the back corner, the electrical
+ * panel (heavy engineering, the energy) with the trigger; the coolers (radiators) and gas separators (aluminium sheetmetal)
  * and the piping (fluid pipes) along the back and across the south end. Chemical engineering in the tank's core and on the three outlets.
  *
  * Offsets are relative to the trigger (redstone engineering block, second layer, on the back corner of the north end), in
@@ -22,12 +22,12 @@ package immersiveatomic.common.multiblock;
 public final class ElectrolyzerStructure
 {
 	/**
-	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, i iron sheetmetal slab, C copper sheetmetal, r radiator,
+	 * s steel scaffolding, S steel sheetmetal, A aluminium sheetmetal, a aluminium sheetmetal slab, C copper sheetmetal, r radiator,
 	 * H heavy engineering, l light engineering, R redstone engineering (trigger), G generator, c HV capacitor,
 	 * p fluid pipe, Q chemical engineering, . air (not checked).
 	 * layer 0 is the bottom, row 0 the north end, the first
 	 * column the front (west).
-	 * Read from the dev world "Saa S", x388..392, y4..8, z1246..1254 (23/12/2026).
+	 * Read from the dev world "Saa S", x388..392, y4..8, z1246..1254 (24/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -41,32 +41,32 @@ public final class ElectrolyzerStructure
 					"sSSSs",
 					"sQSQs"},
 			{ // y 5
-					"IIGGR",
-					"IIGGH",
+					"AAGGR",
+					"AAGGH",
 					"cCCcr",
-					"cCCcI",
-					"cCCcI",
-					"cCCcI",
+					"cCCcA",
+					"cCCcA",
+					"cCCcA",
 					"cCCcr",
 					"cCCcp",
 					".pppp"},
 			{ // y 6
-					"IIGGH",
-					"IIGGH",
+					"AAGGH",
+					"AAGGH",
 					"cCCcr",
-					"cCCcI",
-					"cCCcI",
-					"cCCcI",
+					"cCCcA",
+					"cCCcA",
+					"cCCcA",
 					"cCCcr",
 					"cCCc.",
 					"....."},
 			{ // y 7
-					"iiGGH",
-					"iiGGH",
+					"aaGGH",
+					"aaGGH",
 					"SQQSp",
-					"SQQSI",
-					"SQQSI",
-					"SQQSI",
+					"SQQSA",
+					"SQQSA",
+					"SQQSA",
 					"SQQSp",
 					"SQQS.",
 					"....."},

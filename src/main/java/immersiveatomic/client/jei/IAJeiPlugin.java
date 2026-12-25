@@ -46,6 +46,8 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ReductionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new HydrofluorinatorCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new DownsCellCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new NeutralizerCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new FluorinationUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ElectrolyzerCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -57,13 +59,35 @@ public class IAJeiPlugin implements IModPlugin
 		return f == IAContent.fluidSolvent || f == IAContent.fluidStrippingSolution || f == IAContent.fluidPurifiedSolution || f == IAContent.fluidEffluent
 				|| f == IAContent.fluidSludge || f == IAContent.fluidDepletedEffluent
 				|| f == IAContent.fluidSulfuricAcid || f == IAContent.fluidSteam || f == IAContent.fluidHydrofluoricAcid
-				|| f == IAContent.fluidHydrogen || f == IAContent.fluidOxygen || f == immersiveatomic.common.IAPlantFluids.heavyWater || f == immersiveatomic.common.IAPlantFluids.dephenolizedCreosote || f == IAContent.fluidUF6
+				|| f == IAContent.fluidHydrogen || f == IAContent.fluidOxygen || f == immersiveatomic.common.IAPlantFluids.heavyWater || f == immersiveatomic.common.IAPlantFluids.liquidSodium || f == immersiveatomic.common.IAPlantFluids.chlorine || f == immersiveatomic.common.IAPlantFluids.dephenolizedCreosote || f == IAContent.fluidUF6
 				|| f == IAContent.fluidUF6Low || f == IAContent.fluidUF6Medium || f == IAContent.fluidUF6High || f == IAContent.fluidUF6VeryHigh || f == IAContent.fluidUF6Depleted;
+	}
+
+	/**
+	 * Our items and fluids in the creative tab's order. JEI numbers each item the first time it sees it and sorts a mod's by that number; this runs
+	 * before its own list, so the numbers are the catalogue's. JEI has no API for it: should a version differ, its own order stays.
+	 */
+	private static void order(IModRegistry registry)
+	{
+		try
+		{
+			mezz.jei.startup.IModIdHelper mods = mezz.jei.startup.ForgeModIdHelper.getInstance();
+			mezz.jei.ingredients.IngredientListElementFactory.createList(registry.getIngredientRegistry(), VanillaTypes.ITEM, immersiveatomic.common.IACatalog.stacks(), mods);
+			java.util.List<FluidStack> fluids = new java.util.ArrayList<>();
+			for(Fluid f : immersiveatomic.common.IACatalog.fluidOrder())
+				fluids.add(new FluidStack(f, 1000));
+			mezz.jei.ingredients.IngredientListElementFactory.createList(registry.getIngredientRegistry(), VanillaTypes.FLUID, fluids, mods);
+		}
+		catch(LinkageError | RuntimeException e)
+		{
+			immersiveatomic.ImmersiveAtomic.logger.warn("JEI keeps its own order for our items: " + e);
+		}
 	}
 
 	@Override
 	public void register(IModRegistry registry)
 	{
+		order(registry);
 		// JEI lists every registered item, in a creative tab or not
 		for(Item item : immersiveatomic.common.IARelease.hiddenItems())
 			registry.getJeiHelpers().getIngredientBlacklist().addIngredientToBlacklist(new ItemStack(item));
@@ -110,7 +134,7 @@ public class IAJeiPlugin implements IModPlugin
 		// Clicking the agitated tank of the interface shows the recipe
 		registry.addRecipeClickArea(GuiPrecipitationUnit.class, GuiPrecipitationUnit.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, PrecipitationUnitCategory.UID);
 		registry.addIngredientInfo(precipitation, VanillaTypes.ITEM, "jei.immersiveatomic.precipitation_unit.info");
-		registry.addRecipes(Collections.singletonList(new IndustrialDryerRecipe()), IndustrialDryerCategory.UID);
+		registry.addRecipes(java.util.Arrays.asList(new IndustrialDryerCategory.Recipe(false), new IndustrialDryerCategory.Recipe(true)), IndustrialDryerCategory.UID);
 		registry.addRecipes(InstrumentationWorkbenchCategory.recipes(), InstrumentationWorkbenchCategory.UID);
 		registry.addRecipeCatalyst(new ItemStack(immersiveatomic.common.IAAssembly.itemInstrumentationWorkbench), InstrumentationWorkbenchCategory.UID);
 		// the Modular Assembly Station: every item it makes, with blueprint, jig and modules
@@ -122,9 +146,7 @@ public class IAJeiPlugin implements IModPlugin
 		}
 		ItemStack dryer = new ItemStack(IAContent.itemIndustrialDryer);
 		registry.addRecipeCatalyst(dryer, IndustrialDryerCategory.UID);
-		// Clicking the drying chamber of the interface shows the recipe
-		registry.addRecipeClickArea(GuiIndustrialDryer.class, GuiIndustrialDryer.CHAMBER_X, GuiIndustrialDryer.CHAMBER_Y, GuiIndustrialDryer.CHAMBER_W,
-				GuiIndustrialDryer.CHAMBER_H, IndustrialDryerCategory.UID);
+		registry.addRecipeClickArea(GuiIndustrialDryer.class, GuiIndustrialDryer.ARROW_X, GuiStandard.ARROW_Y + GuiIndustrialDryer.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, IndustrialDryerCategory.UID);
 		registry.addIngredientInfo(dryer, VanillaTypes.ITEM, "jei.immersiveatomic.industrial_dryer.info");
 		// Sulfur in any form: one cycle per dust, nine in one long cycle per block (only the forms some mod has)
 		java.util.List<SulfuricAcidUnitRecipe> acid = new java.util.ArrayList<>();
@@ -153,6 +175,17 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCatalyst(new ItemStack(IAContent.itemHydrofluorinator), HydrofluorinatorCategory.UID);
 		registry.addRecipeClickArea(immersiveatomic.client.GuiHydrofluorinator.class, immersiveatomic.client.GuiHydrofluorinator.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiHydrofluorinator.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, HydrofluorinatorCategory.UID);
 		registry.addIngredientInfo(new ItemStack(IAContent.itemHydrofluorinator), VanillaTypes.ITEM, "jei.immersiveatomic.hydrofluorinator.info");
+		registry.addRecipes(java.util.Arrays.asList(new DownsCellCategory.Recipe(false), new DownsCellCategory.Recipe(true)), DownsCellCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemDownsCell), DownsCellCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiDownsCell.class, immersiveatomic.client.GuiDownsCell.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiDownsCell.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, DownsCellCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemDownsCell), VanillaTypes.ITEM, "jei.immersiveatomic.downs_cell.info");
+		registry.addIngredientInfo(new FluidStack(immersiveatomic.common.IAPlantFluids.liquidSodium, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.liquid_sodium.info");
+		registry.addIngredientInfo(new FluidStack(immersiveatomic.common.IAPlantFluids.chlorine, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.chlorine.info");
+		for(int kind = 0; kind < immersiveatomic.common.block.TileNeutralizer.RESIDUES; kind++)
+			registry.addRecipes(Collections.singletonList(new NeutralizerCategory.Recipe(kind)), NeutralizerCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemNeutralizer), NeutralizerCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiNeutralizer.class, immersiveatomic.client.GuiNeutralizer.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, NeutralizerCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemNeutralizer), VanillaTypes.ITEM, "jei.immersiveatomic.neutralizer.info");
 		registry.addRecipes(Collections.singletonList(new FluorinationUnitCategory.Recipe()), FluorinationUnitCategory.UID);
 		registry.addRecipeCatalyst(new ItemStack(IAContent.itemFluorinationUnit), FluorinationUnitCategory.UID);
 		registry.addRecipeClickArea(immersiveatomic.client.GuiFluorinationUnit.class, immersiveatomic.client.GuiFluorinationUnit.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiFluorinationUnit.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, FluorinationUnitCategory.UID);
@@ -213,7 +246,7 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addIngredientInfo(new FluidStack(IAContent.fluidSlurry, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.uranium_slurry.info");
 		registry.addIngredientInfo(new FluidStack(IAContent.fluidCrudeSolution, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.crude_uranium_solution.info");
 		// Next stages of the line: registered already, no machine uses them yet
-		for(Item item : new Item[]{IAContent.itemQuicklime, IAContent.itemCake, IAContent.itemAgglomerate, IAContent.itemPrecipitatingAgent,
+		for(Item item : new Item[]{IAContent.itemQuicklime, IAContent.itemCalciumChloride, IAContent.itemCake, IAContent.itemAgglomerate, IAContent.itemPrecipitatingAgent,
 				IAContent.itemWetConcentrate, IAContent.itemYellowcake})
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
 		// The electronic and relay modules have a recipe and a use now (the Control Engineering block); the rest wait for the computers

@@ -1,0 +1,21 @@
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
+newmtl downs_bubbles
+map_Kd #downs_bubbles
+
+newmtl downs_cell_cell
+map_Kd #downs_cell_cell
+
+newmtl downs_crust
+map_Kd #downs_crust
+
+newmtl downs_melt
+map_Kd #downs_melt
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+

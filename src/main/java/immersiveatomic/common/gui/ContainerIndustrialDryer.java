@@ -1,41 +1,47 @@
 package immersiveatomic.common.gui;
 
+import immersiveatomic.common.IAContent;
 import immersiveatomic.common.block.TileIndustrialDryer;
+import immersiveatomic.common.block.TileMachinePart;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 
-/**
- * Interface of the Industrial Dryer, in the interface standard (01/11), 270 x 239: the wet concentrate over its feed
- * valve, the drying chamber, the scrubber and the condenser, the yellowcake's box beside the discharge; along the bottom
- * the drum conveyor (empty drums in, the drum being filled under the yellowcake's chute, the full drum out); the
- * condensate column at the right; IE's inventory panel centred under it. The condensate tank, energy, the batch (step,
- * ticks), state and redstone mode go to the client as window properties. The hammer on the redstone
- * port inverts the mode (no button).
- */
+/** Interface of the Industrial Dryer, in THE standard (GuiStandard): wet concentrate over the empty drums | arrow | yellowcake over the full drum, water. */
 public class ContainerIndustrialDryer extends MachineContainer
 {
-	public static final int WIDTH = 270, HEIGHT = 239, INV_X = 55, INV_Y = 157;
-	/** Slot positions (top-left of the 16x16 item), shared with the GUI; in TileIndustrialDryer's slot order. */
-	public static final int[][] SLOT_XY = {
-			{46, 8},    // wet concentrate, over the funnel and the feed valve
-			{155, 73},  // yellowcake, in its box beside the discharge
-			{222, 39},  // empty container in, over the condensate tank
-			{222, 119}, // condensate container out, under it
-			{32, 119},  // empty drums, at the conveyor's start
-			{155, 119}, // the drum being filled, under the yellowcake's chute
-			{188, 119}, // the full drum, at the conveyor's end
-	};
+	/** Blocks from the master, in the chamber, to the farthest corner. */
+	public static final int REACH = 9;
+	/** The frames of the slots (GuiIndustrialDryer), in this order: wet concentrate, empty drums, yellowcake, full drum; the items 2 px inside. */
+	public static final int[] SLOT_X = {45, 45, 98, 98}, SLOT_Y = {22, 53, 22, 53};
 
+	private final TileIndustrialDryer tile;
 	/** Client copies of the master's values (on the server they are read straight from the tile). */
-	public final FluidTank condensate = new FluidTank(TileIndustrialDryer.CONDENSATE_CAPACITY);
-	public int energy, phase, phaseTicks, state, fines;
-	public boolean redstoneInverted;
+	public final FluidTank water = new FluidTank(TileIndustrialDryer.WATER_CAPACITY), steam = new FluidTank(TileIndustrialDryer.SUPPLY_CAPACITY), solution = new FluidTank(TileIndustrialDryer.SUPPLY_CAPACITY);
+	public int energy, heat;
 
 	public ContainerIndustrialDryer(InventoryPlayer playerInv, TileIndustrialDryer tile)
 	{
-		super(playerInv, tile, tile.getInventory(), tile::guiValues, new int[]{0, 1, 2, 3, 4, 5, 6}, SLOT_XY, INV_X, INV_Y);
+		super(playerInv, tile, tile.getInventory(), tile::guiValues, new int[]{TileIndustrialDryer.SLOT_WET, TileIndustrialDryer.SLOT_DRUM_EMPTY, TileIndustrialDryer.SLOT_YELLOWCAKE, TileIndustrialDryer.SLOT_DRUM_FULL},
+				slots(), INV_X, INV_Y);
+		this.tile = tile;
 		read();
+	}
+
+	private static int[][] slots()
+	{
+		int[][] xy = new int[SLOT_X.length][];
+		for(int i = 0; i < xy.length; i++)
+			xy[i] = new int[]{SLOT_X[i] + 2, SLOT_Y[i] + 2};
+		return xy;
+	}
+
+	private static void set(FluidTank tank, Fluid fluid, int amount)
+	{
+		tank.setFluid(amount > 0 ? new FluidStack(fluid, amount) : null);
 	}
 
 	@Override
@@ -43,13 +49,17 @@ public class ContainerIndustrialDryer extends MachineContainer
 	{
 		switch(id)
 		{
-			case 0: condensate.setFluid(data > 0 ? new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, data) : null); break;
-			case 1: energy = data; break;
-			case 2: phase = data; break;
-			case 3: phaseTicks = data; break;
-			case 4: state = data; break;
-			case 5: redstoneInverted = data != 0; break;
-			case 6: fines = data; break;
+			case 0: set(water, FluidRegistry.WATER, data); break;
+			case 1: set(steam, IAContent.fluidSteam, data); break;
+			case 2: set(solution, IAContent.fluidStrippingSolution, data); break;
+			case 3: energy = data; break;
+			case 4: heat = data; break;
 		}
+	}
+
+	@Override
+	public boolean canInteractWith(EntityPlayer player)
+	{
+		return TileMachinePart.canUse(tile, player, REACH);
 	}
 }

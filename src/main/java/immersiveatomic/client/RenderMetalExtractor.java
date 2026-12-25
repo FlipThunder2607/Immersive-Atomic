@@ -217,7 +217,10 @@ public class RenderMetalExtractor extends TileEntitySpecialRenderer<TileMetalExt
 		frameMatrix.flip();
 		GlStateManager.multMatrix(frameMatrix);
 		if(mirrored) mirror();
-		ModelLists.drawShaded(state, mirrored ? motion.mirrored : motion.normal, light, tint);
+		if(tint == null)
+			ModelLists.drawTurning(mirrored ? motion.mirrored : motion.normal, state, light);
+		else
+			ModelLists.drawShaded(state, mirrored ? motion.mirrored : motion.normal, light, tint);
 		GlStateManager.popMatrix();
 	}
 

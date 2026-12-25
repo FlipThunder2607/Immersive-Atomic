@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersiveatomic:graphite_block"
+    }
+  ],
+  "result": {
+    "item": "immersiveengineering:material",
+    "data": 19,
+    "count": 9
+  }
+}

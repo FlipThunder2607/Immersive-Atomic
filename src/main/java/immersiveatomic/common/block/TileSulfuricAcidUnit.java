@@ -153,14 +153,14 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	 * Where each sound plays (template offsets): the burner (with its blower), the pump tank under the tower, the steam
 	 * drum (its relief valve).
 	 */
-	static final int[] BURNER_PART = {-3, 0, 1}, PUMP_PART = {-1, 0, 7}, DRUM_PART = {-3, 2, 3};
+	static final int[] BURNER_PART = {-3, 0, 1}, PUMP_PART = {-1, 0, 7}, DRUM_PART = {-3, 3, 2};
 	/**
 	 * Where the effects come out, in template blocks from the trigger block's corner (as the model draws them): the
-	 * steam out of the relief valve's chimney on the steam drum (model x 8.79, y 9.5, z 5.9), the faint plume out of the
-	 * absorption tower's stack, just over its top (model x 1.3, y 15.66, z 5.9). Template x = (model z - 3) / 2 - 4,
-	 * y = model y / 2 - 1, z = (17 - model x) / 2.
+	 * steam out of the relief valve on the steam drum (model x 34, y 91.5, z -19), the faint plume out of the
+	 * absorption tower's stack, just over its top (model x -54, y 121, z -18). Template x = (model z + 40) / 16 - 4,
+	 * y = model y / 16 - 1, z = (72 - model x) / 16.
 	 */
-	static final double[] RELIEF_AT = {-2.55, 3.8, 4.1}, STACK_AT = {-2.55, 6.9, 7.85};
+	static final double[] RELIEF_AT = {-2.6875, 4.75, 2.375}, STACK_AT = {-2.625, 6.6, 7.875};
 	/** The loops come in as their starts end (burner 2.5 s, pump 1 s). */
 	final LoopSound burner = new LoopSound(() -> IASounds.soundAcidBurnerStart, () -> IASounds.soundAcidBurnerLoop, () -> IASounds.soundAcidBurnerStop, 50);
 	final LoopSound pump = new LoopSound(() -> IASounds.soundAcidPumpStart, () -> IASounds.soundAcidPumpLoop, () -> IASounds.soundAcidPumpStop, 20);
@@ -173,12 +173,13 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	/** The steam tank is full while it runs, so the relief valve vents: as last sent / as received. */
 	boolean sentVenting, clientVenting;
 
-	/** The acid's level in its window, in 1/LEVELS of the tank: as last sent / as received, and as drawn (0..1, easing). */
-	static final int LEVELS = 32;
-	int sentLevel, clientLevel;
-	public float shownLevel, lastLevel;
-	/** Client, master: ticks into the catalyst beds' light cycle; 0 while it stands. */
-	public int bedTicks;
+	/** The sulfur's heap in the pit, in 1/HEAP_LEVELS of a full slot, a block counting for its nine: as last sent / as received. */
+	public static final int HEAP_LEVELS = 16;
+	int sentSulfur;
+	public int clientSulfur;
+
+	/** Client, master: the fan's turn and speed, and the catalyst's heat, 0 to 1. */
+	public float turn, speed, heat;
 
 	public TileSulfuricAcidUnit()
 	{
@@ -315,9 +316,9 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			if(isMaster())
 			{
 				effects();
-				bedTicks = clientRunning ? bedTicks % CYCLE_TICKS + 1 : 0;
-				lastLevel = shownLevel;
-				shownLevel += (clientLevel / (float)LEVELS - shownLevel) * 0.1F;
+				speed = clientRunning ? Math.min(1, speed + .04F) : Math.max(0, speed - .04F);
+				turn = (turn + speed / 10) % 1;
+				heat = clientRunning ? Math.min(1, heat + .025F) : Math.max(0, heat - .0125F);
 			}
 			if(isPart(BURNER_PART))
 				burner.update(this, burnerLit());
@@ -370,27 +371,27 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	void sync()
 	{
 		boolean running = state == STATE_RUNNING, venting = isVenting(), powered = energy.getEnergyStored() > 0;
-		if(running != sentRunning || venting != sentVenting || powered != sentPowered || levelChanged())
+		if(running != sentRunning || venting != sentVenting || powered != sentPowered || heapChanged())
 		{
 			sentRunning = running;
 			sentVenting = venting;
 			sentPowered = powered;
-			sentLevel = level();
+			sentSulfur = heapLevel(inventory.getStackInSlot(SLOT_SULFUR));
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
 	}
 
-	/** Any acid at all shows at least one step. */
-	int level()
+	/** Any sulfur at all shows at least one step. */
+	static int heapLevel(ItemStack sulfur)
 	{
-		return (acid.getFluidAmount() * LEVELS + ACID_CAPACITY - 1) / ACID_CAPACITY;
+		return Math.min(HEAP_LEVELS, (sulfur.getCount() * sulfurSize(sulfur) * HEAP_LEVELS + 63) / 64);
 	}
 
-	/** A new level goes to the clients at most twice a second: a pipe at work changes it all the time. */
-	boolean levelChanged()
+	/** Looked at twice a second at most: a conveyor changes it all the time. */
+	private boolean heapChanged()
 	{
-		return world.getTotalWorldTime() % 10 == 0 && level() != sentLevel;
+		return world.getTotalWorldTime() % 10 == 0 && heapLevel(inventory.getStackInSlot(SLOT_SULFUR)) != sentSulfur;
 	}
 
 	/** Running with no room for a cycle's steam: the relief valve vents it. */
@@ -656,7 +657,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 			nbt.setBoolean("running", state == STATE_RUNNING);
 			nbt.setBoolean("venting", isVenting());
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
-			nbt.setByte("level", (byte)level());
+			nbt.setByte("sulfur", (byte)heapLevel(inventory.getStackInSlot(SLOT_SULFUR)));
 		}
 	}
 
@@ -666,7 +667,7 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 		clientRunning = nbt.getBoolean("running");
 		clientVenting = nbt.getBoolean("venting");
 		clientPowered = nbt.getBoolean("powered");
-		clientLevel = nbt.getByte("level");
+		clientSulfur = nbt.getByte("sulfur");
 	}
 
 	@Override
@@ -674,15 +675,11 @@ public class TileSulfuricAcidUnit extends TileMachinePart implements ITickable, 
 	{
 		int ox = dx, oy = dy, oz = dz;
 		EnumFacing of = facing;
-		boolean om = mirrored, lit = clientRunning;
+		boolean om = mirrored;
 		readClient(pkt.getNbtCompound());
-		// Redrawn when the part changes; the whole machine when the burner lights up or goes out (every part draws a slice)
+		// Redrawn when the part changes
 		if(ox != dx || oy != dy || oz != dz || of != facing || om != mirrored)
 			world.markBlockRangeForRenderUpdate(pos, pos);
-		if(isMaster() && lit != clientRunning)
-		{
-			world.markBlockRangeForRenderUpdate(pos.add(-5, -1, -5), pos.add(5, 6, 5));
-		}
 	}
 
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */

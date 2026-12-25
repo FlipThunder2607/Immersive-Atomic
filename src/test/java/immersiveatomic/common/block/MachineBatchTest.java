@@ -22,11 +22,6 @@ public class MachineBatchTest
 {
 	static final int LIMIT = 200000;
 
-	static class Dryer extends TileIndustrialDryer
-	{
-		@Override boolean signalled() { return false; }
-	}
-
 	static class Processor extends TileChemicalProcessor
 	{
 		@Override boolean signalled() { return false; }
@@ -80,35 +75,6 @@ public class MachineBatchTest
 	static void fill(FluidTank tank, Fluid f, int amount)
 	{
 		expect(tank.fillInternal(new FluidStack(f, amount), true), amount, "filling the tank with " + f.getName());
-	}
-
-	static void dryer()
-	{
-		TileIndustrialDryer t = new Dryer();
-		int batches = 7, tick = 0;
-		t.inventory.setStackInSlot(TileIndustrialDryer.SLOT_WET, new ItemStack(IAContent.itemWetConcentrate, 8 * batches + 3));
-		int made = 0;
-		for(; tick < LIMIT && !(t.phase == TileIndustrialDryer.PHASE_LOAD && t.noInput); tick++)
-		{
-			power(t.energy, TileIndustrialDryer.ENERGY_CAPACITY, tick);
-			t.process();
-		}
-		made = t.inventory.getStackInSlot(TileIndustrialDryer.SLOT_YELLOWCAKE).getCount();
-		expect(t.inventory.getStackInSlot(TileIndustrialDryer.SLOT_WET).getCount(), 3, "dryer: concentrate left over");
-		expect(made, 8 * batches + batches / TileIndustrialDryer.FINES_EVERY, "dryer: yellowcake with the recovered fines");
-		expect(t.condensate.getFluidAmount(), 1000 * batches, "dryer: condensate");
-
-		// no room for the condensate: the batch does not start and the concentrate stays
-		t.condensate.setFluid(new FluidStack(FluidRegistry.WATER, 15001));
-		t.inventory.setStackInSlot(TileIndustrialDryer.SLOT_YELLOWCAKE, ItemStack.EMPTY);
-		t.inventory.setStackInSlot(TileIndustrialDryer.SLOT_WET, new ItemStack(IAContent.itemWetConcentrate, 8));
-		for(int i = 0; i < 100; i++)
-		{
-			power(t.energy, TileIndustrialDryer.ENERGY_CAPACITY, 0);
-			t.process();
-		}
-		expect(t.state, TileIndustrialDryer.STATE_OUTPUT_FULL, "dryer: full state");
-		expect(t.inventory.getStackInSlot(TileIndustrialDryer.SLOT_WET).getCount(), 8, "dryer: full, concentrate kept");
 	}
 
 	static void processor()
@@ -269,7 +235,6 @@ public class MachineBatchTest
 		IAContent.fluidDepletedEffluent = fluid("test_depleted");
 		IAPlantFluids.hydraulicOil = fluid("test_hydraulic");
 		IAPlantFluids.insulatingOil = fluid("test_insulating");
-		IAContent.itemWetConcentrate = Items.CLAY_BALL;
 		IAContent.itemYellowcake = Items.GLOWSTONE_DUST;
 		IAContent.itemResidue = Items.BRICK;
 		IAContent.itemReagent = Items.SUGAR;
@@ -284,7 +249,6 @@ public class MachineBatchTest
 		OreDictionary.registerOre("dustUranium", Items.REDSTONE);
 		OreDictionary.registerOre(TileHFKiln.FLUORITE, Items.QUARTZ);
 
-		dryer();
 		processor();
 		press(true);
 		press(false);

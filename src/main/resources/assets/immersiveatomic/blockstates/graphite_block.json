@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "immersiveatomic:graphite_block"
+    }
+  }
+}

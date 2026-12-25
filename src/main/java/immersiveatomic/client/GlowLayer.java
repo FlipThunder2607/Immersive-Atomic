@@ -156,6 +156,17 @@ public class GlowLayer
 		this.strength = 1;
 	}
 
+	/** Heating up (0 to 1): first dull and see-through, then opaque and bright. */
+	public void renderHeating(float heat, IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
+	{
+		if(heat <= 0 || !ViewDistance.lights(x, y, z))
+			return;
+		int light = (int)(240 * (.2F + .8F * heat));
+		strength = Math.min(1, heat * 3);
+		draw(light << 16 | light, state, facing, isMirrored, x, y, z, lit);
+		strength = 1;
+	}
+
 	/** The same, in the given packed light instead of full bright: for what only reflects the world's light, such as a window's glass. */
 	public void renderLitBy(int packedLight, IBlockState state, EnumFacing facing, boolean isMirrored, double x, double y, double z, boolean... lit)
 	{

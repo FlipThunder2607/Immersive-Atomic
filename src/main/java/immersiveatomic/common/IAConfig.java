@@ -61,6 +61,9 @@ public class IAConfig
 
 		@Config.Comment("Chromite (chromium)")
 		public Chromite chromite = new Chromite();
+
+		@Config.Comment("Salt (the Downs Cell's sodium and chlorine)")
+		public Salt salt = new Salt();
 	}
 
 	public static class Fluorite
@@ -105,6 +108,16 @@ public class IAConfig
 		public Ore stone = new Ore(true, 3, 6, 5, 32);
 		@Config.Comment("Chromite as a mineral vein of IE's Excavator (with iron and nickel)")
 		public Excavator excavator = new Excavator(true, 8);
+	}
+
+	public static class Salt
+	{
+		@Config.Comment("Halite ore, big beds in the Overworld's stone")
+		public Ore stone = new Ore(true, 3, 16, 10, 50);
+		@Config.Comment("Salt crust, common small patches on the ocean floor's sand and gravel")
+		public Surface ocean = new Surface(true, 2, 14);
+		@Config.Comment("Halite as a mineral vein of IE's Excavator (with gypsum)")
+		public Excavator excavator = new Excavator(true, 20);
 	}
 
 	public static class Ore
@@ -199,8 +212,8 @@ public class IAConfig
 		public PrecipitationUnit precipitationUnit = new PrecipitationUnit();
 
 		@Config.Name("industrial_dryer")
-		@Config.Comment("Industrial Dryer (line 1). Time: heating and drying (loading and discharging are not affected)")
-		public IndustrialDryer industrialDryer = new IndustrialDryer();
+		@Config.Comment("Industrial Dryer (line 1). Time: heating up and drying (loading and discharging are not affected)")
+		public CycleMachine industrialDryer = new CycleMachine();
 
 		@Config.Name("sulfuric_acid_unit")
 		@Config.Comment("Sulfuric Acid Unit (line 2 support). Time: the cycle")
@@ -213,6 +226,14 @@ public class IAConfig
 		@Config.Name("electrolyzer")
 		@Config.Comment("Electrolyzer (line 2 support). Time: the cycle")
 		public Electrolyzer electrolyzer = new Electrolyzer();
+
+		@Config.Name("neutralizer")
+		@Config.Comment("Neutralizer (general line). Time: the cycle")
+		public CycleMachine neutralizer = new CycleMachine();
+
+		@Config.Name("downs_cell")
+		@Config.Comment("Downs Cell (general line). Time: melting the salt and the batch (cooling down is not affected)")
+		public DownsCell downsCell = new DownsCell();
 
 		@Config.Name("reduction_unit")
 		@Config.Comment("Reduction Unit (line 2). Time: the cycle (the bed's five seconds and the drums' hoist are not affected)")
@@ -363,27 +384,6 @@ public class IAConfig
 		public int idleEnergy = 1;
 	}
 
-	public static class IndustrialDryer
-	{
-		@Config.Comment(ENERGY)
-		@Config.RangeDouble(min = 0.001, max = 100)
-		public double energyModifier = 1;
-		@Config.Comment(TIME)
-		@Config.RangeDouble(min = 0.001, max = 100)
-		public double timeModifier = 1;
-		@Config.Comment(BUFFER)
-		@Config.RangeInt(min = 4000, max = 100000000)
-		@Config.RequiresWorldRestart
-		public int energyCapacity = 16000;
-		@Config.Comment(TANK)
-		@Config.RangeInt(min = 4000, max = 1000000)
-		@Config.RequiresWorldRestart
-		public int tankCapacity = 16000;
-		@Config.Comment(RATE)
-		@Config.RangeInt(min = 1, max = 100000)
-		public int outputRate = 100;
-	}
-
 	public static class SulfuricAcidUnit
 	{
 		@Config.Comment(ENERGY)
@@ -434,6 +434,39 @@ public class IAConfig
 		@Config.Comment(IDLE)
 		@Config.RangeInt(min = 0, max = 1000)
 		public int idleEnergy = 1;
+	}
+
+	public static class DownsCell
+	{
+		@Config.Comment(ENERGY)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double energyModifier = 1;
+		@Config.Comment(TIME)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double timeModifier = 1;
+		@Config.Comment(BUFFER)
+		@Config.RangeInt(min = 4000, max = 100000000)
+		@Config.RequiresWorldRestart
+		public int energyCapacity = 16000;
+		@Config.Comment(TANK)
+		@Config.RangeInt(min = 4000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int tankCapacity = 16000;
+		@Config.Comment(RATE)
+		@Config.RangeInt(min = 1, max = 100000)
+		public int outputRate = 100;
+		@Config.Comment(IDLE)
+		@Config.RangeInt(min = 0, max = 1000)
+		public int idleEnergy = 1;
+		@Config.Comment("Batches one calcium chloride (the optional flux) lasts")
+		@Config.RangeInt(min = 1, max = 1000)
+		public int fluxBatches = 8;
+		@Config.Comment("With the flux, the energy per tick is multiplied by this")
+		@Config.RangeDouble(min = 0.001, max = 1)
+		public double fluxEnergy = 0.8;
+		@Config.Comment("With the flux, the melting time is multiplied by this")
+		@Config.RangeDouble(min = 0.001, max = 1)
+		public double fluxMelting = 0.5;
 	}
 
 	public static class DeconversionUnit
@@ -561,7 +594,7 @@ public class IAConfig
 		@Config.Comment("Time (ticks) the cold bed takes to heat up")
 		@Config.RangeInt(min = 1, max = 72000)
 		@Config.RequiresWorldRestart
-		public int heatingTicks = 160;
+		public int heatingTicks = 600;
 		@Config.Comment("How many times as long as IE's graphite electrode the UHP electrode lasts, in every machine")
 		@Config.RangeInt(min = 1, max = 1000)
 		public int uhpElectrodeLife = 8;

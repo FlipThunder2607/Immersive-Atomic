@@ -39,6 +39,17 @@ the release title always carry the same version.
   long wait loses it.
 - **Hydrofluoric Acid Kiln**: it recovers the Hydrofluorinator's dilute acid. 1,000 mB of it and 250 mB of sulfuric acid give 400 mB of
   hydrofluoric acid, without fluorite or gypsum. The dilute acid goes in through the sulfuric acid's port and is used before fluorite.
+- **Neutralizer**: a 5x7x9 multiblock (149 blocks) that neutralizes acid residues with quicklime, one at a time. 1,000 mB of chemical or
+  depleted effluent give as much neutralized sludge; 1,000 mB of dilute hydrofluoric acid give 1 fluorite dust and 750 mB of water; 1,000 mB
+  of sulfuric acid give 1 gypsum and 750 mB of water. 5 seconds, 32 IF/t. The liquid's level and colour in the vat follow the tank.
+- **Downs Cell**: a 5x9x7 multiblock (217 blocks) that melts salt and splits it with the current: 8 salt give 1,000 mB of liquid sodium and
+  1,000 mB of chlorine in 60 seconds, 256 IF/t. The bath has to melt first; it keeps its heat between batches and cools slowly while the
+  cell stands (2 minutes to cold), seen in its crust and glow and heard as it warms up. It stops when either tank is full.
+- **Calcium chloride**: made in the Neutralizer from 1,000 mB of chlorine and a quicklime. An optional flux for the Downs Cell, in a slot of its
+  own: the salt melts in half the time and the cell uses 20% less energy. One lasts 8 batches; the numbers are in the config.
+- **Salt**: halite ore underground and as a vein of IE's Excavator, and a salt crust on the ocean floor, all in the config. The cell takes any `dustSalt`.
+- **Blocks of graphite and of nuclear graphite**, nine ingots each. The blocks of nuclear graphite, nuclear zirconium, hafnium and depleted
+  uranium have a riveted plate on top with the element's symbol and number.
 - **UHP Electrode**: a graphite electrode that lasts 8 times as long as IE's (a config number), for the Acheson Furnace, the Fluorination
   Unit and IE's Arc Furnace. The Acheson Furnace makes it from IE's electrode, 2 nuclear graphite and 250 mB of dephenolized creosote, and
   makes a worn one whole again for 1 nuclear graphite and as much creosote. Its tank takes either liquid, one at a time.
@@ -55,11 +66,15 @@ the release title always carry the same version.
 - **Immersive Petroleum**: the Reconversion Unit takes its lubricant as lubricating oil.
 
 ### Changed
+- The creative tab and JEI list the items in one order, by topic: building, minerals, metals, chemicals, uranium, fuel, castor, machine
+  parts, assembly, electronics, computers, then the fluids. New items no longer land at the end of JEI's list in an old world.
 - **Enrichment Unit**: one machine that grows instead of three sizes. New model and structure: a head and one to four centrifuge
   modules (281 blocks, and 151 for each other module), added with the hammer without taking it apart. Each module opens a
   grade: 3, 5, 20 and now 90%; a key in the interface picks it, and spare modules raise the output. The centrifuges take a
   minute to spin up, need nearly full power for it (two HV connectors from three modules on) and stop in 30 seconds without power. New interface, with the rotation on a bar; the lamps show
   the four states (stopped, spinning up, full speed, working) and the sounds follow the real speed. The autoclave's heater glows while it works and the motors' coils with the speed. Take down a unit formed before this version before updating.
+- The effluents are neutralized in the Neutralizer; the two recipes for it in Immersive Engineering's Mixer are gone.
+- **Metal Extractor**: brass bearings on its shafts, and the pump's own face.
 - The arrow of the interfaces fills with the batch under way.
 - **Engineering blocks:** new textures for the five, in the same colours: layered pipes with bigger parts, lightly worn.
 - The Instrumentation Workbench's id is `instrumentation_workbench` (it was `in_workbench`); worlds convert on their own.
@@ -74,12 +89,21 @@ the release title always carry the same version.
   with a Fluorination Unit. Its candle filters fill with oxide dust, in view through their windows; when full, steam blown back through
   them cleans them and gives one more oxide. Without the steam for that it runs slower (a setting). A comparator on the redstone block
   reads the dust. Take down a unit formed before this version before updating.
+- **Industrial Dryer**: remade as a 6x6x9 multiblock (189 blocks). **A Dryer already standing has to be taken apart before updating.**
+  The chamber's temperature is a state now, shown on a bar in the interface: it dries only when hot, keeps its heat between batches and cools slowly
+  while it stands. Steam can heat it in place of the heaters, and stripping solution washes the vapour's dust: one more yellowcake every 4 washed batches
+  (no longer for free). A batch gives 750 mB of water. Conveyors can join the machine's own at both ends: empty drums in, full ones out.
+  Fan, drums and conveyor move, the heaters glow, and the interface and the recipe pages follow the others.
+- **Sulfuric Acid Unit**: new model and structure (5x9x8, 202 blocks). **A unit already standing has to be taken apart before updating.** The sulfur
+  goes from its pit by bucket elevator into the burner, one body with the boiler; then the converter and the absorption tower. While it works the
+  fan turns, the blue flame burns, the catalyst heats up from the top down with the gas passing over it, and the acid drips in the tower. The heap in the pit is as high as there is sulfur in the machine. The recipe and the ports' places are the same.
 - **Precipitation Unit**: new 5x9x7 model and structure (145 blocks, one pump): the crystalliser with its sight glass, the raised
   thickener and an octagonal drum filter. The solid and the liquid take the colour of the material. Selection and collision follow
   the model. The interface shows its 16,000 mB input tank instead of the batch in the vessel, and a batch only starts with
   all its solution and agent in.
 - **Chemical Processing Unit**: new model. Units built side by side keep the frames between them and share the recycled liquor
   down to the last millibuckets; different liquors never mix.
+- **Acheson Furnace**: heating the cold bed takes 30 seconds, up from 8 (a setting), and it takes 2 minutes to cool.
 - **Acheson Furnace**: new model and structure (183 blocks), a hollow furnace of reinforced chromite bricks. Its transformer
   needs insulating oil, which wears with the energy used; without oil the furnace stops. A furnace formed before this version
   has to be taken down and built again: empty it before updating.
@@ -88,7 +112,8 @@ the release title always carry the same version.
   and gives back the blocks it was built with. **Chemical Processing Unit**: eight chemical engineering blocks are the reactor's core.
   **Chemical Separation Unit** (165 blocks): the solvent's and stripping solution's inputs are chemical engineering, and the mixers
   are closed on top with steel sheetmetal. **Metal Extractor** (129 blocks): six chemical engineering blocks at the bottom of the vat.
-  **Precipitation Unit**: the drum filter's trough is iron sheetmetal. **Electrolyzer**: chemical engineering fills the electrolyte tank.
+  **Precipitation Unit**: the drum filter's trough is iron sheetmetal. **Electrolyzer**: chemical engineering fills the electrolyte tank,
+  and its water tank, coolers and gas separators are aluminium sheetmetal instead of iron.
   **Hydrofluoric Acid Kiln** (151 blocks): nickel sheetmetal, which stands the acid, for the drum, the condenser and the acid tank, and
   chemical engineering in the drum's heated middle.
 - Main machine tanks hold 16,000 mB.

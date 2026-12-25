@@ -65,9 +65,9 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	/** Its control systems while it waits: the panels go dark when the power runs out. */
 	public static int IDLE_PER_TICK = 1;
 	/** Cold to hot; cooling takes COOLING times as long. */
-	public static int ACID_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAT_TICKS = 160;
+	public static int ACID_CAPACITY = 16000, OIL_CAPACITY = 4000, HEAT_TICKS = 600;
 	public static double OIL_WEAR = 1;
-	public static final int COOLING = 3;
+	public static final int COOLING = 4;
 	/** The electrodes' wear is written once every WEAR_STEP ticks of work; a gap in the power shorter than RUN_HOLD does not flicker the lights. */
 	static final int WEAR_STEP = 20, RUN_HOLD = 10, PUSH_EVERY = 8;
 	static final int TRANSFORMER = 0, ARC = 1, BED = 2, DRAUGHT = 3, PUMP = 4;

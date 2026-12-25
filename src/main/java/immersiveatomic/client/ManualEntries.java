@@ -23,6 +23,9 @@ import immersiveatomic.common.block.TileEnrichmentUnit;
 import immersiveatomic.common.block.TileReductionUnit;
 import immersiveatomic.common.block.TileFluorinationUnit;
 import immersiveatomic.common.block.TileHydrofluorinator;
+import immersiveatomic.common.block.TileIndustrialDryer;
+import immersiveatomic.common.block.TileDownsCell;
+import immersiveatomic.common.block.TileNeutralizer;
 import immersiveatomic.common.block.TilePrecipitationUnit;
 import immersiveatomic.common.item.ItemElectrode;
 import immersiveatomic.common.multiblock.MultiblockChemicalProcessor;
@@ -92,7 +95,7 @@ public class ManualEntries
 		items(p, "ia_res_materials1", cat(new Item[]{IAContent.itemFluoriteOre, IAContent.itemFluorite, IAContent.itemFluoriteDust}, IARawMaterials.oreItems()));
 		items(p, "ia_res_materials2", IARawMaterials.ingotItems());
 		items(p, "ia_res_materials3", IARawMaterials.plateItems());
-		items(p, "ia_res_materials4", cat(IARawMaterials.dustItems(), IAContent.itemQuicklime, IAContent.itemGypsum));
+		items(p, "ia_res_materials4", cat(IARawMaterials.dustItems(), IAContent.itemQuicklime, IAContent.itemCalciumChloride, IAContent.itemGypsum));
 		items(p, "ia_res_materials5", IAAssembly.itemSilica, IAAssembly.itemSilicon, IAAssembly.itemSiliconWafer, IAAssembly.itemMoldWafer, IAAssembly.itemFerriteIngot);
 		entry("ia_res_materials", RESOURCES, p);
 		add("ia_supplies", RESOURCES,
@@ -125,7 +128,7 @@ public class ManualEntries
 				text("ia_acheson2"), text("ia_acheson3"), text("ia_acheson4"),
 				text("ia_acheson5"),
 				table("ia_acheson6", () -> new Object[]{seconds(TileAchesonFurnace.CYCLE_TICKS), TileAchesonFurnace.ENERGY_PER_TICK, OilWear.perCycle(OilWear.scaled(TileAchesonFurnace.CYCLE_TICKS * TileAchesonFurnace.ENERGY_PER_TICK, TileAchesonFurnace.OIL_WEAR)),
-						seconds(TileAchesonFurnace.HEAT_TICKS), TileAchesonFurnace.IDLE_PER_TICK}),
+						seconds(TileAchesonFurnace.HEAT_TICKS), TileAchesonFurnace.IDLE_PER_TICK, seconds(TileAchesonFurnace.HEAT_TICKS * TileAchesonFurnace.COOLING)}),
 				table("ia_acheson7"), table("ia_acheson8", () -> new Object[]{immersiveatomic.common.AchesonRecipe.BINDER, immersiveatomic.common.item.ItemUHPElectrode.LIFE}));
 		add("ia_sulfuric_acid_unit", MACHINES,
 				text("ia_sulfuric_acid_unit0"),
@@ -136,6 +139,19 @@ public class ManualEntries
 				new ManualPageMultiblock(manual, "ia_hf_kiln1", MultiblockHFKiln.instance),
 				text("ia_hf_kiln2"), text("ia_hf_kiln3"), text("ia_hf_kiln4"),
 				table("ia_hf_kiln5", () -> new Object[]{TileHFKiln.ACID_PER_CYCLE, TileHFKiln.HF_PER_CYCLE, TileHFKiln.DILUTE_PER_RECOVERY, TileHFKiln.ACID_PER_RECOVERY, TileHFKiln.HF_PER_RECOVERY}));
+		add("ia_neutralizer", MACHINES,
+				text("ia_neutralizer0"),
+				new ManualPageMultiblock(manual, "ia_neutralizer1", immersiveatomic.common.multiblock.MultiblockNeutralizer.instance),
+				text("ia_neutralizer2"), text("ia_neutralizer3"),
+				table("ia_neutralizer4", () -> new Object[]{seconds(TileNeutralizer.CYCLE_TICKS), TileNeutralizer.ENERGY, TileNeutralizer.IDLE_ENERGY}),
+				table("ia_neutralizer5", () -> new Object[]{TileNeutralizer.RESIDUE_PER_CYCLE, TileNeutralizer.SLUDGE_PER_CYCLE, TileNeutralizer.WATER_PER_CYCLE}));
+		add("ia_downs_cell", MACHINES,
+				text("ia_downs_cell0"),
+				new ManualPageMultiblock(manual, "ia_downs_cell1", immersiveatomic.common.multiblock.MultiblockDownsCell.instance),
+				text("ia_downs_cell2"), text("ia_downs_cell3"),
+				table("ia_downs_cell4", () -> new Object[]{seconds(TileDownsCell.BATCH_TICKS), TileDownsCell.ENERGY, seconds(TileDownsCell.MELT_TICKS), seconds(TileDownsCell.COOL_TICKS), TileDownsCell.IDLE_ENERGY,
+						TileDownsCell.FLUX_ENERGY, seconds(TileDownsCell.FLUX_MELT_TICKS)}),
+				table("ia_downs_cell5", () -> new Object[]{TileDownsCell.SALT_PER_BATCH, TileDownsCell.SODIUM_PER_BATCH, TileDownsCell.CHLORINE_PER_BATCH, TileDownsCell.FLUX_BATCHES}));
 		add("ia_electrolyzer", MACHINES,
 				text("ia_electrolyzer0"),
 				new ManualPageMultiblock(manual, "ia_electrolyzer1", MultiblockElectrolyzer.instance),
@@ -202,7 +218,11 @@ public class ManualEntries
 		add("ia_industrial_dryer", PURIFICATION,
 				text("ia_industrial_dryer0"),
 				new ManualPageMultiblock(manual, "ia_industrial_dryer1", MultiblockIndustrialDryer.instance),
-				text("ia_industrial_dryer2"), text("ia_industrial_dryer3"), text("ia_industrial_dryer4"));
+				text("ia_industrial_dryer2"), text("ia_industrial_dryer3"), text("ia_industrial_dryer4"),
+				table("ia_industrial_dryer5", () -> new Object[]{seconds(TileIndustrialDryer.batchTicks()), seconds(TileIndustrialDryer.HEAT_TICKS), TileIndustrialDryer.MOTOR_ENERGY + TileIndustrialDryer.HEAT_ENERGY,
+						TileIndustrialDryer.MOTOR_ENERGY + TileIndustrialDryer.HOLD_ENERGY, TileIndustrialDryer.MOTOR_ENERGY, TileIndustrialDryer.STEAM_PER_TICK, TileIndustrialDryer.IDLE_ENERGY}),
+				table("ia_industrial_dryer6", () -> new Object[]{TileIndustrialDryer.WET_PER_BATCH, TileIndustrialDryer.YELLOWCAKE_PER_BATCH, TileIndustrialDryer.WATER_PER_BATCH, TileIndustrialDryer.SOLUTION_PER_BATCH,
+						TileIndustrialDryer.FINES_EVERY}));
 		add("ia_byproducts", PURIFICATION,
 				text("ia_byproducts0"), text("ia_byproducts1"), text("ia_byproducts2"),
 				new ManualPages.Crafting(manual, "ia_byproducts3", new ItemStack(IAContent.itemNeutralizedResidue), new ItemStack(IAContent.itemAgglomerate)),

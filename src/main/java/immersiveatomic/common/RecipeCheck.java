@@ -111,6 +111,8 @@ public final class RecipeCheck
 			}
 		for(String b : bad)
 			ImmersiveAtomic.logger.error("Recipe check: " + b);
+		for(net.minecraft.item.Item i : IACatalog.forgotten())
+			ImmersiveAtomic.logger.error("No place in the creative tab's order (IACatalog): " + i.getRegistryName());
 		ImmersiveAtomic.logger.info("Recipe check: {} recipes checked, {} cannot be made", checked, bad.size());
 	}
 }

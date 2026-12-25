@@ -48,6 +48,12 @@ public class MachinePartTest
 		check(farthest(r.minDx, r.maxDx, r.masterDx, r.minDy, r.maxDy, r.masterDy, r.minDz, r.maxDz, r.masterDz) <= immersiveatomic.common.gui.ContainerReductionUnit.REACH, "Reduction Unit's reach");
 		MachineStructure h = immersiveatomic.common.multiblock.HydrofluorinatorStructure.SHAPE;
 		check(farthest(h.minDx, h.maxDx, h.masterDx, h.minDy, h.maxDy, h.masterDy, h.minDz, h.maxDz, h.masterDz) <= immersiveatomic.common.gui.ContainerHydrofluorinator.REACH, "Hydrofluorinator's reach");
+		MachineStructure n = immersiveatomic.common.multiblock.NeutralizerStructure.SHAPE;
+		check(farthest(n.minDx, n.maxDx, n.masterDx, n.minDy, n.maxDy, n.masterDy, n.minDz, n.maxDz, n.masterDz) <= immersiveatomic.common.gui.ContainerNeutralizer.REACH, "Neutralizer's reach");
+		MachineStructure dc = immersiveatomic.common.multiblock.DownsCellStructure.SHAPE;
+		check(farthest(dc.minDx, dc.maxDx, dc.masterDx, dc.minDy, dc.maxDy, dc.masterDy, dc.minDz, dc.maxDz, dc.masterDz) <= immersiveatomic.common.gui.ContainerDownsCell.REACH, "Downs Cell's reach");
+		MachineStructure y = immersiveatomic.common.multiblock.IndustrialDryerStructure.SHAPE;
+		check(farthest(y.minDx, y.maxDx, y.masterDx, y.minDy, y.maxDy, y.masterDy, y.minDz, y.maxDz, y.masterDz) <= immersiveatomic.common.gui.ContainerIndustrialDryer.REACH, "Industrial Dryer's reach");
 		MachineStructure f = immersiveatomic.common.multiblock.FluorinationUnitStructure.SHAPE;
 		check(farthest(f.minDx, f.maxDx, f.masterDx, f.minDy, f.maxDy, f.masterDy, f.minDz, f.maxDz, f.masterDz) <= immersiveatomic.common.gui.ContainerFluorinationUnit.REACH, "Fluorination Unit's reach");
 		MachineStructure d = immersiveatomic.common.multiblock.DeconversionUnitStructure.SHAPE;

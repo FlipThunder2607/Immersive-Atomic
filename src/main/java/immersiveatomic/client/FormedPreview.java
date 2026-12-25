@@ -58,20 +58,26 @@ public class FormedPreview
 	{
 		for(int depth = 0; depth < 4 && model != null && model.getQuads(null, null, 0).isEmpty(); depth++)
 		{
-			IBakedModel inner = null;
-			try
-			{
-				java.lang.reflect.Method getParent = model.getClass().getMethod("getParent");
-				if(IBakedModel.class.isAssignableFrom(getParent.getReturnType()))
-					inner = (IBakedModel)getParent.invoke(model);
-			}
-			catch(ReflectiveOperationException | RuntimeException ignored)
-			{
-			}
+			IBakedModel inner = parent(model);
 			if(inner == null || inner == model)
 				break;
 			model = inner;
 		}
 		return model;
+	}
+
+	/** What a wrapper like CTM's holds, null when the model is no wrapper. */
+	static IBakedModel parent(IBakedModel model)
+	{
+		try
+		{
+			java.lang.reflect.Method getParent = model.getClass().getMethod("getParent");
+			if(IBakedModel.class.isAssignableFrom(getParent.getReturnType()))
+				return (IBakedModel)getParent.invoke(model);
+		}
+		catch(ReflectiveOperationException | RuntimeException ignored)
+		{
+		}
+		return null;
 	}
 }

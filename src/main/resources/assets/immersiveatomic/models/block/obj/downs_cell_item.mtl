@@ -1,0 +1,69 @@
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
+
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
+newmtl common_beam
+map_Kd #common_beam
+
+newmtl common_cables_worn
+map_Kd #common_cables_worn
+
+newmtl common_pipes
+map_Kd #common_pipes
+
+newmtl crusher
+map_Kd #crusher
+
+newmtl downs_bubbles
+map_Kd #downs_bubbles
+
+newmtl downs_cell_cell
+map_Kd #downs_cell_cell
+
+newmtl downs_cell_rectifier
+map_Kd #downs_cell_rectifier
+
+newmtl downs_crust
+map_Kd #downs_crust
+
+newmtl downs_floor
+map_Kd #downs_floor
+
+newmtl downs_melt
+map_Kd #downs_melt
+
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
+
+newmtl electrolyzer_battery_sheet
+map_Kd #electrolyzer_battery_sheet
+
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
+
+newmtl industrial_dryer_industrial_dryer
+map_Kd #industrial_dryer_industrial_dryer
+
+newmtl metal_device0_fluid_pump_up_none
+map_Kd #metal_device0_fluid_pump_up_none
+
+newmtl metal_extractor_atlas
+map_Kd #metal_extractor_atlas
+
+newmtl metal_multiblock_excavator
+map_Kd #metal_multiblock_excavator
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
+
+newmtl storage_steel
+map_Kd #storage_steel
+

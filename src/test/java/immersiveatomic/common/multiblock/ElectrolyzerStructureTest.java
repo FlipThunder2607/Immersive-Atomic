@@ -7,16 +7,16 @@ public class ElectrolyzerStructureTest
 {
 	public static void main(String[] args)
 	{
-		// Counts read from the dev world build ("Saa S", x388..392, y4..8, z1246..1254, 21/12)
+		// Counts read from the dev world build ("Saa S", x388..392, y4..8, z1246..1254, 24/12)
 		expect(SHAPE.count('S'), 35, "steel sheetmetal");
 		expect(SHAPE.count('C'), 24, "copper sheetmetal");
 		expect(SHAPE.count('c'), 24, "HV capacitors");
 		expect(SHAPE.count('s'), 17, "steel scaffolding");
-		expect(SHAPE.count('I'), 17, "iron sheetmetal");
+		expect(SHAPE.count('A'), 17, "aluminium sheetmetal");
 		expect(SHAPE.count('p'), 16, "fluid pipes");
 		expect(SHAPE.count('G'), 12, "generators");
 		expect(SHAPE.count('H'), 5, "heavy engineering");
-		expect(SHAPE.count('i'), 4, "iron sheetmetal slabs");
+		expect(SHAPE.count('a'), 4, "aluminium sheetmetal slabs");
 		expect(SHAPE.count('r'), 4, "radiators");
 		expect(SHAPE.count('Q'), 15, "chemical engineering");
 		expect(SHAPE.count('l'), 2, "light engineering");

@@ -1,15 +1,33 @@
-newmtl concentrate_drum_side
-map_Kd #concentrate_drum_side
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
 
-newmtl concentrate_drum_top
-map_Kd #concentrate_drum_top
+newmtl concentrate_drum_band_yellow
+map_Kd #concentrate_drum_band_yellow
+
+newmtl concentrate_drum_clamp
+map_Kd #concentrate_drum_clamp
+
+newmtl concentrate_drum_lid
+map_Kd #concentrate_drum_lid
+
+newmtl concentrate_drum_metal
+map_Kd #concentrate_drum_metal
+
+newmtl concentrate_drum_sign_yellow
+map_Kd #concentrate_drum_sign_yellow
 
 newmtl conveyor_off
 map_Kd #conveyor_off
 
-newmtl furnace_heater
-map_Kd #furnace_heater
+newmtl industrial_dryer_sulfuric_acid_unit
+map_Kd #industrial_dryer_sulfuric_acid_unit
 
-newmtl storage_steel
-map_Kd #storage_steel
+newmtl metal_device1_furnace_heater_active_overlay
+map_Kd #metal_device1_furnace_heater_active_overlay
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
 

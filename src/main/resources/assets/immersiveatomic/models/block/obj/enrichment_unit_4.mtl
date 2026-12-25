@@ -1,6 +1,9 @@
 newmtl acheson_marcas_portas
 map_Kd #acheson_marcas_portas
 
+newmtl common_beam
+map_Kd #common_beam
+
 newmtl common_cables_worn
 map_Kd #common_cables_worn
 

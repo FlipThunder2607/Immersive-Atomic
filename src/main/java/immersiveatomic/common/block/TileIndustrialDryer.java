@@ -1,15 +1,14 @@
 package immersiveatomic.common.block;
 
-import immersiveatomic.common.IAConfig;
-import immersiveatomic.common.MachineSettings;
-
-import immersiveatomic.common.IASounds;
+import java.util.function.Supplier;
 
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IHammerInteraction;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.ISoundTile;
+import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.IAContent;
+import immersiveatomic.common.IASounds;
+import immersiveatomic.common.MachineSettings;
 import immersiveatomic.common.item.ItemConcentrateDrum;
-import immersiveatomic.common.multiblock.MachineStructure;
 import immersiveatomic.common.multiblock.IndustrialDryerStructure;
 import immersiveatomic.common.multiblock.MultiblockIndustrialDryer;
 import net.minecraft.block.Block;
@@ -24,7 +23,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
-import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -32,11 +30,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.fluids.FluidActionResult;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.CapabilityItemHandler;
@@ -45,79 +42,72 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 
 /**
- * One part of a formed Industrial Dryer: which template block it replaced and how the structure is turned.
- * The master part also holds the machine; the port parts hand their capability, on their own face only, to the
- * master (see {@link IndustrialDryerStructure#PORTS}).
+ * One part of a formed Industrial Dryer (redone 24/12/2026): wet concentrate in, yellowcake and part of its water out.
  *
- * Batches, in four steps (90 s). 1 load: once a batch of wet concentrate waits in the feed (and there is room for the
- * batch's output), the rotary valve lets it into the chamber. 2 heat: the furnace heaters bring the chamber up to
- * temperature. 3 dry: the paddles turn the concentrate over while the water boils off; the vapour goes through the
- * cyclone (the fines fall back) to the condenser, and the condensate runs into its tank as it forms. 4 cool and
- * discharge: the dry yellowcake comes out of the discharge valve at the end. Without power the batch waits where it
- * is; a redstone signal stops it (the hammer inverts that).
- * Each step sounds from where it happens: the rotary valve at the feed hopper, the heaters under the chamber, the
- * paddles' motor (the generator) at the drive end, the discharge valve at the yellowcake port.
+ * The chamber's heat is kept between batches: it only dries hot, heats up first when it is not, and cools slowly while it stands. The
+ * heaters run on energy, or on steam while there is any. Stripping solution, if there is any, washes the vapour's dust back: every
+ * FINES_EVERY washed batches give one more yellowcake. Without power the batch waits where it was; it is never lost.
+ *
+ * The drums: a conveyor takes the empty ones under the filling hood, where they take the yellowcake, and on, full, to the other end.
  */
 public class TileIndustrialDryer extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
+	public static final int WET_PER_BATCH = 8, YELLOWCAKE_PER_BATCH = 8, WATER_PER_BATCH = 750, SOLUTION_PER_BATCH = 500, STEAM_PER_TICK = 1;
+	/** Washed batches whose dust makes one more yellowcake. */
+	public static final int FINES_EVERY = 4;
+	/** Base numbers, scaled by the config (configure, called by MachineSettings): the motors, all the time; and the heaters, heating up and holding the heat. */
+	static final int BASE_MOTOR_ENERGY = 8, BASE_HEAT_ENERGY = 64, BASE_HOLD_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1800, BASE_ENERGY_CAPACITY = 16000;
+	public static int MOTOR_ENERGY = BASE_MOTOR_ENERGY, HEAT_ENERGY = BASE_HEAT_ENERGY, HOLD_ENERGY = BASE_HOLD_ENERGY, HEAT_TICKS = BASE_HEAT_TICKS, DRY_TICKS = BASE_DRY_TICKS,
+			ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, WATER_CAPACITY = 16000, PUSH_PER_TICK = 100, IDLE_ENERGY = 1;
+	public static final int SUPPLY_CAPACITY = 4000, LOAD_TICKS = 80, DISCHARGE_TICKS = 320, COOL_TICKS = 2400;
+
+	public static void configure(IAConfig.CycleMachine c)
+	{
+		MOTOR_ENERGY = MachineSettings.energy(BASE_MOTOR_ENERGY, c.energyModifier);
+		HEAT_ENERGY = MachineSettings.energy(BASE_HEAT_ENERGY, c.energyModifier);
+		HOLD_ENERGY = MachineSettings.energy(BASE_HOLD_ENERGY, c.energyModifier);
+		HEAT_TICKS = MachineSettings.time(BASE_HEAT_TICKS, c.timeModifier);
+		DRY_TICKS = MachineSettings.time(BASE_DRY_TICKS, c.timeModifier);
+		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, c.energyModifier);
+		WATER_CAPACITY = c.tankCapacity;
+		PUSH_PER_TICK = c.outputRate;
+		IDLE_ENERGY = c.idleEnergy;
+	}
+
+	/** Ticks of a batch in a hot chamber. */
+	public static int batchTicks()
+	{
+		return LOAD_TICKS + DRY_TICKS + DISCHARGE_TICKS;
+	}
+
+	/** Chamber temperature, °C: at rest, and drying. */
+	public static final int COLD = 20, HOT = 140;
+	public static final int PHASE_LOAD = 0, PHASE_DRY = 1, PHASE_DISCHARGE = 2;
+	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
+	/** The drums: waiting on the conveyor (empty ones, up to a stack, or a partly filled one, which is topped up), under the hood, full. */
+	public static final int SLOT_WET = 0, SLOT_YELLOWCAKE = 1, SLOT_DRUM_EMPTY = 2, SLOT_DRUM_FILLING = 3, SLOT_DRUM_FULL = 4, SLOTS = 5;
+	/** The drum at the hood: none, on its way there, under it, taking yellowcake, on its way out. */
+	public static final int DRUM_NONE = 0, DRUM_ARRIVING = 1, DRUM_FILLING = 2, DRUM_POURING = 3, DRUM_LEAVING = 4;
+	/** While it pours, one yellowcake goes into the drum every DRUM_POUR_EVERY ticks. */
+	public static final int DRUM_ARRIVE_TICKS = 80, DRUM_LEAVE_TICKS = 30, DRUM_POUR_EVERY = 8;
+
 	@Override
 	protected Layout layout()
 	{
 		return MultiblockIndustrialDryer.instance;
 	}
 
+	@Override
 	public TileIndustrialDryer getMaster()
 	{
 		return (TileIndustrialDryer)master();
 	}
 
-	// Line 1 rebalance (16/12/2026): one uranium batch of the Precipitation Unit (12 wet concentrate) in 2 min; the water
-	// driven off is condensed back to plain water (the "condensate" names below are that water)
-	public static final int WET_PER_BATCH = 8, YELLOWCAKE_PER_BATCH = 8, CONDENSATE_PER_BATCH = 1000;
-	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_LOAD_ENERGY = 16, BASE_HEAT_ENERGY = 64, BASE_DRY_ENERGY = 16, BASE_DISCHARGE_ENERGY = 16, BASE_HEAT_TICKS = 200, BASE_DRY_TICKS = 1800, BASE_ENERGY_CAPACITY = 16000;
-	public static int LOAD_ENERGY = BASE_LOAD_ENERGY, HEAT_ENERGY = BASE_HEAT_ENERGY, DRY_ENERGY = BASE_DRY_ENERGY, DISCHARGE_ENERGY = BASE_DISCHARGE_ENERGY, HEAT_TICKS = BASE_HEAT_TICKS, DRY_TICKS = BASE_DRY_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
-
-	public static void configure(IAConfig.IndustrialDryer c)
+	@Override
+	public String boundsName()
 	{
-		double energy = c.energyModifier, time = c.timeModifier;
-		LOAD_ENERGY = MachineSettings.energy(BASE_LOAD_ENERGY, energy);
-		HEAT_ENERGY = MachineSettings.energy(BASE_HEAT_ENERGY, energy);
-		DRY_ENERGY = MachineSettings.energy(BASE_DRY_ENERGY, energy);
-		DISCHARGE_ENERGY = MachineSettings.energy(BASE_DISCHARGE_ENERGY, energy);
-		HEAT_TICKS = MachineSettings.time(BASE_HEAT_TICKS, time);
-		DRY_TICKS = MachineSettings.time(BASE_DRY_TICKS, time);
-		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
-		CONDENSATE_CAPACITY = c.tankCapacity;
-		PUSH_PER_TICK = c.outputRate;
+		return "industrial_dryer";
 	}
-
-	public static int CONDENSATE_CAPACITY = 16000, PUSH_PER_TICK = 100;
-	public static final int LOAD_TICKS = 80, DISCHARGE_TICKS = 320;
-	/** 48000 IF a batch: the heaters draw most while they heat up, then hold the temperature. */
-	public static final int PHASE_LOAD = 0, PHASE_HEAT = 1, PHASE_DRY = 2, PHASE_DISCHARGE = 3;
-	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
-	public static final int SLOT_WET = 0, SLOT_YELLOWCAKE = 1, SLOT_CONDENSATE_IN = 2, SLOT_CONDENSATE_OUT = 3;
-	/**
-	 * The drum loading station: drums waiting on the conveyor (empty ones, up to a stack, or a partly filled one, which the
-	 * station tops up), the drum under the discharge, the full drum out.
-	 */
-	public static final int SLOT_DRUM_EMPTY = 4, SLOT_DRUM_FILLING = 5, SLOT_DRUM_FULL = 6, SLOTS = 7;
-	/** The drum at the station: none, riding the conveyor in, under the discharge, riding on into the output. */
-	public static final int DRUM_NONE = 0, DRUM_ARRIVING = 1, DRUM_FILLING = 2, DRUM_LEAVING = 3, DRUM_POURING = 4;
-	/** The rides in and out; while it pours, one yellowcake goes into the drum every DRUM_POUR_EVERY ticks. */
-	public static final int DRUM_ARRIVE_TICKS = 80, DRUM_LEAVE_TICKS = 30, DRUM_POUR_EVERY = 8;
-	/** The drum's ride in the model, in blocks: off the port across onto the conveyor, down the conveyor, into the output. */
-	static final float DRUM_PORT_DX = 1.4F, DRUM_RUN_DZ = 3.5F, DRUM_OUT_DZ = 0.95F;
-	/** Chamber temperature, °C: room temperature when loaded, drying temperature from the end of the heating. */
-	public static final int ROOM_TEMPERATURE = 20, DRYING_TEMPERATURE = 140;
-	/**
-	 * The scrubber on the vapour line catches the fine yellowcake the vapour carries off while it dries; every
-	 * FINES_EVERY batches' fines come back as one more yellowcake at the discharge (provisional).
-	 */
-	public static final int FINES_EVERY = 4;
-
-	/** The block this part replaced, put back on disassembly. */
 
 	// ---------- master only ----------
 	final ItemStackHandler inventory = new ItemStackHandler(SLOTS)
@@ -125,19 +115,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		@Override
 		public boolean isItemValid(int slot, ItemStack stack)
 		{
-			switch(slot)
-			{
-				case SLOT_WET:
-					return stack.getItem() == IAContent.itemWetConcentrate;
-				case SLOT_DRUM_EMPTY:
-					return ItemConcentrateDrum.canTakeMore(stack);
-				case SLOT_CONDENSATE_IN:
-					FluidStack held = FluidUtil.getFluidContained(stack);
-					return FluidUtil.getFluidHandler(stack) != null && (held == null || held.getFluid() == net.minecraftforge.fluids.FluidRegistry.WATER);
-				default:
-					// outputs only take what the machine puts there
-					return false;
-			}
+			return slot == SLOT_WET ? stack.getItem() == IAContent.itemWetConcentrate : slot == SLOT_DRUM_EMPTY && ItemConcentrateDrum.canTakeMore(stack);
 		}
 
 		@Override
@@ -152,58 +130,65 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			markDirty();
 		}
 	};
-	final FluidTank condensate = new FluidTank(CONDENSATE_CAPACITY)
+
+	/** A tank that marks the machine to be saved; with a fluid, it takes only that one in (by name: it may be another mod's) and gives none back. */
+	class Tank extends FluidTank
 	{
+		final Supplier<Fluid> only;
+
+		Tank(int capacity, Supplier<Fluid> only)
+		{
+			super(capacity);
+			this.only = only;
+			setCanFill(only != null);
+			setCanDrain(only == null);
+		}
+
+		@Override
+		public boolean canFillFluidType(FluidStack fluid)
+		{
+			return canFill() && fluid.getFluid().getName().equals(only.get().getName());
+		}
+
 		@Override
 		protected void onContentsChanged()
 		{
 			markDirty();
 		}
-	};
-	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
-	int phase = PHASE_LOAD, phaseTicks;
-	int state = STATE_IDLE;
-	/** What happened this tick, for the state. */
-	boolean progressed, noPower, outputFull, noInput;
-	boolean redstoneInverted;
-	int sentPhase = -1;
-	int drumState = DRUM_NONE, drumTicks, sentDrumState = -1;
-	public int clientDrumState = DRUM_NONE, clientDrumTicks;
-	boolean sentRunning;
-
-	// ---------- client ----------
-	public int clientPhase = PHASE_LOAD, clientPhaseTicks;
-	public boolean clientRunning;
-	/** Batches whose fines the scrubber holds, towards the next yellowcake it gives back (0..FINES_EVERY). */
-	int fines;
-	/** The step whose one-off sound (load, discharge) was last heard; -2 until the first update from the server. */
-	int heardPhase = -2;
-	/** Where each step sounds (template offsets). */
-	static final int[] FEED_PART = {1, 1, 2}, HEATER_PART = {1, -1, 3}, MOTOR_PART = {1, 0, 0}, DISCHARGE_PART = {2, -1, 6};
-	/** The loops come in as their starts end (heaters 1.5 s, paddles 3 s). */
-	static final int HEATER_LOOP_DELAY = 28, PADDLES_LOOP_DELAY = 58, FILL_LOOP_DELAY = 10;
-	final LoopSound heaters = new LoopSound(() -> IASounds.soundDryerHeatStart, () -> IASounds.soundDryerHeatLoop, () -> IASounds.soundDryerHeatStop,
-			HEATER_LOOP_DELAY);
-	/**
-	 * Where the effects come out, in template blocks from the trigger block's corner (as the model draws them): the
-	 * steam from over the rain cap of the vent stack (model x 4.5..5, y 8.3..8.44, z 9..10), the yellowcake's dust out
-	 * of the spout over the drum station's drum (model x 4.2..5.2, y 3.1, z 10.5..11.5).
-	 */
-	static final double[] STEAM_AT = {2.63, 3.25, 4.75}, DUST_AT = {3.0, 0.55, 5.35};
-	/** The yellowcake pouring into the drum at the station, from the yellowcake port's part under it. */
-	final LoopSound drumFill = new LoopSound(() -> IASounds.soundDryerFillStart, () -> IASounds.soundDryerFillLoop, () -> IASounds.soundDryerFillStop,
-			FILL_LOOP_DELAY);
-	final LoopSound paddles = new LoopSound(() -> IASounds.soundDryerDryStart, () -> IASounds.soundDryerDryLoop, () -> IASounds.soundDryerDryStop,
-			PADDLES_LOOP_DELAY);
-
-	public TileIndustrialDryer()
-	{
-		condensate.setCanFill(false);
-		condensate.setCanDrain(true);
 	}
 
+	final Tank water = new Tank(WATER_CAPACITY, null), steam = new Tank(SUPPLY_CAPACITY, () -> IAContent.fluidSteam), solution = new Tank(SUPPLY_CAPACITY, () -> IAContent.fluidStrippingSolution);
+	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
+	int phase = PHASE_LOAD, phaseTicks, state = STATE_IDLE;
+	/** The chamber's heat, 0 to 1. */
+	float heat;
+	/** Whether the batch under way is washed, and the washed batches whose dust is still in the scrubber. */
+	boolean washing;
+	int fines;
+	/** This tick: whether there was any energy (the lamps), and whether the heaters ran on it. */
+	boolean fed, electric;
+	boolean redstoneInverted;
+	int drumState = DRUM_NONE, drumTicks;
+	int sent = -1;
 
-	/** An item port: the feed only takes the wet concentrate in, the discharge only gives the yellowcake out. */
+	// ---------- client ----------
+	public int clientState, clientPhase, clientDrum;
+	public boolean clientPowered, clientHeating;
+	/** The step whose one-off sound (load, discharge) was last heard; -1 until the server's first word. */
+	int heardPhase = -1;
+	/** The fan's turn and speed, and the heaters' glow, 0 to 1. */
+	public float turn, speed, glow;
+	private AxisAlignedBB renderBox;
+
+	/** Where each sound plays: the elevator's foot, a heater, the middle of the chamber, the filling hood. */
+	static final int[] FEED_PART = {0, 0, -1}, HEATER_PART = {-5, 0, 1}, CHAMBER_PART = {-3, 1, 1}, HOOD_PART = {-2, 0, 5};
+	/** The loops come in as their starts end (heaters 1.5 s, paddles 3 s). */
+	final LoopSound heaterSound = new LoopSound(() -> IASounds.soundDryerHeatStart, () -> IASounds.soundDryerHeatLoop, () -> IASounds.soundDryerHeatStop, 86);
+	final LoopSound paddleSound = new LoopSound(() -> IASounds.soundDryerDryStart, () -> IASounds.soundDryerDryLoop, () -> IASounds.soundDryerDryStop, 69);
+	final LoopSound fillSound = new LoopSound(() -> IASounds.soundDryerFillStart, () -> IASounds.soundDryerFillLoop, () -> IASounds.soundDryerFillStop, 10);
+
+	// ---------- ports ----------
+	/** An item port: one slot, in or out. */
 	class ItemPort implements IItemHandler
 	{
 		final int slot;
@@ -252,17 +237,12 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		}
 	}
 
-	final ItemPort wetPort = new ItemPort(SLOT_WET, true), drumPort = new ItemPort(SLOT_DRUM_EMPTY, true);
-
-	/**
-	 * The yellowcake port: the full drums first, then the loose yellowcake, but that only while no drum is waiting or
-	 * being filled, as the station takes it.
-	 */
-	final IItemHandler yellowcakePort = new IItemHandler()
+	/** The yellowcake's port: the full drums first, then the loose yellowcake, but that only while there are no drums to put it in. */
+	class YellowcakePort extends ItemPort
 	{
-		int slot(int i)
+		YellowcakePort()
 		{
-			return i == 0 ? SLOT_DRUM_FULL : drumsInUse() ? -1 : SLOT_YELLOWCAKE;
+			super(SLOT_YELLOWCAKE, false);
 		}
 
 		@Override
@@ -274,363 +254,301 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		@Override
 		public ItemStack getStackInSlot(int i)
 		{
-			return slot(i) < 0 ? ItemStack.EMPTY : inventory.getStackInSlot(slot(i));
-		}
-
-		@Override
-		public ItemStack insertItem(int i, ItemStack stack, boolean simulate)
-		{
-			return stack;
+			return i == 0 ? beltPort.getStackInSlot(0) : drumsInUse() ? ItemStack.EMPTY : super.getStackInSlot(0);
 		}
 
 		@Override
 		public ItemStack extractItem(int i, int amount, boolean simulate)
 		{
-			return slot(i) < 0 ? ItemStack.EMPTY : inventory.extractItem(slot(i), amount, simulate);
+			return i == 0 ? beltPort.extractItem(0, amount, simulate) : drumsInUse() ? ItemStack.EMPTY : super.extractItem(0, amount, simulate);
 		}
+	}
 
-		@Override
-		public int getSlotLimit(int i)
-		{
-			return 64;
-		}
+	final ItemPort wetPort = new ItemPort(SLOT_WET, true), drumPort = new ItemPort(SLOT_DRUM_EMPTY, true), beltPort = new ItemPort(SLOT_DRUM_FULL, false), yellowcakePort = new YellowcakePort();
 
-		@Override
-		public boolean isItemValid(int i, ItemStack stack)
-		{
-			return false;
-		}
-	};
-
-	/** Drums at the station: the yellowcake goes into them rather than out loose. */
 	boolean drumsInUse()
 	{
 		return !inventory.getStackInSlot(SLOT_DRUM_EMPTY).isEmpty() || !inventory.getStackInSlot(SLOT_DRUM_FILLING).isEmpty();
 	}
 
-	@Override
-	public String boundsName()
+	ItemPort itemPort(int port)
 	{
-		return "industrial_dryer";
+		switch(port)
+		{
+			case IndustrialDryerStructure.PORT_WET: return wetPort;
+			case IndustrialDryerStructure.PORT_DRUM: return drumPort;
+			case IndustrialDryerStructure.PORT_YELLOWCAKE: return yellowcakePort;
+			case IndustrialDryerStructure.PORT_BELT: return beltPort;
+			default: return null;
+		}
+	}
+
+	FluidTank portTank(int port)
+	{
+		switch(port)
+		{
+			case IndustrialDryerStructure.PORT_WATER: return water;
+			case IndustrialDryerStructure.PORT_STEAM: return steam;
+			case IndustrialDryerStructure.PORT_SOLUTION: return solution;
+			default: return null;
+		}
 	}
 
 	boolean portServes(Capability<?> cap, EnumFacing side)
 	{
 		int port = getPort();
-		boolean right;
-		if(cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			right = port == IndustrialDryerStructure.PORT_CONDENSATE;
-		else if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-			right = port == IndustrialDryerStructure.PORT_WET || port == IndustrialDryerStructure.PORT_YELLOWCAKE || port == IndustrialDryerStructure.PORT_DRUM;
-		else if(cap == CapabilityEnergy.ENERGY)
-			right = port == IndustrialDryerStructure.PORT_ENERGY;
-		else
-			return false;
-		if(!right)
-			return false;
-		EnumFacing face = portWorldFace();
-		return side == null || face == null || side == face;
+		if(cap == CapabilityEnergy.ENERGY)          // the socket on the cabinet's roof
+			return port == IndustrialDryerStructure.PORT_ENERGY && (side == null || side == EnumFacing.UP);
+		return (cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY && portTank(port) != null || cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY && itemPort(port) != null)
+				&& (side == null || side == portWorldFace());
 	}
 
 	@Override
 	public boolean hasCapability(Capability<?> cap, EnumFacing side)
 	{
-		if(portServes(cap, side) && getMaster() != null)
-			return true;
-		return super.hasCapability(cap, side);
+		return portServes(cap, side) && getMaster() != null || super.hasCapability(cap, side);
 	}
 
 	@Override
 	public <T> T getCapability(Capability<T> cap, EnumFacing side)
 	{
-		if(portServes(cap, side))
-		{
-			TileIndustrialDryer m = getMaster();
-			if(m != null)
-			{
-				if(cap == CapabilityEnergy.ENERGY)
-					return CapabilityEnergy.ENERGY.cast(m.energy);
-				if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(getPort() == IndustrialDryerStructure.PORT_WET ? m.wetPort
-							: getPort() == IndustrialDryerStructure.PORT_DRUM ? m.drumPort : m.yellowcakePort);
-				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.condensate);
-			}
-		}
-		return super.getCapability(cap, side);
+		TileIndustrialDryer m = portServes(cap, side) ? getMaster() : null;
+		if(m == null)
+			return super.getCapability(cap, side);
+		if(cap == CapabilityEnergy.ENERGY)
+			return CapabilityEnergy.ENERGY.cast(m.energy);
+		return cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY ? CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(m.itemPort(getPort()))
+				: CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(m.portTank(getPort()));
 	}
 
+	static boolean isOutlet(int port)
+	{
+		return port == IndustrialDryerStructure.PORT_WATER || port == IndustrialDryerStructure.PORT_YELLOWCAKE || port == IndustrialDryerStructure.PORT_BELT;
+	}
+
+	/** The output ports push into what stands in front of them: a pipe, a chest, a conveyor. */
+	void push()
+	{
+		TileIndustrialDryer m = getMaster();
+		EnumFacing face = portWorldFace();
+		if(m == null || face == null)
+			return;
+		ItemPort items = m.itemPort(getPort());
+		if(items == null ? m.water.getFluidAmount() <= 0 : items.extractItem(0, 1, true).isEmpty() && (items.getSlots() < 2 || items.extractItem(1, 1, true).isEmpty()))
+			return;
+		TileEntity out = loadedTile(world, pos.offset(face));
+		if(out == null)
+			return;
+		if(items == null)
+		{
+			IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
+			int taken = target == null ? 0 : target.fill(m.water.drainInternal(PUSH_PER_TICK, false), true);
+			if(taken > 0)
+				m.water.drainInternal(taken, true);
+			return;
+		}
+		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
+		for(int i = 0; target != null && i < items.getSlots(); i++)
+		{
+			ItemStack one = items.extractItem(i, 1, true);
+			if(!one.isEmpty() && ItemHandlerHelper.insertItem(target, one, true).isEmpty())
+			{
+				ItemHandlerHelper.insertItem(target, items.extractItem(i, 1, false), false);
+				return;
+			}
+		}
+	}
+
+	// ---------- each tick ----------
 	@Override
 	public void update()
 	{
-		// parts with nothing to do on this side leave the tick list (TickRetire): the master, the output ports and the animated parts stay
-		if(TickRetire.idle(this, world.isRemote ? isMaster() || isPart(HEATER_PART) || isPart(MOTOR_PART) || isPart(DISCHARGE_PART) : isMaster() || getPort() == IndustrialDryerStructure.PORT_CONDENSATE || getPort() == IndustrialDryerStructure.PORT_YELLOWCAKE))
+		// parts with nothing to do on this side leave the tick list (TickRetire)
+		boolean outlet = isOutlet(getPort());
+		if(TickRetire.idle(this, isMaster() || (world.isRemote ? isPart(HEATER_PART) || isPart(CHAMBER_PART) || isPart(HOOD_PART) : outlet)))
 			return;
 		if(world.isRemote)
 		{
+			TileIndustrialDryer m = getMaster();
 			if(isMaster())
 				updateClient();
-			TileIndustrialDryer m = isPart(HEATER_PART) || isPart(MOTOR_PART) || isPart(DISCHARGE_PART) ? getMaster() : null;
-			if(isPart(HEATER_PART))
-				heaters.update(this, m != null && m.clientRunning && m.clientPhase == PHASE_HEAT);
-			else if(isPart(MOTOR_PART))
-				paddles.update(this, m != null && m.clientRunning && m.clientPhase == PHASE_DRY);
-			else if(isPart(DISCHARGE_PART))
-				drumFill.update(this, m != null && m.clientDrumState == DRUM_POURING);
+			else if(isPart(HEATER_PART))
+				heaterSound.update(this, m != null && m.clientHeating);
+			else if(isPart(CHAMBER_PART))
+				paddleSound.update(this, m != null && m.clientState == STATE_RUNNING && m.clientPhase == PHASE_DRY);
+			else if(isPart(HOOD_PART))
+				fillSound.update(this, m != null && m.clientDrum == DRUM_POURING);
 			return;
 		}
-		int port = getPort();
-		if(port == IndustrialDryerStructure.PORT_CONDENSATE)
-			pushCondensate();
-		else if(port == IndustrialDryerStructure.PORT_YELLOWCAKE && world.getTotalWorldTime() % 8 == 0)
-			pushYellowcake();
+		if(outlet && world.getTotalWorldTime() % (getPort() == IndustrialDryerStructure.PORT_WATER ? 1 : 8) == 0)
+			push();
 		if(isMaster())
 		{
-			handleContainers();
 			process();
 			loadDrums();
-			sync();
+			if(sent != clientKey())
+			{
+				sent = clientKey();
+				IBlockState st = world.getBlockState(pos);
+				world.notifyBlockUpdate(pos, st, st, 2);
+			}
 		}
+	}
+
+	/** What the client is told of, all in one number: it changes only from step to step. */
+	private int clientKey()
+	{
+		return ((((state * 4 + phase) * 8 + drumState) * 4 + drumsWaiting()) * 2 + (fed ? 1 : 0)) * 2 + (electric ? 1 : 0);
 	}
 
 	// ---------- the batch ----------
 	void process()
 	{
 		int before = state;
-		progressed = noPower = outputFull = noInput = false;
+		fed = energy.getEnergyStored() > 0;
+		electric = false;
+		boolean worked = false;
 		if(signalled() != redstoneInverted)
-		{
 			state = STATE_DISABLED;
-			if(state != before)
-				markDirty();
-			return;
-		}
-		switch(phase)
+		else if(phase != PHASE_LOAD || phaseTicks > 0 || canStart())
 		{
-			case PHASE_LOAD:
-				load();
-				break;
-			case PHASE_HEAT:
-				if(step(HEAT_ENERGY, HEAT_TICKS))
-					next(PHASE_DRY);
-				break;
-			case PHASE_DRY:
-				dry();
-				break;
-			case PHASE_DISCHARGE:
-				if(step(DISCHARGE_ENERGY, DISCHARGE_TICKS))
-				{
-					// The scrubber's fines go out with the batch once it holds a yellowcake's worth
-					int extra = fines >= FINES_EVERY ? 1 : 0;
-					fines -= extra * FINES_EVERY;
-					output(SLOT_YELLOWCAKE, new ItemStack(IAContent.itemYellowcake, YELLOWCAKE_PER_BATCH + extra));
-					next(PHASE_LOAD);
-				}
-				break;
+			boolean drying = phase == PHASE_DRY;
+			worked = drying ? dry() : energy.use(MOTOR_ENERGY);
+			state = worked ? STATE_RUNNING : STATE_NO_POWER;
+			if(worked && !drying)
+				move();
 		}
-		if(progressed)
-			state = STATE_RUNNING;
-		else if(noPower)
-			state = STATE_NO_POWER;
-		else if(outputFull)
-			state = STATE_OUTPUT_FULL;
-		else if(noInput)
+		if(!worked)
+		{
+			heat = Math.max(0, heat - 1F / COOL_TICKS);
+			if(state != STATE_NO_POWER)
+				energy.use(IDLE_ENERGY);
+		}
+		if(state != before || worked || heat > 0)
+			markDirty();
+	}
+
+	/** Whether the batch to load would be washed: only then can it bring one more yellowcake. */
+	private boolean canWash()
+	{
+		return solution.getFluidAmount() >= SOLUTION_PER_BATCH;
+	}
+
+	/** A batch starts only with room for all it gives, so it never stops half way; it sets the state when it cannot. */
+	boolean canStart()
+	{
+		int cakes = YELLOWCAKE_PER_BATCH + (fines + (canWash() ? 1 : 0) >= FINES_EVERY ? 1 : 0);
+		if(inventory.getStackInSlot(SLOT_WET).getCount() < WET_PER_BATCH)
 			state = STATE_NO_INPUT;
+		else if(water.getCapacity() - water.getFluidAmount() < WATER_PER_BATCH || inventory.getStackInSlot(SLOT_YELLOWCAKE).getCount() + cakes > 64)
+			state = STATE_OUTPUT_FULL;
 		else
-			state = STATE_IDLE;
-		if(state != before)
-			markDirty();
+			return true;
+		return false;
 	}
 
-	/**
-	 * A batch only goes in with room for its whole output (yellowcake and condensate), so it never stops halfway
-	 * because of a full output. The rotary valve takes the batch at the start of the step.
-	 */
-	void load()
+	/** A tick of loading (the batch and its wash are taken at the start) or of discharging (the yellowcake is there at the end). */
+	private void move()
 	{
-		if(phaseTicks == 0)
+		if(phase == PHASE_LOAD && phaseTicks == 0)
 		{
-			if(inventory.getStackInSlot(SLOT_WET).getCount() < WET_PER_BATCH)
-			{
-				noInput = true;
-				return;
-			}
-			int out = YELLOWCAKE_PER_BATCH + (fines + 1 >= FINES_EVERY ? 1 : 0);
-			if(condensate.getCapacity() - condensate.getFluidAmount() < CONDENSATE_PER_BATCH
-					|| !canOutput(SLOT_YELLOWCAKE, new ItemStack(IAContent.itemYellowcake, out)))
-			{
-				outputFull = true;
-				return;
-			}
-			if(!energy.use(LOAD_ENERGY))
-			{
-				noPower = true;
-				return;
-			}
 			inventory.extractItem(SLOT_WET, WET_PER_BATCH, false);
-			progressed = true;
-			phaseTicks = 1;
-			markDirty();
+			washing = canWash();
+			if(washing)
+				solution.drainInternal(SOLUTION_PER_BATCH, true);
+		}
+		if(++phaseTicks < (phase == PHASE_LOAD ? LOAD_TICKS : DISCHARGE_TICKS))
 			return;
-		}
-		if(step(LOAD_ENERGY, LOAD_TICKS))
-			next(PHASE_HEAT);
-	}
-
-	/** The water leaves the concentrate evenly over the step and reaches the condensate tank as it condenses. */
-	void dry()
-	{
-		if(!step(DRY_ENERGY, DRY_TICKS))
+		if(phase == PHASE_DISCHARGE)
 		{
-			if(progressed)
-				condense(phaseTicks);
-			return;
+			int extra = fines >= FINES_EVERY ? 1 : 0;
+			fines -= extra * FINES_EVERY;
+			inventory.setStackInSlot(SLOT_YELLOWCAKE, new ItemStack(IAContent.itemYellowcake, inventory.getStackInSlot(SLOT_YELLOWCAKE).getCount() + YELLOWCAKE_PER_BATCH + extra));
 		}
-		condense(DRY_TICKS);
-		// The scrubber has caught this batch's fines
-		fines++;
-		next(PHASE_DISCHARGE);
-	}
-
-	void condense(int ticks)
-	{
-		int out = CONDENSATE_PER_BATCH * ticks / DRY_TICKS - CONDENSATE_PER_BATCH * (ticks - 1) / DRY_TICKS;
-		if(out > 0)
-			condensate.fillInternal(new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, out), true);
-	}
-
-	/** One tick of a timed step, if there is power for it; true when the step is done. */
-	boolean step(int energyPerTick, int ticks)
-	{
-		if(!energy.use(energyPerTick))
-		{
-			noPower = true;
-			return false;
-		}
-		progressed = true;
-		phaseTicks++;
-		markDirty();
-		return phaseTicks >= ticks;
-	}
-
-	void next(int phase)
-	{
-		this.phase = phase;
+		phase = phase == PHASE_LOAD ? PHASE_DRY : PHASE_LOAD;
 		phaseTicks = 0;
-		markDirty();
 	}
 
-	// ---------- containers and ports ----------
-	/** Bucket slots, like IE's: empty containers take the condensate. */
-	void handleContainers()
+	/** A tick of heating up, or of drying once hot; false without the power for it. With steam the energy only turns the motors. */
+	private boolean dry()
 	{
-		ItemStack in = inventory.getStackInSlot(SLOT_CONDENSATE_IN);
-		if(!in.isEmpty() && condensate.getFluidAmount() > 0)
+		boolean cold = heat < 1, hasSteam = steam.getFluidAmount() >= STEAM_PER_TICK;
+		if(!energy.use(MOTOR_ENERGY + (hasSteam ? 0 : cold ? HEAT_ENERGY : HOLD_ENERGY)))
+			return false;
+		if(hasSteam)
+			steam.drainInternal(STEAM_PER_TICK, true);
+		electric = !hasSteam;
+		if(cold)
 		{
-			FluidActionResult r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), condensate, Integer.MAX_VALUE, null, false);
-			if(r.isSuccess() && canOutput(SLOT_CONDENSATE_OUT, r.getResult()))
-			{
-				r = FluidUtil.tryFillContainer(ItemHandlerHelper.copyStackWithSize(in, 1), condensate, Integer.MAX_VALUE, null, true);
-				output(SLOT_CONDENSATE_OUT, r.getResult());
-				in.shrink(1);
-				inventory.setStackInSlot(SLOT_CONDENSATE_IN, in);
-			}
+			heat += 1F / HEAT_TICKS;
+			if(heat > .9999F)          // the sum of the steps may fall a hair short
+				heat = 1;
+			return true;
 		}
-	}
-
-	boolean canOutput(int slot, ItemStack stack)
-	{
-		ItemStack o = inventory.getStackInSlot(slot);
-		return stack.isEmpty() || o.isEmpty() || ItemHandlerHelper.canItemStacksStack(o, stack) && o.getCount() + stack.getCount() <= o.getMaxStackSize();
-	}
-
-	void output(int slot, ItemStack stack)
-	{
-		if(stack.isEmpty())
-			return;
-		ItemStack o = inventory.getStackInSlot(slot);
-		if(o.isEmpty())
-			inventory.setStackInSlot(slot, stack.copy());
-		else
+		// the water comes evenly as it dries
+		int out = WATER_PER_BATCH * (phaseTicks + 1) / DRY_TICKS - WATER_PER_BATCH * phaseTicks / DRY_TICKS;
+		if(out > 0)
+			water.fillInternal(new FluidStack(FluidRegistry.WATER, out), true);
+		if(++phaseTicks >= DRY_TICKS)
 		{
-			o = o.copy();
-			o.grow(stack.getCount());
-			inventory.setStackInSlot(slot, o);
+			if(washing)
+				fines++;
+			washing = false;
+			phase = PHASE_DISCHARGE;
+			phaseTicks = 0;
 		}
+		return true;
 	}
 
-	/** The condensate port empties its tank into whatever accepts fluid on its face. */
-	void pushCondensate()
+	@Override
+	public float arrowDone()
 	{
-		TileIndustrialDryer m = getMaster();
-		EnumFacing face = portWorldFace();
-		if(m == null || face == null || m.condensate.getFluidAmount() <= 0)
-			return;
-		TileEntity out = loadedTile(world, pos.offset(face));
-		if(out == null || !out.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite()))
-			return;
-		IFluidHandler target = out.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, face.getOpposite());
-		if(target == null)
-			return;
-		FluidStack offer = m.condensate.drainInternal(PUSH_PER_TICK, false);
-		int taken = offer == null ? 0 : target.fill(offer, true);
-		if(taken > 0)
-			m.condensate.drainInternal(taken, true);
+		return ((phase == PHASE_LOAD ? 0 : phase == PHASE_DRY ? LOAD_TICKS : LOAD_TICKS + DRY_TICKS) + phaseTicks) / (float)batchTicks();
 	}
 
-	/**
-	 * The drum loading station: the conveyor brings the next empty drum from the port to under the discharge
-	 * (DRUM_ARRIVE_TICKS), the drum takes the loose yellowcake up to its capacity, and once full goes on, sealed, into the
-	 * output (DRUM_LEAVE_TICKS, the next drum waits for it).
-	 */
+	// ---------- the drums ----------
+	/** Drums the client shows waiting on the conveyor: there is room for two. */
+	private int drumsWaiting()
+	{
+		return Math.min(2, inventory.getStackInSlot(SLOT_DRUM_EMPTY).getCount());
+	}
+
 	void loadDrums()
 	{
 		ItemStack drum = inventory.getStackInSlot(SLOT_DRUM_FILLING);
-		switch(drumState)
+		if(drumState == DRUM_LEAVING)
 		{
-			case DRUM_ARRIVING:
-				if(drum.isEmpty())
-					drumState = DRUM_NONE;
-				else if(++drumTicks >= DRUM_ARRIVE_TICKS)
-					drumState = DRUM_FILLING;
-				return;
-			case DRUM_LEAVING:
-				if(++drumTicks >= DRUM_LEAVE_TICKS)
-					drumState = DRUM_NONE;
-				return;
-			case DRUM_FILLING:
-			case DRUM_POURING:
-				if(drum.isEmpty())
-				{
-					drumState = DRUM_NONE;
-					return;
-				}
-				break;
-			default:
-				if(drum.isEmpty())
-				{
-					if(inventory.getStackInSlot(SLOT_DRUM_EMPTY).isEmpty())
-						return;
-					inventory.setStackInSlot(SLOT_DRUM_FILLING, inventory.extractItem(SLOT_DRUM_EMPTY, 1, false));
-					drumState = DRUM_ARRIVING;
-					drumTicks = 0;
-					return;
-				}
-				drumState = DRUM_FILLING;
+			if(++drumTicks >= DRUM_LEAVE_TICKS)
+				drumState = DRUM_NONE;
+			return;
 		}
+		if(drum.isEmpty())
+		{
+			drumState = DRUM_NONE;
+			if(inventory.getStackInSlot(SLOT_DRUM_EMPTY).isEmpty())
+				return;
+			inventory.setStackInSlot(SLOT_DRUM_FILLING, inventory.extractItem(SLOT_DRUM_EMPTY, 1, false));
+			drumState = DRUM_ARRIVING;
+			drumTicks = 0;
+			return;
+		}
+		if(drumState == DRUM_ARRIVING && ++drumTicks < DRUM_ARRIVE_TICKS)
+			return;
+		if(drumState != DRUM_POURING)
+			drumState = DRUM_FILLING;
 		int n = ItemConcentrateDrum.contents(drum);
 		if(n >= TileConcentrateDrum.CAPACITY)
 		{
-			if(inventory.getStackInSlot(SLOT_DRUM_FULL).isEmpty())
-			{
-				inventory.setStackInSlot(SLOT_DRUM_FULL, drum);
-				inventory.setStackInSlot(SLOT_DRUM_FILLING, ItemStack.EMPTY);
-				world.playSound(null, MultiblockIndustrialDryer.instance.toWorld(getTriggerPos(), facing, mirrored, DISCHARGE_PART[0], DISCHARGE_PART[1], DISCHARGE_PART[2]), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.BLOCKS, .7F, .6F);
-				drumState = DRUM_LEAVING;
-				drumTicks = 0;
-			}
+			drumState = DRUM_FILLING;
+			if(!inventory.getStackInSlot(SLOT_DRUM_FULL).isEmpty())
+				return;
+			inventory.setStackInSlot(SLOT_DRUM_FULL, drum);
+			inventory.setStackInSlot(SLOT_DRUM_FILLING, ItemStack.EMPTY);
+			world.playSound(null, partPos(HOOD_PART), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.BLOCKS, .7F, .6F);
+			drumState = DRUM_LEAVING;
+			drumTicks = 0;
 			return;
 		}
-		// The loose yellowcake pours into the drum a little at a time, from the spout over it
 		if(inventory.getStackInSlot(SLOT_YELLOWCAKE).isEmpty())
 		{
 			drumState = DRUM_FILLING;
@@ -647,95 +565,94 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		inventory.setStackInSlot(SLOT_DRUM_FILLING, ItemConcentrateDrum.withContents(n + 1));
 	}
 
-	/** The conveyor runs while a drum rides it (client). */
-	public boolean drumMoving()
+	/** The drums' places along the conveyor (the model's X): under the hood, the two that wait; where they come in and go out; their step a tick. */
+	static final float[] DRUM_AT = {-59, -6, 46};
+	static final float DRUM_IN = 64.5F, DRUM_OUT = -65.5F, DRUM_STEP = 1.55F, DRUM_GAP = 15;
+	/** Client: the drums on the conveyor, the first one the furthest along, now and a tick ago; the one that leaves (NaN: none). */
+	final float[] drumX = new float[3], drumWas = new float[3];
+	int drums;
+	float leaving = Float.NaN, leavingWas;
+	int clientWaiting;
+	public boolean beltRuns;
+
+	/** How many drums show, and the first one's place: the hood's stays free while no drum is on its way there. */
+	private int drumsShown()
 	{
-		return clientDrumState == DRUM_ARRIVING || clientDrumState == DRUM_LEAVING;
+		return clientWaiting + firstPlace(1, 0);
 	}
 
-	/**
-	 * Where the drum shows, as a template {dx, dz} shift from under the discharge (where the model has it), or null when
-	 * there is none (client). Arriving, it comes off the port onto the conveyor (DRUM_PORT_DX) and down it (DRUM_RUN_DZ);
-	 * leaving, it goes on into the output (DRUM_OUT_DZ). Each move eases in and out.
-	 */
-	public float[] drumShift(float partialTicks)
+	private int firstPlace(int atHood, int behind)
 	{
-		switch(clientDrumState)
+		return clientDrum == DRUM_NONE || clientDrum == DRUM_LEAVING ? behind : atHood;
+	}
+
+	private void moveDrums()
+	{
+		System.arraycopy(drumX, 0, drumWas, 0, drums);
+		leavingWas = leaving;
+		beltRuns = false;
+		if(!Float.isNaN(leaving))
 		{
-			case DRUM_ARRIVING:
-			{
-				float t = ease((clientDrumTicks + partialTicks) / DRUM_ARRIVE_TICKS) * (DRUM_PORT_DX + DRUM_RUN_DZ);
-				return t < DRUM_PORT_DX ? new float[]{DRUM_PORT_DX - t, -DRUM_RUN_DZ} : new float[]{0, t - DRUM_PORT_DX - DRUM_RUN_DZ};
-			}
-			case DRUM_FILLING:
-			case DRUM_POURING:
-				return new float[]{0, 0};
-			case DRUM_LEAVING:
-				return new float[]{0, ease((clientDrumTicks + partialTicks) / DRUM_LEAVE_TICKS) * DRUM_OUT_DZ};
-			default:
-				return null;
+			beltRuns = true;
+			leaving -= DRUM_STEP;
+			if(leaving <= DRUM_OUT)
+				leaving = Float.NaN;
 		}
-	}
-
-	static float ease(float t)
-	{
-		t = Math.max(0, Math.min(1, t));
-		return t * t * (3 - 2 * t);
-	}
-
-	/**
-	 * The yellowcake port hands the full drums, then the loose yellowcake (while no drums are in use), to whatever takes
-	 * items on its face (conveyor, hopper, chest).
-	 */
-	void pushYellowcake()
-	{
-		TileIndustrialDryer m = getMaster();
-		EnumFacing face = portWorldFace();
-		if(m == null || face == null)
-			return;
-		TileEntity out = loadedTile(world, pos.offset(face));
-		if(out == null || !out.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite()))
-			return;
-		IItemHandler target = out.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, face.getOpposite());
-		if(target == null)
-			return;
-		for(int i = 0; i < 2; i++)
+		int shown = Math.min(3, drumsShown());
+		drums = Math.min(drums, shown);
+		if(drums < shown && (drums == 0 || drumX[drums - 1] <= DRUM_IN - DRUM_GAP))
+			drumX[drums] = drumWas[drums++] = DRUM_IN;
+		for(int i = 0; i < drums; i++)
 		{
-			ItemStack one = m.yellowcakePort.extractItem(i, 1, true);
-			if(!one.isEmpty() && ItemHandlerHelper.insertItem(target, one, true).isEmpty())
+			float to = DRUM_AT[Math.min(2, i + firstPlace(0, 1))];
+			if(drumX[i] > to)
 			{
-				ItemHandlerHelper.insertItem(target, m.yellowcakePort.extractItem(i, 1, false), false);
-				return;
+				drumX[i] = Math.max(to, drumX[i] - DRUM_STEP);
+				beltRuns = true;
 			}
 		}
 	}
 
-	public void toggleRedstone()
+	/** The drums to draw, by their place along the conveyor (NaN: none there); the last one is on its way out. */
+	public static final int DRUMS_SHOWN = 4;
+
+	public float drumAt(int i, float partialTicks)
 	{
-		redstoneInverted = !redstoneInverted;
-		markDirty();
+		if(i == 3)
+			return leavingWas + (leaving - leavingWas) * partialTicks;
+		return i < drums ? drumWas[i] + (drumX[i] - drumWas[i]) * partialTicks : Float.NaN;
 	}
 
 	/** Hammer on the redstone port: invert the redstone control, like IE's machines, and say so in the chat. */
 	@Override
 	public boolean hammerUseSide(EnumFacing side, EntityPlayer player, float hitX, float hitY, float hitZ)
 	{
-		if(getPort() != IndustrialDryerStructure.PORT_REDSTONE)
-			return false;
-		TileIndustrialDryer m = getMaster();
+		TileIndustrialDryer m = getPort() == IndustrialDryerStructure.PORT_REDSTONE ? getMaster() : null;
 		if(m == null)
 			return false;
 		if(!world.isRemote)
 		{
-			m.toggleRedstone();
+			m.redstoneInverted = !m.redstoneInverted;
+			m.markDirty();
 			player.sendStatusMessage(new TextComponentTranslation(m.redstoneInverted ? "chat.immersiveatomic.redstone.inverted" : "chat.immersiveatomic.redstone.normal"), false);
 		}
 		return true;
 	}
 
-	/** The items in the slots drop; fluids and energy are lost. */
+	/** Whether there is a batch in the chamber. */
+	boolean loaded()
+	{
+		return phase != PHASE_LOAD || phaseTicks > 0;
+	}
+
+	/** The items drop, the batch in the chamber too, still wet; fluids and energy are lost. */
+	@Override
 	public void dropContents()
 	{
+		if(loaded())
+			Block.spawnAsEntity(world, pos, new ItemStack(IAContent.itemWetConcentrate, WET_PER_BATCH));
+		phase = PHASE_LOAD;
+		phaseTicks = 0;
 		for(int i = 0; i < SLOTS; i++)
 		{
 			ItemStack s = inventory.getStackInSlot(i);
@@ -751,36 +668,83 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		return inventory;
 	}
 
-	/** condensate tank, energy, phase, phase ticks, state, redstone mode, the scrubber's fines. */
+	/** Water, steam, stripping solution, energy, and the chamber's heat in thousandths. */
 	public int[] guiValues()
 	{
-		return new int[]{condensate.getFluidAmount(), energy.getEnergyStored(), phase, phaseTicks, state, redstoneInverted ? 1 : 0, fines};
+		return new int[]{water.getFluidAmount(), steam.getFluidAmount(), solution.getFluidAmount(), energy.getEnergyStored(), Math.round(heat * 1000)};
 	}
 
-	/** Chamber temperature (°C) at a point of the batch: it rises while heating, holds while drying, falls while cooling. */
-	public static int temperature(int phase, int ticks)
+	// ---------- client ----------
+	private void updateClient()
 	{
-		float f;
-		switch(phase)
-		{
-			case PHASE_HEAT: f = Math.min(1, ticks / (float)HEAT_TICKS); break;
-			case PHASE_DRY: f = 1; break;
-			case PHASE_DISCHARGE: f = 1 - Math.min(1, ticks / (float)DISCHARGE_TICKS); break;
-			default: f = 0;
-		}
-		return Math.round(ROOM_TEMPERATURE + (DRYING_TEMPERATURE - ROOM_TEMPERATURE) * f);
+		boolean working = clientState == STATE_RUNNING;
+		speed = working ? Math.min(1, speed + .04F) : Math.max(0, speed - .04F);
+		turn = (turn + speed / 10) % 1;
+		glow = clientHeating ? Math.min(1, glow + .025F) : Math.max(0, glow - .0125F);
+		moveDrums();
+		immersiveatomic.client.ChimneyEffects.dryer(this, working && clientPhase == PHASE_DRY, clientDrum == DRUM_POURING);
+		if(!working || heardPhase == clientPhase)
+			return;
+		heardPhase = clientPhase;
+		if(clientPhase == PHASE_LOAD)
+			playAt(FEED_PART, IASounds.soundDryerLoad);
+		else if(clientPhase == PHASE_DISCHARGE)
+			playAt(HOOD_PART, IASounds.soundDryerDischarge);
 	}
 
-	/** Length of each step, in ticks. */
-	public static int phaseLength(int phase)
+	private BlockPos partPos(int[] part)
 	{
-		switch(phase)
-		{
-			case PHASE_LOAD: return LOAD_TICKS;
-			case PHASE_HEAT: return HEAT_TICKS;
-			case PHASE_DRY: return DRY_TICKS;
-			default: return DISCHARGE_TICKS;
-		}
+		return layout().toWorld(getTriggerPos(), facing, mirrored, part[0], part[1], part[2]);
+	}
+
+	private void playAt(int[] part, SoundEvent sound)
+	{
+		BlockPos p = partPos(part);
+		world.playSound(p.getX() + .5, p.getY() + .5, p.getZ() + .5, sound, SoundCategory.BLOCKS, 1, 1, false);
+	}
+
+	/** World point of a point of the Blockbench model, in its units. */
+	public Vec3d modelPoint(double x, double y, double z)
+	{
+		int turns = layout().turns(facing);
+		int[] ex = layout().rotate(1, 0, turns, mirrored), ez = layout().rotate(0, 1, turns, mirrored);
+		double u = (z + 48) / 16 - 5.5, v = (72 - x) / 16 - 3.5;       // from the trigger's middle, reference orientation
+		BlockPos t = getTriggerPos();
+		return new Vec3d(t.getX() + .5 + ex[0] * u + ez[0] * v, t.getY() + y / 16 - 1, t.getZ() + .5 + ex[1] * u + ez[1] * v);
+	}
+
+	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */
+	@Override
+	public boolean shoudlPlaySound(String sound)
+	{
+		LoopSound s = ownSound();
+		return s != null && s.shouldPlay(this, sound);
+	}
+
+	private LoopSound ownSound()
+	{
+		return isPart(HEATER_PART) ? heaterSound : isPart(CHAMBER_PART) ? paddleSound : isPart(HOOD_PART) ? fillSound : null;
+	}
+
+	private void stopSound()
+	{
+		LoopSound s = world != null && world.isRemote ? ownSound() : null;
+		if(s != null)
+			s.stop(this);
+	}
+
+	@Override
+	public void invalidate()
+	{
+		super.invalidate();
+		stopSound();
+	}
+
+	@Override
+	public void onChunkUnload()
+	{
+		super.onChunkUnload();
+		stopSound();
 	}
 
 	// ---------- saving and syncing ----------
@@ -794,16 +758,18 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		if(nbt.hasKey("machine"))
 		{
 			NBTTagCompound m = nbt.getCompoundTag("machine");
-			NBTTagCompound inv = m.getCompoundTag("inventory");
-			inv.setInteger("Size", SLOTS);
-			inventory.deserializeNBT(inv);
-			readTank(condensate, m.getCompoundTag("condensate"));
+			inventory.deserializeNBT(m.getCompoundTag("inventory"));
+			readTank(water, m.getCompoundTag("water"));
+			readTank(steam, m.getCompoundTag("steam"));
+			readTank(solution, m.getCompoundTag("solution"));
 			energy.set(m.getInteger("energy"));
 			phase = m.getInteger("phase");
 			phaseTicks = m.getInteger("phaseTicks");
 			state = m.getInteger("state");
-			redstoneInverted = m.getBoolean("redstoneInverted");
+			heat = m.getFloat("heat");
+			washing = m.getBoolean("washing");
 			fines = m.getInteger("fines");
+			redstoneInverted = m.getBoolean("redstoneInverted");
 			drumState = m.getInteger("drumState");
 			drumTicks = m.getInteger("drumTicks");
 		}
@@ -822,13 +788,17 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		{
 			NBTTagCompound m = new NBTTagCompound();
 			m.setTag("inventory", inventory.serializeNBT());
-			m.setTag("condensate", condensate.writeToNBT(new NBTTagCompound()));
+			m.setTag("water", water.writeToNBT(new NBTTagCompound()));
+			m.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
+			m.setTag("solution", solution.writeToNBT(new NBTTagCompound()));
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("phase", phase);
 			m.setInteger("phaseTicks", phaseTicks);
 			m.setInteger("state", state);
-			m.setBoolean("redstoneInverted", redstoneInverted);
+			m.setFloat("heat", heat);
+			m.setBoolean("washing", washing);
 			m.setInteger("fines", fines);
+			m.setBoolean("redstoneInverted", redstoneInverted);
 			m.setInteger("drumState", drumState);
 			m.setInteger("drumTicks", drumTicks);
 			nbt.setTag("machine", m);
@@ -836,7 +806,49 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		return nbt;
 	}
 
-	/** The client needs the part (which block of the structure, how it is turned) and, on the master, the batch's step. */
+	void writeClient(NBTTagCompound nbt)
+	{
+		writePart(nbt);
+		if(!isMaster())
+			return;
+		nbt.setByte("state", (byte)state);
+		nbt.setByte("phase", (byte)phase);
+		nbt.setByte("drum", (byte)drumState);
+		nbt.setByte("waiting", (byte)drumsWaiting());
+		nbt.setBoolean("powered", fed);
+		nbt.setBoolean("heating", electric);
+	}
+
+	void readClient(NBTTagCompound nbt, boolean loaded)
+	{
+		readPart(nbt);
+		renderBox = null;
+		if(!isMaster())
+			return;
+		clientState = nbt.getByte("state");
+		clientPhase = nbt.getByte("phase");
+		clientWaiting = nbt.getByte("waiting");
+		clientPowered = nbt.getBoolean("powered");
+		clientHeating = nbt.getBoolean("heating");
+		int drum = nbt.getByte("drum");
+		if(!loaded && drum == DRUM_LEAVING && clientDrum != DRUM_LEAVING && drums > 0)
+		{
+			leaving = leavingWas = drumX[0];
+			drums--;
+			System.arraycopy(drumX, 1, drumX, 0, drums);
+			System.arraycopy(drumWas, 1, drumWas, 0, drums);
+		}
+		clientDrum = drum;
+		if(loaded)
+		{
+			// just come into sight: each drum in its place, and no sound of a step already under way
+			heardPhase = clientState == STATE_RUNNING ? clientPhase : -1;
+			drums = Math.min(3, drumsShown());
+			for(int i = 0; i < drums; i++)
+				drumX[i] = drumWas[i] = DRUM_AT[Math.min(2, i + firstPlace(0, 1))];
+		}
+	}
+
 	@Override
 	public NBTTagCompound getUpdateTag()
 	{
@@ -849,7 +861,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	public void handleUpdateTag(NBTTagCompound nbt)
 	{
 		super.readFromNBT(nbt);
-		readClient(nbt);
+		readClient(nbt, true);
 	}
 
 	@Override
@@ -865,187 +877,21 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	{
 		int ox = dx, oy = dy, oz = dz;
 		EnumFacing of = facing;
-		boolean om = mirrored, heaters = heatersOn();
-		readClient(pkt.getNbtCompound());
-		// Redrawn when the part changes; the whole machine when the heaters' faces light up or go dark (every part draws a slice)
+		boolean om = mirrored;
+		readClient(pkt.getNbtCompound(), false);
 		if(ox != dx || oy != dy || oz != dz || of != facing || om != mirrored)
 			world.markBlockRangeForRenderUpdate(pos, pos);
-		if(isMaster() && heaters != heatersOn())
-		{
-			world.markBlockRangeForRenderUpdate(pos.add(-3, -2, -3), pos.add(3, 2, 3));
-		}
 	}
 
-	void writeClient(NBTTagCompound nbt)
-	{
-		writePart(nbt);
-		if(isMaster())
-		{
-			nbt.setInteger("phase", phase);
-			nbt.setInteger("phaseTicks", phaseTicks);
-			nbt.setBoolean("running", state == STATE_RUNNING);
-			nbt.setInteger("drum", drumState);
-			nbt.setInteger("drumTicks", drumTicks);
-		}
-	}
-
-	void readClient(NBTTagCompound nbt)
-	{
-		readPart(nbt);
-		if(nbt.hasKey("phase"))
-		{
-			int p = nbt.getInteger("phase");
-			// The client counts the ticks of a step itself; the server's count only corrects it on a new step or a drift
-			if(p != clientPhase || Math.abs(nbt.getInteger("phaseTicks") - clientPhaseTicks) > 4)
-				clientPhaseTicks = nbt.getInteger("phaseTicks");
-			clientPhase = p;
-			clientRunning = nbt.getBoolean("running");
-			int d = nbt.getInteger("drum");
-			if(d != clientDrumState || Math.abs(nbt.getInteger("drumTicks") - clientDrumTicks) > 4)
-				clientDrumTicks = nbt.getInteger("drumTicks");
-			clientDrumState = d;
-			// Joining in the middle of a step does not replay its sound
-			if(heardPhase == -2)
-				heardPhase = p;
-		}
-	}
-
-	/** Sent when the step or the running change, and every 2 s while running. */
-	void sync()
-	{
-		boolean running = state == STATE_RUNNING;
-		if(phase != sentPhase || running != sentRunning || drumState != sentDrumState || world.getTotalWorldTime() % 40 == 0 && running)
-		{
-			sentDrumState = drumState;
-			sentPhase = phase;
-			sentRunning = running;
-			IBlockState st = world.getBlockState(pos);
-			world.notifyBlockUpdate(pos, st, st, 2);
-		}
-	}
-
-	// ---------- client: sound ----------
-
-	/**
-	 * Master, client side, every tick: the step's clock, and the one-off sounds of the steps that start with a
-	 * movement (the rotary valve lets the batch in, the discharge valve lets it out), once per batch.
-	 */
-	void updateClient()
-	{
-		if(clientRunning && clientPhaseTicks < phaseLength(clientPhase))
-			clientPhaseTicks++;
-		if(drumMoving() && clientDrumTicks < (clientDrumState == DRUM_ARRIVING ? DRUM_ARRIVE_TICKS : DRUM_LEAVE_TICKS))
-			clientDrumTicks++;
-		effects();
-		if(!clientRunning || clientPhase == heardPhase || heardPhase == -2)
-			return;
-		heardPhase = clientPhase;
-		if(clientPhaseTicks > 20)
-			return;
-		if(clientPhase == PHASE_LOAD)
-			playAt(FEED_PART, IASounds.soundDryerLoad);
-		else if(clientPhase == PHASE_DISCHARGE)
-			playAt(DISCHARGE_PART, IASounds.soundDryerDischarge);
-	}
-
-	/** The heaters are on while they heat the chamber up and while they hold it hot for the drying (client, master). */
-	public boolean heatersOn()
-	{
-		return clientRunning && (clientPhase == PHASE_HEAT || clientPhase == PHASE_DRY);
-	}
-
-	/**
-	 * Steam out of the condenser while it dries (a wisp while the chamber heats up and while it cools), the yellowcake's
-	 * dust at the discharge port while it pours.
-	 */
-	void effects()
-	{
-		if(!immersiveatomic.client.ViewDistance.particles(pos))
-			return;
-		java.util.Random r = world.rand;
-		if(clientDrumState == DRUM_POURING)
-			dust(r);
-		if(!clientRunning)
-			return;
-		int every = clientPhase == PHASE_DRY ? 2 : clientPhase == PHASE_HEAT && clientPhaseTicks > HEAT_TICKS / 2 || clientPhase == PHASE_DISCHARGE ? 8 : 0;
-		if(every > 0 && r.nextInt(every) == 0)
-		{
-			Vec3d p = templatePoint(STEAM_AT[0] + (r.nextDouble() - .5) * .4, STEAM_AT[1], STEAM_AT[2] + (r.nextDouble() - .5) * .4);
-			world.spawnParticle(EnumParticleTypes.CLOUD, p.x, p.y, p.z, (r.nextDouble() - .5) * .02, .06 + r.nextDouble() * .04, (r.nextDouble() - .5) * .02);
-		}
-	}
-
-	/** Yellowcake falling from the spout over the drum station. */
-	void dust(java.util.Random r)
-	{
-		for(int k = 0; k < 6; k++)
-		{
-			// A thick stream from the spout down into the drum, spreading a little as it falls
-			double fall = r.nextDouble(), spread = .1 + .14 * fall;
-			Vec3d p = templatePoint(DUST_AT[0] + (r.nextDouble() - .5) * spread, DUST_AT[1] - fall * .55, DUST_AT[2] + (r.nextDouble() - .5) * spread);
-			// The redstone particle takes its colour in the speed arguments
-			world.spawnParticle(EnumParticleTypes.REDSTONE, p.x, p.y, p.z, .9, .78, .18);
-		}
-	}
-
-	/** World point of a point given in template blocks from the trigger block's corner (any turn, mirrored or not). */
-	Vec3d templatePoint(double x, double y, double z)
-	{
-		int turns = MultiblockIndustrialDryer.instance.turns(facing);
-		int[] ex = MachineStructure.rotate(1, 0, turns, mirrored), ez = MachineStructure.rotate(0, 1, turns, mirrored);
-		BlockPos t = getTriggerPos();
-		double u = x - .5, v = z - .5;
-		return new Vec3d(t.getX() + .5 + ex[0] * u + ez[0] * v, t.getY() + y, t.getZ() + .5 + ex[1] * u + ez[1] * v);
-	}
-
-	void playAt(int[] part, SoundEvent sound)
-	{
-		BlockPos p = MultiblockIndustrialDryer.instance.toWorld(getTriggerPos(), facing, mirrored, part[0], part[1], part[2]);
-		world.playSound(p.getX() + .5, p.getY() + .5, p.getZ() + .5, sound, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
-	}
-
-	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */
-	@Override
-	public boolean shoudlPlaySound(String sound)
-	{
-		if(isPart(HEATER_PART))
-			return heaters.shouldPlay(this, sound);
-		if(isPart(DISCHARGE_PART))
-			return drumFill.shouldPlay(this, sound);
-		return isPart(MOTOR_PART) && paddles.shouldPlay(this, sound);
-	}
-
-	void stopSound()
-	{
-		if(world == null || !world.isRemote)
-			return;
-		if(isPart(HEATER_PART))
-			heaters.stop(this);
-		else if(isPart(MOTOR_PART))
-			paddles.stop(this);
-		else if(isPart(DISCHARGE_PART))
-			drumFill.stop(this);
-	}
-
-	/** Stop the loop when the structure comes apart or the chunk unloads. */
-	@Override
-	public void invalidate()
-	{
-		super.invalidate();
-		stopSound();
-	}
-
-	@Override
-	public void onChunkUnload()
-	{
-		super.onChunkUnload();
-		stopSound();
-	}
-
-	/** The master draws the whole machine (any turn): 3 blocks each way, 2 down to the floor, 2 up to the condenser's top. */
+	/** The master's box covers the whole machine. */
 	@Override
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return isMaster() ? new AxisAlignedBB(pos.add(-3, -2, -3), pos.add(4, 3, 4)) : super.getRenderBoundingBox();
+		if(!isMaster())
+			return super.getRenderBoundingBox();
+		if(renderBox == null)
+			renderBox = new AxisAlignedBB(layout().toWorld(getTriggerPos(), facing, mirrored, IndustrialDryerStructure.SHAPE.minDx, IndustrialDryerStructure.SHAPE.minDy, IndustrialDryerStructure.SHAPE.minDz),
+					layout().toWorld(getTriggerPos(), facing, mirrored, IndustrialDryerStructure.SHAPE.maxDx, IndustrialDryerStructure.SHAPE.maxDy, IndustrialDryerStructure.SHAPE.maxDz)).grow(1);
+		return renderBox;
 	}
 }

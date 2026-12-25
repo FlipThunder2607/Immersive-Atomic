@@ -1,14 +1,9 @@
 package immersiveatomic.common.multiblock;
 
 /**
- * Sulfuric Acid Unit, block by block: 5 wide x 9 long x 8 high, 187 blocks (the new front, 07/12/2026). On a
- * scaffolding and steel sheetmetal floor, the contact process from the north end to the south end: the blower
- * (a steel block under a generator) and the instrument cabinet (heavy engineering, the redstone engineering at its
- * foot), the sulfur burner (reinforced blast bricks) beside the sulfur melter (iron and copper sheetmetal under a barrel, the
- * bucket elevator of steel fences behind it), the waste heat boiler (iron sheetmetal) under its steam drum (barrels),
- * the acid cooler (aluminium sheetmetal on scaffolding), the converter (steel sheetmetal round a chemical engineering core)
- * and the absorption tower (iron sheetmetal round the same core, the stack above) with the pump tank (iron sheetmetal, its
- * motor on top) beside it.
+ * Sulfuric Acid Unit, block by block: 5 deep x 9 long x 8 high, 202 blocks. The contact process from the left end (north) to the right:
+ * the sulfur pit and its bucket elevator, the burner and boiler in one lying body (reinforced chromite bricks, then steel) under the
+ * steam drum, the converter (steel) on its stand and the absorption tower (lead), with the acid pump and the cooler (lead) behind them.
  *
  * Offsets are relative to the trigger (redstone engineering block, at the cabinet's foot on the back, one block above
  * the floor; hit with the hammer), in the reference orientation (facing NORTH): the front is WEST, so the player stands
@@ -21,14 +16,10 @@ package immersiveatomic.common.multiblock;
 public final class SulfuricAcidUnitStructure
 {
 	/**
-	 * s steel scaffolding, S steel sheetmetal, I iron sheetmetal, a aluminium sheetmetal, c copper sheetmetal, i iron
-	 * sheetmetal slab (lower), H heavy engineering, l light engineering, R redstone engineering (trigger), G generator,
-	 * e aluminium sheetmetal slab (lower),
-	 * f steel fence, K reinforced blast brick, k its slab (lower), B metal barrel, p fluid pipe, Q chemical engineering (the acid-proof casing), T steel
-	 * block, . air (not checked).
-	 * layer 0 is the bottom, row 0 the north end.
-	 * Read from the dev world build, x200..204, y4..11, z457..465 (14/11/2026, the octagonal model's build); updated from
-	 * the build in the world "Saa S", x380..384, y4..11, z1246..1254 (28/11 and 07/12/2026).
+	 * s steel scaffolding, S steel sheetmetal, L lead sheetmetal (what the acid runs through), K reinforced chromite bricks, P fluid pump,
+	 * p fluid pipe, H heavy engineering, l light engineering, R redstone engineering (trigger), G generator, Q chemical engineering,
+	 * . air (not checked). layer 0 is the bottom, row 0 the north end.
+	 * Read from the build in the world "Saa S", x380..384, y4..11, z1246..1254 (24/12/2026).
 	 */
 	static final String[][] LAYERS = {
 			{ // y 4
@@ -39,68 +30,68 @@ public final class SulfuricAcidUnitStructure
 					"sSSSs",
 					"sSSSs",
 					"sSSSs",
-					"sSSSs",
-					"sSQSl"},
+					"sSSPs",
+					"sSQSQ"},
 			{ // y 5
-					".T.pR",
-					"KKKpH",
-					"KKKIf",
-					"IIppp",
-					"IIpss",
-					"SSSss",
-					"SQSss",
-					"IQIII",
-					"IIIII"},
+					"SSSSR",
+					"KKK.H",
+					"KKKSS",
+					"KKKGp",
+					"SSSsp",
+					"ssssp",
+					"ssssp",
+					"sssPp",
+					"ssspp"},
 			{ // y 6
 					".G..H",
 					"KKK.H",
-					"KKKcf",
-					"II...",
-					"II.aa",
-					"SSSaa",
-					"SQSaa",
-					"IQIII",
-					"IIIII"},
+					"KKKS.",
+					"KKK.p",
+					"SSSL.",
+					"SSSL.",
+					"SSSL.",
+					"LLL..",
+					"LLLp."},
 			{ // y 7
-					"....H",
-					"kkk.H",
-					"kkkIf",
-					".B...",
-					".B.ee",
-					"SSSee",
-					"SQSee",
-					"IQIli",
-					"IIIii"},
+					"...SH",
+					"KKKSH",
+					"KKKS.",
+					"KKKpp",
+					"SSSL.",
+					"SSSL.",
+					"SSSL.",
+					"LLLp.",
+					"LLLp."},
 			{ // y 8
 					".....",
-					".....",
-					"...Bf",
-					".....",
-					".....",
+					".S...",
+					".S...",
+					".S...",
+					".p...",
+					"SSSp.",
 					"SSS..",
-					"SQS..",
-					"IQIG.",
-					"III.."},
+					"LLL..",
+					"LLL.."},
 			{ // y 9
 					".....",
 					".....",
 					".....",
 					".....",
-					".....",
-					".....",
-					".....",
-					"III..",
-					"III.."},
+					".p...",
+					"SSSp.",
+					"SSSp.",
+					"LLLp.",
+					"LLLp."},
 			{ // y 10
 					".....",
 					".....",
 					".....",
 					".....",
-					".....",
-					".....",
-					".....",
-					"III..",
-					"III.."},
+					".p...",
+					".p...",
+					".p...",
+					"LLL..",
+					"LLL.."},
 			{ // y 11
 					".....",
 					".....",
@@ -132,7 +123,7 @@ public final class SulfuricAcidUnitStructure
 			{0, 0, 0, PORT_REDSTONE, 0, 0},
 	};
 
-	/** Master part (the waste heat boiler's front block, in the middle of the machine); holds the machine. */
+	/** Master part (the burner's back course, in the middle of the machine); holds the machine. */
 	public static final MachineStructure SHAPE = new MachineStructure(new int[]{-4, -1, 0}, new int[]{-3, 0, 3}, LAYERS, PORTS);
 
 	private SulfuricAcidUnitStructure()

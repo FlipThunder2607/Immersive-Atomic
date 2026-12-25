@@ -223,7 +223,7 @@ public class RenderPrecipitationUnit extends TileEntitySpecialRenderer<TilePreci
 		GlStateManager.translate(px, py, pz);
 		GlStateManager.rotate(angle, ax, ay, az);
 		GlStateManager.translate(-px, -py, -pz);
-		ModelLists.drawLit(state, part, light);
+		ModelLists.drawTurning(part, state, light);
 		GlStateManager.popMatrix();
 	}
 

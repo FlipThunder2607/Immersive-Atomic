@@ -9,6 +9,7 @@ import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
 import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.block.BlockChromiteStairs;
 import immersiveatomic.common.block.BlockIAOre;
+import immersiveatomic.common.block.BlockSaltOre;
 import immersiveatomic.common.block.BlockSheetmetalSlab;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -63,8 +64,11 @@ public final class IARawMaterials
 		}
 	}
 
-	public static Block zirconOreGranite, zirconOreSand, boraxOreTerracotta, boraxOreSand, tinOre, chromiteOre;
-	public static Item itemZirconOreGranite, itemZirconOreSand, itemBoraxOreTerracotta, itemBoraxOreSand, itemTinOre, itemChromiteOre;
+	public static Block zirconOreGranite, zirconOreSand, boraxOreTerracotta, boraxOreSand, tinOre, chromiteOre, haliteOre, saltCrust;
+	public static Item itemZirconOreGranite, itemZirconOreSand, itemBoraxOreTerracotta, itemBoraxOreSand, itemTinOre, itemChromiteOre, itemHaliteOre, itemSaltCrust, itemSalt;
+	/** Nine ingots each: IE's HOP graphite, and the nuclear graphite. */
+	public static Block graphiteBlock, nuclearGraphiteBlock;
+	public static Item itemGraphiteBlock, itemNuclearGraphiteBlock;
 	public static Item itemTinDust, itemChromiteDust;
 	/** The Acheson Furnace's refractory: chromite dust, sand and clay, fired in a furnace; four bricks make the block. */
 	public static Item itemRawChromiteBrick, itemChromiteBrick;
@@ -102,7 +106,11 @@ public final class IARawMaterials
 		boraxOreSand = new BlockIAOre("borax_ore_sand", BlockIAOre.Ground.SAND);
 		tinOre = new BlockIAOre("tin_ore", BlockIAOre.Ground.STONE);
 		chromiteOre = new BlockIAOre("chromite_ore", BlockIAOre.Ground.STONE);
-		event.getRegistry().registerAll(zirconOreGranite, zirconOreSand, boraxOreTerracotta, boraxOreSand, tinOre, chromiteOre);
+		haliteOre = new BlockSaltOre("halite_ore", BlockIAOre.Ground.STONE);
+		saltCrust = new BlockSaltOre("salt_crust", BlockIAOre.Ground.SAND);
+		graphiteBlock = metalBlock("graphite_block");
+		nuclearGraphiteBlock = metalBlock("nuclear_graphite_block");
+		event.getRegistry().registerAll(zirconOreGranite, zirconOreSand, boraxOreTerracotta, boraxOreSand, tinOre, chromiteOre, haliteOre, saltCrust, graphiteBlock, nuclearGraphiteBlock);
 		// provisional hardness, near IE's blast brick
 		chromiteBricks = brickBlock("chromite_bricks", 20f);
 		chromiteBrickStairs = new BlockChromiteStairs(chromiteBricks.getDefaultState());
@@ -161,6 +169,8 @@ public final class IARawMaterials
 		itemBoraxOreSand = block(event, boraxOreSand);
 		itemTinOre = block(event, tinOre);
 		itemChromiteOre = block(event, chromiteOre);
+		itemHaliteOre = block(event, haliteOre);
+		itemSaltCrust = block(event, saltCrust);
 	}
 
 	/** The storage blocks, then the sheet metal blocks, then their slabs, as IE's. */
@@ -169,6 +179,8 @@ public final class IARawMaterials
 		for(Metal m : Metal.values())
 			if(m.family)
 				m.storageItem = block(event, m.storage);
+		itemGraphiteBlock = block(event, graphiteBlock);
+		itemNuclearGraphiteBlock = block(event, nuclearGraphiteBlock);
 		for(Metal m : Metal.values())
 			if(m.family)
 				m.sheetmetalItem = block(event, m.sheetmetal);
@@ -217,6 +229,7 @@ public final class IARawMaterials
 		itemBoraxDust = IAContent.item(event, "borax_dust");
 		itemTinDust = IAContent.item(event, "tin_dust");
 		itemChromiteDust = IAContent.item(event, "chromite_dust");
+		itemSalt = IAContent.item(event, "salt");
 		itemRawChromiteBrick = IAContent.item(event, "raw_chromite_brick");
 		itemChromiteBrick = IAContent.item(event, "chromite_brick");
 		itemBoricAcid = IAContent.item(event, "boric_acid");
@@ -231,7 +244,7 @@ public final class IARawMaterials
 
 	public static Item[] oreItems()
 	{
-		return new Item[]{itemZirconOreGranite, itemZirconOreSand, itemBoraxOreTerracotta, itemBoraxOreSand, itemTinOre, itemChromiteOre};
+		return new Item[]{itemZirconOreGranite, itemZirconOreSand, itemBoraxOreTerracotta, itemBoraxOreSand, itemTinOre, itemChromiteOre, itemHaliteOre, itemSaltCrust};
 	}
 
 	public static Item[] metalBlockItems()
@@ -240,6 +253,8 @@ public final class IARawMaterials
 		for(Metal m : Metal.values())
 			if(m.family)
 				l.add(m.storageItem);
+		l.add(itemGraphiteBlock);
+		l.add(itemNuclearGraphiteBlock);
 		for(Metal m : Metal.values())
 			if(m.family)
 				l.add(m.sheetmetalItem);
@@ -276,7 +291,7 @@ public final class IARawMaterials
 
 	public static Item[] dustItems()
 	{
-		return new Item[]{itemZirconDust, itemBoraxDust, itemTinDust, itemChromiteDust, itemBoricAcid, itemBoronCarbide};
+		return new Item[]{itemZirconDust, itemBoraxDust, itemTinDust, itemChromiteDust, itemSalt, itemBoricAcid, itemBoronCarbide};
 	}
 
 	public static Item[] chromiteBrickItems()
@@ -317,14 +332,14 @@ public final class IARawMaterials
 		return new Item[]{itemZirconOreGranite, itemZirconOreSand, itemZirconDust, itemBoraxOreTerracotta, itemBoraxOreSand, itemBoraxDust,
 				Metal.ZIRCONIUM.ingot, Metal.ZIRCONIUM_NUCLEAR.ingot, Metal.HAFNIUM.ingot, Metal.FERROBORON.ingot,
 				itemZirconiumPrecipitate, itemHafniumPrecipitate, itemBoricAcid, itemBoronCarbide,
-				itemTinOre, itemTinDust, itemChromiteOre, itemChromiteDust, itemRawChromiteBrick, itemChromiteBrick, itemChromiteBricks, itemReinforcedChromiteBricks, Metal.TIN.ingot, Metal.FERROCHROME.ingot, Metal.STAINLESS_STEEL.ingot,
+				itemHaliteOre, itemSaltCrust, itemSalt, itemTinOre, itemTinDust, itemChromiteOre, itemChromiteDust, itemRawChromiteBrick, itemChromiteBrick, itemChromiteBricks, itemReinforcedChromiteBricks, Metal.TIN.ingot, Metal.FERROCHROME.ingot, Metal.STAINLESS_STEEL.ingot,
 				Metal.BORATED_STEEL.ingot, Metal.ZIRCALOY.ingot,
 				IAFuel.itemEnrichedUraniumDioxide, IAFuel.itemPowderDrum, IAFuel.itemEnrichedPowderDrum, IAFuel.itemGreenPellet, IAFuel.itemSinteredPellet, IAFuel.itemZircaloyTube, IAFuel.itemFuelRod,
 				IAFuel.itemFuelElement, IAFuel.itemMoldTube, IAFuel.itemHafniumControlRod};
 	}
 
 	// provisional amounts (balancing later)
-	public static final int ORE_DUST = 2, CRUSH_ENERGY = 4000, ARC_TICKS = 100, ARC_ENERGY = 512, PRESS_ENERGY = 2400;
+	public static final int ORE_DUST = 2, HALITE_SALT = 4, CRUSH_ENERGY = 4000, ARC_TICKS = 100, ARC_ENERGY = 512, PRESS_ENERGY = 2400;
 	/** Arc Furnace alloys: steel ingots per batch (stainless, borated: + 1 ferro-alloy), nuclear zirconium per Zircaloy batch. */
 	public static final int STEEL_PER_ALLOY = 3, ALLOY_OUT = 4, ZIRCONIUM_PER_ZIRCALOY = 6, ZIRCALOY_OUT = 8;
 
@@ -365,6 +380,10 @@ public final class IARawMaterials
 		OreDictionary.registerOre("ingotNuclearGraphite", IAContent.itemNuclearGraphite);
 		OreDictionary.registerOre("oreTin", tinOre);
 		OreDictionary.registerOre("oreChromite", chromiteOre);
+		OreDictionary.registerOre("oreSalt", haliteOre);
+		OreDictionary.registerOre("dustSalt", itemSalt);
+		OreDictionary.registerOre("blockGraphite", graphiteBlock);
+		OreDictionary.registerOre("blockNuclearGraphite", nuclearGraphiteBlock);
 		OreDictionary.registerOre("dustTin", itemTinDust);
 		OreDictionary.registerOre("dustChromite", itemChromiteDust);
 		for(Metal m : Metal.values())
@@ -387,6 +406,7 @@ public final class IARawMaterials
 		CrusherRecipe.addRecipe(new ItemStack(itemBoraxDust, ORE_DUST), "oreBorax", CRUSH_ENERGY);
 		CrusherRecipe.addRecipe(new ItemStack(itemTinDust, ORE_DUST), "oreTin", CRUSH_ENERGY);
 		CrusherRecipe.addRecipe(new ItemStack(itemChromiteDust, ORE_DUST), "oreChromite", CRUSH_ENERGY);
+		CrusherRecipe.addRecipe(new ItemStack(itemSalt, HALITE_SALT), "oreSalt", CRUSH_ENERGY);
 		CrusherRecipe.addRecipe(new ItemStack(itemTinDust), "ingotTin", CRUSH_ENERGY / 2);
 		// IE's Arc Furnace. Normal scale: the zircon to common zirconium (hafnium left in it), as IE's ores and dusts;
 		// the borax with iron and coke to ferroboron (the alloy the steel industry adds boron with)
@@ -416,6 +436,7 @@ public final class IARawMaterials
 		excavatorVein("Borax", IAConfig.ores.borax.excavator, new String[]{"oreBorax", "dustGypsum"}, new float[]{.8F, .2F});
 		excavatorVein("Cassiterite", IAConfig.ores.tin.excavator, new String[]{"oreTin", "oreIron", "gemQuartz"}, new float[]{.7F, .2F, .1F});
 		excavatorVein("Chromite", IAConfig.ores.chromite.excavator, new String[]{"oreChromite", "oreIron", "oreNickel"}, new float[]{.6F, .25F, .15F});
+		excavatorVein("Halite", IAConfig.ores.salt.excavator, new String[]{"oreSalt", "dustGypsum"}, new float[]{.85F, .15F});
 		IAFuel.recipes();
 	}
 

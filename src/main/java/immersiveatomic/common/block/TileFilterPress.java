@@ -59,7 +59,7 @@ import net.minecraftforge.items.ItemStackHandler;
  * pressurised while this one filters, so only the first batch waits for the pump.
  * The 28 filter slots must all hold a usable filter; every batch wears each filter by one.
  * Two feeds, one batch at a time: uranium slurry (crude solution + wet mineral residue) or neutralized sludge from
- * IE's Mixer (plain water + neutralization cake). The storage tank holds one of them at a time; a batch only starts
+ * the Neutralizer (plain water + neutralization cake). The storage tank holds one of them at a time; a batch only starts
  * when the solution tank and the residue slot can take its products.
  */
 public class TileFilterPress extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile

@@ -2,9 +2,12 @@ package immersiveatomic.client;
 
 import java.util.Random;
 
+import immersiveatomic.common.block.TileIndustrialDryer;
 import immersiveatomic.common.block.TileRowMachine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -15,14 +18,14 @@ import net.minecraft.world.World;
  */
 public final class ChimneyEffects
 {
-	static final double MOUTH_Y = 142, MOUTH_Z = 58, REDUCTION_X = -62, FLUORINATION_X = -67;
+	static final double MOUTH_Y = 142, MOUTH_Z = 58, REDUCTION_X = -62, FLUORINATION_X = -67, DRYER_X = -59;
 
 	private ChimneyEffects()
 	{
 	}
 
 	/** Whether to go on this tick, by the game's particle setting and the config's. */
-	private static boolean seen(TileRowMachine te)
+	private static boolean seen(TileEntity te)
 	{
 		int setting = Minecraft.getMinecraft().gameSettings.particleSetting;
 		return setting != 2 && ViewDistance.particles(te.getPos()) && (setting == 0 || te.getWorld().rand.nextBoolean());
@@ -48,6 +51,26 @@ public final class ChimneyEffects
 		Random r = te.getWorld().rand;
 		if(r.nextFloat() < .16F * strength)
 			rise(te, FLUORINATION_X, 1.1 + r.nextDouble() * .6, 60 + r.nextInt(24), .24F, .87F);
+	}
+
+	/** The Industrial Dryer's: the damp air its condenser lets go while it dries, and a little yellow dust under the hood as a drum fills. */
+	public static void dryer(TileIndustrialDryer te, boolean drying, boolean pouring)
+	{
+		if(!drying && !pouring || !seen(te))
+			return;
+		World world = te.getWorld();
+		Random r = world.rand;
+		if(drying && r.nextFloat() < .22F)
+		{
+			Vec3d from = te.modelPoint(DRYER_X + r.nextDouble() * 4 - 2, 86, 29 + r.nextDouble() * 4 - 2);
+			double height = 1 + r.nextDouble() * .5;
+			Minecraft.getMinecraft().effectRenderer.addEffect(new AchesonEffects.Fume(world, from, from.add(0, height * .6, 0), from.add((r.nextDouble() - .5) * .7, height, (r.nextDouble() - .5) * .7), 32 + r.nextInt(14), .3F, .95F));
+		}
+		if(pouring && r.nextFloat() < .3F)
+		{
+			Vec3d at = te.modelPoint(DRYER_X + r.nextDouble() * 8 - 4, 36, 8 + r.nextDouble() * 8 - 4);
+			world.spawnParticle(EnumParticleTypes.REDSTONE, at.x, at.y, at.z, .9, .75, .2);
+		}
 	}
 
 	/** One puff out of the mouth: straight up at first, then drifting. Height in blocks. */

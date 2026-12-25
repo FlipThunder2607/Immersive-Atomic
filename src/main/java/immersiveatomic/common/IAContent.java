@@ -83,6 +83,8 @@ public class IAContent
 	public static BlockHFKiln blockHFKiln;
 	public static BlockDeconversionUnit blockDeconversionUnit;
 	public static immersiveatomic.common.block.BlockElectrolyzer blockElectrolyzer;
+	public static immersiveatomic.common.block.BlockNeutralizer blockNeutralizer;
+	public static immersiveatomic.common.block.BlockDownsCell blockDownsCell;
 	/** The fuel line machines (line 3), one block each, in FuelLineStructure.ALL order. */
 	public static immersiveatomic.common.block.BlockFuelLine[] blockFuelLine;
 	public static immersiveatomic.common.block.BlockEnrichmentUnit blockEnrichmentUnit;
@@ -116,9 +118,7 @@ public class IAContent
 			{"lit_window", 2, 6, 3}, {"label", 2, 8, 2}, {"color_plate", 2, 4, 4}};
 	public static Item[] itemPanelModules;
 
-	/** The mod's creative tab; JEI also lists what is in it. Laid out in groups, one after the other (the user,
-	 * 01/11): structure, minerals, line 1, the extractor's plates, line 2, building blocks, engineering parts, computer
-	 * parts, then the buckets of our fluids; anything not in a group goes at the end. */
+	/** The mod's creative tab: the items by topic, in IACatalog's order, then the buckets of our fluids. */
 	public static final CreativeTabs TAB = new CreativeTabs(ImmersiveAtomic.MODID)
 	{
 		@Override
@@ -130,70 +130,16 @@ public class IAContent
 		@Override
 		public void displayAllRelevantItems(net.minecraft.util.NonNullList<ItemStack> list)
 		{
-			java.util.Set<Item> done = new java.util.HashSet<>();
-			java.util.List<Item> structure = new java.util.ArrayList<>(java.util.Arrays.asList(itemEngineering));
-			structure.add(itemLeadedGlass);
-			Item[][] groups = {
-					structure.toArray(new Item[0]),
-					{IAAssembly.itemInstrumentationWorkbench},
-					cat(new Item[]{itemFluoriteOre}, IARawMaterials.oreItems()),
-					IARawMaterials.metalBlockItems(),
-					{itemAgglomerate, itemAgglomerateBlock, itemAgglomerateTile, itemAgglomerateBricks, itemAgglomerateStairs, itemAgglomerateSlab,
-							itemPlaster, itemPlasterTile, itemPlasterBricks, itemPlasterStairs, itemPlasterSlab},
-					IARawMaterials.chromiteBrickItems(),
-					cat(IARawMaterials.ingotItems(), new Item[]{itemNuclearGraphite, IAAssembly.itemFerriteIngot}),
-					IARawMaterials.nuggetItems(),
-					cat(IARawMaterials.plateItems(), new Item[]{IAAssembly.itemSiliconWafer}),
-					cat(new Item[]{itemFluorite, itemFluoriteDust}, IARawMaterials.dustItems(),
-							new Item[]{IAAssembly.itemSilicon, IAAssembly.itemSilica, itemQuicklime, itemGypsum, itemYellowcake, itemUraniumDioxide, itemGreenSalt, itemDepletedUraniumOxide}),
-					cat(new Item[]{itemReagent, itemPrecipitatingAgent, itemFilter, itemWetConcentrate, itemConcentrateDrum, itemResidue,
-							itemNeutralizedResidue, itemCake, itemMixedDeposit, itemFluorinationAsh}, IARawMaterials.precipitateItems()),
-					IACrops.items(),
-					IAFuel.items(),
-					IAAssembly.blueprintGroup(),
-					cat(new Item[]{itemElectrodeSteel, itemElectrodeLeadSilver, itemElectrodeElectrum, itemUHPElectrode, itemRemoteManipulator, itemPrecisionBearing},
-							IAAssembly.partsGroup()),
-			};
-			for(Item[] group : groups)
-				group(list, group, done);
-			java.util.List<Item> computer = new java.util.ArrayList<>(java.util.Arrays.asList(IAAssembly.electronicsGroup()));
-			computer.addAll(java.util.Arrays.asList(itemComputerParts));
-			computer.add(itemLinkConnector);
-			computer.add(itemLinkRelay);
-			if(itemConduit != null)
-				computer.add(itemConduit);
-		if(itemDataCoil != null)
-			computer.add(itemDataCoil);
-			if(itemComputerDevices != null)
-				computer.addAll(java.util.Arrays.asList(itemComputerDevices));
-			if(itemPanelModules != null)
-				computer.addAll(java.util.Arrays.asList(itemPanelModules));
-			group(list, computer.toArray(new Item[0]), done);
+			IACatalog.fill(list);
 			// The buckets of our fluids
-			int start = list.size();
-			if(fluids != null)
-				for(Fluid f : fluids)
-					if(f != null && ImmersiveAtomic.MODID.equals(f.getStill().getNamespace()))
-					{
-						ItemStack bucket = net.minecraftforge.fluids.FluidUtil.getFilledBucket(new FluidStack(f, net.minecraftforge.fluids.Fluid.BUCKET_VOLUME));
-						if(!bucket.isEmpty())
-							list.add(bucket);
-					}
-			// Anything else of ours in this tab
-			start = list.size();
-			for(Item i : net.minecraftforge.fml.common.registry.ForgeRegistries.ITEMS)
-				if(!done.contains(i) && i.getCreativeTab() == this && !IARelease.hidden(i))
-					i.getSubItems(this, list);
+			for(Fluid f : IACatalog.fluidOrder())
+				if(ImmersiveAtomic.MODID.equals(f.getStill().getNamespace()))
+				{
+					ItemStack bucket = net.minecraftforge.fluids.FluidUtil.getFilledBucket(new FluidStack(f, net.minecraftforge.fluids.Fluid.BUCKET_VOLUME));
+					if(!bucket.isEmpty())
+						list.add(bucket);
+				}
 		}
-
-		void group(net.minecraft.util.NonNullList<ItemStack> list, Item[] items, java.util.Set<Item> done)
-		{
-			int start = list.size();
-			for(Item i : items)
-				if(i != null && done.add(i) && !IARelease.hidden(i))
-					i.getSubItems(this, list);
-		}
-
 	};
 
 	/** Shown by pick block, Hwyla/Jade and JEI (as the machine of its recipes) for every formed part; drawn as the
@@ -220,6 +166,7 @@ public class IAContent
 
 	/** The same for the Electrolyzer. */
 	public static Item itemElectrolyzer;
+	public static Item itemNeutralizer, itemDownsCell;
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
 	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite, itemUHPElectrode;
 	public static Item itemEnrichmentUnit;
@@ -247,7 +194,7 @@ public class IAContent
 	/** Items of the next steps of the line; no machine uses them yet. */
 	/** Parts of the engineering blocks' recipes: lead glass (a block, from IE's Arc Furnace), a hot cell's tongs, a precision bearing. */
 	public static Item itemLeadedGlass, itemRemoteManipulator, itemPrecisionBearing;
-	public static Item itemQuicklime, itemCake, itemPrecipitatingAgent, itemWetConcentrate, itemYellowcake, itemNeutralizedResidue;
+	public static Item itemQuicklime, itemCalciumChloride, itemCake, itemPrecipitatingAgent, itemWetConcentrate, itemYellowcake, itemNeutralizedResidue;
 
 	/** Mixed Metal Deposit: scraped off the Metal Extractor's plates; crushed in IE's Crusher into nuggets. */
 	public static Item itemMixedDeposit;
@@ -384,15 +331,6 @@ public class IAContent
 		return b;
 	}
 
-	/** Arrays joined, for the creative tab's groups. */
-	static Item[] cat(Item[]... parts)
-	{
-		java.util.List<Item> l = new java.util.ArrayList<>();
-		for(Item[] q : parts)
-			l.addAll(java.util.Arrays.asList(q));
-		return l.toArray(new Item[0]);
-	}
-
 	@SubscribeEvent
 	public static void onContainerOpen(net.minecraftforge.event.entity.player.PlayerContainerEvent.Open event)
 	{
@@ -449,6 +387,10 @@ public class IAContent
 		event.getRegistry().register(itemHFKiln);
 		itemElectrolyzer = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "electrolyzer").setTranslationKey(ImmersiveAtomic.MODID + ".electrolyzer");
 		event.getRegistry().register(itemElectrolyzer);
+		itemNeutralizer = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "neutralizer").setTranslationKey(ImmersiveAtomic.MODID + ".neutralizer");
+		event.getRegistry().register(itemNeutralizer);
+		itemDownsCell = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "downs_cell").setTranslationKey(ImmersiveAtomic.MODID + ".downs_cell");
+		event.getRegistry().register(itemDownsCell);
 		itemReductionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "reduction_unit").setTranslationKey(ImmersiveAtomic.MODID + ".reduction_unit");
 		event.getRegistry().register(itemReductionUnit);
 		itemHydrofluorinator = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "hydrofluorinator").setTranslationKey(ImmersiveAtomic.MODID + ".hydrofluorinator");
@@ -466,9 +408,7 @@ public class IAContent
 		itemAchesonFurnace = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "acheson_furnace").setTranslationKey(ImmersiveAtomic.MODID + ".acheson_furnace");
 		event.getRegistry().register(itemAchesonFurnace);
 		itemNuclearGraphite = item(event, "nuclear_graphite");
-		// The order of registration is the order of JEI's list (and of the creative tab, displayAllRelevantItems): by KIND,
-		// as IE's (the user, 14/11/2026): engineering blocks, ores, metal blocks, building blocks, ingots, plates, crystals and
-		// dusts, process materials (supplies, concentrates, residues, slags, precipitates), electrodes and parts, computers
+		// Only the order of registration; the creative tab's and JEI's is IACatalog's
 		// 1. Engineering blocks (what the machines are built from) and lead glass
 		itemEngineering = new Item[blockEngineering.length];
 		for(int i = 0; i < blockEngineering.length; i++)
@@ -515,6 +455,7 @@ public class IAContent
 		IARawMaterials.dusts(event);
 		IAAssembly.dusts(event);
 		itemQuicklime = item(event, "quicklime");
+		itemCalciumChloride = item(event, "calcium_chloride");
 		itemGypsum = item(event, "gypsum");
 		itemYellowcake = item(event, "yellowcake");
 		itemUraniumDioxide = item(event, "uranium_dioxide");
@@ -639,6 +580,12 @@ public class IAContent
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReconversionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reconversion_unit"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TilePelletPress.class, new ResourceLocation(ImmersiveAtomic.MODID, "pellet_press"));
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileAchesonFurnace.class, new ResourceLocation(ImmersiveAtomic.MODID, "acheson_furnace"));
+		blockNeutralizer = new immersiveatomic.common.block.BlockNeutralizer();
+		event.getRegistry().register(blockNeutralizer);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileNeutralizer.class, new ResourceLocation(ImmersiveAtomic.MODID, "neutralizer"));
+		blockDownsCell = new immersiveatomic.common.block.BlockDownsCell();
+		event.getRegistry().register(blockDownsCell);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileDownsCell.class, new ResourceLocation(ImmersiveAtomic.MODID, "downs_cell"));
 		blockReductionUnit = new immersiveatomic.common.block.BlockReductionUnit();
 		event.getRegistry().register(blockReductionUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReductionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reduction_unit"));
@@ -739,6 +686,8 @@ public class IAContent
 		MultiblockHandler.registerMultiblock(MultiblockHFKiln.instance);
 		MultiblockHandler.registerMultiblock(MultiblockDeconversionUnit.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockElectrolyzer.instance);
+		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockNeutralizer.instance);
+		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockDownsCell.instance);
 		for(immersiveatomic.common.multiblock.MultiblockFuelLine m : immersiveatomic.common.multiblock.MultiblockFuelLine.ALL)
 			if(IARelease.forms(m.structure))
 				MultiblockHandler.registerMultiblock(m);

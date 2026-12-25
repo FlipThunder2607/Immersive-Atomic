@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.2-dev.120"
+version = "0.2.2-dev.125"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -140,11 +140,11 @@ task precipitationUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
 }
 check.dependsOn precipitationUnitStructureTest
 
-task industrialDryerStructureTest(type: JavaExec, dependsOn: testClasses) {
-    main = 'immersiveatomic.common.multiblock.IndustrialDryerStructureTest'
+task industrialDryerTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.IndustrialDryerTest'
     classpath = sourceSets.test.runtimeClasspath
 }
-check.dependsOn industrialDryerStructureTest
+check.dependsOn industrialDryerTest
 
 task sulfuricAcidUnitStructureTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.SulfuricAcidUnitStructureTest'
@@ -197,6 +197,16 @@ task hydrofluorinatorTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn hydrofluorinatorTest
+task neutralizerTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.NeutralizerTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn neutralizerTest
+task downsCellTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.DownsCellTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn downsCellTest
 task fluorinationUnitTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.FluorinationUnitTest'
     classpath = sourceSets.test.runtimeClasspath

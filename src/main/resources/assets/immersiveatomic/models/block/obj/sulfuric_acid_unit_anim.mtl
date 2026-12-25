@@ -1,14 +1,17 @@
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
 newmtl burner_firebox_glow
 map_Kd #burner_firebox_glow
 
 newmtl burner_flame
 map_Kd #burner_flame
 
-newmtl burner_sight_glass
-map_Kd #burner_sight_glass
+newmtl converter_catalyst_hot
+map_Kd #converter_catalyst_hot
 
-newmtl converter_bed_lit
-map_Kd #converter_bed_lit
+newmtl converter_gas
+map_Kd #converter_gas
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
@@ -16,9 +19,6 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl red_led
-map_Kd #red_led
-
-newmtl sheetmetal_copper
-map_Kd #sheetmetal_copper
+newmtl sulfuric_acid_unit_sulfuric_acid_unit
+map_Kd #sulfuric_acid_unit_sulfuric_acid_unit
 

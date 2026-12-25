@@ -81,14 +81,29 @@ public class ReductionUnitTest
 						check(shape.isLadder(dx, dy, dz), who + ": an empty part that is no ladder");
 					}
 		Map<BlockPos, IBlockState> before = new HashMap<>(world.blocks);
+		Map<BlockPos, Integer> halves = new HashMap<>();
+		world.tiles.forEach((p, te) -> {
+			if(te instanceof TileEntityIESlab)
+				halves.put(p, ((TileEntityIESlab)te).slabType);
+		});
+		for(BlockPos p : halves.keySet())
+		{
+			TileEntityIESlab slab = (TileEntityIESlab)world.getTileEntity(p);
+			slab.slabType = 1 - slab.slabType;
+			check(!m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": a slab in the other half at " + p);
+			slab.slabType = halves.get(p);
+		}
 		BlockPos some = m.toWorld(trigger, facing, mirror, shape.masterDx, shape.masterDy, shape.masterDz);
 		IBlockState kept = world.getBlockState(some);
 		world.setBlockState(some, Blocks.AIR.getDefaultState());
 		check(!m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": unfinished");
 		world.setBlockState(some, kept);
-		world.setBlockState(ladder, kept);
-		check(!m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": something in the ladder's way");
-		world.setBlockState(ladder, Blocks.AIR.getDefaultState());
+		if(ladder != null)
+		{
+			world.setBlockState(ladder, kept);
+			check(!m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": something in the ladder's way");
+			world.setBlockState(ladder, Blocks.AIR.getDefaultState());
+		}
 		check(m.createStructure(world, trigger, EnumFacing.UP, new EnrichmentUnitTest.Player(world)), who + ": forms");
 		int parts = 0, masters = 0;
 		for(TileEntity te : world.tiles.values())
@@ -100,16 +115,18 @@ public class ReductionUnitTest
 				check(t.getFacing() == facing && t.isMirrored() == mirror && t.getTriggerPos().equals(trigger), who + ": part");
 			}
 		check(parts == shape.totalParts() && masters == 1, who + ": " + parts + " parts, " + masters + " masters");
-		IBlockState climbed = world.getBlockState(ladder);
-		check(climbed.getBlock().isLadder(climbed, world, ladder, null) && !climbed.getBlock().isLadder(climbed, world, some, null), who + ": the ladder");
+		if(ladder != null)
+		{
+			IBlockState climbed = world.getBlockState(ladder);
+			check(climbed.getBlock().isLadder(climbed, world, ladder, null) && !climbed.getBlock().isLadder(climbed, world, some, null), who + ": the ladder");
+		}
 		then.accept(world);
 		world.setBlockState(some, Blocks.AIR.getDefaultState());
 		before.remove(some);
 		for(Map.Entry<BlockPos, IBlockState> e : before.entrySet())
 			check(world.getBlockState(e.getKey()) == e.getValue(), who + ": not put back at " + e.getKey() + ": " + world.getBlockState(e.getKey()));
-		check(world.isAirBlock(ladder), who + ": the ladder's cell is empty again");
-		for(TileEntity te : world.tiles.values())
-			check(!(te instanceof TileEntityIESlab) || ((TileEntityIESlab)te).slabType == 1, who + ": slab half");
+		check(ladder == null || world.isAirBlock(ladder), who + ": the ladder's cell is empty again");
+		halves.forEach((p, half) -> check(((TileEntityIESlab)world.getTileEntity(p)).slabType == half, who + ": slab half at " + p));
 		for(IngredientStack stack : m.getTotalMaterials())
 			check(!stack.stack.isEmpty(), "an empty material");
 	}

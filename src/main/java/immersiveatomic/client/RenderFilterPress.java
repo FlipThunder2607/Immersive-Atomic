@@ -230,7 +230,7 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 			float dz = (mirrored ? -1 : 1) * offsets.get(i) * f;
 			// the pinion turns as it rolls along the rack: angle = distance / radius
 			float turn = i == pinion ? (float)Math.toDegrees(dz / PINION_RADIUS) : 0;
-			draw(te, models.get(i), state, pos, dz, isCloth.get(i) ? clothColour(te.clientWear[slot]) : null, turn, mirrored ? 1 - PINION_Z : PINION_Z);
+			draw(te, models.get(i), state, pos, dz, isCloth.get(i) ? clothColour(te.clientWear[slot]) : null, turn, i != pinion ? 0 : mirrored ? 1 - PINION_Z : PINION_Z);
 		}
 		// The belt runs while the solids are on it
 		IBakedModel b = fall >= 0 ? (mirrored ? beltRunningMirrored : beltRunning) : (mirrored ? beltMirrored : belt);
@@ -338,7 +338,10 @@ public class RenderFilterPress extends TileEntitySpecialRenderer<TileFilterPress
 			GlStateManager.translate(0, -PINION_Y, -axisZ);
 		}
 		// compiled once (ModelLists), lit by the master's light: rebuilding ~1,800 faces with smooth light every frame cost the frame rate
-		ModelLists.drawShaded(state, model, light, tint);   // block shading by face direction, or the parts look flat
+		if(axisZ != 0)                                      // the pinion: the shade follows its turn
+			ModelLists.drawTurning(model, state, light);
+		else
+			ModelLists.drawShaded(state, model, light, tint);   // block shading by face direction, or the parts look flat
 		GlStateManager.popMatrix();
 	}
 

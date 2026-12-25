@@ -156,7 +156,7 @@ public class RenderReductionUnit extends TileEntitySpecialRenderer<TileReduction
 				MATRIX.put(part.gl(t));
 				MATRIX.flip();
 				GlStateManager.multMatrix(MATRIX);
-				ModelLists.draw(state, PARTS.get(part.key));
+				ModelLists.drawTurning(PARTS.get(part.key), state, light);
 				GlStateManager.popMatrix();
 			}
 			float full = te.heapLast + (te.heapShown - te.heapLast) * partialTicks;

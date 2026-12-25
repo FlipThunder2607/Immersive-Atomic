@@ -1,6 +1,7 @@
 {
   "textures": {
     "#acheson_marcas_portas": "immersiveatomic:blocks/acheson_marcas_portas",
+    "#common_beam": "immersiveatomic:blocks/common_beam",
     "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
     "#common_pipes": "immersiveatomic:blocks/common_pipes",
     "#electrolyzer_base": "immersiveatomic:blocks/electrolyzer_base",

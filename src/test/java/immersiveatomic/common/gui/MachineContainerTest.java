@@ -92,14 +92,15 @@ public class MachineContainerTest
 			check(client.got[1] == v, v + " came as " + client.got[1]);
 		}
 
-		int[] slots = {2, 1, 0, 1, 2, 7, 1, 2, 0, 1, 4, 2, 5};
+		int[] slots = {2, 1, 0, 1, 2, 4, 1, 2, 0, 1, 4, 2, 5, 2, 2};
 		MachineContainer[] all = {new ContainerChemicalProcessor(inv, new TileChemicalProcessor()), new ContainerFilterPress(inv, new TileFilterPress()),
 				new ContainerChemicalSeparator(inv, new TileChemicalSeparator()), new ContainerMetalExtractor(inv, new TileMetalExtractor()),
 				new ContainerPrecipitationUnit(inv, new TilePrecipitationUnit()), new ContainerIndustrialDryer(inv, new TileIndustrialDryer()),
 				new ContainerSulfuricAcidUnit(inv, new TileSulfuricAcidUnit()), new ContainerHFKiln(inv, new TileHFKiln()),
 				new ContainerElectrolyzer(inv, new TileElectrolyzer()), new ContainerDeconversionUnit(inv, new TileDeconversionUnit()),
 				new ContainerReductionUnit(inv, new immersiveatomic.common.block.TileReductionUnit()), new ContainerHydrofluorinator(inv, new immersiveatomic.common.block.TileHydrofluorinator()),
-				new ContainerFluorinationUnit(inv, new immersiveatomic.common.block.TileFluorinationUnit())};
+				new ContainerFluorinationUnit(inv, new immersiveatomic.common.block.TileFluorinationUnit()), new ContainerNeutralizer(inv, new immersiveatomic.common.block.TileNeutralizer()),
+				new ContainerDownsCell(inv, new immersiveatomic.common.block.TileDownsCell())};
 		for(int i = 0; i < all.length; i++)
 			check(all[i].inventorySlots.size() == slots[i] + 36, all[i].getClass().getSimpleName() + " has " + (all[i].inventorySlots.size() - 36) + " slots");
 		System.out.println("MachineContainerTest OK");

@@ -1,6 +1,7 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube_column",
   "textures": {
-    "all": "immersiveatomic:blocks/depleted_uranium_block"
+    "end": "immersiveatomic:blocks/depleted_uranium_block_top",
+    "side": "immersiveatomic:blocks/depleted_uranium_block_side"
   }
 }

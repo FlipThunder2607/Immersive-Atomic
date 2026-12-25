@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "immersiveatomic:nuclear_graphite_block"
+    }
+  ],
+  "result": {
+    "item": "immersiveatomic:nuclear_graphite",
+    "count": 9
+  }
+}

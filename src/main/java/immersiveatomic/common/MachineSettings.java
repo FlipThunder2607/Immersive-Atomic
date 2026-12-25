@@ -14,6 +14,8 @@ import immersiveatomic.common.block.TileChemicalSeparator;
 import immersiveatomic.common.block.TileDeconversionUnit;
 import immersiveatomic.common.block.TileReductionUnit;
 import immersiveatomic.common.block.TileHydrofluorinator;
+import immersiveatomic.common.block.TileDownsCell;
+import immersiveatomic.common.block.TileNeutralizer;
 import immersiveatomic.common.block.TileFluorinationUnit;
 import immersiveatomic.common.block.TileElectrolyzer;
 import immersiveatomic.common.block.TileEnrichmentUnit;
@@ -147,6 +149,8 @@ public final class MachineSettings
 		TileElectrolyzer.configure(m.electrolyzer);
 		TileReductionUnit.configure(m.reductionUnit);
 		TileHydrofluorinator.configure(m.hydrofluorinator);
+		TileNeutralizer.configure(m.neutralizer);
+		TileDownsCell.configure(m.downsCell);
 		TileFluorinationUnit.configure(m.fluorinationUnit);
 		TileEnrichmentUnit.configure(m.enrichmentUnit);
 		TileDeconversionUnit.configure(m.deconversionUnit);

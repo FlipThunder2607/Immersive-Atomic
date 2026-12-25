@@ -1,29 +1,35 @@
-newmtl aluminum_tank_wall
-map_Kd #aluminum_tank_wall
+newmtl acheson_marcas_portas
+map_Kd #acheson_marcas_portas
 
-newmtl base_vent_cap
-map_Kd #base_vent_cap
+newmtl acheson_steel
+map_Kd #acheson_steel
 
-newmtl burner_glow
-map_Kd #burner_glow
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
 
-newmtl converter_bed_off
-map_Kd #converter_bed_off
+newmtl burner_glow_off
+map_Kd #burner_glow_off
 
-newmtl converter_bed_window
-map_Kd #converter_bed_window
+newmtl common_beam
+map_Kd #common_beam
+
+newmtl common_cables_worn
+map_Kd #common_cables_worn
+
+newmtl common_pipes
+map_Kd #common_pipes
 
 newmtl crusher
 map_Kd #crusher
 
-newmtl metal_decoration0_radiator_ctm
-map_Kd #metal_decoration0_radiator_ctm
+newmtl electrolyzer_base
+map_Kd #electrolyzer_base
 
-newmtl metal_decoration2_steel_post
-map_Kd #metal_decoration2_steel_post
+newmtl filter_press_sheet
+map_Kd #filter_press_sheet
 
-newmtl metal_device0_barrel_side
-map_Kd #metal_device0_barrel_side
+newmtl metal_device0_fluid_pump_up_none
+map_Kd #metal_device0_fluid_pump_up_none
 
 newmtl metal_device1_fluid_pipe
 map_Kd #metal_device1_fluid_pipe
@@ -37,47 +43,8 @@ map_Kd #metal_multiblock_mixer
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
 
-newmtl pipe_band_blue
-map_Kd #pipe_band_blue
-
-newmtl pipe_band_yellow
-map_Kd #pipe_band_yellow
-
-newmtl precipitation_tank_wall
-map_Kd #precipitation_tank_wall
-
-newmtl precipitation_tank_wall_dark
-map_Kd #precipitation_tank_wall_dark
-
-newmtl precipitation_tank_window_wide_bottom
-map_Kd #precipitation_tank_window_wide_bottom
-
-newmtl precipitation_tank_window_wide_mid
-map_Kd #precipitation_tank_window_wide_mid
-
-newmtl precipitation_tank_window_wide_top
-map_Kd #precipitation_tank_window_wide_top
-
-newmtl quadro_eletrico
-map_Kd #quadro_eletrico
-
-newmtl red_led
-map_Kd #red_led
-
-newmtl redstone_conector
-map_Kd #redstone_conector
-
-newmtl sheetmetal_copper
-map_Kd #sheetmetal_copper
-
-newmtl sheetmetal_steel
-map_Kd #sheetmetal_steel
-
-newmtl steel_flor
-map_Kd #steel_flor
-
-newmtl stone_decoration_blastbrick
-map_Kd #stone_decoration_blastbrick
+newmtl precipitation_unit_v2
+map_Kd #precipitation_unit_v2
 
 newmtl stone_decoration_coke
 map_Kd #stone_decoration_coke
@@ -85,6 +52,9 @@ map_Kd #stone_decoration_coke
 newmtl storage_steel
 map_Kd #storage_steel
 
-newmtl tubo_faixa_vapor
-map_Kd #tubo_faixa_vapor
+newmtl sulfuric_acid_unit_converter_catalyst
+map_Kd #sulfuric_acid_unit_converter_catalyst
+
+newmtl sulfuric_acid_unit_sulfuric_acid_unit
+map_Kd #sulfuric_acid_unit_sulfuric_acid_unit
 

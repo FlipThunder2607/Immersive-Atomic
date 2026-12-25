@@ -1,47 +1,71 @@
 package immersiveatomic.client;
 
-import java.util.HashMap;
 import java.util.Map;
 
-import immersiveatomic.common.IAContent;
+import org.lwjgl.opengl.GL11;
+
+import com.google.common.collect.ImmutableMap;
+import com.google.gson.JsonElement;
+
+import immersiveatomic.ImmersiveAtomic;
 import immersiveatomic.common.block.TileSulfuricAcidUnit;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.block.model.IBakedModel;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
+import net.minecraftforge.client.model.IModel;
 
 /**
- * The Sulfuric Acid Unit's glowing parts (drawn by the master only), full bright so they shine in the dark: while it
- * runs, the blue flame in the burner's sight window and the firebox's glow behind it (their textures glow whole; the
- * static model draws the dark firebox, burner_glow_off, and no flame) and a faint heat over the sulfur melter's copper
- * steam jacket; the manometers' faint backlight while it has power (only their glass,
- * the needle stays dark). On the panel, the two LEDs (red: power
- * but not running, green: running). The converter's three catalyst beds light up one after another in each cycle, and the
- * absorption tower's window shows the acid tank's level (07/12/2026). Over the flame, the burner's dark wired sight glass:
- * translucent, so the static model (cutout) leaves it to GLASS, drawn after the glow and blended, in the world's light. Everything else is the static blockstate model.
+ * The Sulfuric Acid Unit (24/12/2026), drawn by the master only: the blower's fan, spinning up and down; while it runs, the blue flame in
+ * the burner and the acid falling onto the absorption tower's packing; the blue firebox behind the flame, which
+ * brightens and fades with the work; the converter's bed, cold grey pellets that the heat reddens from the top down, and the gas over it; the heap in the pit, as high as there is sulfur in the machine; the panel's lamps (red stopped, green working) and gauges while it has power.
+ * The parts come from models/block/obj/sulfuric_acid_unit_anim (acido_exportar_jogo.py). Positions are in the master's model space
+ * (reference orientation, before the blockstate turn): x = (Z + 24) / 16, y = (Y - 16) / 16, z = (24 - X) / 16 from the Blockbench model's units.
  */
 public class RenderSulfuricAcidUnit extends TileEntitySpecialRenderer<TileSulfuricAcidUnit>
 {
-	static final GlowLayer GLOW, FIRE;
-	static final GlowLayer BEDS = new GlowLayer("sulfuric_acid_unit", new String[]{"bed1", "bed2", "bed3"},
-			com.google.common.collect.ImmutableMap.of("#converter_bed_lit", "immersiveatomic:blocks/converter_bed_lit")).ownPlane();
-	/** Blockbench X -0.38..2.98, Y 4..12, Z 4.2..7.58 -> blocks ((Z - 5) / 2, Y / 2 - 1, (11 - X) / 2). */
-	static final LevelWindow LEVEL = new LevelWindow(-0.4F, 1.29F, 4.01F, 5.69F, 1.01F, 4.98F);
-	static final GlowLayer GLASS = new GlowLayer("sulfuric_acid_unit", new String[]{"glass"},
-			com.google.common.collect.ImmutableMap.of("#burner_sight_glass", "immersiveatomic:blocks/burner_sight_glass")).ownPlane();
+	static final String MACHINE = "sulfuric_acid_unit", ANIM = "block/obj/sulfuric_acid_unit_anim";
+	static final GlowLayer GLOW = new GlowLayer(MACHINE, new String[]{"led_red", "led_green", "gauges"}, RenderFilterPress.GLOW.emissive).offsetPanelFaces();
+	static final GlowLayer FLAME = new GlowLayer(MACHINE, new String[]{"flame"}, java.util.Collections.singletonMap("#burner_flame", null)).ownPlane();
+	/** The firebox and the hot bed are exported a hair in front of the static faces: a pull towards the eye drew the bed's top through the converter's wall. */
+	static final GlowLayer FIREBOX = new GlowLayer(MACHINE, new String[]{"firebox_lit"}, java.util.Collections.singletonMap("#burner_firebox_glow", null)).ownPlane();
+	static final GlowLayer BED = new GlowLayer(MACHINE, new String[]{"catalyst_lit_0", "catalyst_lit_1", "catalyst_lit_2", "catalyst_lit_3"},
+			java.util.Collections.singletonMap("#converter_catalyst_hot", null)).ownPlane();
+	static final GlowLayer GAS = new GlowLayer(MACHINE, new String[]{"gas"}, java.util.Collections.singletonMap("#converter_gas", null)).ownPlane();
+	/** The bed's layers, from the top: the heat reaches each one this much later than the one over it. */
+	private static final float LAYER_LAG = .2F;
+	/** The drops repeat every half block of height; they fall that far in this many ticks. */
+	private static final int DROP_TICKS = 10;
+	/** How far the full heap sinks to show none of it: its top at the pit's floor. */
+	private static final float HEAP_HEIGHT = 21 / 16F;
+	static IBakedModel fan, drops, heap;
 
-	static
+	/** Called from ModelBakeEvent. */
+	static void bake()
 	{
-		Map<String, String> emissive = new HashMap<>();
-		emissive.put("#sheetmetal_copper", "immersiveatomic:blocks/conversion_coil_heat");
-		emissive.put("#metal_multiblock_mixer", "immersiveatomic:blocks/mixer_gauge_glass_emissive");
-		emissive.put("#red_led", "immersiveatomic:blocks/red_led_emissive");
-		emissive.put("#metal_multiblock_refinery", "immersiveatomic:blocks/enrichment_led_green_emissive");
-		GLOW = new GlowLayer("sulfuric_acid_unit", new String[]{"coil", "gauges", "led_red", "led_green"}, emissive);
-		Map<String, String> fire = new HashMap<>();
-		fire.put("#burner_flame", null);
-		fire.put("#burner_firebox_glow", null);
-		// the flame and the firebox's lit lining are planes of their own (bb2obj overlays, not in the static model, which
-		// keeps the cold firebrick 0.01 behind them): no pull towards the eye (with it their light showed along the edges of
-		// the parts in front; drawn on the static walls' own plane, they flickered: the user 14/11)
-		FIRE = new GlowLayer("sulfuric_acid_unit", new String[]{"flame", "flameglow"}, fire).ownPlane();
+		GLOW.bake();
+		FLAME.bake();
+		FIREBOX.bake();
+		BED.bake();
+		GAS.bake();
+		fan = drops = heap = null;
+		try
+		{
+			ImmutableMap.Builder<String, String> textures = ImmutableMap.builder();
+			for(Map.Entry<String, JsonElement> e : RenderPelletPress.json("models/" + ANIM + ".json").getAsJsonObject("textures").entrySet())
+				textures.put(e.getKey(), e.getValue().getAsString());
+			IModel model = RenderFilterPress.load(ANIM + ".obj", textures.build());
+			fan = RenderFilterPress.bakeGroup(model, "fan");
+			drops = RenderFilterPress.bakeGroup(model, "drops");
+			heap = RenderFilterPress.bakeGroup(model, "heap");
+		}
+		catch(Exception e)
+		{
+			ImmersiveAtomic.logger.error("Could not load the sulfuric acid unit's moving parts", e);
+		}
 	}
 
 	@Override
@@ -49,25 +73,67 @@ public class RenderSulfuricAcidUnit extends TileEntitySpecialRenderer<TileSulfur
 	{
 		if(!te.isMaster())
 			return;
-		boolean lit = te.burnerLit(), powered = te.powered();
-		FIRE.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, lit, lit);
-		GLOW.render(te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, lit, powered || lit, powered && !lit, lit);
-		if(te.bedTicks > 0)
+		IBlockState state = te.getWorld().getBlockState(te.getPos()).getActualState(te.getWorld(), te.getPos());
+		boolean mirrored = te.isMirrored(), lit = te.burnerLit();
+		if(te.powered() || lit)
+			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !lit, lit, true);
+		if(te.heat > 0)
 		{
-			float phase = (te.bedTicks - 1 + partialTicks) / TileSulfuricAcidUnit.CYCLE_TICKS;
-			for(int i = 0; i < 3; i++)
-			{
-				// each bed heats up in its turn; all three cool as the cycle ends
-				float heat = Math.min(1, Math.min((phase - i * 0.28F) * 6, (1 - phase) * 10));
-				if(heat > 0.02F)
-					BEDS.renderFaded(heat, te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, i == 0, i == 1, i == 2);
-			}
+			FIREBOX.renderFaded(te.heat, state, te.getFacing(), mirrored, x, y, z, true);
+			if(te.heat >= 1)
+				BED.renderHeating(1, state, te.getFacing(), mirrored, x, y, z, true, true, true, true);
+			else
+				for(int i = 0; i < 4; i++)
+					BED.renderHeating(Math.min(1, te.heat * (1 + 3 * LAYER_LAG) - i * LAYER_LAG), state, te.getFacing(), mirrored, x, y, z, i == 0, i == 1, i == 2, i == 3);
 		}
-		if(ViewDistance.moving(x, y, z))
-			LEVEL.render(IAContent.fluidSulfuricAcid, te.lastLevel + (te.shownLevel - te.lastLevel) * partialTicks, te.getWorld().getCombinedLight(te.getPos(), 0), te.getFacing(), te.isMirrored(), x, y, z);
-		GLASS.renderLitBy(te.getWorld().getCombinedLight(te.getPos(), 0), te.getWorld().getBlockState(te.getPos()), te.getFacing(), te.isMirrored(), x, y, z, true);
+		if(lit)
+		{
+			FLAME.render(state, te.getFacing(), mirrored, x, y, z, true);
+			GAS.render(state, te.getFacing(), mirrored, x, y, z, true);
+		}
+		if(!ViewDistance.moving(x, y, z))
+			return;
+
+		int light = te.getWorld().getCombinedLight(te.getPos().up(4), 0);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(x, y, z);
+		GlStateManager.translate(0.5, 0, 0.5);
+		GlStateManager.rotate(-RenderChemicalProcessor.turnDegrees(te.getFacing()), 0, 1, 0);
+		GlStateManager.translate(-0.5, 0, -0.5);
+		if(mirrored)
+		{
+			// the mirrored OBJs swap z for 1 - z
+			GlStateManager.translate(0, 0, 1);
+			GlStateManager.scale(1, 1, -1);
+		}
+		bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+		RenderHelper.disableStandardItemLighting();
+		GlStateManager.shadeModel(Minecraft.isAmbientOcclusionEnabled() ? GL11.GL_SMOOTH : GL11.GL_FLAT);
+		GlStateManager.disableLighting();
+		GlStateManager.enableCull();
+		if(mirrored)
+			GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
+		RenderPrecipitationUnit.spin(state, fan, light, .3125F, 1.75F, -1.984375F, 0, 0, -1, (te.turn + te.speed * partialTicks / 10) * 360);
+		if(te.clientSulfur > 0 && heap != null)
+		{
+			GlStateManager.pushMatrix();
+			GlStateManager.translate(0, (te.clientSulfur / (float)TileSulfuricAcidUnit.HEAP_LEVELS - 1) * HEAP_HEIGHT, 0);
+			ModelLists.drawLit(state, heap, light);
+			GlStateManager.popMatrix();
+		}
+		if(lit && drops != null)
+		{
+			GlStateManager.translate(0, -(te.getWorld().getTotalWorldTime() % DROP_TICKS + partialTicks) / DROP_TICKS / 2, 0);
+			ModelLists.drawLit(state, drops, light);
+		}
+		if(mirrored)
+			GlStateManager.cullFace(GlStateManager.CullFace.BACK);
+		GlStateManager.enableLighting();
+		RenderHelper.enableStandardItemLighting();
+		GlStateManager.popMatrix();
 	}
 
+	/** Its parts may be in sight while the master's chunk section is not. */
 	@Override
 	public boolean isGlobalRenderer(TileSulfuricAcidUnit te)
 	{

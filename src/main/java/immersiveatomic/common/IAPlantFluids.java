@@ -4,8 +4,8 @@ import net.minecraftforge.fluids.Fluid;
 
 /**
  * The plant's planned fluids: sodium and chlorine from salt, the plant oils and the
- * power plant's utilities. They are registered (with their bucket and fluid block) so their textures exist in the game; no
- * machine makes or uses them yet. Density and viscosity are provisional: gases are lighter than air, liquid sodium is light but
+ * power plant's utilities. They are registered (with their bucket and fluid block) so their textures exist in the game; the
+ * machines of the line make and use them as they are finished (the Downs Cell makes the first two). Density and viscosity are provisional: gases are lighter than air, liquid sodium is light but
  * flows like a thin metal, oils are thick.
  */
 public final class IAPlantFluids

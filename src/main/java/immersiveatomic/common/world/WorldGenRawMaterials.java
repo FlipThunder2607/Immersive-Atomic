@@ -6,6 +6,7 @@ import immersiveatomic.common.IAConfig;
 import immersiveatomic.common.IARawMaterials;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockStone;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -20,6 +21,7 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 /**
  * The line 3 raw materials in the Overworld, where they are found for real (the user, 14/11/2026):
  * - zircon in clusters inside the granite pockets (its main source, like pegmatites) and, rarely, in the sand of beaches;
+ * - halite in big beds underground, and salt crusts on the ocean floor;
  * - borax in the terracotta of mesas (old dry lake clays) and near the surface of deserts' sand (a dry lake's crust).
  * Sizes, heights and frequencies from the config (IAConfig).
  */
@@ -45,6 +47,9 @@ public class WorldGenRawMaterials implements IWorldGenerator
 		}
 		stone(world, random, cx, cz, IAConfig.ores.tin.stone, IARawMaterials.tinOre);
 		stone(world, random, cx, cz, IAConfig.ores.chromite.stone, IARawMaterials.chromiteOre);
+		stone(world, random, cx, cz, IAConfig.ores.salt.stone, IARawMaterials.haliteOre);
+		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.OCEAN))
+			seaFloor(world, random, x0, z0, IAConfig.ores.salt.ocean, IARawMaterials.saltCrust);
 		IAConfig.Ore mesa = IAConfig.ores.borax.mesa;
 		if(mesa.generate && mesa.maxY > mesa.minY && BiomeDictionary.hasType(biome, BiomeDictionary.Type.MESA))
 		{
@@ -68,6 +73,21 @@ public class WorldGenRawMaterials implements IWorldGenerator
 		WorldGenMinable vein = new WorldGenMinable(ore.getDefaultState(), c.veinSize);
 		for(int i = 0; i < c.veinsPerChunk; i++)
 			vein.generate(world, random, new BlockPos(cx + random.nextInt(16), c.minY + random.nextInt(c.maxY - c.minY), cz + random.nextInt(16)));
+	}
+
+	/** A patch on the sea floor: the top block of its sand and gravel, now and then. */
+	static void seaFloor(World world, Random random, int x0, int z0, IAConfig.Surface c, Block crust)
+	{
+		if(!c.generate || random.nextInt(c.oneInChunks) != 0)
+			return;
+		int x = x0 + random.nextInt(16), z = z0 + random.nextInt(16);
+		for(int n = 0; n < c.patchSize; n++)
+		{
+			BlockPos over = world.getTopSolidOrLiquidBlock(new BlockPos(x + random.nextInt(3) + random.nextInt(4) - 2, 0, z + random.nextInt(3) + random.nextInt(4) - 2));
+			Block floor = world.getBlockState(over.down()).getBlock();
+			if((floor == Blocks.SAND || floor == Blocks.GRAVEL) && world.getBlockState(over).getMaterial() == Material.WATER)
+				world.setBlockState(over.down(), crust.getDefaultState(), 2);
+		}
 	}
 
 	/** A small patch of ore in the sand just under the surface (1 to 3 blocks down), now and then. */

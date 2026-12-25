@@ -1040,6 +1040,132 @@
       "immersiveatomic:hydrofluorinator_reactor_stop"
     ]
   },
+  "downs_cell_bath_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_bath_start"
+    ]
+  },
+  "downs_cell_bath_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_bath_loop"
+    ]
+  },
+  "downs_cell_bath_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_bath_stop"
+    ]
+  },
+  "downs_cell_rectifier_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_rectifier_start"
+    ]
+  },
+  "downs_cell_rectifier_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_rectifier_loop"
+    ]
+  },
+  "downs_cell_rectifier_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_rectifier_stop"
+    ]
+  },
+  "downs_cell_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_pump_start"
+    ]
+  },
+  "downs_cell_pump_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_pump_loop"
+    ]
+  },
+  "downs_cell_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_pump_stop"
+    ]
+  },
+  "downs_cell_heat_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_heat_start"
+    ]
+  },
+  "downs_cell_heat_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_heat_loop"
+    ]
+  },
+  "downs_cell_heat_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:downs_cell_heat_stop"
+    ]
+  },
+  "neutralizer_paddles_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_paddles_start"
+    ]
+  },
+  "neutralizer_paddles_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_paddles_loop"
+    ]
+  },
+  "neutralizer_paddles_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_paddles_stop"
+    ]
+  },
+  "neutralizer_spiral_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_spiral_start"
+    ]
+  },
+  "neutralizer_spiral_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_spiral_loop"
+    ]
+  },
+  "neutralizer_spiral_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_spiral_stop"
+    ]
+  },
+  "neutralizer_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_pump_start"
+    ]
+  },
+  "neutralizer_pump_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_pump_loop"
+    ]
+  },
+  "neutralizer_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:neutralizer_pump_stop"
+    ]
+  },
   "fluorination_cells_start": {
     "category": "block",
     "sounds": [

@@ -236,6 +236,10 @@ public final class IASounds
 			soundReductionShots[i] = sound(event, "reduction_" + REDUCTION_SHOTS[i]);
 		for(int i = 0; i < HYDROFLUORINATOR_LOOPS.length; i++)
 			soundHydrofluorinator[i] = soundSet(event, "hydrofluorinator_" + HYDROFLUORINATOR_LOOPS[i]);
+		for(int i = 0; i < DOWNS_CELL_LOOPS.length; i++)
+			soundDownsCell[i] = soundSet(event, "downs_cell_" + DOWNS_CELL_LOOPS[i]);
+		for(int i = 0; i < NEUTRALIZER_LOOPS.length; i++)
+			soundNeutralizer[i] = soundSet(event, "neutralizer_" + NEUTRALIZER_LOOPS[i]);
 		for(int i = 0; i < FLUORINATION_LOOPS.length; i++)
 			soundFluorination[i] = soundSet(event, "fluorination_" + FLUORINATION_LOOPS[i]);
 	}
@@ -257,6 +261,13 @@ public final class IASounds
 	/** The Hydrofluorinator's loops (start, loop, stop), each from its own part. */
 	static final String[] HYDROFLUORINATOR_LOOPS = {"heater", "elevator", "reactor"};
 	public static final SoundEvent[][] soundHydrofluorinator = new SoundEvent[HYDROFLUORINATOR_LOOPS.length][];
+
+	/** The Downs Cell's loops (start, loop, stop), each from its own part. */
+	static final String[] DOWNS_CELL_LOOPS = {"bath", "rectifier", "pump", "heat"};
+	public static final SoundEvent[][] soundDownsCell = new SoundEvent[DOWNS_CELL_LOOPS.length][];
+	/** The Neutralizer's loops (start, loop, stop), each from its own part. */
+	static final String[] NEUTRALIZER_LOOPS = {"paddles", "spiral", "pump"};
+	public static final SoundEvent[][] soundNeutralizer = new SoundEvent[NEUTRALIZER_LOOPS.length][];
 
 	/** The Fluorination Unit's loops (start, loop, stop): the cells with their transformer, the flame. */
 	static final String[] FLUORINATION_LOOPS = {"cells", "flame"};

@@ -97,6 +97,7 @@ public final class IARecipes
 		net.minecraftforge.oredict.OreDictionary.registerOre("gemFluorite", itemFluorite);
 		net.minecraftforge.oredict.OreDictionary.registerOre("dustFluorite", itemFluoriteDust);
 		net.minecraftforge.oredict.OreDictionary.registerOre("dustGypsum", itemGypsum);
+		net.minecraftforge.oredict.OreDictionary.registerOre("dustCalciumChloride", itemCalciumChloride);
 		net.minecraftforge.oredict.OreDictionary.registerOre("dustDepletedUranium", itemDepletedUraniumOxide);
 		net.minecraftforge.oredict.OreDictionary.registerOre("ingotDepletedUranium", itemDepletedUraniumIngot);
 		CrusherRecipe.addRecipe(new ItemStack(itemFluoriteDust, FLUORITE_ORE_DUST), "oreFluorite", FLUORITE_CRUSH_ENERGY);
@@ -160,10 +161,10 @@ public final class IARecipes
 	}
 
 	// Recipes in IE's machines (provisional amounts)
-	public static final int SOLVENT_PER_MIX = 1000, STRIPPING_PER_MIX = 1000, SLUDGE_PER_MIX = 1000;
+	public static final int SOLVENT_PER_MIX = 1000, STRIPPING_PER_MIX = 1000;
 	/** The Precipitation's liquor still holds most of the salts: half the saltpeter of fresh stripping solution. */
 	public static final int LIQUOR_PER_MIX = 2000;
-	public static final int SOLVENT_MIX_ENERGY = 3200, STRIPPING_MIX_ENERGY = 1600, SLUDGE_MIX_ENERGY = 1600;
+	public static final int SOLVENT_MIX_ENERGY = 3200, STRIPPING_MIX_ENERGY = 1600;
 	public static final int QUICKLIME_TICKS = 900;
 	public static final int CONCRETE_PER_MIX = 500, CONCRETE_MIX_ENERGY = 3200;
 	/** Gypsum in IE's Arc Furnace with coke dust: 2 gypsum -> 2 quicklime + 1 sulfur dust (provisional). */
@@ -198,7 +199,7 @@ public final class IARecipes
 
 	/**
 	 * IE's Mixer makes the two liquids the separation needs: extraction solvent from biodiesel and saltpeter, stripping
-	 * solution from water and saltpeter; and neutralizes the effluent with quicklime into sludge. Biodiesel comes from
+	 * solution from water and saltpeter. Biodiesel comes from
 	 * IE's refinery; without it (no IE fluid) the solvent recipe is left out.
 	 */
 	public static void mixerRecipes()
@@ -210,9 +211,6 @@ public final class IARecipes
 			ImmersiveAtomic.logger.warn("No biodiesel fluid: the extraction solvent has no Mixer recipe");
 		MixerRecipe.addRecipe(new FluidStack(fluidStrippingSolution, STRIPPING_PER_MIX), new FluidStack(FluidRegistry.WATER, STRIPPING_PER_MIX), new Object[]{"dustSaltpeter"}, STRIPPING_MIX_ENERGY);
 		MixerRecipe.addRecipe(new FluidStack(fluidStrippingSolution, LIQUOR_PER_MIX), new FluidStack(fluidPrecipitationLiquor, LIQUOR_PER_MIX), new Object[]{"dustSaltpeter"}, STRIPPING_MIX_ENERGY);
-		// Neutralizing the effluent (or what is left of it after the Metal Extractor) with quicklime
-		for(Fluid effluent : new Fluid[]{fluidEffluent, fluidDepletedEffluent})
-			MixerRecipe.addRecipe(new FluidStack(fluidSludge, SLUDGE_PER_MIX), new FluidStack(effluent, SLUDGE_PER_MIX), new Object[]{new ItemStack(itemQuicklime)}, SLUDGE_MIX_ENERGY);
 		// IE's concrete with the neutralization cake in place of the clay (IE: 500 mB water, 2 sand, clay, gravel, 3200 IF)
 		MixerRecipe.addRecipe(new FluidStack(blusunrize.immersiveengineering.common.IEContent.fluidConcrete, CONCRETE_PER_MIX), new FluidStack(FluidRegistry.WATER, CONCRETE_PER_MIX),
 				new Object[]{"sand", "sand", new ItemStack(itemCake), "gravel"}, CONCRETE_MIX_ENERGY);

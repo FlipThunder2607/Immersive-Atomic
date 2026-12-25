@@ -7,6 +7,7 @@
     },
     "textures": {
       "#acheson_marcas_portas": "immersiveatomic:blocks/acheson_marcas_portas",
+      "#common_beam": "immersiveatomic:blocks/common_beam",
       "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
       "#common_pipes": "immersiveatomic:blocks/common_pipes",
       "#electrolyzer_base": "immersiveatomic:blocks/electrolyzer_base",
@@ -96,7 +97,7 @@
           "gui": {
             "translation": [
               0.0533,
-              0.0383,
+              -0.0185,
               0.0509
             ],
             "scale": 0.0754,
@@ -203,11 +204,11 @@
         "transform": {
           "gui": {
             "translation": [
-              0.0462,
-              -0.016,
-              0.0441
+              0.0533,
+              -0.0185,
+              0.0509
             ],
-            "scale": 0.0654,
+            "scale": 0.0754,
             "rotation": [
               {
                 "x": 30

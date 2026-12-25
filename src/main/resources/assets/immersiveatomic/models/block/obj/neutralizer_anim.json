@@ -1,0 +1,37 @@
+{
+  "textures": {
+    "#acheson_marcas_portas": "immersiveatomic:blocks/acheson_marcas_portas",
+    "#atomic_control_panel": "immersiveatomic:blocks/atomic_control_panel",
+    "#common_beam": "immersiveatomic:blocks/common_beam",
+    "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+    "#common_pipes": "immersiveatomic:blocks/common_pipes",
+    "#crusher": "immersiveengineering:models/crusher",
+    "#electrolyzer_base": "immersiveatomic:blocks/electrolyzer_base",
+    "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
+    "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
+    "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
+    "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
+    "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+    "#neutralizer_neutralizer": "immersiveatomic:blocks/neutralizer_neutralizer",
+    "#neutralizer_parts": "immersiveatomic:blocks/neutralizer_parts",
+    "#precipitation_unit_v2": "immersiveatomic:blocks/precipitation_unit_v2",
+    "#storage_steel": "immersiveengineering:blocks/storage_steel",
+    "particle": "immersiveengineering:blocks/storage_steel"
+  },
+  "parts": {
+    "carried": 0.0,
+    "falling": 0.0,
+    "gauges": 0.0,
+    "heap": 0.0,
+    "led_green": 0.0,
+    "led_red": 0.0,
+    "lime_drop": 0.0,
+    "lime_pile": 0.0,
+    "lime_wheel": 0.0,
+    "liquid": 0.0,
+    "paddles_front": 0.0,
+    "paddles_rear": 0.0,
+    "pocket_lime": 0.0,
+    "spiral": 0.0
+  }
+}

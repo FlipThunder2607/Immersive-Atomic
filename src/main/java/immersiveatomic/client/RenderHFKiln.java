@@ -152,7 +152,7 @@ public class RenderHFKiln extends TileEntitySpecialRenderer<TileHFKiln>
 			GlStateManager.translate(a[0], a[1], az);
 			GlStateManager.rotate(drum * a[3], 0, a[2], dz);
 			GlStateManager.translate(-a[0], -a[1], -az);
-			ModelLists.drawLit(state, m, light);
+			ModelLists.drawTurning(m, state, light);
 			GlStateManager.popMatrix();
 		}
 		// The heating jacket and the heaters in the world's light (their lit textures while it runs); then, while it runs,
