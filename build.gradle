@@ -55,10 +55,10 @@ jar {
     // for IE's manual and the projector): leaving those out left five machines without a model in the manual
     def usedByBlockstates = fileTree('src/main/resources/assets/immersiveatomic/blockstates').files.collect { it.getText('UTF-8') }.join(' ')
     exclude { it.path.endsWith('_item.obj') && !usedByBlockstates.contains('obj/' + it.name) }
-    // unused-textures.txt: textures nothing in the game draws. One that a JSON or a class names again goes back in
+    // gradle/unused-textures.txt: textures nothing in the game draws. One that a JSON or a class names again goes back in
     def references = (fileTree('src/main/resources').matching { include '**/*.json' }.files + fileTree('src/main/java').files)
             .collect { it.getText('UTF-8') }.join(' ')
-    def unused = file('unused-textures.txt').readLines('UTF-8').findAll { it && !it.startsWith('#') }
+    def unused = file('gradle/unused-textures.txt').readLines('UTF-8').findAll { it && !it.startsWith('#') }
             .findAll { !(references =~ /(?<![A-Za-z0-9_])${it.tokenize('/').last()}(?![A-Za-z0-9_])/).find() }
             .collect { "assets/immersiveatomic/textures/${it}.png".toString() } as Set
     exclude { unused.contains(it.path) }

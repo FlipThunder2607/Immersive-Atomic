@@ -7,6 +7,7 @@ classes/
 
 # IDEs
 .idea/
+.vscode/
 *.iml
 *.ipr
 *.iws
@@ -28,6 +29,7 @@ __pycache__/
 # Local workspace files (not part of the mod)
 ferramentas/
 build-local.ps1
+backups/
+logs/
+docs/superpowers/
 
-# JDK
-src/main/java/immersiveatomic/openJdk-27
