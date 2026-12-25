@@ -43,8 +43,8 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 {
 	public static final int SALT_PER_BATCH = 8, SODIUM_PER_BATCH = 1000, CHLORINE_PER_BATCH = 1000;
 	/** Base numbers, scaled by the config (configure, called by MachineSettings). */
-	static final int BASE_ENERGY = 256, BASE_BATCH_TICKS = 1200, BASE_MELT_TICKS = 600, BASE_ENERGY_CAPACITY = 16000;
-	public static int ENERGY = BASE_ENERGY, BATCH_TICKS = BASE_BATCH_TICKS, MELT_TICKS = BASE_MELT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, TANK_CAPACITY = 16000, PUSH_PER_TICK = 100, IDLE_ENERGY = 1;
+	static final int BASE_ENERGY = 256, BASE_HOLD_ENERGY = 32, BASE_BATCH_TICKS = 1200, BASE_MELT_TICKS = 600, BASE_ENERGY_CAPACITY = 16000;
+	public static int ENERGY = BASE_ENERGY, HOLD_ENERGY = BASE_HOLD_ENERGY, BATCH_TICKS = BASE_BATCH_TICKS, MELT_TICKS = BASE_MELT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, TANK_CAPACITY = 16000, PUSH_PER_TICK = 100, IDLE_ENERGY = 1;
 	/** With the flux: its energy per tick and melting time, and the batches one lasts. */
 	public static int FLUX_ENERGY = 205, FLUX_MELT_TICKS = 300, FLUX_BATCHES = 8;
 	/** From molten to cold, standing. */
@@ -55,6 +55,7 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 	public static void configure(IAConfig.DownsCell c)
 	{
 		ENERGY = MachineSettings.energy(BASE_ENERGY, c.energyModifier);
+		HOLD_ENERGY = MachineSettings.energy(BASE_HOLD_ENERGY, c.energyModifier);
 		BATCH_TICKS = MachineSettings.time(BASE_BATCH_TICKS, c.timeModifier);
 		MELT_TICKS = MachineSettings.time(BASE_MELT_TICKS, c.timeModifier);
 		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, c.energyModifier);
@@ -66,7 +67,7 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 		FLUX_BATCHES = c.fluxBatches;
 	}
 
-	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
+	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5, STATE_HEATING = 6;
 	public static final int SLOT_SALT = 0, SLOT_FLUX = 1, SLOTS = 2;
 	/** The client hears of a change at most this often. */
 	static final int SYNC_TICKS = 5;
@@ -276,7 +277,7 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 			if(isMaster())
 				bathSound.update(this, clientMaking());
 			else if(isPart(RECTIFIER_PART))
-				rectifierSound.update(this, m != null && m.clientState == STATE_RUNNING);
+				rectifierSound.update(this, m != null && (m.clientState == STATE_RUNNING || m.clientState == STATE_HEATING));
 			else if(isPart(PUMP_PART))
 				pumpSound.update(this, m != null && m.clientMaking());
 			else if(isPart(HEAT_PART))
@@ -309,6 +310,7 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 		return (((int)(heat * HEAT_STEPS) * 8 + bath()) * 2 + (fed ? 1 : 0)) * 8 + state;
 	}
 
+	/** It melts the salt itself, so it needs some to heat up; once molten the bath stays hot while the cell waits. */
 	void process()
 	{
 		int before = state;
@@ -316,11 +318,19 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 		boolean worked = false;
 		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
-		else if(canWork())
+		else
 		{
-			worked = energy.use(fluxed() ? FLUX_ENERGY : ENERGY);
-			state = worked ? STATE_RUNNING : STATE_NO_POWER;
+			float hotter = hotter(heat, fluxed() ? FLUX_MELT_TICKS : MELT_TICKS);
+			if(canWork())
+			{
+				worked = energy.use(fluxed() ? FLUX_ENERGY : ENERGY);
+				state = !worked ? STATE_NO_POWER : hotter < 1 ? STATE_HEATING : STATE_RUNNING;
+			}
+			else if(hotter == 1 && !(worked = energy.use(HOLD_ENERGY)))        // canWork() set the state
+				state = STATE_NO_POWER;
 			if(worked)
+				heat = hotter;
+			if(state == STATE_RUNNING)
 				work();
 		}
 		if(!worked)
@@ -365,16 +375,9 @@ public class TileDownsCell extends TileMachinePart implements ITickable, IHammer
 		inventory.setStackInSlot(slot, s);
 	}
 
-	/** A tick of melting the salt, or of the batch once it is molten. */
+	/** A tick of the batch. */
 	private void work()
 	{
-		if(heat < 1)
-		{
-			heat += 1F / (fluxed() ? FLUX_MELT_TICKS : MELT_TICKS);
-			if(heat <= .9999F)         // the sum of the steps may fall a hair short
-				return;
-			heat = 1;                  // this tick already counts for the batch: on short power the bath loses a little between ticks
-		}
 		if(++progress < BATCH_TICKS)
 			return;
 		progress = 0;

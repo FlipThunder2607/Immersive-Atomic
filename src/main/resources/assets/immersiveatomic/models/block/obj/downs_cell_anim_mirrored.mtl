@@ -13,6 +13,9 @@ map_Kd #downs_crust
 newmtl downs_melt
 map_Kd #downs_melt
 
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
 

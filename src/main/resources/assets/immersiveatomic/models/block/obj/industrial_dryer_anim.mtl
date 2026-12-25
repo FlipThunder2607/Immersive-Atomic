@@ -19,6 +19,9 @@ map_Kd #concentrate_drum_sign_yellow
 newmtl conveyor_off
 map_Kd #conveyor_off
 
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
 newmtl industrial_dryer_sulfuric_acid_unit
 map_Kd #industrial_dryer_sulfuric_acid_unit
 

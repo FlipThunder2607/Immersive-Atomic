@@ -143,7 +143,7 @@ public class TileElectrolyzer extends TileMachinePart implements ITickable, IHam
 		@Override
 		public boolean canFillFluidType(FluidStack fluid)
 		{
-			return fluid != null && fluid.getFluid() == IAPlantFluids.insulatingOil;
+			return fluid != null && IAContent.isFluid(fluid.getFluid(), IAPlantFluids.insulatingOil);
 		}
 
 		@Override

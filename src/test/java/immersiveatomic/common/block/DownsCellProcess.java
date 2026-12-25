@@ -114,7 +114,7 @@ public class DownsCellProcess
 
 		// cold: melts first, and only then the batch; everything stays until its end
 		t = new Master().with(20).run(MELT_TICKS - 1, ENERGY);
-		check(t.state == STATE_RUNNING && t.heat < 1 && t.progress == 0, "melting");
+		check(t.state == STATE_HEATING && t.heat < 1 && t.progress == 0, "melting");
 		t.run(1, ENERGY);
 		check(t.heat == 1 && t.progress == 1, "molten after exactly its time: " + t.heat);
 		t.run(BATCH_TICKS - 2, ENERGY).has(20, 0, 0, "all stays until the end");
@@ -142,10 +142,15 @@ public class DownsCellProcess
 		y.readFromNBT(old);
 		check(y.salt() == 5 && y.flux() == 0 && y.inventory.getSlots() == SLOTS, "an old save keeps its salt");
 
-		// stands: cools slowly, and only melts what it lost
+		// waits: held molten; switched off: cools slowly, and only melts what it lost
+		t.run(COOL_TICKS, HOLD_ENERGY);
+		check(t.heat == 1, "held molten");
+		t.signal = true;
 		t.run(COOL_TICKS / 2 - 1, ENERGY);
 		check(Math.abs(t.heat - .5) < .01, "half cold: " + t.heat);
+		t.signal = false;
 		t.with(8).run(MELT_TICKS / 2 + BATCH_TICKS + 10, ENERGY).has(0, 2500, 3000, "half the melting");
+		t.signal = true;
 		t.run(COOL_TICKS + 100, ENERGY);
 		check(t.heat == 0, "cold: " + t.heat);
 
@@ -166,6 +171,7 @@ public class DownsCellProcess
 		b.with(8).run(BATCH_TICKS / 2, ENERGY);
 		b.with(0).run(1, ENERGY).has(0, 1000, 1000, "nothing for nothing");
 		check(b.progress == 0, "starts anew");
+		b.heat = 0;
 		b.energy.set(1000);
 		b.run(100, 0);
 		check(b.energy.getEnergyStored() == 1000 - 100 * IDLE_ENERGY, "idle power: " + b.energy.getEnergyStored());

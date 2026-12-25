@@ -1,3 +1,6 @@
+newmtl common_elevator
+map_Kd #common_elevator
+
 newmtl processamento_atlas
 map_Kd #processamento_atlas
 

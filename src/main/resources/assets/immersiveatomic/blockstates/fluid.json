@@ -217,10 +217,10 @@
         "fluid": "heavy_water"
       }
     },
-    "distilled_water": {
+    "distwater": {
       "model": "forge:fluid",
       "custom": {
-        "fluid": "distilled_water"
+        "fluid": "distwater"
       }
     },
     "hydraulic_oil": {
@@ -235,10 +235,10 @@
         "fluid": "insulating_oil"
       }
     },
-    "liquid_sodium": {
+    "moltensodium": {
       "model": "forge:fluid",
       "custom": {
-        "fluid": "liquid_sodium"
+        "fluid": "moltensodium"
       }
     },
     "lubricating_oil": {

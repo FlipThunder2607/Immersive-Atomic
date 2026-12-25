@@ -1201,5 +1201,77 @@
     "sounds": [
       "immersiveatomic:fluorination_flame_stop"
     ]
+  },
+  "distiller_boil_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_boil_start"
+    ]
+  },
+  "distiller_boil_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_boil_loop"
+    ]
+  },
+  "distiller_boil_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_boil_stop"
+    ]
+  },
+  "distiller_heater_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_heater_start"
+    ]
+  },
+  "distiller_heater_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_heater_loop"
+    ]
+  },
+  "distiller_heater_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_heater_stop"
+    ]
+  },
+  "distiller_pump_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_pump_start"
+    ]
+  },
+  "distiller_pump_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_pump_loop"
+    ]
+  },
+  "distiller_pump_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_pump_stop"
+    ]
+  },
+  "distiller_screw_start": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_screw_start"
+    ]
+  },
+  "distiller_screw_loop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_screw_loop"
+    ]
+  },
+  "distiller_screw_stop": {
+    "category": "block",
+    "sounds": [
+      "immersiveatomic:distiller_screw_stop"
+    ]
   }
 }

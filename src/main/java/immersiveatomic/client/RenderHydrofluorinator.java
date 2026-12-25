@@ -34,9 +34,10 @@ public class RenderHydrofluorinator extends TileEntitySpecialRenderer<TileHydrof
 		float heat = te.heatLast + (te.heatShown - te.heatLast) * partialTicks;
 		if(heat > 0)
 			COPPER.renderFaded(RenderReductionUnit.COPPER_GLOW * heat, state, te.getFacing(), te.isMirrored(), x, y, z, true);
-		boolean working = te.clientState == STATE_RUNNING, heating = te.clientState == STATE_HEATING;
+		boolean working = te.clientState == STATE_RUNNING, heating = te.clientState == STATE_HEATING,
+				ready = te.clientState == TileHydrofluorinator.STATE_NO_INPUT || te.clientState == TileHydrofluorinator.STATE_OUTPUT_FULL;        // hot, waiting
 		if(te.clientPowered)
-			GLOW.render(state, te.getFacing(), te.isMirrored(), x, y, z, !working && !heating, heating, working, true);
+			GLOW.render(state, te.getFacing(), te.isMirrored(), x, y, z, !working && !heating && !ready, heating || ready, working || ready, true);
 	}
 
 	/** Its parts may be in sight while the master's chunk section is not. */

@@ -138,7 +138,7 @@ public class InstrumentationWorkbenchRecipe
 		Item modules = bp[3];
 		Item[] m = IAAssembly.itemModules;
 		add(modules, item(m[0], 1), "plateSteel", 6, steelPart, 3, "electronTube", 2, board, 1, "stickSteel", 3);
-		add(modules, item(m[1], 1), "plateSteel", 6, steelPart, 3, "electronTube", 2, new ItemStack(IEContent.itemGraphiteElectrode), 1, "wireCopper", 6);
+		add(modules, item(m[1], 1), "plateSteel", 6, steelPart, 3, "electronTube", 2, "ingotTungsten", 1, "wireCopper", 6);      // the TIG electrode
 		add(modules, item(m[2], 1), "plateSteel", 9, steelPart, 3, "electronTube", 2, new ItemStack(Blocks.PISTON), 2);
 		add(modules, item(m[3], 1), "plateSteel", 6, steelPart, 4, "electronTube", 2, "gemDiamond", 1);
 		add(modules, item(m[4], 1), "plateSteel", 6, steelPart, 3, "electronTube", 2, new ItemStack(Blocks.HOPPER), 1);

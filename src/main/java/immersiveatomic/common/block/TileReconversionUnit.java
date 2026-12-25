@@ -187,7 +187,7 @@ public class TileReconversionUnit extends TileFuelLine implements ITickable, IHa
 	{
 		if(f != null)
 			for(int g = 0; g < IAFuel.GRADES.length; g++)
-				if(f.getFluid() == hexafluoride(g))
+				if(IAContent.isFluid(f.getFluid(), hexafluoride(g)))
 					return g;
 		return -1;
 	}

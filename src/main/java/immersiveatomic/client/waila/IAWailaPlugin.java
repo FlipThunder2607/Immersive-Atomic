@@ -36,6 +36,7 @@ public class IAWailaPlugin implements IWailaPlugin
 		machine(registrar, immersiveatomic.common.block.BlockReductionUnit.class, () -> IAContent.itemReductionUnit);
 		machine(registrar, immersiveatomic.common.block.BlockHydrofluorinator.class, () -> IAContent.itemHydrofluorinator);
 		machine(registrar, immersiveatomic.common.block.BlockDownsCell.class, () -> IAContent.itemDownsCell);
+		machine(registrar, immersiveatomic.common.block.BlockDistiller.class, () -> IAContent.itemDistiller);
 		machine(registrar, immersiveatomic.common.block.BlockNeutralizer.class, () -> IAContent.itemNeutralizer);
 		machine(registrar, immersiveatomic.common.block.BlockFluorinationUnit.class, () -> IAContent.itemFluorinationUnit);
 		machine(registrar, immersiveatomic.common.block.BlockEnrichmentUnit.class, () -> IAContent.itemEnrichmentUnit);

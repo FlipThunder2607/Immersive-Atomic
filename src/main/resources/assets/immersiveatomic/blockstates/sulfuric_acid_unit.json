@@ -14,6 +14,7 @@
       "#burner_glow_off": "immersiveatomic:blocks/burner_glow_off",
       "#common_beam": "immersiveatomic:blocks/common_beam",
       "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+      "#common_elevator": "immersiveatomic:blocks/common_elevator",
       "#common_pipes": "immersiveatomic:blocks/common_pipes",
       "#converter_catalyst_hot": "immersiveatomic:blocks/converter_catalyst_hot",
       "#converter_gas": "immersiveatomic:blocks/converter_gas",

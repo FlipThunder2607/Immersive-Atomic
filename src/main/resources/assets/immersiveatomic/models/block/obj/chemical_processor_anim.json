@@ -1,5 +1,6 @@
 {
   "textures": {
+    "#common_elevator": "immersiveatomic:blocks/common_elevator",
     "#processamento_atlas": "immersiveatomic:blocks/processamento_atlas",
     "particle": "immersiveengineering:blocks/storage_steel"
   },

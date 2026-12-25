@@ -238,6 +238,8 @@ public final class IASounds
 			soundHydrofluorinator[i] = soundSet(event, "hydrofluorinator_" + HYDROFLUORINATOR_LOOPS[i]);
 		for(int i = 0; i < DOWNS_CELL_LOOPS.length; i++)
 			soundDownsCell[i] = soundSet(event, "downs_cell_" + DOWNS_CELL_LOOPS[i]);
+		for(int i = 0; i < DISTILLER_LOOPS.length; i++)
+			soundDistiller[i] = soundSet(event, "distiller_" + DISTILLER_LOOPS[i]);
 		for(int i = 0; i < NEUTRALIZER_LOOPS.length; i++)
 			soundNeutralizer[i] = soundSet(event, "neutralizer_" + NEUTRALIZER_LOOPS[i]);
 		for(int i = 0; i < FLUORINATION_LOOPS.length; i++)
@@ -265,6 +267,9 @@ public final class IASounds
 	/** The Downs Cell's loops (start, loop, stop), each from its own part. */
 	static final String[] DOWNS_CELL_LOOPS = {"bath", "rectifier", "pump", "heat"};
 	public static final SoundEvent[][] soundDownsCell = new SoundEvent[DOWNS_CELL_LOOPS.length][];
+	/** The Distiller's loops (start, loop, stop), each from its own part. */
+	static final String[] DISTILLER_LOOPS = {"boil", "heater", "pump", "screw"};
+	public static final SoundEvent[][] soundDistiller = new SoundEvent[DISTILLER_LOOPS.length][];
 	/** The Neutralizer's loops (start, loop, stop), each from its own part. */
 	static final String[] NEUTRALIZER_LOOPS = {"paddles", "spiral", "pump"};
 	public static final SoundEvent[][] soundNeutralizer = new SoundEvent[NEUTRALIZER_LOOPS.length][];

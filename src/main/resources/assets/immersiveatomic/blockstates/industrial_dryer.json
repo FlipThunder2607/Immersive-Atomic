@@ -11,6 +11,7 @@
       "#atomic_control_panel": "immersiveatomic:blocks/filter_press_atomic_control_panel_unlit",
       "#common_beam": "immersiveatomic:blocks/common_beam",
       "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+      "#common_elevator": "immersiveatomic:blocks/common_elevator",
       "#common_pipes": "immersiveatomic:blocks/common_pipes",
       "#concentrate_drum_band_yellow": "immersiveatomic:blocks/concentrate_drum_band_yellow",
       "#concentrate_drum_clamp": "immersiveatomic:blocks/concentrate_drum_clamp",
@@ -22,6 +23,7 @@
       "#conveyor_off": "immersiveengineering:blocks/conveyor_off",
       "#crusher": "immersiveengineering:models/crusher",
       "#electrolyzer_base": "immersiveatomic:blocks/electrolyzer_base",
+      "#enrichment_unit_yellow_led": "immersiveatomic:blocks/enrichment_unit_yellow_led",
       "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
       "#furnace_heater": "immersiveatomic:blocks/furnace_heater",
       "#industrial_dryer_industrial_dryer": "immersiveatomic:blocks/industrial_dryer_industrial_dryer",
@@ -47,8 +49,8 @@
           "gui": {
             "translation": [
               0.096,
-              0.0399,
-              -0.1086
+              0.0436,
+              -0.1065
             ],
             "scale": 0.0905,
             "rotation": [
@@ -65,7 +67,7 @@
           "ground": {
             "translation": [
               -0.087,
-              -0.0326,
+              -0.0299,
               -0.0
             ],
             "scale": 0.058
@@ -73,7 +75,7 @@
           "fixed": {
             "translation": [
               0.1417,
-              -0.0532,
+              -0.0487,
               0.0
             ],
             "scale": 0.0945,
@@ -86,8 +88,8 @@
           "thirdperson_righthand": {
             "translation": [
               -0.0541,
-              -0.0597,
-              -0.0137
+              -0.0591,
+              -0.0114
             ],
             "scale": 0.051,
             "rotation": [
@@ -104,8 +106,8 @@
           "thirdperson_lefthand": {
             "translation": [
               -0.0541,
-              -0.0597,
-              -0.0137
+              -0.0591,
+              -0.0114
             ],
             "scale": 0.051,
             "rotation": [
@@ -122,7 +124,7 @@
           "firstperson_righthand": {
             "translation": [
               -0.0615,
-              -0.0326,
+              -0.0299,
               0.0615
             ],
             "scale": 0.058,
@@ -135,7 +137,7 @@
           "firstperson_lefthand": {
             "translation": [
               0.0615,
-              -0.0326,
+              -0.0299,
               -0.0615
             ],
             "scale": 0.058,
@@ -219,8 +221,8 @@
           "gui": {
             "translation": [
               0.096,
-              0.0399,
-              -0.1086
+              0.0436,
+              -0.1065
             ],
             "scale": 0.0905,
             "rotation": [
@@ -237,7 +239,7 @@
           "ground": {
             "translation": [
               -0.087,
-              -0.0326,
+              -0.0299,
               -0.0
             ],
             "scale": 0.058
@@ -245,7 +247,7 @@
           "fixed": {
             "translation": [
               0.1417,
-              -0.0532,
+              -0.0487,
               0.0
             ],
             "scale": 0.0945,
@@ -258,8 +260,8 @@
           "thirdperson_righthand": {
             "translation": [
               -0.0541,
-              -0.0597,
-              -0.0137
+              -0.0591,
+              -0.0114
             ],
             "scale": 0.051,
             "rotation": [
@@ -276,8 +278,8 @@
           "thirdperson_lefthand": {
             "translation": [
               -0.0541,
-              -0.0597,
-              -0.0137
+              -0.0591,
+              -0.0114
             ],
             "scale": 0.051,
             "rotation": [
@@ -294,7 +296,7 @@
           "firstperson_righthand": {
             "translation": [
               -0.0615,
-              -0.0326,
+              -0.0299,
               0.0615
             ],
             "scale": 0.058,
@@ -307,7 +309,7 @@
           "firstperson_lefthand": {
             "translation": [
               0.0615,
-              -0.0326,
+              -0.0299,
               -0.0615
             ],
             "scale": 0.058,

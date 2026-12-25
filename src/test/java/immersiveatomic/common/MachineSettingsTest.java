@@ -15,7 +15,7 @@ public class MachineSettingsTest
 {
 	static final Class<?>[] TILES = {TileChemicalProcessor.class, TileFilterPress.class, TileChemicalSeparator.class, TileMetalExtractor.class,
 			TilePrecipitationUnit.class, TileIndustrialDryer.class, TileSulfuricAcidUnit.class, TileHFKiln.class, TileElectrolyzer.class,
-			TileDeconversionUnit.class, TileAssemblyStation.class, TileReconversionUnit.class, TileAchesonFurnace.class, TilePelletPress.class, PressLot.class, TileReductionUnit.class, TileHydrofluorinator.class, TileNeutralizer.class, TileDownsCell.class, TileFluorinationUnit.class};
+			TileDeconversionUnit.class, TileAssemblyStation.class, TileReconversionUnit.class, TileAchesonFurnace.class, TilePelletPress.class, PressLot.class, TileReductionUnit.class, TileHydrofluorinator.class, TileNeutralizer.class, TileDownsCell.class, TileDistiller.class, TileFluorinationUnit.class};
 
 	/** Every number the config can change in the machines. */
 	static Map<String, Double> numbers() throws Exception
@@ -84,6 +84,7 @@ public class MachineSettingsTest
 		check(TileReductionUnit.TANK_CAPACITY >= TileReductionUnit.HYDROGEN_PER_CYCLE && TileReductionUnit.TANK_CAPACITY >= TileReductionUnit.WATER_PER_CYCLE, "reduction");
 		check(TileHydrofluorinator.TANK_CAPACITY >= TileHydrofluorinator.ACID_PER_CYCLE && TileHydrofluorinator.TANK_CAPACITY >= TileHydrofluorinator.DILUTE_PER_CYCLE, "hydrofluorinator");
 		check(TileNeutralizer.TANK_CAPACITY >= TileNeutralizer.RESIDUE_PER_CYCLE && TileNeutralizer.TANK_CAPACITY >= TileNeutralizer.SLUDGE_PER_CYCLE, "neutralizer");
+		check(TileDistiller.TANK_CAPACITY >= TileDistiller.WATER_PER_BATCH && TileDistiller.STEAM_CAPACITY >= TileDistiller.STEAM_PER_BATCH, "distiller");
 		check(TileDownsCell.TANK_CAPACITY >= TileDownsCell.SODIUM_PER_BATCH && TileDownsCell.TANK_CAPACITY >= TileDownsCell.CHLORINE_PER_BATCH, "Downs cell");
 		check(TileFluorinationUnit.TANK_CAPACITY >= TileFluorinationUnit.HEXAFLUORIDE_PER_CYCLE && TileFluorinationUnit.TANK_CAPACITY / 2 >= TileFluorinationUnit.HYDROGEN_PER_CYCLE, "fluorination");
 		check(TileDeconversionUnit.UF6_CAPACITY >= TileDeconversionUnit.UF6_PER_CYCLE && TileDeconversionUnit.STEAM_CAPACITY >= TileDeconversionUnit.STEAM_PER_CYCLE + TileDeconversionUnit.STEAM_PER_CLEANING, "deconversion");

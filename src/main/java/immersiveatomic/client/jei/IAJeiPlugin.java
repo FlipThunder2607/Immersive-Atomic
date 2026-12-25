@@ -43,10 +43,12 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCategories(new HFKilnCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new DeconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new AchesonFurnaceCategory(registry.getJeiHelpers().getGuiHelper()));
-		registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
+		if(immersiveatomic.common.IARelease.PREVIEW)
+			registry.addRecipeCategories(new ReconversionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new ReductionUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new HydrofluorinatorCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new DownsCellCategory(registry.getJeiHelpers().getGuiHelper()));
+		registry.addRecipeCategories(new DistillerCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new NeutralizerCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new FluorinationUnitCategory(registry.getJeiHelpers().getGuiHelper()));
 		registry.addRecipeCategories(new EnrichmentUnitCategory(registry.getJeiHelpers().getGuiHelper()));
@@ -179,6 +181,10 @@ public class IAJeiPlugin implements IModPlugin
 		registry.addRecipeCatalyst(new ItemStack(IAContent.itemDownsCell), DownsCellCategory.UID);
 		registry.addRecipeClickArea(immersiveatomic.client.GuiDownsCell.class, immersiveatomic.client.GuiDownsCell.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiDownsCell.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, DownsCellCategory.UID);
 		registry.addIngredientInfo(new ItemStack(IAContent.itemDownsCell), VanillaTypes.ITEM, "jei.immersiveatomic.downs_cell.info");
+		registry.addRecipes(java.util.Arrays.asList(new DistillerCategory.Recipe(false, false), new DistillerCategory.Recipe(false, true), new DistillerCategory.Recipe(true, true)), DistillerCategory.UID);
+		registry.addRecipeCatalyst(new ItemStack(IAContent.itemDistiller), DistillerCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiDistiller.class, immersiveatomic.client.GuiDistiller.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiDistiller.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, DistillerCategory.UID);
+		registry.addIngredientInfo(new ItemStack(IAContent.itemDistiller), VanillaTypes.ITEM, "jei.immersiveatomic.distiller.info");
 		registry.addIngredientInfo(new FluidStack(immersiveatomic.common.IAPlantFluids.liquidSodium, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.liquid_sodium.info");
 		registry.addIngredientInfo(new FluidStack(immersiveatomic.common.IAPlantFluids.chlorine, 1000), VanillaTypes.FLUID, "jei.immersiveatomic.chlorine.info");
 		for(int kind = 0; kind < immersiveatomic.common.block.TileNeutralizer.RESIDUES; kind++)
@@ -194,14 +200,17 @@ public class IAJeiPlugin implements IModPlugin
 		ItemStack kiln = new ItemStack(IAContent.itemHFKiln);
 		registry.addRecipeCatalyst(kiln, HFKilnCategory.UID);
 		// Clicking the drum of the interface shows the recipe
-		registry.addRecipeClickArea(immersiveatomic.client.GuiHFKiln.class, immersiveatomic.client.GuiHFKiln.ARROW_X, GuiStandard.ARROW_Y, GuiStandard.ARROW_W, GuiStandard.ARROW_H, HFKilnCategory.UID);
+		registry.addRecipeClickArea(immersiveatomic.client.GuiHFKiln.class, immersiveatomic.client.GuiHFKiln.ARROW_X, GuiStandard.ARROW_Y + immersiveatomic.client.GuiHFKiln.ROW_DOWN, GuiStandard.ARROW_W, GuiStandard.ARROW_H, HFKilnCategory.UID);
 		registry.addIngredientInfo(kiln, VanillaTypes.ITEM, "jei.immersiveatomic.hf_kiln.info");
-		registry.addRecipes(ReconversionUnitCategory.recipes(registry.getJeiHelpers().getGuiHelper()), ReconversionUnitCategory.UID);
-		registry.addRecipeCatalyst(new ItemStack(IAContent.itemReconversionUnit), ReconversionUnitCategory.UID);
-		// Clicking the progress bar on the screen shows the recipes
-		registry.addRecipeClickArea(immersiveatomic.client.GuiReconversionUnit.class, immersiveatomic.client.GuiReconversionUnit.SX + 4,
-				immersiveatomic.client.GuiReconversionUnit.SY + immersiveatomic.client.GuiReconversionUnit.BAR_Y, immersiveatomic.client.GuiReconversionUnit.BAR_W, 6, ReconversionUnitCategory.UID);
-		registry.addIngredientInfo(new ItemStack(IAContent.itemReconversionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.reconversion_unit.info");
+		if(immersiveatomic.common.IARelease.PREVIEW)
+		{
+			registry.addRecipes(ReconversionUnitCategory.recipes(registry.getJeiHelpers().getGuiHelper()), ReconversionUnitCategory.UID);
+			registry.addRecipeCatalyst(new ItemStack(IAContent.itemReconversionUnit), ReconversionUnitCategory.UID);
+			// Clicking the progress bar on the screen shows the recipes
+			registry.addRecipeClickArea(immersiveatomic.client.GuiReconversionUnit.class, immersiveatomic.client.GuiReconversionUnit.SX + 4,
+					immersiveatomic.client.GuiReconversionUnit.SY + immersiveatomic.client.GuiReconversionUnit.BAR_Y, immersiveatomic.client.GuiReconversionUnit.BAR_W, 6, ReconversionUnitCategory.UID);
+			registry.addIngredientInfo(new ItemStack(IAContent.itemReconversionUnit), VanillaTypes.ITEM, "jei.immersiveatomic.reconversion_unit.info");
+		}
 		registry.addRecipes(Collections.singletonList(new DeconversionUnitCategory.Recipe()), DeconversionUnitCategory.UID);
 		ItemStack deconversion = new ItemStack(IAContent.itemDeconversionUnit);
 		registry.addRecipeCatalyst(deconversion, DeconversionUnitCategory.UID);

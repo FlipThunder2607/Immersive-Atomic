@@ -169,8 +169,8 @@ public class FluorinationUnitProcess
 		check(t.acid.fill(new FluidStack(IAContent.fluidHydrogen, 100), true) == 0 && t.oil.fill(new FluidStack(IAContent.fluidHydrogen, 100), true) == 0, "their own fluids only");
 
 		// ten seconds of filling with three electrodes; then a cycle, which takes its things only at the end
-		t.with(6, 3000, 0).run(CHARGE_FULL / 3, ENERGY);
-		check(t.charge == CHARGE_FULL && t.progress == 0 && t.state == STATE_CHARGING && t.chargeSignal() == 15, "fills first: " + t.charge);
+		t.with(6, 3000, 0).run(CHARGE_FULL / 3 - 1, ENERGY);
+		check(t.charge == CHARGE_FULL - 3 && t.progress == 0 && t.state == STATE_CHARGING && t.chargeSignal() == 14, "fills first: " + t.charge);
 		t.run(CYCLE_TICKS - 1, ENERGY);
 		check(t.state == STATE_RUNNING && t.in(SLOT_SALT) == 6 && t.acid.getFluidAmount() == 3000 && t.hexafluoride.getFluidAmount() == 0, "all stays until the end");
 		t.run(1, ENERGY);
@@ -189,8 +189,8 @@ public class FluorinationUnitProcess
 		b.readFromNBT(t.writeToNBT(new NBTTagCompound()));
 		check(b.charge == t.charge && b.progress == t.progress && b.cycles == t.cycles && b.hexafluoride.getFluidAmount() == 4000 && b.oil.getFluidAmount() == t.oil.getFluidAmount()
 				&& b.electrodes() == 7, "saved: " + b.charge + ", " + b.progress + ", " + b.cycles + ", " + b.hexafluoride.getFluidAmount() + ", " + b.oil.getFluidAmount() + ", " + b.electrodes());
-		b.run(40, ENERGY);
-		check(b.charge == CHARGE_FULL && b.progress == CYCLE_TICKS / 2, "makes up the lost charge");
+		b.run(39, ENERGY);
+		check(b.charge == CHARGE_FULL - 3 && b.progress == CYCLE_TICKS / 2, "makes up the lost charge");
 		b.run(CYCLE_TICKS / 2, ENERGY);
 		check(b.in(SLOT_SALT) == 1 && b.hexafluoride.getFluidAmount() == 5000, "goes on from where it was");
 
@@ -205,6 +205,23 @@ public class FluorinationUnitProcess
 		one.run(WEAR_STEP * 2, ENERGY);
 		check(one.electrodes() == 0 && one.state == STATE_NO_INPUT, "worn out: " + one.electrodes());
 
+		// no salt: fills all the same, and holds it on little power, the oil and the electrodes spared; switched off, or out of acid, it falls
+		Master e = new Master().with(0, 1000, 3).run(CHARGE_FULL / 3 - 1, ENERGY);
+		check(e.state == STATE_CHARGING && e.charge == CHARGE_FULL - 3, "fills without salt");
+		e.run(1, ENERGY);
+		int oil = e.oil.getFluidAmount(), wear = e.inventory.getStackInSlot(SLOT_ELECTRODE).getItemDamage();
+		e.run(1000, HOLD_ENERGY);
+		check(e.state == STATE_NO_INPUT && e.charge == CHARGE_FULL && e.oil.getFluidAmount() == oil && e.inventory.getStackInSlot(SLOT_ELECTRODE).getItemDamage() == wear, "held full: " + e.charge);
+		e.with(1, 0, 0).run(CYCLE_TICKS, ENERGY);
+		check(e.in(SLOT_SALT) == 0 && e.hexafluoride.getFluidAmount() == 1000, "works at once when the salt comes");
+		e.signal = true;
+		check(e.run(100, ENERGY).charge == CHARGE_FULL - 100, "switched off, it falls");
+		e.signal = false;
+		e.acid.drainInternal(16000, true);
+		check(e.run(100, ENERGY).charge == CHARGE_FULL - 200 && e.state == STATE_NO_INPUT, "without acid too");
+		// half the power: slower, but it gets there
+		check(new Master().with(1, 500, 3).run(3 * (CHARGE_FULL / 3 + CYCLE_TICKS), ENERGY / 2).hexafluoride.getFluidAmount() == 1000, "half the power");
+
 		// without oil; with the outputs full
 		Master f = new Master().with(5, 5000, 3);
 		f.oil.drainInternal(4000, true);
@@ -214,19 +231,19 @@ public class FluorinationUnitProcess
 		{
 			full.fillInternal(new FluidStack(full == f.hydrogen ? IAContent.fluidHydrogen : IAContent.fluidUF6, 15950), true);
 			f.run(CYCLE_TICKS * 2, ENERGY);
-			check(f.state == STATE_OUTPUT_FULL && f.charge == 0 && f.in(SLOT_SALT) == 5, "full");
+			check(f.state == STATE_OUTPUT_FULL && f.charge == CHARGE_FULL && f.in(SLOT_SALT) == 5, "full");
 			full.drainInternal(16000, true);
 		}
 		f.cycles = CYCLES_PER_ASH - 1;
 		f.inventory.setStackInSlot(SLOT_ASH, new ItemStack(IAContent.itemFluorinationAsh, 64));
 		check(f.run(20, ENERGY).state == STATE_OUTPUT_FULL, "ash full, when the next cycle makes some");
 		f.cycles = 0;
-		check(f.run(20, ENERGY).state == STATE_CHARGING, "and only then");
+		check(f.run(20, ENERGY).state == STATE_RUNNING, "and only then");
 
 		// redstone, and the hammer's inversion
 		f.signal = true;
 		check(f.run(5, ENERGY).state == STATE_DISABLED, "stopped by a signal");
 		f.redstoneInverted = true;
-		check(f.run(5, ENERGY).state == STATE_CHARGING, "inverted: works with it");
+		check(f.run(5, ENERGY).state == STATE_RUNNING, "inverted: works with it");
 	}
 }

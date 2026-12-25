@@ -28,10 +28,10 @@ The mod follows the real nuclear fuel cycle, simplified into game mechanics, wit
 
 | Stage | Status |
 |---|---|
-| **Line 1**: uranium powder to yellowcake | Released in 0.1.0 |
-| **Line 2**: supplies, conversion, enrichment and deconversion | Released in 0.2.0 |
+| **Line 1**: uranium powder to yellowcake | Released in 0.1.0, rebuilt in 0.2.2 |
+| **Line 2**: conversion, enrichment and deconversion | Released in 0.2.0, rebuilt in 0.2.2 |
+| **Support machines**: acids, hydrogen, oils, salt, graphite, neutralization | Released in 0.2.2 |
 | **Line 3**: fuel fabrication | In development |
-| **Materials**: nuclear graphite, boron carbide | In development |
 | **Hazards**, **reactors**, **spent fuel and waste** | Planned |
 
 ## Branches
@@ -40,6 +40,10 @@ The mod follows the real nuclear fuel cycle, simplified into game mechanics, wit
 |---|---|
 | `1.12.2` | 1.12.2 (Forge, IE 0.12): main development |
 | `1.21.1` | 1.21.1 port, in progress |
+
+## Updating from 0.2.1
+
+**Take your machines apart before you change the JAR.** Almost all of them have a new structure in 0.2.2; the [changelog](CHANGELOG.md) lists which.
 
 ## Requirements and installation
 

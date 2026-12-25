@@ -20,7 +20,6 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -33,7 +32,6 @@ public class HFKilnCategory implements IRecipeCategory<HFKilnCategory.Recipe>
 	public static final String UID = ImmersiveAtomic.MODID + ".hf_kiln";
 	static final int W = 160, H = 78, TANK_Y = 6, SLOT_Y = 21;
 	static final int WELL_X = 8, FLUORITE_X = 22, DILUTE_X = 44, HF_X = 110, GYPSUM_X = 132, MODEL_X = 65, MODEL_W = 44;
-	static final ResourceLocation WELL_SHEET = new ResourceLocation(ImmersiveAtomic.MODID, "textures/gui/hf_kiln_simple_gui.png");
 
 	/** One cycle, on fluorite or on the dilute acid, with the amounts the tile uses. */
 	public static class Recipe implements IRecipeWrapper
@@ -123,7 +121,7 @@ public class HFKilnCategory implements IRecipeCategory<HFKilnCategory.Recipe>
 	public void drawExtras(Minecraft mc)
 	{
 		JeiGraphite.panel(mc, W, H);
-		JeiGraphite.blit(mc, WELL_SHEET, WELL_X, TANK_Y + 1, GuiStandard.WELL_X, GuiStandard.WELL_Y, GuiStandard.WELL_W, GuiStandard.WELL_H);   // the interface's own well
+		JeiGraphite.blit(mc, ElectrolyzerCategory.WELL_SHEET, WELL_X, TANK_Y + 1, GuiStandard.WELL_X, GuiStandard.WELL_Y, GuiStandard.WELL_W, GuiStandard.WELL_H);   // the interfaces' own well
 		g.slotFramed(mc, FLUORITE_X + 2, SLOT_Y + 2);
 		g.tankFramed(mc, DILUTE_X, TANK_Y);
 		g.tankFramed(mc, HF_X, TANK_Y);

@@ -210,7 +210,7 @@ public class TileAchesonFurnace extends TileFuelLine implements ITickable, IHamm
 	{
 		@Override public boolean canFillFluidType(FluidStack stack)
 		{
-			return stack != null && stack.getFluid() == IAPlantFluids.insulatingOil;
+			return stack != null && IAContent.isFluid(stack.getFluid(), IAPlantFluids.insulatingOil);
 		}
 		@Override protected void onContentsChanged() { markDirty(); }
 	};

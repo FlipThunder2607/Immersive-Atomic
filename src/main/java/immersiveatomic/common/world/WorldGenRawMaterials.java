@@ -46,6 +46,7 @@ public class WorldGenRawMaterials implements IWorldGenerator
 				vein.generate(world, random, new BlockPos(cx + random.nextInt(16), granite.minY + random.nextInt(granite.maxY - granite.minY), cz + random.nextInt(16)));
 		}
 		stone(world, random, cx, cz, IAConfig.ores.tin.stone, IARawMaterials.tinOre);
+		stone(world, random, cx, cz, IAConfig.ores.tungsten.stone, IARawMaterials.tungstenOre);
 		stone(world, random, cx, cz, IAConfig.ores.chromite.stone, IARawMaterials.chromiteOre);
 		stone(world, random, cx, cz, IAConfig.ores.salt.stone, IARawMaterials.haliteOre);
 		if(BiomeDictionary.hasType(biome, BiomeDictionary.Type.OCEAN))
@@ -65,7 +66,7 @@ public class WorldGenRawMaterials implements IWorldGenerator
 			surface(world, random, x0, z0, IAConfig.ores.borax.desert, IARawMaterials.boraxOreSand);
 	}
 
-	/** Ordinary veins in the stone (tin, chromite), as IE's metal ores. */
+	/** Ordinary veins in the stone (tin, tungsten, chromite), as IE's metal ores. */
 	static void stone(World world, Random random, int cx, int cz, IAConfig.Ore c, Block ore)
 	{
 		if(!c.generate || c.maxY <= c.minY)

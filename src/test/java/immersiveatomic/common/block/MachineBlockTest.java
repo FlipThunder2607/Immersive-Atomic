@@ -16,8 +16,12 @@ public class MachineBlockTest
 	public static void main(String[] args) throws Exception
 	{
 		Bootstrap.register();
+		// a release forms none of line 3's machines; a development build, all
+		for(immersiveatomic.common.multiblock.FuelLineStructure m : immersiveatomic.common.multiblock.FuelLineStructure.ALL)
+			if(immersiveatomic.common.IARelease.forms(m) != (immersiveatomic.ImmersiveAtomic.VERSION.contains("-dev") || m == immersiveatomic.common.multiblock.FuelLineStructure.ACHESON))
+				throw new AssertionError("line 3 in this build: " + m.kind());
 		BlockMachine[] blocks = {new BlockChemicalProcessor(), new BlockMetalExtractor(), new BlockFilterPress(), new BlockChemicalSeparator(), new BlockPrecipitationUnit(),
-				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit(), new BlockEnrichmentUnit(), new BlockReductionUnit(), new BlockHydrofluorinator(), new BlockNeutralizer(), new BlockDownsCell(), new BlockFluorinationUnit()};
+				new BlockElectrolyzer(), new BlockHFKiln(), new BlockIndustrialDryer(), new BlockSulfuricAcidUnit(), new BlockDeconversionUnit(), new BlockEnrichmentUnit(), new BlockReductionUnit(), new BlockHydrofluorinator(), new BlockNeutralizer(), new BlockDownsCell(), new BlockDistiller(), new BlockFluorinationUnit()};
 		for(BlockMachine b : blocks)
 		{
 			String name = b.getRegistryName().getPath();

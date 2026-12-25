@@ -283,7 +283,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	/** The effluents still carry acid and oxidizer, so they save reagent; the condensate is little more than water. */
 	public static boolean savesReagent(FluidStack fluid)
 	{
-		return fluid != null && (fluid.getFluid() == IAContent.fluidEffluent || fluid.getFluid() == IAContent.fluidDepletedEffluent);
+		return fluid != null && (IAContent.isFluid(fluid.getFluid(), IAContent.fluidEffluent) || IAContent.isFluid(fluid.getFluid(), IAContent.fluidDepletedEffluent));
 	}
 
 	/** Reagent for a batch taking this much of this recycled liquor: the full half saves the most, less saves less. */
@@ -291,7 +291,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	{
 		if(!savesReagent(liquor))
 			return BATCH_REAGENT;
-		int saved = liquor.getFluid() == IAContent.fluidDepletedEffluent ? REAGENT_SAVED_DEPLETED : REAGENT_SAVED;
+		int saved = IAContent.isFluid(liquor.getFluid(), IAContent.fluidDepletedEffluent) ? REAGENT_SAVED_DEPLETED : REAGENT_SAVED;
 		return BATCH_REAGENT - Math.round(saved * recycled / (BATCH_WATER / 2F));
 	}
 
@@ -483,7 +483,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 	public static int outputMaterial(net.minecraftforge.fluids.Fluid f)
 	{
 		for(int m = 0; m < MATERIALS; m++)
-			if(f != null && f == outputOf(m))
+			if(f != null && IAContent.isFluid(f, outputOf(m)))
 				return m;
 		return -1;
 	}
@@ -848,7 +848,7 @@ public class TileChemicalProcessor extends TileMachinePart implements ITickable,
 						|| !secondOk || !liquidOk && share < batchTotal(next) || (liquidOk ? water.getFluidAmount() : 0) + share < FILL_PER_TICK)
 					state = STATE_NO_INPUT;
 				else if(slurry.getCapacity() - slurry.getFluidAmount() < outputAmount(next)
-						|| slurry.getFluid() != null && slurry.getFluid().getFluid() != outputOf(next))
+						|| slurry.getFluid() != null && !IAContent.isFluid(slurry.getFluid().getFluid(), outputOf(next)))
 					state = STATE_OUTPUT_FULL;    // another material still in the output tank: it has to empty first
 				else
 				{

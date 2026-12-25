@@ -5,6 +5,7 @@
     "#atomic_control_panel": "immersiveatomic:blocks/atomic_control_panel",
     "#common_beam": "immersiveatomic:blocks/common_beam",
     "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+    "#common_elevator": "immersiveatomic:blocks/common_elevator",
     "#common_pipes": "immersiveatomic:blocks/common_pipes",
     "#concentrate_drum_band_yellow": "immersiveatomic:blocks/concentrate_drum_band_yellow",
     "#concentrate_drum_clamp": "immersiveatomic:blocks/concentrate_drum_clamp",
@@ -16,6 +17,7 @@
     "#conveyor_off": "immersiveengineering:blocks/conveyor_off",
     "#crusher": "immersiveengineering:models/crusher",
     "#electrolyzer_base": "immersiveatomic:blocks/electrolyzer_base",
+    "#enrichment_unit_yellow_led": "immersiveatomic:blocks/enrichment_unit_yellow_led",
     "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
     "#furnace_heater": "immersiveatomic:blocks/furnace_heater",
     "#industrial_dryer_industrial_dryer": "immersiveatomic:blocks/industrial_dryer_industrial_dryer",
@@ -39,6 +41,7 @@
     "gauges": 0.0,
     "heating_bars": 0.0,
     "led_green": 0.0,
-    "led_red": 0.0
+    "led_red": 0.0,
+    "led_yellow": 0.0
   }
 }

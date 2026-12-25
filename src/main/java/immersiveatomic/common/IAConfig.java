@@ -50,7 +50,7 @@ public class IAConfig
 		@Config.Comment("Fluorite (the HF Kiln's raw material)")
 		public Fluorite fluorite = new Fluorite();
 
-		@Config.Comment("Zircon (zirconium and hafnium)")
+		@Config.Comment("Zircon (zirconium, hafnium and titanium)")
 		public Zircon zircon = new Zircon();
 
 		@Config.Comment("Borax (boron)")
@@ -58,6 +58,9 @@ public class IAConfig
 
 		@Config.Comment("Cassiterite (tin)")
 		public Tin tin = new Tin();
+
+		@Config.Comment("Wolframite (tungsten)")
+		public Tungsten tungsten = new Tungsten();
 
 		@Config.Comment("Chromite (chromium)")
 		public Chromite chromite = new Chromite();
@@ -82,6 +85,10 @@ public class IAConfig
 		public Surface beach = new Surface(true, 6, 4);
 		@Config.Comment("Zircon as a mineral vein of IE's Excavator (with iron and quartz)")
 		public Excavator excavator = new Excavator(true, 12);
+		@Config.Comment("Chance that IE's Crusher gets a titanium dust (rutile) out of a zircon ore, besides the zircon: the mod's only source of titanium (0 = none)")
+		@Config.RangeDouble(min = 0, max = 1)
+		@Config.RequiresMcRestart
+		public double titaniumChance = 0.5;
 	}
 
 	public static class Borax
@@ -100,6 +107,14 @@ public class IAConfig
 		public Ore stone = new Ore(true, 8, 8, 20, 64);
 		@Config.Comment("Cassiterite as a mineral vein of IE's Excavator (with iron and quartz)")
 		public Excavator excavator = new Excavator(true, 15);
+	}
+
+	public static class Tungsten
+	{
+		@Config.Comment("Wolframite ore, deep and rare, in the Overworld's stone (turn it off when another mod brings its own)")
+		public Ore stone = new Ore(true, 3, 5, 5, 40);
+		@Config.Comment("Wolframite as a mineral vein of IE's Excavator (with tin and quartz)")
+		public Excavator excavator = new Excavator(true, 8);
 	}
 
 	public static class Chromite
@@ -220,7 +235,7 @@ public class IAConfig
 		public SulfuricAcidUnit sulfuricAcidUnit = new SulfuricAcidUnit();
 
 		@Config.Name("hf_kiln")
-		@Config.Comment("HF Kiln (line 2 support). Time: the cycle")
+		@Config.Comment("HF Kiln (line 2 support). Time: heating up and the cycle")
 		public CycleMachine hfKiln = new CycleMachine();
 
 		@Config.Name("electrolyzer")
@@ -230,6 +245,10 @@ public class IAConfig
 		@Config.Name("neutralizer")
 		@Config.Comment("Neutralizer (general line). Time: the cycle")
 		public CycleMachine neutralizer = new CycleMachine();
+
+		@Config.Name("distiller")
+		@Config.Comment("Distiller (general line). Time: heating the boiler and the batch (cooling down is not affected)")
+		public Distiller distiller = new Distiller();
 
 		@Config.Name("downs_cell")
 		@Config.Comment("Downs Cell (general line). Time: melting the salt and the batch (cooling down is not affected)")
@@ -256,11 +275,11 @@ public class IAConfig
 		public DeconversionUnit deconversionUnit = new DeconversionUnit();
 
 		@Config.Name("reconversion_unit")
-		@Config.Comment("Reconversion Unit (line 3). Time: one batch")
+		@Config.Comment("Reconversion Unit (line 3, in development). Time: one batch")
 		public ReconversionUnit reconversionUnit = new ReconversionUnit();
 
 		@Config.Name("pellet_press")
-		@Config.Comment("Pellet Press (line 3). Time: both modes")
+		@Config.Comment("Pellet Press (line 3, in development). Time: both modes")
 		public PelletPress pelletPress = new PelletPress();
 
 		@Config.Name("acheson_furnace")
@@ -268,7 +287,7 @@ public class IAConfig
 		public AchesonFurnace achesonFurnace = new AchesonFurnace();
 
 		@Config.Name("modular_assembly_station")
-		@Config.Comment("Modular Assembly Station. Time: one assembly")
+		@Config.Comment("Modular Assembly Station (in development). Time: one assembly")
 		public AssemblyStation assemblyStation = new AssemblyStation();
 	}
 
@@ -434,6 +453,40 @@ public class IAConfig
 		@Config.Comment(IDLE)
 		@Config.RangeInt(min = 0, max = 1000)
 		public int idleEnergy = 1;
+	}
+
+	public static class Distiller
+	{
+		@Config.Comment(ENERGY)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double energyModifier = 1;
+		@Config.Comment(TIME)
+		@Config.RangeDouble(min = 0.001, max = 100)
+		public double timeModifier = 1;
+		@Config.Comment(BUFFER)
+		@Config.RangeInt(min = 4000, max = 100000000)
+		@Config.RequiresWorldRestart
+		public int energyCapacity = 16000;
+		@Config.Comment(TANK)
+		@Config.RangeInt(min = 4000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int tankCapacity = 16000;
+		@Config.Comment("Size (mB) of the steam tank")
+		@Config.RangeInt(min = 1000, max = 1000000)
+		@Config.RequiresWorldRestart
+		public int steamTankCapacity = 4000;
+		@Config.Comment(RATE)
+		@Config.RangeInt(min = 1, max = 100000)
+		public int outputRate = 100;
+		@Config.Comment(IDLE)
+		@Config.RangeInt(min = 0, max = 1000)
+		public int idleEnergy = 1;
+		@Config.Comment("On water, while there is steam, the energy per tick is multiplied by this")
+		@Config.RangeDouble(min = 0.001, max = 1)
+		public double steamEnergy = 0.25;
+		@Config.Comment("Batches of water that give one salt")
+		@Config.RangeInt(min = 1, max = 1000)
+		public int saltEvery = 4;
 	}
 
 	public static class DownsCell

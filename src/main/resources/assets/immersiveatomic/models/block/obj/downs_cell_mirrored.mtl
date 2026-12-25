@@ -10,6 +10,9 @@ map_Kd #common_beam
 newmtl common_cables_worn
 map_Kd #common_cables_worn
 
+newmtl common_elevator
+map_Kd #common_elevator
+
 newmtl common_pipes
 map_Kd #common_pipes
 
@@ -30,6 +33,9 @@ map_Kd #electrolyzer_base
 
 newmtl electrolyzer_battery_sheet
 map_Kd #electrolyzer_battery_sheet
+
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
 
 newmtl filter_press_sheet
 map_Kd #filter_press_sheet

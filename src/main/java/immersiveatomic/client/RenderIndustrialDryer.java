@@ -30,7 +30,7 @@ import net.minecraft.util.math.BlockPos;
 public class RenderIndustrialDryer extends TileEntitySpecialRenderer<TileIndustrialDryer>
 {
 	static final String ANIM = "block/obj/industrial_dryer_anim", BELT_TEXTURE = "#conveyor_off", BELT_RUNNING = "immersiveengineering:blocks/conveyor";
-	static final GlowLayer GLOW = new GlowLayer("industrial_dryer", new String[]{"led_red", "led_green", "gauges"}, RenderFilterPress.GLOW.emissive).offsetPanelFaces();
+	static final GlowLayer GLOW = new GlowLayer("industrial_dryer", new String[]{"led_red", "led_yellow", "led_green", "gauges"}, RenderFilterPress.GLOW.emissive).offsetPanelFaces();
 	static final GlowLayer BARS = new GlowLayer("industrial_dryer", new String[]{"heating_bars"}, Collections.singletonMap("#metal_device1_furnace_heater_active_overlay", null));
 	/** The middle of the conveyor and its top. */
 	private static final float DRUM_X = 2.5F, DRUM_Y = -.875F;
@@ -67,9 +67,10 @@ public class RenderIndustrialDryer extends TileEntitySpecialRenderer<TileIndustr
 			return;
 		BlockPos pos = te.getPos();
 		IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
-		boolean mirrored = te.isMirrored(), working = te.clientState == TileIndustrialDryer.STATE_RUNNING;
+		boolean mirrored = te.isMirrored(), working = te.clientState == TileIndustrialDryer.STATE_RUNNING, heating = te.clientState == TileIndustrialDryer.STATE_HEATING,
+				ready = te.clientState == TileIndustrialDryer.STATE_NO_INPUT || te.clientState == TileIndustrialDryer.STATE_OUTPUT_FULL;        // hot, waiting
 		if(te.clientPowered || working)
-			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !working, working, true);
+			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !working && !heating && !ready, heating || ready, working || ready, true);
 		if(te.glow > 0)
 			BARS.renderFaded(te.glow, state, te.getFacing(), mirrored, x, y, z, true);
 		if(!ViewDistance.moving(x, y, z))

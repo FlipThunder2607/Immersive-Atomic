@@ -16,6 +16,9 @@ map_Kd #common_beam
 newmtl common_cables_worn
 map_Kd #common_cables_worn
 
+newmtl common_elevator
+map_Kd #common_elevator
+
 newmtl common_pipes
 map_Kd #common_pipes
 

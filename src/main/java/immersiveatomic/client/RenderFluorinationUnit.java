@@ -80,14 +80,15 @@ public class RenderFluorinationUnit extends TileEntitySpecialRenderer<TileFluori
 			return;
 		BlockPos pos = te.getPos();
 		IBlockState state = te.getWorld().getBlockState(pos).getActualState(te.getWorld(), pos);
-		boolean working = te.clientState == STATE_RUNNING, charging = te.clientState == STATE_CHARGING, mirrored = te.isMirrored();
+		boolean working = te.clientState == STATE_RUNNING, charging = te.clientState == STATE_CHARGING,
+				ready = te.clientCharge == 1 && (te.clientState == STATE_NO_INPUT || te.clientState == STATE_OUTPUT_FULL), mirrored = te.isMirrored();
 		float charge = te.chargeLast + (te.chargeShown - te.chargeLast) * partialTicks, flame = te.flameLast + (te.flameShown - te.flameLast) * partialTicks;
 		if(flame > 0)
 			COPPER.renderFaded(RenderReductionUnit.COPPER_GLOW * flame, state, te.getFacing(), mirrored, x, y, z, true);
 		if(charge > 0)
 			BATH.renderFaded(BATH_GLOW * charge, state, te.getFacing(), mirrored, x, y, z, true);
 		if(te.clientPowered)
-			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !working && !charging, charging, working, true);
+			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !working && !charging && !ready, charging || ready, working || ready, true);
 		if(!ViewDistance.moving(x, y, z))
 			return;
 

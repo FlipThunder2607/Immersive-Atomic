@@ -22,8 +22,9 @@ import java.util.Set;
  * (HazardTooltips). The computers' blocks with 3D models (devices, conduit, data coil, link connector and relay) and the
  * new line 2 chain's fluids that nothing uses yet (dilute hydrofluoric acid, which the Hydrofluorinator makes,
  * 90% hexafluoride; the fluids through their buckets).
- * Releases also leave out what cannot be used at all ({@link #PREVIEW}): the computers, the Modular Assembly Station, the
- * Pellet Press and the Sintering Furnace cannot be formed, and their items have no recipe, creative tab or manual entry.
+ * Releases also leave out what is not ready ({@link #PREVIEW}): the computers and every machine of line 3 (since 0.2.2 the
+ * Reconversion Unit too, which will be remade) cannot be formed, and have no JEI page or manual entry; the computers' items have no
+ * recipe or creative tab either, line 3's items stay. One formed in an earlier version goes on working.
  * Everything stays registered, so a world made with a development build loses nothing.
  */
 @Mod.EventBusSubscriber(modid = ImmersiveAtomic.MODID)
@@ -52,9 +53,12 @@ public final class IARelease
 			// already work in the Control Engineering block) and the station-only blueprints
 			add(IAAssembly.itemModules);
 			// the Reconversion Unit's cabin works with the robotic arm and the feeder
-			if(IAAssembly.itemModules != null)
+			if(PREVIEW && IAAssembly.itemModules != null)
 				items.removeAll(Arrays.asList(IAAssembly.itemModules[0], IAAssembly.itemModules[4]));
 			items.addAll(Arrays.asList(IAFuel.itemGreenPellet, IAFuel.itemSinteredPellet, IAFuel.itemFuelRod, IAFuel.itemFuelElement, IAFuel.itemHafniumControlRod));
+			// their machines are the Reconversion Unit and the Pellet Press
+			if(!PREVIEW)
+				items.addAll(Arrays.asList(IAFuel.itemEnrichedUraniumDioxide, IAFuel.itemPowderDrum, IAFuel.itemEnrichedPowderDrum, IAFuel.itemPelletDie));
 			add(IAAssembly.itemJigs);
 			add(IAContent.itemPanelModules);
 			if(IAContent.itemComputerParts != null)
@@ -71,7 +75,7 @@ public final class IARelease
 	/** Whether the machine of the fuel line's structures can be formed in this build. */
 	public static boolean forms(FuelLineStructure s)
 	{
-		return PREVIEW || s == FuelLineStructure.RECONVERSION || s == FuelLineStructure.ACHESON;
+		return PREVIEW || s == FuelLineStructure.ACHESON;
 	}
 
 	/** Left out of the creative tab, JEI and the manual in this build. */
@@ -89,7 +93,7 @@ public final class IARelease
 			hidden = new HashSet<>(Arrays.asList(IAContent.itemComputerDevices));
 			hidden.addAll(Arrays.asList(IAContent.itemComputerMachines));
 			hidden.addAll(Arrays.asList(IAContent.itemPanelModules));
-			hidden.addAll(Arrays.asList(IAContent.itemConduit, IAContent.itemDataCoil, IAContent.itemLinkConnector, IAContent.itemLinkRelay, IAContent.itemAssemblyStation));
+			hidden.addAll(Arrays.asList(IAContent.itemConduit, IAContent.itemDataCoil, IAContent.itemLinkConnector, IAContent.itemLinkRelay, IAContent.itemAssemblyStation, IAContent.itemReconversionUnit));
 			hidden.addAll(Arrays.asList(IAContent.itemComputerParts).subList(2, IAContent.itemComputerParts.length));
 			hidden.addAll(Arrays.asList(IAAssembly.itemBlueprints).subList(IAAssembly.BENCH_BLUEPRINTS, IAAssembly.itemBlueprints.length));
 			hidden.remove(null);

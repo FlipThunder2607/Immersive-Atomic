@@ -44,17 +44,18 @@ import net.minecraftforge.items.ItemStackHandler;
  * One part of a formed Fluorination Unit (23/12/2026): green salt and hydrofluoric acid in, natural uranium hexafluoride and hydrogen
  * out, and now and then fluorination ash. The fluorine for it is made on the spot, in three cells with a graphite electrode each.
  *
- * The fluorine charge: with something to do, the cells first fill the machine with fluorine, faster the more electrodes are fitted,
- * and only then does the flame burn. Without power, or with nothing to do, it goes slowly down; the cycle waits where it was. What a
- * cycle takes stays in the slot and the tank until it ends.
+ * The fluorine charge: with acid, oil and an electrode the cells fill the machine with fluorine, faster the more electrodes are
+ * fitted, and only then can the flame burn. They do so without salt too, and hold it on little power while the machine waits (25/12/2026).
+ * Without power or one of those, or switched off, it goes slowly down; the cycle waits where it was. What a cycle takes stays in the
+ * slot and the tank until it ends.
  *
  * In the row (see {@link TileRowMachine}) it shares the acid with the Hydrofluorinator, and its hydrogen goes back to the Reduction Unit.
  */
 public class TileFluorinationUnit extends TileRowMachine implements ITickable, IHammerInteraction, ISoundTile
 {
 	/** Base numbers, scaled by the config (configure, called by MachineSettings). */
-	static final int BASE_ENERGY = 512, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
-	public static int ENERGY = BASE_ENERGY, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, TANK_CAPACITY = 16000, OIL_CAPACITY = 4000,
+	static final int BASE_ENERGY = 512, BASE_HOLD_ENERGY = 64, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 32000;
+	public static int ENERGY = BASE_ENERGY, HOLD_ENERGY = BASE_HOLD_ENERGY, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, TANK_CAPACITY = 16000, OIL_CAPACITY = 4000,
 			PUSH_PER_TICK = 100, IDLE_ENERGY = 1;
 	public static double OIL_WEAR = 1;
 	public static final int ACID_PER_CYCLE = 500, HEXAFLUORIDE_PER_CYCLE = 1000, HYDROGEN_PER_CYCLE = 125, CYCLES_PER_ASH = 4;
@@ -62,6 +63,7 @@ public class TileFluorinationUnit extends TileRowMachine implements ITickable, I
 	public static void configure(IAConfig.FluorinationUnit c)
 	{
 		ENERGY = MachineSettings.energy(BASE_ENERGY, c.energyModifier);
+		HOLD_ENERGY = MachineSettings.energy(BASE_HOLD_ENERGY, c.energyModifier);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, c.timeModifier);
 		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, c.energyModifier);
 		TANK_CAPACITY = c.tankCapacity;
@@ -392,27 +394,33 @@ public class TileFluorinationUnit extends TileRowMachine implements ITickable, I
 	{
 		int before = state;
 		fed = energy.getEnergyStored() > 0;
-		boolean works = false;
+		boolean works = false, held = false;
+		int in = Integer.bitCount(electrodes());
 		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
-		else if(canWork())
+		else
 		{
-			works = energy.use(ENERGY);
-			state = !works ? STATE_NO_POWER : charge < CHARGE_FULL ? STATE_CHARGING : STATE_RUNNING;
+			boolean can = canWork();              // sets the state when it cannot
+			if(cellsReady() && (can || charge < CHARGE_FULL))
+			{
+				works = energy.use(ENERGY);
+				// a tick that makes up a small loss still counts, or short power would never finish a cycle
+				state = !works ? STATE_NO_POWER : can && charge + in >= CHARGE_FULL ? STATE_RUNNING : STATE_CHARGING;
+			}
+			else if(cellsReady() && !(held = energy.use(HOLD_ENERGY)))
+				state = STATE_NO_POWER;
 		}
 		if(works)
 		{
 			int worn = oilWear.use(OilWear.scaled(ENERGY, OIL_WEAR), oil.getFluidAmount());
 			if(worn > 0)
 				oil.drainInternal(worn, true);
-			int in = Integer.bitCount(electrodes());
 			wearElectrodes();
-			if(state == STATE_CHARGING)
-				charge = Math.min(CHARGE_FULL, charge + in);
-			else
+			charge = Math.min(CHARGE_FULL, charge + in);
+			if(state == STATE_RUNNING)
 				cycle();
 		}
-		else
+		else if(!held)
 		{
 			if(state != STATE_NO_POWER)
 				energy.use(IDLE_ENERGY);
@@ -455,13 +463,19 @@ public class TileFluorinationUnit extends TileRowMachine implements ITickable, I
 		return new ItemStack(IAContent.itemFluorinationAsh);
 	}
 
+	/** What the cells need to make fluorine and hold it. */
+	private boolean cellsReady()
+	{
+		return amount(acid, acidBeside()) >= ACID_PER_CYCLE && oil.getFluidAmount() > 0 && electrodes() != 0;
+	}
+
 	/** A cycle needs its salt, acid, oil and at least one electrode, and room for what it makes; it sets the state when it cannot. */
 	boolean canWork()
 	{
 		boolean salt = !inventory.getStackInSlot(SLOT_SALT).isEmpty();
 		if(!salt)
 			progress = 0;             // taken out half way: the next one starts anew
-		if(!salt || amount(acid, acidBeside()) < ACID_PER_CYCLE || oil.getFluidAmount() <= 0 || electrodes() == 0)
+		if(!salt || !cellsReady())
 			state = STATE_NO_INPUT;
 		else if(hexafluoride.getCapacity() - hexafluoride.getFluidAmount() < HEXAFLUORIDE_PER_CYCLE || hydrogen.getCapacity() - hydrogen.getFluidAmount() < HYDROGEN_PER_CYCLE
 				|| cycles + 1 >= CYCLES_PER_ASH && !fits(SLOT_ASH, ash()))

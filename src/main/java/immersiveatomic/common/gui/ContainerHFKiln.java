@@ -13,8 +13,8 @@ import net.minecraftforge.fluids.FluidTank;
 public class ContainerHFKiln extends MachineContainer
 {
 	public static final int[][] SLOT_XY = {
-			{29, 35},   // fluorite
-			{130, 35},  // gypsum
+			{29, 39},   // fluorite
+			{130, 39},  // gypsum
 	};
 	/** The tile's slot behind each SLOT_XY. */
 	public static final int[] SLOT_IDS = {TileHFKiln.SLOT_FLUORITE, TileHFKiln.SLOT_GYPSUM};
@@ -23,7 +23,7 @@ public class ContainerHFKiln extends MachineContainer
 	public final FluidTank acid = new FluidTank(TileHFKiln.ACID_CAPACITY);
 	public final FluidTank dilute = new FluidTank(TileHFKiln.ACID_CAPACITY);
 	public final FluidTank hf = new FluidTank(TileHFKiln.HF_CAPACITY);
-	public int energy, progress, state;
+	public int energy, progress, state, heat;
 	public boolean redstoneInverted;
 
 	public ContainerHFKiln(InventoryPlayer playerInv, TileHFKiln tile)
@@ -44,6 +44,7 @@ public class ContainerHFKiln extends MachineContainer
 			case 4: state = data; break;
 			case 5: redstoneInverted = data != 0; break;
 			case 6: dilute.setFluid(data > 0 ? new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, data) : null); break;
+			case 7: heat = data; break;
 		}
 	}
 }

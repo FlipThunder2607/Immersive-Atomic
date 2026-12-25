@@ -83,7 +83,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	/** Chamber temperature, °C: at rest, and drying. */
 	public static final int COLD = 20, HOT = 140;
 	public static final int PHASE_LOAD = 0, PHASE_DRY = 1, PHASE_DISCHARGE = 2;
-	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
+	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5, STATE_HEATING = 6;
 	/** The drums: waiting on the conveyor (empty ones, up to a stack, or a partly filled one, which is topped up), under the hood, full. */
 	public static final int SLOT_WET = 0, SLOT_YELLOWCAKE = 1, SLOT_DRUM_EMPTY = 2, SLOT_DRUM_FILLING = 3, SLOT_DRUM_FULL = 4, SLOTS = 5;
 	/** The drum at the hood: none, on its way there, under it, taking yellowcake, on its way out. */
@@ -373,9 +373,9 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 			if(isMaster())
 				updateClient();
 			else if(isPart(HEATER_PART))
-				heaterSound.update(this, m != null && m.clientHeating);
+				heaterSound.update(this, m != null && m.clientHeating && (m.clientState == STATE_HEATING || m.clientState == STATE_RUNNING));
 			else if(isPart(CHAMBER_PART))
-				paddleSound.update(this, m != null && m.clientState == STATE_RUNNING && m.clientPhase == PHASE_DRY);
+				paddleSound.update(this, m != null && m.clientWorking() && m.clientPhase == PHASE_DRY);
 			else if(isPart(HOOD_PART))
 				fillSound.update(this, m != null && m.clientDrum == DRUM_POURING);
 			return;
@@ -402,6 +402,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	}
 
 	// ---------- the batch ----------
+	/** The chamber heats up on its own, with nothing in yet, and stays hot while it waits: it is ready when the concentrate comes. */
 	void process()
 	{
 		int before = state;
@@ -414,9 +415,26 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		{
 			boolean drying = phase == PHASE_DRY;
 			worked = drying ? dry() : energy.use(MOTOR_ENERGY);
-			state = worked ? STATE_RUNNING : STATE_NO_POWER;
+			state = !worked ? STATE_NO_POWER : drying && heat < 1 ? STATE_HEATING : STATE_RUNNING;
 			if(worked && !drying)
 				move();
+		}
+		else        // canStart() set the state
+		{
+			float hotter = hotter(heat, HEAT_TICKS);
+			boolean heating = hotter < 1, hasSteam = heating && steam.getFluidAmount() >= STEAM_PER_TICK;
+			worked = energy.use(hasSteam ? IDLE_ENERGY : heating ? HEAT_ENERGY : HOLD_ENERGY);
+			if(worked)
+			{
+				if(hasSteam)
+					steam.drainInternal(STEAM_PER_TICK, true);
+				electric = !hasSteam;
+				heat = hotter;
+				if(heating)
+					state = STATE_HEATING;
+			}
+			else
+				state = STATE_NO_POWER;
 		}
 		if(!worked)
 		{
@@ -472,19 +490,16 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	/** A tick of heating up, or of drying once hot; false without the power for it. With steam the energy only turns the motors. */
 	private boolean dry()
 	{
-		boolean cold = heat < 1, hasSteam = steam.getFluidAmount() >= STEAM_PER_TICK;
+		float hotter = hotter(heat, HEAT_TICKS);
+		boolean cold = hotter < 1, hasSteam = steam.getFluidAmount() >= STEAM_PER_TICK;
 		if(!energy.use(MOTOR_ENERGY + (hasSteam ? 0 : cold ? HEAT_ENERGY : HOLD_ENERGY)))
 			return false;
 		if(hasSteam)
 			steam.drainInternal(STEAM_PER_TICK, true);
 		electric = !hasSteam;
+		heat = hotter;
 		if(cold)
-		{
-			heat += 1F / HEAT_TICKS;
-			if(heat > .9999F)          // the sum of the steps may fall a hair short
-				heat = 1;
 			return true;
-		}
 		// the water comes evenly as it dries
 		int out = WATER_PER_BATCH * (phaseTicks + 1) / DRY_TICKS - WATER_PER_BATCH * phaseTicks / DRY_TICKS;
 		if(out > 0)
@@ -675,9 +690,15 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 	}
 
 	// ---------- client ----------
+	/** The motors turn: on a batch, also while the chamber heats up with one inside. */
+	private boolean clientWorking()
+	{
+		return clientState == STATE_RUNNING || clientState == STATE_HEATING && clientPhase == PHASE_DRY;
+	}
+
 	private void updateClient()
 	{
-		boolean working = clientState == STATE_RUNNING;
+		boolean working = clientWorking();
 		speed = working ? Math.min(1, speed + .04F) : Math.max(0, speed - .04F);
 		turn = (turn + speed / 10) % 1;
 		glow = clientHeating ? Math.min(1, glow + .025F) : Math.max(0, glow - .0125F);
@@ -842,7 +863,7 @@ public class TileIndustrialDryer extends TileMachinePart implements ITickable, I
 		if(loaded)
 		{
 			// just come into sight: each drum in its place, and no sound of a step already under way
-			heardPhase = clientState == STATE_RUNNING ? clientPhase : -1;
+			heardPhase = clientWorking() ? clientPhase : -1;
 			drums = Math.min(3, drumsShown());
 			for(int i = 0; i < drums; i++)
 				drumX[i] = drumWas[i] = DRUM_AT[Math.min(2, i + firstPlace(0, 1))];

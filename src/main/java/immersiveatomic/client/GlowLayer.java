@@ -190,6 +190,8 @@ public class GlowLayer
 		GlStateManager.enableBlend();
 		if(strength < 1)
 		{
+			// the static model under it keeps the depth: the lifted parts stand a hair past its edges, and hid there what is drawn after (the kiln's drum)
+			GlStateManager.depthMask(false);
 			GL14.glBlendColor(0, 0, 0, strength);
 			GlStateManager.blendFunc(GL11.GL_CONSTANT_ALPHA, GL11.GL_ONE_MINUS_CONSTANT_ALPHA);
 		}
@@ -218,7 +220,10 @@ public class GlowLayer
 		}
 		GlStateManager.disablePolygonOffset();
 		if(strength < 1)
+		{
+			GlStateManager.depthMask(true);
 			GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+		}
 		GlStateManager.disableBlend();
 		RenderHelper.enableStandardItemLighting();
 		GlStateManager.popMatrix();

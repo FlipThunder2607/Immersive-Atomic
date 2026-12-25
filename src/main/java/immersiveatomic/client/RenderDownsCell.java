@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 public class RenderDownsCell extends TileEntitySpecialRenderer<TileDownsCell>
 {
 	static final String MACHINE = "downs_cell", ANIM = "block/obj/downs_cell_anim";
-	static final GlowLayer GLOW = new GlowLayer(MACHINE, new String[]{"led_red", "led_green", "gauges"}, RenderFilterPress.GLOW.emissive).offsetPanelFaces();
+	static final GlowLayer GLOW = new GlowLayer(MACHINE, new String[]{"led_red", "led_yellow", "led_green", "gauges"}, RenderFilterPress.GLOW.emissive).offsetPanelFaces();
 	static final GlowLayer MELT = new GlowLayer(MACHINE, new String[]{"melt"}, Collections.singletonMap("#downs_melt", null)).ownPlane();
 	static final GlowLayer BUBBLES = new GlowLayer(MACHINE, new String[]{"bubbles"}, Collections.singletonMap("#downs_bubbles", null)).ownPlane();
 	/** The sodium tank's heater bands: they keep it liquid, warm as long as the bath is. */
@@ -63,9 +63,10 @@ public class RenderDownsCell extends TileEntitySpecialRenderer<TileDownsCell>
 		if(!te.isMaster())
 			return;
 		IBlockState state = te.getWorld().getBlockState(te.getPos()).getActualState(te.getWorld(), te.getPos());
-		boolean mirrored = te.isMirrored(), working = te.clientState == TileDownsCell.STATE_RUNNING;
+		boolean mirrored = te.isMirrored(), working = te.clientState == TileDownsCell.STATE_RUNNING, heating = te.clientState == TileDownsCell.STATE_HEATING,
+				ready = te.clientHeat == 1 && (te.clientState == TileDownsCell.STATE_NO_INPUT || te.clientState == TileDownsCell.STATE_OUTPUT_FULL);        // hot, waiting
 		if(te.clientPowered || working)
-			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !working, working, true);
+			GLOW.render(state, te.getFacing(), mirrored, x, y, z, !working && !heating && !ready, heating || ready, working || ready, true);
 		float now = te.getWorld().getTotalWorldTime() + partialTicks;
 		te.shownBath = LevelEasing.step(te.shownBath, te.clientBath, te.shownAt, now);
 		te.shownHeat = LevelEasing.step(te.shownHeat, te.clientHeat, te.shownAt, now);

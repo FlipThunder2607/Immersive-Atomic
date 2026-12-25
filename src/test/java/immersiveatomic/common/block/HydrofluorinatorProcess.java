@@ -110,8 +110,8 @@ public class HydrofluorinatorProcess
 		check(t.acid.fill(new FluidStack(IAContent.fluidHydrogen, 100), true) == 0, "acid only");
 
 		// it heats first; a cycle takes its things only at the end
-		t.with(3, 3000).run(HEAT_TICKS, ENERGY);
-		check(t.heat == HEAT_TICKS && t.progress == 0 && t.state == STATE_HEATING, "heats first");
+		t.with(3, 3000).run(HEAT_TICKS - 1, ENERGY);
+		check(t.heat == HEAT_TICKS - 1 && t.progress == 0 && t.state == STATE_HEATING, "heats first");
 		t.run(CYCLE_TICKS - 1, ENERGY);
 		check(t.state == STATE_RUNNING && t.in(SLOT_POWDER) == 3 && t.acid.getFluidAmount() == 3000 && t.in(SLOT_SALT) == 0, "all stays until the end");
 		t.run(1, ENERGY);
@@ -127,8 +127,8 @@ public class HydrofluorinatorProcess
 		Master b = new Master();
 		b.readFromNBT(t.writeToNBT(new NBTTagCompound()));
 		check(b.heat == t.heat && b.progress == t.progress && b.in(SLOT_POWDER) == 2 && b.acid.getFluidAmount() == 2000, "saved");
-		b.run(lost, ENERGY);
-		check(b.heat == HEAT_TICKS && b.progress == CYCLE_TICKS / 2, "makes up the lost heat");
+		b.run(lost - 1, ENERGY);
+		check(b.heat == HEAT_TICKS - 1 && b.progress == CYCLE_TICKS / 2, "makes up the lost heat");
 		b.run(CYCLE_TICKS / 2, ENERGY);
 		check(b.in(SLOT_SALT) == 2 && b.in(SLOT_POWDER) == 1 && b.acid.getFluidAmount() == 1000, "goes on from where it was");
 
@@ -138,18 +138,21 @@ public class HydrofluorinatorProcess
 		b.run(1, ENERGY);
 		check(b.progress == 0 && b.state == STATE_NO_INPUT && b.acid.getFluidAmount() == 1000 && b.in(SLOT_SALT) == 2, "starts anew");
 
-		// nothing to do: goes cold, for the idle power
+		// nothing to do: held hot; switched off: goes cold, for the idle power
+		b.run(1000, HOLD_ENERGY);
+		check(b.heat == HEAT_TICKS && b.state == STATE_NO_INPUT, "held hot");
+		b.signal = true;
 		b.energy.set(1000);
 		b.run(100, 0);
 		check(b.heat == HEAT_TICKS - 25 && b.energy.getEnergyStored() == 1000 - 100 * IDLE_ENERGY, "cools: " + b.heat + ", " + b.energy.getEnergyStored());
 		b.run(HEAT_TICKS * COOL_EVERY, ENERGY);
 		check(b.heat == 0, "cold");
 
-		// outputs full: nothing is used, no heat either
+		// outputs full: nothing is used, and it waits hot
 		Master f = new Master().with(5, 5000);
 		f.inventory.setStackInSlot(SLOT_SALT, new ItemStack(IAContent.itemGreenSalt, 64));
 		f.run(HEAT_TICKS + CYCLE_TICKS, ENERGY);
-		check(f.state == STATE_OUTPUT_FULL && f.heat == 0 && f.in(SLOT_POWDER) == 5, "salt full");
+		check(f.state == STATE_OUTPUT_FULL && f.heat == HEAT_TICKS && f.in(SLOT_POWDER) == 5, "salt full");
 		f.inventory.setStackInSlot(SLOT_SALT, ItemStack.EMPTY);
 		f.dilute.fillInternal(new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, 15600), true);
 		f.run(HEAT_TICKS + CYCLE_TICKS, ENERGY);
@@ -157,6 +160,7 @@ public class HydrofluorinatorProcess
 
 		// redstone, and the hammer's inversion
 		f.dilute.drainInternal(16000, true);
+		f.heat = 0;
 		f.signal = true;
 		f.run(50, ENERGY);
 		check(f.state == STATE_DISABLED && f.heat == 0, "stopped by a signal");

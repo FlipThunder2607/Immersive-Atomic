@@ -54,7 +54,7 @@ public final class IACatalog
 
 		// ---------- minerals: the ores, and what comes out of them ----------
 		o.put(itemFluoriteOre).put(oreItems());
-		o.put(itemFluorite, itemFluoriteDust, itemZirconDust, itemBoraxDust, itemTinDust, itemChromiteDust, itemSalt);
+		o.put(itemFluorite, itemFluoriteDust, itemZirconDust, itemBoraxDust, itemTinDust, itemTungstenDust, itemTitaniumDust, itemChromiteDust, itemSalt);
 
 		// ---------- metals: ingots, nuggets, plates, blocks ----------
 		o.put(ingotItems()).put(itemNuclearGraphite, itemFerriteIngot);
@@ -105,7 +105,7 @@ public final class IACatalog
 	{
 		Order<Item> o = new Order<>();
 		o.put(itemChemicalProcessor, itemFilterPress, itemChemicalSeparator, itemMetalExtractor, itemPrecipitationUnit, itemIndustrialDryer);
-		o.put(itemSulfuricAcidUnit, itemHFKiln, itemElectrolyzer, itemNeutralizer, itemDownsCell, itemAchesonFurnace);
+		o.put(itemSulfuricAcidUnit, itemHFKiln, itemElectrolyzer, itemNeutralizer, itemDistiller, itemDownsCell, itemAchesonFurnace);
 		o.put(itemReductionUnit, itemHydrofluorinator, itemFluorinationUnit, itemEnrichmentUnit, itemDeconversionUnit);
 		o.put(itemReconversionUnit, itemAssemblyStation);
 		o.put(itemComputerMachines);

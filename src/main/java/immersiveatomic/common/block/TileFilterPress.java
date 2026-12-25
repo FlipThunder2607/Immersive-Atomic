@@ -195,8 +195,8 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		}
 	};
 	/** Stripping solution to wash the cloths (that only), hydraulic fluid for the press (water or hydraulic oil), chemical effluent out. */
-	final FluidTank wash = new SupplyTank(f -> f.getFluid() == IAContent.fluidStrippingSolution);
-	final FluidTank hydraulic = new SupplyTank(f -> f.getFluid() == FluidRegistry.WATER || f.getFluid() == immersiveatomic.common.IAPlantFluids.hydraulicOil);
+	final FluidTank wash = new SupplyTank(f -> IAContent.isFluid(f.getFluid(), IAContent.fluidStrippingSolution));
+	final FluidTank hydraulic = new SupplyTank(f -> f.getFluid() == FluidRegistry.WATER || IAContent.isFluid(f.getFluid(), immersiveatomic.common.IAPlantFluids.hydraulicOil));
 	final FluidTank effluent = new SupplyTank(f -> false);
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 
@@ -613,7 +613,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	/** Water and room for a wash: the water in, the effluent and the washed-off solids out. */
 	boolean canWash()
 	{
-		return wash.getFluidAmount() >= WASH_WATER && wash.getFluid().getFluid() == IAContent.fluidStrippingSolution && effluent.getCapacity() - effluent.getFluidAmount() >= WASH_WATER
+		return wash.getFluidAmount() >= WASH_WATER && IAContent.isFluid(wash.getFluid().getFluid(), IAContent.fluidStrippingSolution) && effluent.getCapacity() - effluent.getFluidAmount() >= WASH_WATER
 				&& canOutput(SLOT_RESIDUE, solidOf(batchFeed, 1));
 	}
 
@@ -716,7 +716,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	{
 		int feed = Math.max(0, feedOf(pressureTank.getFluid()));
 		FluidStack held = solution.getFluid();
-		boolean sameLiquid = held == null || held.getFluid() == liquidOf(feed);
+		boolean sameLiquid = held == null || IAContent.isFluid(held.getFluid(), liquidOf(feed));
 		return sameLiquid && solution.getCapacity() - solution.getFluidAmount() >= SOLUTION_PER_BATCH
 				&& canOutput(SLOT_RESIDUE, solidOf(feed, RESIDUE_PER_BATCH + 1));
 	}
@@ -763,7 +763,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 	{
 		if(f != null)
 			for(int i = 0; i < FEEDS; i++)
-				if(f.getFluid() == feedFluid(i))
+				if(IAContent.isFluid(f.getFluid(), feedFluid(i)))
 					return i;
 		return -1;
 	}
@@ -775,7 +775,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 
 	public static boolean isSludge(FluidStack f)
 	{
-		return f != null && f.getFluid() == IAContent.fluidSludge;
+		return f != null && IAContent.isFluid(f.getFluid(), IAContent.fluidSludge);
 	}
 
 	/** The plates are apart: the cake falls on the conveyor (into the residue slot), the cloths clog and wear a little. */
@@ -1207,7 +1207,7 @@ public class TileFilterPress extends TileMachinePart implements ITickable, IHamm
 		FluidStack s = solution.getFluid();
 		int out = 0;
 		for(int i = 0; i < FEEDS; i++)
-			if(s != null && s.getFluid() == liquidOf(i))
+			if(s != null && IAContent.isFluid(s.getFluid(), liquidOf(i)))
 				out = i;
 		return Math.max(0, feedOf(storage.getFluid())) | out << 2;
 	}

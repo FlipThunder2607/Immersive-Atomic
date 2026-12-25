@@ -1,0 +1,15 @@
+newmtl atomic_control_panel
+map_Kd #atomic_control_panel
+
+newmtl distiller_sheet
+map_Kd #distiller_sheet
+
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
+
+newmtl metal_multiblock_mixer
+map_Kd #metal_multiblock_mixer
+
+newmtl metal_multiblock_refinery
+map_Kd #metal_multiblock_refinery
+

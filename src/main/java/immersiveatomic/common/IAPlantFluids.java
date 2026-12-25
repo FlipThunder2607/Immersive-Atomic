@@ -24,7 +24,7 @@ public final class IAPlantFluids
 	static Fluid[] fluids()
 	{
 		chlorine = IAContent.fluid("chlorine", -10, 150);
-		liquidSodium = IAContent.fluid("liquid_sodium", 930, 700);
+		liquidSodium = IAContent.fluid("moltensodium", "liquid_sodium", 930, 700);		// Immersive Technology's name: its solar tower and heat exchanger take it
 		castorOil = IAContent.fluid("castor_oil", 960, 6000);
 		hydraulicOil = IAContent.fluid("hydraulic_oil", 1150, 2500);
 		lubricatingOil = IAContent.fluid("lubricating_oil", 900, 4000);
@@ -44,7 +44,7 @@ public final class IAPlantFluids
 		neutralOil = IAContent.fluid("neutral_oil", 950, 4500);
 		bleachedOil = IAContent.fluid("bleached_oil", 940, 4000);
 		superheatedSteam = IAContent.fluid("superheated_steam", -150, 150);
-		distilledWater = IAContent.fluid("distilled_water", 1000, 1000);
+		distilledWater = IAContent.fluid("distwater", "distilled_water", 1000, 1000);		// Immersive Technology's name: its boilers and towers take ours, and we theirs
 		heavyWater = IAContent.fluid("heavy_water", 1110, 1250);		// a trace out of the Electrolyzer, for the planned heavy water reactor
 		warmWater = IAContent.fluid("warm_water", 990, 900);
 		compressedAir = IAContent.fluid("compressed_air", -50, 100);

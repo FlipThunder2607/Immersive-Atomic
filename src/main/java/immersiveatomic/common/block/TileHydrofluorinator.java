@@ -44,13 +44,14 @@ import net.minecraftforge.items.ItemStackHandler;
 public class TileHydrofluorinator extends TileRowMachine implements ITickable, IHammerInteraction, ISoundTile
 {
 	/** Base numbers, scaled by the config (configure, called by MachineSettings). */
-	static final int BASE_ENERGY = 128, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
-	public static int ENERGY = BASE_ENERGY, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, TANK_CAPACITY = 16000, PUSH_PER_TICK = 100, IDLE_ENERGY = 1;
+	static final int BASE_ENERGY = 128, BASE_HOLD_ENERGY = 16, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
+	public static int ENERGY = BASE_ENERGY, HOLD_ENERGY = BASE_HOLD_ENERGY, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY, TANK_CAPACITY = 16000, PUSH_PER_TICK = 100, IDLE_ENERGY = 1;
 	public static final int ACID_PER_CYCLE = 1000, DILUTE_PER_CYCLE = 500;
 
 	public static void configure(IAConfig.CycleMachine c)
 	{
 		ENERGY = MachineSettings.energy(BASE_ENERGY, c.energyModifier);
+		HOLD_ENERGY = MachineSettings.energy(BASE_HOLD_ENERGY, c.energyModifier);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, c.timeModifier);
 		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, c.energyModifier);
 		TANK_CAPACITY = c.tankCapacity;
@@ -343,6 +344,7 @@ public class TileHydrofluorinator extends TileRowMachine implements ITickable, I
 		return heatStep() << 4 | (fed ? 1 : 0) << 3 | state;
 	}
 
+	/** The reactors heat up on their own, with nothing in yet, and stay hot while they wait: they are ready when the powder comes. */
 	void process()
 	{
 		int before = state;
@@ -350,13 +352,19 @@ public class TileHydrofluorinator extends TileRowMachine implements ITickable, I
 		boolean heated = false;
 		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
-		else if(canWork())
+		else
 		{
-			heated = energy.use(ENERGY);
-			state = !heated ? STATE_NO_POWER : heat < HEAT_TICKS ? STATE_HEATING : STATE_RUNNING;
-			if(state == STATE_HEATING)
-				heat++;
-			else if(heated)
+			boolean heating = heat + 1 < HEAT_TICKS;
+			if(heating || canWork())
+			{
+				heated = energy.use(ENERGY);
+				state = !heated ? STATE_NO_POWER : heating ? STATE_HEATING : STATE_RUNNING;
+			}
+			else if(!(heated = energy.use(HOLD_ENERGY)))        // canWork() set the state
+				state = STATE_NO_POWER;
+			if(heated)
+				heat = Math.min(HEAT_TICKS, heat + 1);
+			if(state == STATE_RUNNING)
 				cycle();
 		}
 		if(heated)

@@ -8,7 +8,20 @@ release is a GitHub pre-release; a release marks a milestone (a whole production
 number and fixes between milestones bump the patch number. The tag, the JAR and
 the release title always carry the same version.
 
-## [Unreleased]
+## [0.2.2] - 2026-12-25
+
+Every machine of lines 1 and 2 rebuilt, the Conversion Unit split into three, and new support machines for the oils, the salt and the waste.
+
+### Before updating a world: take these machines apart
+Every machine of 0.2.1 but the Reconversion Unit has a new structure. **Before you change the JAR, empty them and take them apart, then build
+them again from the manual:**
+- **Line 1:** Chemical Processing Unit, Filtration Unit, Chemical Separation Unit, Metal Extractor, Precipitation Unit, Industrial Dryer.
+- **Line 2 and its supplies:** Sulfuric Acid Unit, Hydrofluoric Acid Kiln, Electrolyzer, Acheson Furnace, Deconversion Unit.
+- **Enrichment Unit** (all three sizes) and **Conversion Unit**: the most important ones. The Conversion Unit and the two larger Enrichment
+  Units no longer exist, so the blocks and contents of one left standing are lost.
+
+Leave the **Reconversion Unit** standing: it goes on working, but it cannot be formed again in this version. Its two outputs changed places (see Fixed).
+Back up the world first.
 
 ### Added
 - **Config, machines**: each machine's tab also sets its energy buffer, tank sizes, output flow and standby energy, and where it
@@ -37,17 +50,30 @@ the release title always carry the same version.
 - **Precipitation Unit**: a crystal bed. A layer of crystals stays in the thickener after each batch and seeds the next: batches in a
   row of the same material precipitate up to 25% faster (a setting), and a full bed saves one agent a batch. Another material or a
   long wait loses it.
-- **Hydrofluoric Acid Kiln**: it recovers the Hydrofluorinator's dilute acid. 1,000 mB of it and 250 mB of sulfuric acid give 400 mB of
-  hydrofluoric acid, without fluorite or gypsum. The dilute acid goes in through the sulfuric acid's port and is used before fluorite.
+- **Hydrofluoric Acid Kiln**: a new model and structure (151 blocks). The drum heats up
+  before it works, shown on a bar in the interface and on the glowing coils, and cools slowly. It recovers the Hydrofluorinator's dilute acid. 1,000 mB of it and 250 mB of sulfuric acid give 400 mB of
+  hydrofluoric acid, without fluorite or gypsum. The dilute acid has its own port, at the back, and is used before fluorite.
 - **Neutralizer**: a 5x7x9 multiblock (149 blocks) that neutralizes acid residues with quicklime, one at a time. 1,000 mB of chemical or
   depleted effluent give as much neutralized sludge; 1,000 mB of dilute hydrofluoric acid give 1 fluorite dust and 750 mB of water; 1,000 mB
   of sulfuric acid give 1 gypsum and 750 mB of water. 5 seconds, 32 IF/t. The liquid's level and colour in the vat follow the tank.
 - **Downs Cell**: a 5x9x7 multiblock (217 blocks) that melts salt and splits it with the current: 8 salt give 1,000 mB of liquid sodium and
   1,000 mB of chlorine in 60 seconds, 256 IF/t. The bath has to melt first; it keeps its heat between batches and cools slowly while the
   cell stands (2 minutes to cold), seen in its crust and glow and heard as it warms up. It stops when either tank is full.
+- **Distiller**: a 5x9x8 multiblock (177 blocks) that boils a liquid apart. 1,000 mB of water give 900 mB of distilled water in 5 seconds, and a salt
+  every 4 batches; 500 mB of bleached oil and 200 mB of steam give 450 mB of insulating oil in 20 seconds. 128 IF/t; steam saves energy on the water.
+- **The oils' chain**: castor oil is degummed and neutralized in the Chemical Processing Unit, bleached with clay, filtered in the Filtration
+  Unit and distilled into the insulating oil of the transformers. The Chemical Processing Unit also makes the tricresyl phosphate of the hydraulic
+  oil, hydrogenated castor oil and thickener soap, and the Chemical Separation Unit parts creosote into cresol and dephenolized creosote.
+- **Heavy water**: the Electrolyzer collects a little from each batch of water. Nothing uses it yet.
 - **Calcium chloride**: made in the Neutralizer from 1,000 mB of chlorine and a quicklime. An optional flux for the Downs Cell, in a slot of its
   own: the salt melts in half the time and the cell uses 20% less energy. One lasts 8 batches; the numbers are in the config.
 - **Salt**: halite ore underground and as a vein of IE's Excavator, and a salt crust on the ocean floor, all in the config. The cell takes any `dustSalt`.
+- **Tungsten**: wolframite ore in small, deep veins and as a vein of IE's Excavator, all in the config. IE's Crusher gets two dusts out of an
+  ore and IE's Arc Furnace makes the ingot. The Assembly Station's welding head module takes a tungsten ingot in place of the graphite electrode.
+- **Titanium**: there is no ore of it. IE's Crusher gets a titanium dust out of half of the zircon ores (a config number), besides the zircon, and
+  IE's Arc Furnace makes the ingot.
+- Tungsten and titanium come with nugget, plate, block, sheet metal and slab, under the ore dictionary names of the other mods
+  (`oreTungsten`, `dustTitanium`, `blockSheetmetalTungsten`...).
 - **Blocks of graphite and of nuclear graphite**, nine ingots each. The blocks of nuclear graphite, nuclear zirconium, hafnium and depleted
   uranium have a riveted plate on top with the element's symbol and number.
 - **UHP Electrode**: a graphite electrode that lasts 8 times as long as IE's (a config number), for the Acheson Furnace, the Fluorination
@@ -56,23 +82,20 @@ the release title always carry the same version.
 - **Chimneys**: the Reduction Unit's gives off steam and a small hydrogen flame while it works, the Fluorination Unit's a thin haze.
 - **Ladders of the models**: in the Reduction Unit, the Hydrofluorinator and the Fluorination Unit the model's own ladders can be climbed; the builds need no
   ladder blocks.
-- **Pellet Press**, the second machine of the fuel line: a 4x9x4 multiblock (113 blocks) that presses enriched powder, loose or in
-  drums, into green fuel pellets, and silicon into wafers, each with its die. Two modes: precise, or three times faster with a
-  quarter of the product lost. The Press Actuator and Pick-and-Place modules double its pace and open the drums. Its recipes are
-  open to CraftTweaker (`mods.immersiveatomic.PelletPress`).
 - **Chromite Bricks**, a refractory of chromite dust, sand and clay fired in a furnace, with stairs and a slab; a steel plate
   makes them **Reinforced Chromite Bricks**, with a slab.
-- **Fuel die** for the Pellet Press, made with IE's molds blueprint.
-- **Immersive Petroleum**: the Reconversion Unit takes its lubricant as lubricating oil.
 
 ### Changed
+- **Heating apart from the work**: the Distiller, the Hydrofluoric Acid Kiln, the Hydrofluorinator and the Industrial Dryer heat up as soon as they have power,
+  even when empty, and stay hot while they wait, for a fraction of the energy; the Downs Cell keeps its bath molten the same way, and the Fluorination Unit fills with fluorine without waiting for the salt. A redstone signal lets them
+  go cold. Their panels have a yellow LED: heating up; with the green one, hot and waiting.
 - The creative tab and JEI list the items in one order, by topic: building, minerals, metals, chemicals, uranium, fuel, castor, machine
   parts, assembly, electronics, computers, then the fluids. New items no longer land at the end of JEI's list in an old world.
 - **Enrichment Unit**: one machine that grows instead of three sizes. New model and structure: a head and one to four centrifuge
   modules (281 blocks, and 151 for each other module), added with the hammer without taking it apart. Each module opens a
   grade: 3, 5, 20 and now 90%; a key in the interface picks it, and spare modules raise the output. The centrifuges take a
   minute to spin up, need nearly full power for it (two HV connectors from three modules on) and stop in 30 seconds without power. New interface, with the rotation on a bar; the lamps show
-  the four states (stopped, spinning up, full speed, working) and the sounds follow the real speed. The autoclave's heater glows while it works and the motors' coils with the speed. Take down a unit formed before this version before updating.
+  the four states (stopped, spinning up, full speed, working) and the sounds follow the real speed. The autoclave's heater glows while it works and the motors' coils with the speed.
 - The effluents are neutralized in the Neutralizer; the two recipes for it in Immersive Engineering's Mixer are gone.
 - **Metal Extractor**: brass bearings on its shafts, and the pump's own face.
 - The arrow of the interfaces fills with the batch under way.
@@ -88,13 +111,13 @@ the release title always carry the same version.
   hexafluoride and 500 mB of steam give 2 depleted uranium oxide and 600 mB of hydrofluoric acid in 10 s, at 192 IF/t, so one keeps up
   with a Fluorination Unit. Its candle filters fill with oxide dust, in view through their windows; when full, steam blown back through
   them cleans them and gives one more oxide. Without the steam for that it runs slower (a setting). A comparator on the redstone block
-  reads the dust. Take down a unit formed before this version before updating.
-- **Industrial Dryer**: remade as a 6x6x9 multiblock (189 blocks). **A Dryer already standing has to be taken apart before updating.**
+  reads the dust.
+- **Industrial Dryer**: remade as a 6x6x9 multiblock (189 blocks).
   The chamber's temperature is a state now, shown on a bar in the interface: it dries only when hot, keeps its heat between batches and cools slowly
   while it stands. Steam can heat it in place of the heaters, and stripping solution washes the vapour's dust: one more yellowcake every 4 washed batches
   (no longer for free). A batch gives 750 mB of water. Conveyors can join the machine's own at both ends: empty drums in, full ones out.
   Fan, drums and conveyor move, the heaters glow, and the interface and the recipe pages follow the others.
-- **Sulfuric Acid Unit**: new model and structure (5x9x8, 202 blocks). **A unit already standing has to be taken apart before updating.** The sulfur
+- **Sulfuric Acid Unit**: new model and structure (5x9x8, 202 blocks). The sulfur
   goes from its pit by bucket elevator into the burner, one body with the boiler; then the converter and the absorption tower. While it works the
   fan turns, the blue flame burns, the catalyst heats up from the top down with the gas passing over it, and the acid drips in the tower. The heap in the pit is as high as there is sulfur in the machine. The recipe and the ports' places are the same.
 - **Precipitation Unit**: new 5x9x7 model and structure (145 blocks, one pump): the crystalliser with its sight glass, the raised
@@ -105,11 +128,9 @@ the release title always carry the same version.
   down to the last millibuckets; different liquors never mix.
 - **Acheson Furnace**: heating the cold bed takes 30 seconds, up from 8 (a setting), and it takes 2 minutes to cool.
 - **Acheson Furnace**: new model and structure (183 blocks), a hollow furnace of reinforced chromite bricks. Its transformer
-  needs insulating oil, which wears with the energy used; without oil the furnace stops. A furnace formed before this version
-  has to be taken down and built again: empty it before updating.
+  needs insulating oil, which wears with the energy used; without oil the furnace stops.
 - **Filter Press**, **Electrolyzer** and **Metal Extractor**: the wiring now rests on the machine; no more copper bars in the air.
-- Structures of six machines, so that each engineering block stands where its work is done; a machine already formed keeps working
-  and gives back the blocks it was built with. **Chemical Processing Unit**: eight chemical engineering blocks are the reactor's core.
+- Structures of six machines, so that each engineering block stands where its work is done. **Chemical Processing Unit**: eight chemical engineering blocks are the reactor's core.
   **Chemical Separation Unit** (165 blocks): the solvent's and stripping solution's inputs are chemical engineering, and the mixers
   are closed on top with steel sheetmetal. **Metal Extractor** (129 blocks): six chemical engineering blocks at the bottom of the vat.
   **Precipitation Unit**: the drum filter's trough is iron sheetmetal. **Electrolyzer**: chemical engineering fills the electrolyte tank,
@@ -126,6 +147,8 @@ the release title always carry the same version.
 - **Metal Extractor:** the whole machine vanished from 64 blocks away; its body is part of the blocks now, like the other machines'.
 - On a server, a machine's interface showed wrong numbers for more than 32,767 IF or mB.
 - The manual's list of materials of the Industrial Dryer missed five kinds of block.
+- A fluid whose name is shared with another mod could be taken for a different one in worlds where the other mod owns the name: with Immersive
+  Technology, the Distiller stopped after the first batch. All machines now compare fluids by name.
 - The Filter Press lost whole batches of slurry when the power went out as the filtering started.
 - Output ports no longer load the chunk next to them, nor keep it loaded.
 - The interfaces of the Conversion Unit and the largest Enrichment Unit closed at once when opened from their far end.
@@ -138,8 +161,10 @@ the release title always carry the same version.
 - Thin rims of the wrong colour on the Filter Press's faces (texture bleeding at the faces' borders).
 
 ### Removed
-- **Conversion Unit**: the Reduction Unit, the Hydrofluorinator and the Fluorination Unit do its work. Take a built one apart before
-  updating: its blocks and what it holds are lost otherwise.
+- **Reconversion Unit**: left out while line 3 is in development, as it will be remade; it cannot be built for now. One that already stands goes on
+  working, but do not take it apart: it will not form again. Line 3's items stay in the game, marked "Work in progress".
+- **Conversion Unit**: the Reduction Unit, the Hydrofluorinator and the Fluorination Unit do its work.
+- **Process Condensate**: the Industrial Dryer's vapour becomes water.
 - **Fluorinated Effluent**, which only the Conversion Unit made, and its recipe in IE's Bottling Machine. What is stored in tanks is lost.
 
 ## [0.2.1] - 2026-12-08

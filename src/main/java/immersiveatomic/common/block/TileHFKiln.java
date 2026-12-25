@@ -28,7 +28,6 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidHandlerConcatenate;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -41,12 +40,15 @@ import net.minecraftforge.oredict.OreDictionary;
  * (see {@link HFKilnStructure#PORTS}).
  *
  * A rotary kiln, in cycles of 10 s: a cycle starts with one fluorite dust and its sulfuric acid (and room for its
- * hydrofluoric acid and gypsum); while it runs it draws power (the heating and the motor turning the drum): the fluorite
+ * hydrofluoric acid and gypsum); while it runs it draws power (the coils and the motor turning the drum): the fluorite
  * reacts with the acid in the hot drum, the hydrofluoric acid gas goes up the gas line to the condenser and into its
- * tank, the gypsum comes out of the discharge head at the end. It also recovers the Hydrofluorinator's dilute acid (fed
- * through the sulfuric acid's port): the sulfuric acid holds its water back and hydrofluoric acid comes off, no fluorite
- * and no gypsum; that goes first, so the dilute tank does not stop the Hydrofluorinator. Without power the cycle waits; a redstone signal stops it
- * (the hammer inverts that).
+ * tank, the gypsum comes out of the discharge head at the end. It also recovers the Hydrofluorinator's dilute acid (which
+ * has a port of its own): the sulfuric acid holds its water back and hydrofluoric acid comes off, no fluorite and no
+ * gypsum; that goes first, so the dilute tank does not stop the Hydrofluorinator.
+ *
+ * The drum works hot, as the Distiller's boiler: its coils heat it up before the first cycle (nothing is used up yet),
+ * working holds the heat, standing loses it slowly. Without power the cycle waits; a redstone signal stops it (the hammer
+ * inverts that).
  */
 public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInteraction, ISoundTile
 {
@@ -63,19 +65,28 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 
 	// Provisional values
 	/** Base numbers, scaled by the config's energy and time modifiers (configure, called by MachineSettings). */
-	static final int BASE_ENERGY_PER_TICK = 64, BASE_CYCLE_TICKS = 200, BASE_ENERGY_CAPACITY = 16000;
-	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, CYCLE_TICKS = BASE_CYCLE_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
+	static final int BASE_ENERGY_PER_TICK = 64, BASE_HOLD_ENERGY = 8, BASE_CYCLE_TICKS = 200, BASE_HEAT_TICKS = 600, BASE_ENERGY_CAPACITY = 16000;
+	public static int ENERGY_PER_TICK = BASE_ENERGY_PER_TICK, HOLD_ENERGY = BASE_HOLD_ENERGY, CYCLE_TICKS = BASE_CYCLE_TICKS, HEAT_TICKS = BASE_HEAT_TICKS, ENERGY_CAPACITY = BASE_ENERGY_CAPACITY;
 
 	public static void configure(IAConfig.CycleMachine c)
 	{
 		double energy = c.energyModifier, time = c.timeModifier;
 		ENERGY_PER_TICK = MachineSettings.energy(BASE_ENERGY_PER_TICK, energy);
 		CYCLE_TICKS = MachineSettings.time(BASE_CYCLE_TICKS, time);
+		HEAT_TICKS = MachineSettings.time(BASE_HEAT_TICKS, time);
+		HOLD_ENERGY = MachineSettings.energy(BASE_HOLD_ENERGY, energy);
 		ENERGY_CAPACITY = MachineSettings.capacity(c.energyCapacity, energy);
 		ACID_CAPACITY = HF_CAPACITY = c.tankCapacity;
 		PUSH_PER_TICK = c.outputRate;
 		IDLE_PER_TICK = c.idleEnergy;
 	}
+
+	/** From hot to cold, standing. */
+	public static final int COOL_TICKS = 2400;
+	/** The drum's temperature, °C: cold, and driving the acid off. */
+	public static final int COLD = 20, HOT = 250;
+	/** The client hears of the heat in so many steps, at most this often. */
+	static final int HEAT_STEPS = 100, SYNC_TICKS = 5;
 
 	public static final int ACID_PER_CYCLE = 500, HF_PER_CYCLE = 500, GYPSUM_PER_CYCLE = 1;
 	/** A recovery cycle: less acid back than the Neutralizer's fluorite would give, for half the sulfuric acid. */
@@ -83,7 +94,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	/** Its control systems (panel, instruments) while it is not running (the user, 14/11/2026). */
 	public static int IDLE_PER_TICK = 1;
 	public static int ACID_CAPACITY = 16000, HF_CAPACITY = 16000, PUSH_PER_TICK = 100;
-	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5;
+	public static final int STATE_IDLE = 0, STATE_RUNNING = 1, STATE_DISABLED = 2, STATE_NO_INPUT = 3, STATE_NO_POWER = 4, STATE_OUTPUT_FULL = 5, STATE_HEATING = 6;
 	/** Fluorite in, gypsum out. Slots 2 to 5 were bucket slots, kept so that old machines give back what they held. */
 	public static final int SLOT_FLUORITE = 0, SLOT_GYPSUM = 1, SLOTS = 6;
 	/** Fluorite in any mod's ground form (Immersive Intelligence's too). */
@@ -139,8 +150,6 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			markDirty();
 		}
 	};
-	/** The acid port: each acid into its own tank. */
-	final IFluidHandler acidPort = new FluidHandlerConcatenate(acid, dilute);
 	final FluidTank hf = new FluidTank(HF_CAPACITY)
 	{
 		@Override
@@ -152,25 +161,33 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	final MachineEnergy energy = new MachineEnergy(this, ENERGY_CAPACITY);
 	/** Ticks into the current cycle; 0 = no cycle running. */
 	int progress;
+	/** The drum's heat, 0 to 1: it works at 1. */
+	float heat;
 	/** What the current cycle makes: hydrofluoric acid out of the dilute acid, or out of fluorite. */
 	boolean recovering;
 	int state = STATE_IDLE;
 	boolean redstoneInverted;
-	/** Where each sound plays (template offsets): the gearbox beside the motor, a furnace heater under the drum, a heating coil on the drum. */
+	/** Where each sound plays (template offsets): the gearbox beside the motor, a heating coil under the drum, one on the drum. */
 	static final int[] DRIVE_PART = {-1, 0, -1}, HEATER_PART = {-3, 0, 2}, DRUM_PART = {-2, 1, 1};
 	/** The loops come in as their starts end (drum and drive 3 s, heater 1 s). */
 	final LoopSound drumSound = new LoopSound(() -> IASounds.soundKilnDrumStart, () -> IASounds.soundKilnDrumLoop, () -> IASounds.soundKilnDrumStop, 60);
 	final LoopSound drive = new LoopSound(() -> IASounds.soundKilnDriveStart, () -> IASounds.soundKilnDriveLoop, () -> IASounds.soundKilnDriveStop, 60);
 	final LoopSound heater = new LoopSound(() -> IASounds.soundKilnHeaterStart, () -> IASounds.soundKilnHeaterLoop, () -> IASounds.soundKilnHeaterStop, 20);
 
-	/** Running, as last sent to the clients (server), or as received (client): lights the heaters. */
-	boolean sentRunning, clientRunning;
-	/** Energy in the buffer, as last sent / as received: the red LED and the manometers' light. */
+	/** Running, as last sent to the clients (server), or as received (client): the drum turns, heating up too. */
+	int sentState;
+	public int clientState;
+	/** Energy in the buffer, as last sent / as received: the red LED and the gauge's light. */
 	boolean sentPowered, clientPowered;
+	/** The heat's step, as last sent; the heat as received, and as drawn, easing. */
+	int sentHeat;
+	public float clientHeat, shownHeat, shownAt;
 	/** Client, master: the drum's turn (degrees) and speed (0..1, easing up and down); the gears and rollers follow it. */
 	public float drumAngle, drumSpeed;
-	/** The drum's degrees per tick at full speed: one turn in 9 s. */
-	public static final float DRUM_DEGREES_PER_TICK = 2.0F;
+	/** The drum's degrees per tick at full speed: one turn in 12 s. */
+	public static final float DRUM_DEGREES_PER_TICK = 1.5F;
+	/** Whole turns of the drum, the pinion (44/16) and the rollers (17.6/4.8) alike: the angle starts over without a jump. */
+	static final float ANGLE_WRAP = 4320;
 
 	public TileHFKiln()
 	{
@@ -242,7 +259,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		int port = getPort();
 		boolean right;
 		if(cap == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-			right = port == HFKilnStructure.PORT_ACID || port == HFKilnStructure.PORT_HF;
+			right = port == HFKilnStructure.PORT_ACID || port == HFKilnStructure.PORT_DILUTE || port == HFKilnStructure.PORT_HF;
 		else if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 			right = port == HFKilnStructure.PORT_FLUORITE || port == HFKilnStructure.PORT_GYPSUM;
 		else if(cap == CapabilityEnergy.ENERGY)
@@ -276,7 +293,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 					return CapabilityEnergy.ENERGY.cast(m.energy);
 				if(cap == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
 					return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(port == HFKilnStructure.PORT_FLUORITE ? m.fluoritePort : m.gypsumPort);
-				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(port == HFKilnStructure.PORT_ACID ? m.acidPort : m.hf);
+				return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(port == HFKilnStructure.PORT_ACID ? m.acid : port == HFKilnStructure.PORT_DILUTE ? m.dilute : m.hf);
 			}
 		}
 		return super.getCapability(cap, side);
@@ -292,15 +309,15 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		{
 			if(isMaster())
 			{
-				drumSpeed += ((clientRunning ? 1 : 0) - drumSpeed) * 0.04F;
-				drumAngle = (drumAngle + drumSpeed * DRUM_DEGREES_PER_TICK) % 360;
+				drumSpeed += ((clientState == STATE_RUNNING ? 1 : 0) - drumSpeed) * 0.04F;
+				drumAngle = (drumAngle + drumSpeed * DRUM_DEGREES_PER_TICK) % ANGLE_WRAP;
 			}
 			if(isPart(DRIVE_PART))
-				drive.update(this, heaterLit());
+				drive.update(this, clientState(STATE_RUNNING));
 			else if(isPart(HEATER_PART))
-				heater.update(this, heaterLit());
+				heater.update(this, clientState(STATE_RUNNING) || clientState(STATE_HEATING));
 			else if(isPart(DRUM_PART))
-				drumSound.update(this, heaterLit());
+				drumSound.update(this, clientState(STATE_RUNNING));
 			return;
 		}
 		if(getPort() == HFKilnStructure.PORT_HF)
@@ -308,72 +325,95 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		if(isMaster())
 		{
 			process();
-			if(state != STATE_RUNNING)
-				energy.use(IDLE_PER_TICK);                   // its control systems, while it waits: the panel goes dark when it runs out
 			sync();
 		}
 	}
 
 	// ---------- the kiln ----------
+	/** The drum heats up on its own, with nothing in yet, and stays hot while it waits: it is ready when the fluorite comes. */
 	void process()
 	{
 		int before = state;
+		boolean worked = false;
 		if(signalled() != redstoneInverted)
 			state = STATE_DISABLED;
-		else if(progress == 0 && !start())
-		{
-			// start() set the state
-		}
-		else if(!energy.use(ENERGY_PER_TICK))
-			state = STATE_NO_POWER;
 		else
 		{
-			state = STATE_RUNNING;
-			if(++progress >= CYCLE_TICKS)
+			float hotter = hotter(heat, HEAT_TICKS);
+			boolean heating = hotter < 1;
+			if(heating || progress > 0 || canStart())
 			{
-				hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, recovering ? HF_PER_RECOVERY : HF_PER_CYCLE), true);
-				if(!recovering)
-					output(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE));
-				progress = 0;
+				worked = energy.use(ENERGY_PER_TICK);
+				state = !worked ? STATE_NO_POWER : heating ? STATE_HEATING : STATE_RUNNING;
 			}
+			else if(!(worked = energy.use(HOLD_ENERGY)))        // canStart() set the state
+				state = STATE_NO_POWER;
+			if(worked)
+				heat = hotter;
+			if(state == STATE_RUNNING)
+				work();
 		}
-		if(state != before)
+		if(!worked)
+		{
+			heat = Math.max(0, heat - 1F / COOL_TICKS);
+			if(state != STATE_NO_POWER)
+				energy.use(IDLE_PER_TICK);                   // its control systems: the panel goes dark when it runs out
+		}
+		if(state != before || worked || heat > 0)
 			markDirty();
 	}
 
-	/** Tells the clients when the kiln starts or stops, so the heaters light up or go out. */
+	/** A tick of the cycle. */
+	private void work()
+	{
+		if(progress == 0)
+			start();
+		if(++progress < CYCLE_TICKS)
+			return;
+		hf.fillInternal(new FluidStack(IAContent.fluidHydrofluoricAcid, recovering ? HF_PER_RECOVERY : HF_PER_CYCLE), true);
+		if(!recovering)
+			output(SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, GYPSUM_PER_CYCLE));
+		progress = 0;
+	}
+
+	/** Tells the clients when the kiln changes state, and of its heat as it changes. */
 	void sync()
 	{
-		boolean running = state == STATE_RUNNING, powered = energy.getEnergyStored() > 0;
-		if(running != sentRunning || powered != sentPowered)
+		boolean powered = energy.getEnergyStored() > 0;
+		int step = (int)(heat * HEAT_STEPS);
+		if(state != sentState || powered != sentPowered || step != sentHeat && world.getTotalWorldTime() % SYNC_TICKS == 0)
 		{
-			sentRunning = running;
+			sentHeat = step;
+			sentState = state;
 			sentPowered = powered;
 			IBlockState st = world.getBlockState(pos);
 			world.notifyBlockUpdate(pos, st, st, 2);
 		}
 	}
 
-	/** Whether the kiln has power, as the client knows it (the red LED and the manometers' light). */
+	/** Whether the kiln has power, as the client knows it (the red LED and the gauge's light). */
 	public boolean powered()
 	{
 		TileHFKiln m = getMaster();
 		return m != null && m.clientPowered;
 	}
 
-	/** Whether the kiln runs, as the client knows it: lights the heaters, turns the motor's sound on. */
-	public boolean heaterLit()
+	private boolean clientState(int state)
 	{
 		TileHFKiln m = getMaster();
-		return m != null && m.clientRunning;
+		return m != null && m.clientState == state;
 	}
 
-	/** A cycle starts with its materials in and room for what it makes; they are used up as it starts. Dilute acid goes before fluorite. */
-	boolean start()
+	private boolean canRecover()
 	{
-		ItemStack fluorite = inventory.getStackInSlot(SLOT_FLUORITE);
-		boolean recover = dilute.getFluidAmount() >= DILUTE_PER_RECOVERY && acid.getFluidAmount() >= ACID_PER_RECOVERY;
-		if(!recover && (!isFluorite(fluorite) || acid.getFluidAmount() < ACID_PER_CYCLE))
+		return dilute.getFluidAmount() >= DILUTE_PER_RECOVERY && acid.getFluidAmount() >= ACID_PER_RECOVERY;
+	}
+
+	/** A cycle needs its materials in and room for what it makes; it sets the state when it cannot start. */
+	boolean canStart()
+	{
+		boolean recover = canRecover();
+		if(!recover && (!isFluorite(inventory.getStackInSlot(SLOT_FLUORITE)) || acid.getFluidAmount() < ACID_PER_CYCLE))
 		{
 			state = STATE_NO_INPUT;
 			return false;
@@ -383,21 +423,18 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			state = STATE_OUTPUT_FULL;
 			return false;
 		}
-		if(energy.getEnergyStored() < ENERGY_PER_TICK)
-		{
-			state = STATE_NO_POWER;
-			return false;
-		}
-		recovering = recover;
-		if(recover)
+		return true;
+	}
+
+	/** The materials are used up as the cycle starts. Dilute acid goes before fluorite. */
+	private void start()
+	{
+		recovering = canRecover();
+		if(recovering)
 			dilute.drainInternal(DILUTE_PER_RECOVERY, true);
 		else
-		{
-			fluorite.shrink(1);
-			inventory.setStackInSlot(SLOT_FLUORITE, fluorite);
-		}
-		acid.drainInternal(recover ? ACID_PER_RECOVERY : ACID_PER_CYCLE, true);
-		return true;
+			inventory.extractItem(SLOT_FLUORITE, 1, false);
+		acid.drainInternal(recovering ? ACID_PER_RECOVERY : ACID_PER_CYCLE, true);
 	}
 
 	void output(int slot, ItemStack stack)
@@ -486,10 +523,10 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		return inventory;
 	}
 
-	/** Acid, hydrofluoric acid, energy, progress, state, redstone mode, dilute acid. */
+	/** Acid, hydrofluoric acid, energy, progress, state, redstone mode, dilute acid, heat in thousandths. */
 	public int[] guiValues()
 	{
-		return new int[]{acid.getFluidAmount(), hf.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0, dilute.getFluidAmount()};
+		return new int[]{acid.getFluidAmount(), hf.getFluidAmount(), energy.getEnergyStored(), progress, state, redstoneInverted ? 1 : 0, dilute.getFluidAmount(), (int)(heat * 1000)};
 	}
 
 	// ---------- saving and syncing ----------
@@ -511,6 +548,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			readTank(hf, m.getCompoundTag("hf"));
 			energy.set(m.getInteger("energy"));
 			progress = m.getInteger("progress");
+			heat = m.getFloat("heat");
 			recovering = m.getBoolean("recovering");
 			state = m.getInteger("state");
 			redstoneInverted = m.getBoolean("redstoneInverted");
@@ -535,6 +573,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 			m.setTag("hf", hf.writeToNBT(new NBTTagCompound()));
 			m.setInteger("energy", energy.getEnergyStored());
 			m.setInteger("progress", progress);
+			m.setFloat("heat", heat);
 			m.setBoolean("recovering", recovering);
 			m.setInteger("state", state);
 			m.setBoolean("redstoneInverted", redstoneInverted);
@@ -543,7 +582,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		return nbt;
 	}
 
-	/** The client needs the part (which block of the structure, how it is turned) and, on the master, whether it runs. */
+	/** The client needs the part (which block of the structure, how it is turned) and, on the master, whether it runs and how hot it is. */
 	@Override
 	public NBTTagCompound getUpdateTag()
 	{
@@ -557,6 +596,7 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	{
 		super.readFromNBT(nbt);
 		readClient(nbt);
+		shownHeat = clientHeat;
 	}
 
 	@Override
@@ -572,16 +612,18 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 		writePart(nbt);
 		if(isMaster())
 		{
-			nbt.setBoolean("running", state == STATE_RUNNING);
+			nbt.setByte("state", (byte)state);
 			nbt.setBoolean("powered", energy.getEnergyStored() > 0);
+			nbt.setByte("heat", (byte)(heat * HEAT_STEPS));
 		}
 	}
 
 	void readClient(NBTTagCompound nbt)
 	{
 		readPart(nbt);
-		clientRunning = nbt.getBoolean("running");
+		clientState = nbt.getByte("state");
 		clientPowered = nbt.getBoolean("powered");
+		clientHeat = nbt.getByte("heat") / (float)HEAT_STEPS;
 	}
 
 	@Override
@@ -589,15 +631,10 @@ public class TileHFKiln extends TileMachinePart implements ITickable, IHammerInt
 	{
 		int ox = dx, oy = dy, oz = dz;
 		EnumFacing of = facing;
-		boolean om = mirrored, lit = clientRunning;
+		boolean om = mirrored;
 		readClient(pkt.getNbtCompound());
-		// Redrawn when the part changes; the whole machine when the heaters light up or go out (every part draws a slice)
 		if(ox != dx || oy != dy || oz != dz || of != facing || om != mirrored)
 			world.markBlockRangeForRenderUpdate(pos, pos);
-		if(isMaster() && lit != clientRunning)
-		{
-			world.markBlockRangeForRenderUpdate(pos.add(-5, -2, -5), pos.add(5, 3, 5));
-		}
 	}
 
 	/** IE's looping tile sound asks this every 2 s and ends the loop when it is false. */

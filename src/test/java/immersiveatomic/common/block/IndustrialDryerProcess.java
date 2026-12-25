@@ -158,7 +158,7 @@ public class IndustrialDryerProcess
 
 		// on energy: cold, then hot, with what the manual says
 		int power = 0;
-		check(t.batch(FULL) == batchTicks() + HEAT_TICKS, "a cold batch heats up first");
+		check(t.batch(FULL) == batchTicks() + HEAT_TICKS - 1, "a cold batch heats up first");
 		check(t.in(SLOT_YELLOWCAKE) == 8 && t.water.getFluidAmount() == WATER_PER_BATCH && t.in(SLOT_WET) == 0 && t.fines == 0, "a batch");
 		t.with(8, 0, 0);
 		t.energy.set(ENERGY_CAPACITY);
@@ -198,7 +198,7 @@ public class IndustrialDryerProcess
 		check(t.water.getFluidAmount() == 8 * WATER_PER_BATCH && t.in(SLOT_WET) == 0, "eight batches' water");
 
 		// a power cut in the middle, saved and loaded there: waits, cools, heats up again and loses nothing
-		t = new Master().with(8, 0, 500).run(LOAD_TICKS + HEAT_TICKS + 900, FULL);
+		t = new Master().with(8, 0, 500).run(LOAD_TICKS + HEAT_TICKS - 1 + 900, FULL);
 		check(t.phaseTicks == 900 && t.heat == 1, "half dry");
 		t.energy.set(0);
 		t.run(COOL_TICKS / 2, 0);
@@ -208,15 +208,19 @@ public class IndustrialDryerProcess
 		int left = b.batch(FULL);
 		check(Math.abs(left - (HEAT_TICKS / 2 + DRY_TICKS - 900 + DISCHARGE_TICKS)) <= 2 && b.in(SLOT_YELLOWCAKE) == 8 && b.water.getFluidAmount() == WATER_PER_BATCH && b.fines == 1, "goes on from where it was: " + left);
 
-		// standing: cools down to nothing, on the idle energy
+		// waiting: held hot; switched off: cools down to nothing, on the idle energy
+		b.run(COOL_TICKS, HOLD_ENERGY);
+		check(b.state == STATE_NO_INPUT && b.heat == 1, "held hot");
+		b.signal = true;
 		b.energy.set(5000);
 		b.run(COOL_TICKS + 5, 0);
-		check(b.state == STATE_NO_INPUT && b.heat == 0 && b.energy.getEnergyStored() == 5000 - (COOL_TICKS + 5) * IDLE_ENERGY, "idle");
+		check(b.state == STATE_DISABLED && b.heat == 0 && b.energy.getEnergyStored() == 5000 - (COOL_TICKS + 5) * IDLE_ENERGY, "idle");
 
 		// no room: does not start, and keeps what it has; the bonus counts too
 		t = new Master().with(8, 0, 500);
 		t.fines = 3;
 		t.inventory.setStackInSlot(SLOT_YELLOWCAKE, new ItemStack(IAContent.itemYellowcake, 56));
+		t.heat = 1;
 		t.run(100, FULL);
 		check(t.state == STATE_OUTPUT_FULL && t.in(SLOT_WET) == 8 && t.solution.getFluidAmount() == 500, "no room for the ninth");
 		t.inventory.setStackInSlot(SLOT_YELLOWCAKE, ItemStack.EMPTY);

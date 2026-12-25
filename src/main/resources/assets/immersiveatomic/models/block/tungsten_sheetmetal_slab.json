@@ -1,0 +1,8 @@
+{
+  "parent": "block/half_slab",
+  "textures": {
+    "bottom": "immersiveatomic:blocks/tungsten_sheetmetal",
+    "top": "immersiveatomic:blocks/tungsten_sheetmetal",
+    "side": "immersiveatomic:blocks/tungsten_sheetmetal"
+  }
+}

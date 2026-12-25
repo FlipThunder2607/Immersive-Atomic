@@ -65,7 +65,7 @@ public class IAGuiHandler implements IGuiHandler
 {
 	public static final int CHEMICAL_PROCESSOR = 0, FILTER_PRESS = 1, CHEMICAL_SEPARATOR = 2, METAL_EXTRACTOR = 3, PRECIPITATION_UNIT = 4, INDUSTRIAL_DRYER = 5,
 			CONCENTRATE_DRUM = 6, SULFURIC_ACID_UNIT = 7, HF_KILN = 8, ELECTROLYZER = 9, ENRICHMENT_UNIT = 11,
-			DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14, RECONVERSION_UNIT = 15, ACHESON_FURNACE = 16, PELLET_PRESS = 17, REDUCTION_UNIT = 18, HYDROFLUORINATOR = 19, FLUORINATION_UNIT = 20, NEUTRALIZER = 21, DOWNS_CELL = 22;
+			DECONVERSION_UNIT = 12, IN_WORKBENCH = 13, ASSEMBLY_STATION = 14, RECONVERSION_UNIT = 15, ACHESON_FURNACE = 16, PELLET_PRESS = 17, REDUCTION_UNIT = 18, HYDROFLUORINATOR = 19, FLUORINATION_UNIT = 20, NEUTRALIZER = 21, DOWNS_CELL = 22, DISTILLER = 23;
 
 	/** Null when the tile is not the machine's (it may be gone, or another's, by the time the client opens it). */
 	@Override
@@ -92,6 +92,7 @@ public class IAGuiHandler implements IGuiHandler
 			case REDUCTION_UNIT: return te instanceof immersiveatomic.common.block.TileReductionUnit ? new immersiveatomic.common.gui.ContainerReductionUnit(inv, (immersiveatomic.common.block.TileReductionUnit)te) : null;
 			case HYDROFLUORINATOR: return te instanceof immersiveatomic.common.block.TileHydrofluorinator ? new immersiveatomic.common.gui.ContainerHydrofluorinator(inv, (immersiveatomic.common.block.TileHydrofluorinator)te) : null;
 			case DOWNS_CELL: return te instanceof immersiveatomic.common.block.TileDownsCell ? new immersiveatomic.common.gui.ContainerDownsCell(inv, (immersiveatomic.common.block.TileDownsCell)te) : null;
+			case DISTILLER: return te instanceof immersiveatomic.common.block.TileDistiller ? new immersiveatomic.common.gui.ContainerDistiller(inv, (immersiveatomic.common.block.TileDistiller)te) : null;
 			case NEUTRALIZER: return te instanceof immersiveatomic.common.block.TileNeutralizer ? new immersiveatomic.common.gui.ContainerNeutralizer(inv, (immersiveatomic.common.block.TileNeutralizer)te) : null;
 			case FLUORINATION_UNIT: return te instanceof immersiveatomic.common.block.TileFluorinationUnit ? new immersiveatomic.common.gui.ContainerFluorinationUnit(inv, (immersiveatomic.common.block.TileFluorinationUnit)te) : null;
 			case IN_WORKBENCH: return te instanceof TileInstrumentationWorkbench ? new ContainerInstrumentationWorkbench(inv, (TileInstrumentationWorkbench)te) : null;
@@ -126,6 +127,7 @@ public class IAGuiHandler implements IGuiHandler
 			case REDUCTION_UNIT: return new immersiveatomic.client.GuiReductionUnit((immersiveatomic.common.gui.ContainerReductionUnit)c);
 			case HYDROFLUORINATOR: return new immersiveatomic.client.GuiHydrofluorinator((immersiveatomic.common.gui.ContainerHydrofluorinator)c);
 			case DOWNS_CELL: return new immersiveatomic.client.GuiDownsCell((immersiveatomic.common.gui.ContainerDownsCell)c);
+			case DISTILLER: return new immersiveatomic.client.GuiDistiller((immersiveatomic.common.gui.ContainerDistiller)c);
 			case NEUTRALIZER: return new immersiveatomic.client.GuiNeutralizer((immersiveatomic.common.gui.ContainerNeutralizer)c);
 			case FLUORINATION_UNIT: return new immersiveatomic.client.GuiFluorinationUnit((immersiveatomic.common.gui.ContainerFluorinationUnit)c);
 			case IN_WORKBENCH: return new GuiInstrumentationWorkbench((ContainerInstrumentationWorkbench)c);

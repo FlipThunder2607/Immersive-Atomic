@@ -14,6 +14,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.oredict.OreDictionary;
 
+import java.util.function.IntSupplier;
+
 /**
  * Whole batches of the machines with the most steps, driven by the same process() as in the game, with power cuts and
  * full outputs on the way: what goes in comes out, once, and a machine that has to wait loses nothing.
@@ -38,6 +40,26 @@ public class MachineBatchTest
 	}
 
 	static class Kiln extends TileHFKiln
+	{
+		@Override boolean signalled() { return false; }
+	}
+
+	static class Still extends TileDistiller
+	{
+		@Override boolean signalled() { return false; }
+	}
+
+	static class Dryer extends TileIndustrialDryer
+	{
+		@Override boolean signalled() { return false; }
+	}
+
+	static class Fluorinator extends TileHydrofluorinator
+	{
+		@Override boolean signalled() { return false; }
+	}
+
+	static class Cell extends TileDownsCell
 	{
 		@Override boolean signalled() { return false; }
 	}
@@ -190,17 +212,25 @@ public class MachineBatchTest
 		expect(t.phase, TileMetalExtractor.PHASE_FILL, "extractor: no batch without the plates");
 	}
 
-	/** The dilute acid goes first, through the sulfuric acid's port; then fluorite. The two never mix up what they make. */
+	/** The drum heats up first and takes nothing for it. The dilute acid goes first, then fluorite; the two never mix up what they make. */
 	static void kiln()
 	{
 		arrow = 0;
 		TileHFKiln t = new Kiln();
-		expect(t.acidPort.fill(new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, 2500), true), 2500, "kiln: dilute acid through the port");
-		expect(t.acidPort.fill(new FluidStack(IAContent.fluidSulfuricAcid, 2 * TileHFKiln.ACID_PER_RECOVERY + 3 * TileHFKiln.ACID_PER_CYCLE), true), 2000, "kiln: sulfuric acid through the port");
-		expect(t.acidPort.fill(new FluidStack(FluidRegistry.WATER, 100), true), 0, "kiln: water refused");
+		expect(t.dilute.fill(new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, 2500), true), 2500, "kiln: dilute acid in");
+		expect(t.acid.fill(new FluidStack(IAContent.fluidDiluteHydrofluoricAcid, 100), true), 0, "kiln: dilute acid refused by the sulfuric acid's tank");
+		expect(t.acid.fill(new FluidStack(IAContent.fluidSulfuricAcid, 2 * TileHFKiln.ACID_PER_RECOVERY + 3 * TileHFKiln.ACID_PER_CYCLE), true), 2000, "kiln: sulfuric acid in");
+		expect(t.dilute.fill(new FluidStack(FluidRegistry.WATER, 100), true), 0, "kiln: water refused");
 		t.inventory.setStackInSlot(TileHFKiln.SLOT_FLUORITE, new ItemStack(Items.QUARTZ, 5));
 		// a full gypsum slot does not stop the recovery, only the fluorite
 		t.inventory.setStackInSlot(TileHFKiln.SLOT_GYPSUM, new ItemStack(IAContent.itemGypsum, 64));
+		for(int tick = 0; tick < TileHFKiln.HEAT_TICKS - 1; tick++)
+		{
+			t.energy.set(TileHFKiln.ENERGY_CAPACITY);
+			t.process();
+		}
+		expect(t.state, TileHFKiln.STATE_HEATING, "kiln: heating up");
+		expect(t.dilute.getFluidAmount() + t.acid.getFluidAmount() + t.progress, 4500, "kiln: nothing used up while it heats");
 		for(int tick = 0; tick < 2000; tick++)
 		{
 			power(t.energy, TileHFKiln.ENERGY_CAPACITY, tick);
@@ -223,6 +253,60 @@ public class MachineBatchTest
 		expect(t.inventory.getStackInSlot(TileHFKiln.SLOT_FLUORITE).getCount(), 2, "kiln: fluorite left over");
 		expect(t.acid.getFluidAmount(), 0, "kiln: sulfuric acid used up");
 		expect(t.state, TileHFKiln.STATE_NO_INPUT, "kiln: waiting for acid");
+	}
+
+	/** Another mod may own the name of the fluid in the tank (an older world keeps its owner): it is the same distilled water. */
+	static void distiller()
+	{
+		TileDistiller t = new TileDistiller();
+		Fluid theirs = fluid("test_distwater");
+		fill(t.feed, FluidRegistry.WATER, 16000);
+		fill(t.distillate, theirs, 900);
+		IAPlantFluids.distilledWater = fluid("test_distwater");
+		if(IAPlantFluids.distilledWater == theirs || !t.canWork())
+			throw new AssertionError("the Distiller stops on distilled water of another mod's");
+		IAPlantFluids.distilledWater = fluid("test_other_water");
+		if(t.canWork())
+			throw new AssertionError("the Distiller mixes two products");
+	}
+
+	/** With power and nothing in: hot after its heating time, then a tick costs only what holds the heat. */
+	static void preheats(TileMachinePart t, MachineEnergy energy, Runnable process, IntSupplier state, int ticks, int hold)
+	{
+		String name = t.getClass().getSimpleName();
+		for(int tick = 1; tick <= ticks; tick++)
+		{
+			energy.set(1000);
+			process.run();
+			expect(state.getAsInt(), tick < ticks ? TileDistiller.STATE_HEATING : TileDistiller.STATE_NO_INPUT, name + ": empty, tick " + tick);
+		}
+		energy.set(1000);
+		process.run();
+		expect(1000 - energy.getEnergyStored(), hold, name + ": holding the heat");
+		energy.set(0);
+		process.run();
+		expect(state.getAsInt(), TileDistiller.STATE_NO_POWER, name + ": without power");
+	}
+
+	static void heating()
+	{
+		Still still = new Still();
+		preheats(still, still.energy, still::process, () -> still.state, TileDistiller.HEAT_TICKS, TileDistiller.HOLD_ENERGY);
+		Kiln kiln = new Kiln();
+		preheats(kiln, kiln.energy, kiln::process, () -> kiln.state, TileHFKiln.HEAT_TICKS, TileHFKiln.HOLD_ENERGY);
+		Dryer dryer = new Dryer();
+		preheats(dryer, dryer.energy, dryer::process, () -> dryer.state, TileIndustrialDryer.HEAT_TICKS, TileIndustrialDryer.HOLD_ENERGY);
+		Fluorinator fluorinator = new Fluorinator();
+		preheats(fluorinator, fluorinator.energy, fluorinator::process, () -> fluorinator.state, TileHydrofluorinator.HEAT_TICKS, TileHydrofluorinator.HOLD_ENERGY);
+		// the Downs Cell melts the salt itself: cold and empty it waits, molten it holds the heat
+		Cell cell = new Cell();
+		cell.energy.set(1000);
+		cell.process();
+		expect(1000 - cell.energy.getEnergyStored(), TileDownsCell.IDLE_ENERGY, "cell: cold and empty");
+		cell.heat = 1;
+		cell.energy.set(1000);
+		cell.process();
+		expect(1000 - cell.energy.getEnergyStored(), TileDownsCell.HOLD_ENERGY, "cell: holding the heat");
 	}
 
 	public static void main(String[] args)
@@ -254,6 +338,8 @@ public class MachineBatchTest
 		press(false);
 		extractor();
 		kiln();
+		distiller();
+		heating();
 		System.out.println("MachineBatchTest OK");
 	}
 }

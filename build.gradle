@@ -9,7 +9,7 @@ buildscript {
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "0.2.2-dev.125"
+version = "0.2.2"
 group = "immersiveatomic"
 archivesBaseName = "immersiveatomic"
 
@@ -207,6 +207,11 @@ task downsCellTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn downsCellTest
+task distillerTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.multiblock.DistillerTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn distillerTest
 task fluorinationUnitTest(type: JavaExec, dependsOn: testClasses) {
     main = 'immersiveatomic.common.multiblock.FluorinationUnitTest'
     classpath = sourceSets.test.runtimeClasspath

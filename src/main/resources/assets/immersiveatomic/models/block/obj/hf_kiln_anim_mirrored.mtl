@@ -1,27 +1,15 @@
-newmtl furnace_heater
-map_Kd #furnace_heater
+newmtl enrichment_unit_red_led
+map_Kd #enrichment_unit_red_led
 
-newmtl kiln_tank_wall
-map_Kd #kiln_tank_wall
+newmtl enrichment_unit_yellow_led
+map_Kd #enrichment_unit_yellow_led
 
-newmtl metal_decoration0_coil_lv_side
-map_Kd #metal_decoration0_coil_lv_side
-
-newmtl metal_decoration2_steel_post
-map_Kd #metal_decoration2_steel_post
+newmtl hf_kiln_sheet
+map_Kd #hf_kiln_sheet
 
 newmtl metal_multiblock_mixer
 map_Kd #metal_multiblock_mixer
 
 newmtl metal_multiblock_refinery
 map_Kd #metal_multiblock_refinery
-
-newmtl red_led
-map_Kd #red_led
-
-newmtl sheetmetal_steel
-map_Kd #sheetmetal_steel
-
-newmtl storage_steel
-map_Kd #storage_steel
 

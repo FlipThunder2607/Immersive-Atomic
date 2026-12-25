@@ -21,6 +21,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  */
 public abstract class TileMachinePart extends TileEntity implements MachinePartTile
 {
+	/** The heat after a tick of heating, 1 being hot; the sum of the steps may fall a hair short. */
+	static float hotter(float heat, int ticks)
+	{
+		float next = heat + 1F / ticks;
+		return next > .9999F ? 1 : next;
+	}
+
 	/** A machine's structure, as the static helpers of its Structure and Multiblock classes give it. */
 	public interface Layout
 	{

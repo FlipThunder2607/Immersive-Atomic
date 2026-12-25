@@ -1,0 +1,30 @@
+{
+  "textures": {
+    "#acheson_marcas_portas": "immersiveatomic:blocks/acheson_marcas_portas",
+    "#atomic_control_panel": "immersiveatomic:blocks/atomic_control_panel",
+    "#common_beam": "immersiveatomic:blocks/common_beam",
+    "#common_cables_worn": "immersiveatomic:blocks/common_cables_worn",
+    "#common_pipes": "immersiveatomic:blocks/common_pipes",
+    "#crusher": "immersiveengineering:models/crusher",
+    "#distiller_sheet": "immersiveatomic:blocks/distiller_sheet",
+    "#electrolyzer_base": "immersiveatomic:blocks/electrolyzer_base",
+    "#electrolyzer_battery_sheet": "immersiveatomic:blocks/electrolyzer_battery_sheet",
+    "#enrichment_unit_yellow_led": "immersiveatomic:blocks/enrichment_unit_yellow_led",
+    "#filter_press_sheet": "immersiveatomic:blocks/filter_press_sheet",
+    "#metal_device0_fluid_pump_up_none": "immersiveengineering:blocks/metal_device0_fluid_pump_up_none",
+    "#metal_multiblock_excavator": "immersiveengineering:blocks/metal_multiblock_excavator",
+    "#metal_multiblock_mixer": "immersiveengineering:blocks/metal_multiblock_mixer",
+    "#metal_multiblock_refinery": "immersiveengineering:blocks/metal_multiblock_refinery",
+    "#precipitation_unit_v2": "immersiveatomic:blocks/precipitation_unit_v2",
+    "#storage_steel": "immersiveengineering:blocks/storage_steel",
+    "particle": "immersiveengineering:blocks/storage_steel"
+  },
+  "parts": {
+    "gauges": 0.0,
+    "heap": 0.0,
+    "heater": 0.0,
+    "led_green": 0.0,
+    "led_red": 0.0,
+    "led_yellow": 0.0
+  }
+}

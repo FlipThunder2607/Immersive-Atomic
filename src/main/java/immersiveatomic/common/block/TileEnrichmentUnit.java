@@ -152,7 +152,7 @@ public class TileEnrichmentUnit extends TileMachinePart implements ITickable, IH
 		@Override
 		public boolean canFillFluidType(FluidStack fluid)
 		{
-			return fluid != null && fluid.getFluid() == IAContent.fluidUF6;
+			return fluid != null && IAContent.isFluid(fluid.getFluid(), IAContent.fluidUF6);
 		}
 
 		@Override
@@ -343,7 +343,7 @@ public class TileEnrichmentUnit extends TileMachinePart implements ITickable, IH
 		int in = feedFor(grade, modules), out = productOf(grade, in);
 		if(feed.getFluidAmount() < in)
 			state = STATE_NO_INPUT;
-		else if(product.getFluid() != null && product.getFluid().getFluid() != fluidOf(grade)
+		else if(product.getFluid() != null && !IAContent.isFluid(product.getFluid().getFluid(), fluidOf(grade))
 				|| product.getCapacity() - product.getFluidAmount() < out || tails.getCapacity() - tails.getFluidAmount() < in - out)
 			state = STATE_OUTPUT_FULL;
 		else
@@ -405,7 +405,7 @@ public class TileEnrichmentUnit extends TileMachinePart implements ITickable, IH
 	{
 		int held = 0;
 		for(int g = 0; g < GRADES; g++)
-			if(product.getFluid() != null && product.getFluid().getFluid() == fluidOf(g))
+			if(product.getFluid() != null && IAContent.isFluid(product.getFluid().getFluid(), fluidOf(g)))
 				held = g;
 		return new int[]{feed.getFluidAmount(), product.getFluidAmount(), tails.getFluidAmount(), energy.getEnergyStored(), modules, grade, held, (int)Math.round(spin * 1000)};
 	}

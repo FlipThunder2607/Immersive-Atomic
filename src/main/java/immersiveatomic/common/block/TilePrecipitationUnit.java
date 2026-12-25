@@ -118,7 +118,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	public static int materialOf(Fluid f)
 	{
 		for(int m = 0; m < MATERIALS; m++)
-			if(f != null && f == solutionOf(m))
+			if(f != null && IAContent.isFluid(f, solutionOf(m)))
 				return m;
 		return -1;
 	}
@@ -519,7 +519,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	{
 		// one output tank for two liquids: a batch waits until the other one has drained out
 		if(phaseTicks == 0 && (effluent.getCapacity() - effluent.getFluidAmount() < EFFLUENT_PER_BATCH
-				|| effluent.getFluid() != null && effluent.getFluid().getFluid() != outputOf(material)
+				|| effluent.getFluid() != null && !IAContent.isFluid(effluent.getFluid().getFluid(), outputOf(material))
 				|| !canOutput(SLOT_CONCENTRATE, productOf(material))))
 		{
 			outputFull = true;
@@ -682,7 +682,7 @@ public class TilePrecipitationUnit extends TileMachinePart implements ITickable,
 	public int[] guiValues()
 	{
 		return new int[]{storage.getFluidAmount(), effluent.getFluidAmount(), energy.getEnergyStored(), phase, phaseTicks, state,
-				redstoneInverted ? 1 : 0, storage.getFluid() == null ? 0 : Math.max(0, materialOf(storage.getFluid().getFluid())), effluent.getFluid() != null && effluent.getFluid().getFluid() == IAContent.fluidEffluent ? 1 : 0};
+				redstoneInverted ? 1 : 0, storage.getFluid() == null ? 0 : Math.max(0, materialOf(storage.getFluid().getFluid())), effluent.getFluid() != null && IAContent.isFluid(effluent.getFluid().getFluid(), IAContent.fluidEffluent) ? 1 : 0};
 	}
 
 	// ---------- saving and syncing ----------

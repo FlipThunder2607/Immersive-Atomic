@@ -98,6 +98,9 @@ public final class IARemap
 		RENAMED.put("atomic_symbol", "data_coil");
 		// test builds up to 0.2.2-dev.95
 		RENAMED.put("in_workbench", "instrumentation_workbench");
+		// the placed fluids, up to 0.2.2-dev.125
+		RENAMED.put("distilled_water", "distwater");
+		RENAMED.put("liquid_sodium", "moltensodium");
 		for(String part : new String[]{"start", "loop", "stop"})
 			RENAMED.put("enrichment_cascade_2_" + part, "enrichment_cascade_" + part);
 	}

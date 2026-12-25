@@ -145,7 +145,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		@Override
 		public boolean canFillFluidType(FluidStack f)
 		{
-			return f != null && f.getFluid() == IAContent.fluidEffluent;
+			return f != null && IAContent.isFluid(f.getFluid(), IAContent.fluidEffluent);
 		}
 
 		@Override
@@ -166,7 +166,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 		@Override
 		public boolean canFillFluidType(FluidStack fluid)
 		{
-			return fluid != null && fluid.getFluid() == immersiveatomic.common.IAPlantFluids.insulatingOil;
+			return fluid != null && IAContent.isFluid(fluid.getFluid(), immersiveatomic.common.IAPlantFluids.insulatingOil);
 		}
 
 		@Override
@@ -834,7 +834,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	public int[] guiValues()
 	{
 		FluidStack f = vat.getFluid();
-		return new int[]{vat.getFluidAmount(), f != null && f.getFluid() == IAContent.fluidDepletedEffluent ? 1 : 0, depleted.getFluidAmount(),
+		return new int[]{vat.getFluidAmount(), f != null && IAContent.isFluid(f.getFluid(), IAContent.fluidDepletedEffluent) ? 1 : 0, depleted.getFluidAmount(),
 				energy.getEnergyStored(), phase, phaseTicks, state, redstoneInverted ? 1 : 0, collect + 1, collecting ? 1 : 0, oil.getFluidAmount()};
 	}
 
@@ -953,7 +953,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 			nbt.setBoolean("powered", panelPowered);
 			nbt.setBoolean("pumping", pumping);
 			nbt.setInteger("vat", vat.getFluidAmount());
-			nbt.setBoolean("depleted", f != null && f.getFluid() == IAContent.fluidDepletedEffluent);
+			nbt.setBoolean("depleted", f != null && IAContent.isFluid(f.getFluid(), IAContent.fluidDepletedEffluent));
 			nbt.setInteger("collect", collect);
 			nbt.setBoolean("collecting", collecting);
 			nbt.setIntArray("plates", plateTiers());
@@ -991,7 +991,7 @@ public class TileMetalExtractor extends TileMachinePart implements ITickable, IH
 	void sync()
 	{
 		boolean running = state == STATE_RUNNING;
-		boolean dep = vat.getFluid() != null && vat.getFluid().getFluid() == IAContent.fluidDepletedEffluent;
+		boolean dep = vat.getFluid() != null && IAContent.isFluid(vat.getFluid().getFluid(), IAContent.fluidDepletedEffluent);
 		boolean collectChanged = (collect < 0) != (sentCollect < 0) || collect >= TRAY_OUT && sentCollect < TRAY_OUT;
 		int[] tiers = plateTiers();
 		int plates = 0;

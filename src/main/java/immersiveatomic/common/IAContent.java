@@ -85,6 +85,7 @@ public class IAContent
 	public static immersiveatomic.common.block.BlockElectrolyzer blockElectrolyzer;
 	public static immersiveatomic.common.block.BlockNeutralizer blockNeutralizer;
 	public static immersiveatomic.common.block.BlockDownsCell blockDownsCell;
+	public static immersiveatomic.common.block.BlockDistiller blockDistiller;
 	/** The fuel line machines (line 3), one block each, in FuelLineStructure.ALL order. */
 	public static immersiveatomic.common.block.BlockFuelLine[] blockFuelLine;
 	public static immersiveatomic.common.block.BlockEnrichmentUnit blockEnrichmentUnit;
@@ -166,7 +167,7 @@ public class IAContent
 
 	/** The same for the Electrolyzer. */
 	public static Item itemElectrolyzer;
-	public static Item itemNeutralizer, itemDownsCell;
+	public static Item itemNeutralizer, itemDownsCell, itemDistiller;
 	/** The Modular Assembly Station's icon (JEI, Hwyla, the manual's 3D view); no creative tab, like the other machines'. */
 	public static Item itemAssemblyStation, itemReconversionUnit, itemAchesonFurnace, itemNuclearGraphite, itemUHPElectrode;
 	public static Item itemEnrichmentUnit;
@@ -356,8 +357,14 @@ public class IAContent
 	/** A fluid with its textures in blocks/fluid/<name>_still/_flow and a universal bucket. */
 	static Fluid fluid(String name, int density, int viscosity)
 	{
-		Fluid f = new Fluid(name, new ResourceLocation(ImmersiveAtomic.MODID, "blocks/fluid/" + name + "_still"),
-				new ResourceLocation(ImmersiveAtomic.MODID, "blocks/fluid/" + name + "_flow")).setDensity(density).setViscosity(viscosity).setUnlocalizedName(ImmersiveAtomic.MODID + "." + name);
+		return fluid(name, name, density, viscosity);
+	}
+
+	/** One registered under another mod's name for it, so that both mods share it: <own> is its name in our textures and lang files. */
+	static Fluid fluid(String name, String own, int density, int viscosity)
+	{
+		Fluid f = new Fluid(name, new ResourceLocation(ImmersiveAtomic.MODID, "blocks/fluid/" + own + "_still"),
+				new ResourceLocation(ImmersiveAtomic.MODID, "blocks/fluid/" + own + "_flow")).setDensity(density).setViscosity(viscosity).setUnlocalizedName(ImmersiveAtomic.MODID + "." + own);
 		if(!FluidRegistry.registerFluid(f))
 			f = FluidRegistry.getFluid(name);
 		FluidRegistry.addBucketForFluid(f);
@@ -391,6 +398,8 @@ public class IAContent
 		event.getRegistry().register(itemNeutralizer);
 		itemDownsCell = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "downs_cell").setTranslationKey(ImmersiveAtomic.MODID + ".downs_cell");
 		event.getRegistry().register(itemDownsCell);
+		itemDistiller = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "distiller").setTranslationKey(ImmersiveAtomic.MODID + ".distiller");
+		event.getRegistry().register(itemDistiller);
 		itemReductionUnit = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "reduction_unit").setTranslationKey(ImmersiveAtomic.MODID + ".reduction_unit");
 		event.getRegistry().register(itemReductionUnit);
 		itemHydrofluorinator = new ItemMachineIcon().setRegistryName(ImmersiveAtomic.MODID, "hydrofluorinator").setTranslationKey(ImmersiveAtomic.MODID + ".hydrofluorinator");
@@ -586,6 +595,9 @@ public class IAContent
 		blockDownsCell = new immersiveatomic.common.block.BlockDownsCell();
 		event.getRegistry().register(blockDownsCell);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileDownsCell.class, new ResourceLocation(ImmersiveAtomic.MODID, "downs_cell"));
+		blockDistiller = new immersiveatomic.common.block.BlockDistiller();
+		event.getRegistry().register(blockDistiller);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileDistiller.class, new ResourceLocation(ImmersiveAtomic.MODID, "distiller"));
 		blockReductionUnit = new immersiveatomic.common.block.BlockReductionUnit();
 		event.getRegistry().register(blockReductionUnit);
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileReductionUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "reduction_unit"));
@@ -688,6 +700,7 @@ public class IAContent
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockElectrolyzer.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockNeutralizer.instance);
 		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockDownsCell.instance);
+		MultiblockHandler.registerMultiblock(immersiveatomic.common.multiblock.MultiblockDistiller.instance);
 		for(immersiveatomic.common.multiblock.MultiblockFuelLine m : immersiveatomic.common.multiblock.MultiblockFuelLine.ALL)
 			if(IARelease.forms(m.structure))
 				MultiblockHandler.registerMultiblock(m);
