@@ -106,6 +106,12 @@ public class ManualEntries
 				text("ia_supplies3"), table("ia_supplies4"));
 		add("ia_hazards", RESOURCES,
 				text("ia_hazards0"), text("ia_hazards1"));
+		add("ia_radiation", RESOURCES,
+				text("ia_radiation0"),
+				new ManualPages.Crafting(manual, "ia_radiation1", new ItemStack(IAContent.itemRadiationDetector)), text("ia_radiation2"),
+				new ManualPages.Crafting(manual, "ia_radiation3", new ItemStack(IAContent.itemPortableCounter)),
+				new ManualPages.Crafting(manual, "ia_radiation4", new ItemStack(IAContent.itemDosimeterPen)),
+				text("ia_radiation5"), table("ia_radiation6"));
 	}
 
 	// ---------- General machines: the ones that serve every line ----------

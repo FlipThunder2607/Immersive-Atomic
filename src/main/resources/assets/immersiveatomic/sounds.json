@@ -1273,5 +1273,319 @@
     "sounds": [
       "immersiveatomic:distiller_screw_stop"
     ]
+  },
+  "geiger_click_0": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_0",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_0",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_1": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_1",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_1",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_2": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_2",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_2",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_3": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_3",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_3",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_4": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_4",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_4",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_5": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_5",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_5",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_6": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_6",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_6",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_click_7": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/click_0_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_1_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_2_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_3_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_4_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_5_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_6_7",
+        "preload": true
+      },
+      {
+        "name": "immersiveatomic:geiger/click_7_7",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_storm_rising": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/storm_rising",
+        "preload": true
+      }
+    ]
+  },
+  "geiger_storm_full": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "immersiveatomic:geiger/storm_full",
+        "preload": true
+      }
+    ]
   }
 }

@@ -262,7 +262,8 @@ public class IAJeiPlugin implements IModPlugin
 		for(Item item : IAContent.itemComputerParts)
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, item == IAContent.itemComputerParts[0] || item == IAContent.itemComputerParts[1]
 					? "jei." + item.getTranslationKey().substring(5) + ".info" : "jei.immersiveatomic.computer_part.info");
-		for(Item item : new Item[]{IAContent.itemLeadedGlass, IAContent.itemRemoteManipulator, IAContent.itemPrecisionBearing})
+		for(Item item : new Item[]{IAContent.itemLeadedGlass, IAContent.itemRemoteManipulator, IAContent.itemPrecisionBearing,
+				IAContent.itemRadiationDetector, IAContent.itemPortableCounter, IAContent.itemDosimeterPen, IAContent.itemTestSource})
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei." + item.getTranslationKey().substring(5) + ".info");
 		for(Item item : new Item[]{IAContent.itemLinkConnector, IAContent.itemLinkRelay})
 			registry.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, "jei.immersiveatomic.computer_part.info");

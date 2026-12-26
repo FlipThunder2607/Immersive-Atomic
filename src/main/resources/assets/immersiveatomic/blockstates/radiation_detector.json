@@ -1,0 +1,120 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    }
+  },
+  "variants": {
+    "inventory": [
+      {
+        "model": "immersiveatomic:obj/radiation_detector_item.obj",
+        "textures": {
+          "#sheet": "immersiveatomic:blocks/radiation_detector_worn",
+          "particle": "immersiveatomic:blocks/radiation_detector_worn"
+        },
+        "transform": {
+          "gui": {
+            "scale": 1.5,
+            "translation": [
+              0,
+              0.0,
+              0
+            ],
+            "rotation": [
+              {
+                "x": 45
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 25
+              }
+            ]
+          },
+          "ground": {
+            "scale": 1
+          },
+          "fixed": {
+            "scale": 1.2
+          },
+          "thirdperson_righthand": {
+            "scale": 0.001
+          },
+          "firstperson_righthand": {
+            "scale": 0.001
+          },
+          "thirdperson_lefthand": {
+            "scale": 0.001
+          },
+          "firstperson_lefthand": {
+            "scale": 0.001
+          }
+        }
+      }
+    ],
+    "facing=north,wall=false": {
+      "model": "immersiveatomic:obj/radiation_detector_floor.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      }
+    },
+    "facing=east,wall=false": {
+      "model": "immersiveatomic:obj/radiation_detector_floor.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      },
+      "y": 90
+    },
+    "facing=south,wall=false": {
+      "model": "immersiveatomic:obj/radiation_detector_floor.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      },
+      "y": 180
+    },
+    "facing=west,wall=false": {
+      "model": "immersiveatomic:obj/radiation_detector_floor.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      },
+      "y": 270
+    },
+    "facing=south,wall=true": {
+      "model": "immersiveatomic:obj/radiation_detector_wall.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      }
+    },
+    "facing=west,wall=true": {
+      "model": "immersiveatomic:obj/radiation_detector_wall.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      },
+      "y": 90
+    },
+    "facing=north,wall=true": {
+      "model": "immersiveatomic:obj/radiation_detector_wall.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      },
+      "y": 180
+    },
+    "facing=east,wall=true": {
+      "model": "immersiveatomic:obj/radiation_detector_wall.obj",
+      "textures": {
+        "#sheet": "immersiveatomic:blocks/radiation_detector_placed",
+        "particle": "immersiveatomic:blocks/radiation_detector_placed"
+      },
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "LNL",
+    "TCT",
+    "PHP"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "N": {
+      "type": "forge:ore_dict",
+      "ore": "plateTungsten"
+    },
+    "T": {
+      "type": "forge:ore_dict",
+      "ore": "electronTube"
+    },
+    "C": {
+      "item": "immersiveatomic:portable_counter"
+    },
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "plateSteel"
+    },
+    "H": {
+      "item": "immersiveengineering:metal_device0",
+      "data": 2
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:radiation_detector"
+  }
+}

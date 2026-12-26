@@ -1,0 +1,37 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "WNW",
+    "TCT",
+    "PGP"
+  ],
+  "key": {
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "wireCopper"
+    },
+    "N": {
+      "type": "forge:ore_dict",
+      "ore": "nuggetTungsten"
+    },
+    "T": {
+      "type": "forge:ore_dict",
+      "ore": "electronTube"
+    },
+    "C": {
+      "item": "immersiveengineering:material",
+      "data": 27
+    },
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "plateSteel"
+    },
+    "G": {
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:portable_counter"
+  }
+}

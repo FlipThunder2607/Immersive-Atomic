@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 /**
  * config/immersiveatomic.cfg, by topic (the user, 04/12/2026; IE's file as the model): ores, one tab per mineral with its
  * deposits and its Excavator vein; machines, one tab per machine with its energy and time modifiers (1.0 = the mod's
- * numbers), its energy buffer, tanks and flows, and what is its own; performance, what each player sees and hears; crops. Categories are written in the order of the fields below.
+ * numbers), its energy buffer, tanks and flows, and what is its own; performance, what each player sees and hears; radiation; crops. Categories are written in the order of the fields below.
  * The server's machine numbers are sent to every player who joins (MachineSettings), so progress bars and tooltips match.
  * Not here on purpose: recipes (CraftTweaker's job, as in IE), structures and ports, slot counts (old saves would lose
  * items), batch sizes (tied to the recipes and the windows), yields (the recycling loops would make material from nothing), and
@@ -39,6 +39,9 @@ public class IAConfig
 
 	@Config.Comment("What each player sees and hears of the machines, for slower computers and large factories. Only this game's: the server's is not used. The machines' bodies are part of the world and follow Minecraft's own render distance")
 	public static Performance performance = new Performance();
+
+	@Config.Comment("Radiation: what gives it off, what it does to the body, and the detectors' sound")
+	public static Radiation radiation = new Radiation();
 
 	@Config.Comment("The crops")
 	public static Crops crops = new Crops();
@@ -200,6 +203,40 @@ public class IAConfig
 			this.enabled = enabled;
 			this.weight = weight;
 		}
+	}
+
+	// ---------------------------------------------------------------- radiation
+
+	public static class Radiation
+	{
+		/** No source is felt from further than this (blocks). */
+		public static final int MAX_RANGE = 16;
+
+		@Config.Comment("Turn radiation on: the dose, its effects and the detectors' readings")
+		public boolean enabled = true;
+		@Config.Comment("A modifier to apply to every source (2.0 = twice as strong). On a server, players should use the server's value, or their detectors show another number")
+		@Config.RangeDouble(min = 0, max = 100)
+		public double strength = 1;
+		@Config.Comment("What the dose does to the body (hunger, nausea, damage). Off: it is only measured")
+		public boolean effects = true;
+		@Config.Comment("Dose (R) the body gets rid of per minute")
+		@Config.RangeDouble(min = 0, max = 1000)
+		public double recovery = 0.5;
+		@Config.Comment("Dose (R) from which it is moderate: hunger and weakness")
+		@Config.RangeDouble(min = 0.1, max = 1000000)
+		public double moderateDose = 50;
+		@Config.Comment("Dose (R) from which it is high: also nausea, and health no longer comes back by itself")
+		@Config.RangeDouble(min = 0.1, max = 1000000)
+		public double highDose = 100;
+		@Config.Comment("Dose (R) from which it is severe: also three hearts less and some damage")
+		@Config.RangeDouble(min = 0.1, max = 1000000)
+		public double severeDose = 200;
+		@Config.Comment("Dose (R) from which it is lethal: constant damage")
+		@Config.RangeDouble(min = 0.1, max = 1000000)
+		public double lethalDose = 400;
+		@Config.Comment("Volume of the detectors' clicks (only this game's; 0 = silent)")
+		@Config.RangeDouble(min = 0, max = 1)
+		public double detectorVolume = 1;
 	}
 
 	// ---------------------------------------------------------------- machines

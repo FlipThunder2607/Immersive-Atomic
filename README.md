@@ -32,7 +32,8 @@ The mod follows the real nuclear fuel cycle, simplified into game mechanics, wit
 | **Line 2**: conversion, enrichment and deconversion | Released in 0.2.0, rebuilt in 0.2.2 |
 | **Support machines**: acids, hydrogen, oils, salt, graphite, neutralization | Released in 0.2.2 |
 | **Line 3**: fuel fabrication | In development |
-| **Hazards**, **reactors**, **spent fuel and waste** | Planned |
+| **Radiation**: detectors, dose and a creative test source | First part in 0.2.2 |
+| **Reactors**, **spent fuel and waste**, what radiates and protection from it | Planned |
 
 ## Branches
 

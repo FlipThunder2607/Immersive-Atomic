@@ -1,0 +1,63 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "immersiveatomic:obj/portable_counter.obj",
+    "custom": {
+      "flip-v": true,
+      "ambient": false
+    },
+    "textures": {
+      "#sheet": "immersiveatomic:blocks/portable_counter",
+      "particle": "immersiveatomic:blocks/portable_counter"
+    }
+  },
+  "variants": {
+    "inventory": [
+      {
+        "transform": {
+          "gui": {
+            "scale": 2.6,
+            "rotation": [
+              {
+                "x": 15
+              }
+            ],
+            "post-rotation": [
+              {
+                "y": 205
+              }
+            ]
+          },
+          "ground": {
+            "scale": 1.4
+          },
+          "fixed": {
+            "scale": 2
+          },
+          "thirdperson_righthand": {
+            "scale": 0.9,
+            "translation": [
+              0,
+              0.1,
+              0
+            ]
+          },
+          "firstperson_righthand": {
+            "scale": 1
+          },
+          "thirdperson_lefthand": {
+            "scale": 0.9,
+            "translation": [
+              0,
+              0.1,
+              0
+            ]
+          },
+          "firstperson_lefthand": {
+            "scale": 1
+          }
+        }
+      }
+    ]
+  }
+}

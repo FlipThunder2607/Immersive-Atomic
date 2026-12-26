@@ -94,6 +94,8 @@ public class IAContent
 	public static immersiveatomic.common.block.BlockFluorinationUnit blockFluorinationUnit;
 	public static BlockConcentrateDrum blockConcentrateDrum;
 	public static BlockLeadedGlass blockLeadedGlass;
+	public static immersiveatomic.common.block.BlockRadiationDetector blockRadiationDetector;
+	public static immersiveatomic.common.block.BlockTestSource blockTestSource;
 
 	/** The single-block devices of the computers: only models for now, placeable on the ground, no function (the user, 04/11/2026). Registry names. */
 	public static final String[] COMPUTER_DEVICES = {"card_reader", "card_punch", "paper_tape_unit", "crt_terminal", "chart_recorder", "wall_panel"};
@@ -195,6 +197,8 @@ public class IAContent
 	/** Items of the next steps of the line; no machine uses them yet. */
 	/** Parts of the engineering blocks' recipes: lead glass (a block, from IE's Arc Furnace), a hot cell's tongs, a precision bearing. */
 	public static Item itemLeadedGlass, itemRemoteManipulator, itemPrecisionBearing;
+	/** Radiation: the field detector, the small counter, the pocket dosimeter; the test source only in development builds. */
+	public static Item itemRadiationDetector, itemPortableCounter, itemDosimeterPen, itemTestSource;
 	public static Item itemQuicklime, itemCalciumChloride, itemCake, itemPrecipitatingAgent, itemWetConcentrate, itemYellowcake, itemNeutralizedResidue;
 
 	/** Mixed Metal Deposit: scraped off the Metal Extractor's plates; crushed in IE's Crusher into nuggets. */
@@ -503,6 +507,11 @@ public class IAContent
 		event.getRegistry().register(itemUHPElectrode);
 		itemRemoteManipulator = item(event, "remote_manipulator");
 		itemPrecisionBearing = item(event, "precision_bearing");
+		itemRadiationDetector = new immersiveatomic.common.item.ItemRadiationDetector();
+		itemPortableCounter = new immersiveatomic.common.item.ItemPortableCounter();
+		itemDosimeterPen = new immersiveatomic.common.item.ItemDosimeterPen();
+		itemTestSource = new ItemBlock(blockTestSource).setRegistryName(blockTestSource.getRegistryName());
+		event.getRegistry().registerAll(itemRadiationDetector, itemPortableCounter, itemDosimeterPen, itemTestSource);
 		// 9b. The Modular Assembly Station's modules and jigs
 		IAAssembly.parts(event);
 		// 10. Electronics: the components, the reel, the component tape (they open the computers' group)
@@ -612,6 +621,11 @@ public class IAContent
 		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileEnrichmentUnit.class, new ResourceLocation(ImmersiveAtomic.MODID, "enrichment_unit"));
 		blockLeadedGlass = new BlockLeadedGlass();
 		event.getRegistry().register(blockLeadedGlass);
+		blockRadiationDetector = new immersiveatomic.common.block.BlockRadiationDetector();
+		blockTestSource = new immersiveatomic.common.block.BlockTestSource();
+		event.getRegistry().registerAll(blockRadiationDetector, blockTestSource);
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileRadiationDetector.class, new ResourceLocation(ImmersiveAtomic.MODID, "radiation_detector"));
+		GameRegistry.registerTileEntity(immersiveatomic.common.block.TileTestSource.class, new ResourceLocation(ImmersiveAtomic.MODID, "test_radiation_source"));
 		// The computers' single-block devices (selection boxes in blocks, for a device facing north; the two with a glass window are translucent)
 		double[][] boxes = {{0.05, 0, 0.1, 0.95, 0.98, 1}, {0.05, 0, 0.1, 0.95, 0.98, 1}, {0.05, 0, 0.1, 0.95, 1, 1}, {0.035, 0, 0.045, 0.965, 1, 1}, {0.05, 0, 0.08, 0.95, 0.85, 1}, {0, 0, 0, 1, 1, 1}};
 		boolean[] glass = {false, true, false, false, true, false};

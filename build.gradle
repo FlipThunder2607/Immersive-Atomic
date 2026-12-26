@@ -329,3 +329,9 @@ task remapTest(type: JavaExec, dependsOn: testClasses) {
     classpath = sourceSets.test.runtimeClasspath
 }
 check.dependsOn remapTest
+
+task doseTest(type: JavaExec, dependsOn: testClasses) {
+    main = 'immersiveatomic.common.radiation.DoseTest'
+    classpath = sourceSets.test.runtimeClasspath
+}
+check.dependsOn doseTest

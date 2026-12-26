@@ -1,0 +1,26 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "G",
+    "P",
+    "C"
+  ],
+  "key": {
+    "G": {
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
+    },
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "plateAluminum"
+    },
+    "C": {
+      "type": "forge:ore_dict",
+      "ore": "nuggetCopper"
+    }
+  },
+  "result": {
+    "item": "immersiveatomic:dosimeter_pen",
+    "count": 4
+  }
+}

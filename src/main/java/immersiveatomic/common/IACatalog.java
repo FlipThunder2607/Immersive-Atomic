@@ -79,6 +79,9 @@ public final class IACatalog
 		// ---------- the castor ----------
 		o.put(IACrops.items());
 
+		// ---------- radiation: the instruments ----------
+		o.put(itemRadiationDetector, itemPortableCounter, itemDosimeterPen, itemTestSource);
+
 		// ---------- machine parts: what wears out, molds, mechanisms ----------
 		o.put(itemFilter, itemElectrodeSteel, itemElectrodeLeadSilver, itemElectrodeElectrum, itemUHPElectrode);
 		o.put(itemMoldTube, itemMoldWafer, itemPelletDie);

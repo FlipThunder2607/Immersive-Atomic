@@ -223,6 +223,10 @@ public final class IASounds
 		soundDeconvFiltersLoop = sound(event, "deconversion_filters_loop");
 		soundDeconvFiltersStop = sound(event, "deconversion_filters_stop");
 		soundDeconvFiltersBlast = sound(event, "deconversion_filters_blast");
+		for(int i = 0; i < soundGeiger.length; i++)
+			soundGeiger[i] = sound(event, "geiger_click_" + i);
+		soundGeigerStorm[0] = sound(event, "geiger_storm_rising");
+		soundGeigerStorm[1] = sound(event, "geiger_storm_full");
 		soundEnrichment = new SoundEvent[]{sound(event, "enrichment_rotor_loop"), sound(event, "enrichment_drive_loop"), sound(event, "enrichment_gas_loop")};
 		for(int i = 0; i < ACHESON_LOOPS.length; i++)
 			soundAcheson[i] = soundSet(event, "acheson_" + ACHESON_LOOPS[i]);
@@ -277,6 +281,11 @@ public final class IASounds
 	/** The Fluorination Unit's loops (start, loop, stop): the cells with their transformer, the flame. */
 	static final String[] FLUORINATION_LOOPS = {"cells", "flame"};
 	public static final SoundEvent[][] soundFluorination = new SoundEvent[FLUORINATION_LOOPS.length][];
+
+	/** The detectors' click, with 0, 4 ... 28 ms of silence before it (GeigerSounds). */
+	public static final SoundEvent[] soundGeiger = new SoundEvent[8];
+	/** The saturated tube, rising and at the full (GeigerStorm). */
+	public static final SoundEvent[] soundGeigerStorm = new SoundEvent[2];
 
 	static net.minecraft.util.SoundEvent[] soundSet(RegistryEvent.Register<SoundEvent> event, String name)
 	{

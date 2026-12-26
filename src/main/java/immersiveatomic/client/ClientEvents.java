@@ -139,6 +139,7 @@ public class ClientEvents
 				IAContent.itemElectrodeLeadSilver, IAContent.itemElectrodeElectrum, IAContent.itemUHPElectrode, IAContent.itemQuicklime, IAContent.itemCalciumChloride, IAContent.itemCake, IAContent.itemPrecipitatingAgent,
 				IAContent.itemWetConcentrate, IAContent.itemYellowcake, IAContent.itemAgglomerate, IAContent.itemConcentrateDrum,
 				IAContent.itemAgglomerateBlock, IAContent.itemAgglomerateTile, IAContent.itemAgglomerateBricks, IAContent.itemAgglomerateStairs, IAContent.itemAgglomerateSlab,
+				IAContent.itemRadiationDetector, IAContent.itemPortableCounter, IAContent.itemDosimeterPen, IAContent.itemTestSource,
 				IAContent.itemLeadedGlass, IAContent.itemRemoteManipulator, IAContent.itemPrecisionBearing, IAContent.itemFluorite, IAContent.itemFluoriteDust, IAContent.itemGypsum, IAContent.itemUraniumDioxide, IAContent.itemGreenSalt, IAContent.itemFluorinationAsh, IAContent.itemDepletedUraniumOxide, IAContent.itemDepletedUraniumIngot, IAContent.itemPlaster, IAContent.itemPlasterTile, IAContent.itemPlasterBricks, IAContent.itemPlasterSlab, IAContent.itemPlasterStairs,
 				IAContent.itemFluoriteOre})
 			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
@@ -224,6 +225,7 @@ public class ClientEvents
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileFluorinationUnit.class, new RenderFluorinationUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileEnrichmentUnit.class, new RenderEnrichmentUnit());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileIndustrialDryer.class, new RenderIndustrialDryer());
+		ClientRegistry.bindTileEntitySpecialRenderer(immersiveatomic.common.block.TileRadiationDetector.class, new RenderRadiationDetector());
 	}
 
 	static ModelResourceLocation processorEnd(String end, net.minecraft.util.EnumFacing facing, boolean mirrored)
@@ -236,6 +238,7 @@ public class ClientEvents
 	public static void onModelBake(ModelBakeEvent event)
 	{
 		ModelLists.clear();
+		PlayerDetectors.bake();
 		RenderFilterPress.bake();
 		RenderChemicalProcessor.bake();
 		RenderChemicalSeparator.bake();
@@ -312,7 +315,7 @@ public class ClientEvents
 		for(int grade = 0; grade < 4; grade++)
 			event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(ImmersiveAtomic.MODID, "blocks/reconversion_powder_fluid_" + grade));
 		// Textures only the machines' renderers use (the lit and emissive layers of the glowing parts)
-		for(String t : new String[]{"chemical_separator_led_emissive", "chemical_processor_led_emissive", "acheson_leito_grafite_emissive", "acheson_leito_coque_emissive", "acheson_electrode_hot", "reconversion_24_metal_decoration1_steel_scaffolding_open", "reconversion_gauge_lit", "reconversion_10_kiln_coil_glow", "reconversion_led_green", "reconversion_led_amber", "reconversion_led_red", "reconversion_54_balanca_envase", "reconversion_55_niquel_chapa", "red_led_emissive", "yellow_led_emissive", "enrichment_led_green_emissive", "conversion_coil_heat", "common_lamp_red", "common_lamp_orange", "common_lamp_green", "computers/cabo_energia", "computers/cabo_dados", "furnace_heater_active", "furnace_heater_active_emissive", "kiln_coil_glow", "kiln_coil_glow_emissive", "kiln_coil_off", "mixer_gauge_glass_emissive", "burner_flame", "burner_firebox_glow", "converter_catalyst_hot", "converter_gas", "transparent", "arc_furnace_lamp_emissive", "electrolyzer_battery_emissive", "filter_press_led_red_emissive", "metal_extractor_led_emissive", "chemical_processor_led_red_emissive"})
+		for(String t : new String[]{"radiation_detector_worn", "portable_counter", "chemical_separator_led_emissive", "chemical_processor_led_emissive", "acheson_leito_grafite_emissive", "acheson_leito_coque_emissive", "acheson_electrode_hot", "reconversion_24_metal_decoration1_steel_scaffolding_open", "reconversion_gauge_lit", "reconversion_10_kiln_coil_glow", "reconversion_led_green", "reconversion_led_amber", "reconversion_led_red", "reconversion_54_balanca_envase", "reconversion_55_niquel_chapa", "red_led_emissive", "yellow_led_emissive", "enrichment_led_green_emissive", "conversion_coil_heat", "common_lamp_red", "common_lamp_orange", "common_lamp_green", "computers/cabo_energia", "computers/cabo_dados", "furnace_heater_active", "furnace_heater_active_emissive", "kiln_coil_glow", "kiln_coil_glow_emissive", "kiln_coil_off", "mixer_gauge_glass_emissive", "burner_flame", "burner_firebox_glow", "converter_catalyst_hot", "converter_gas", "transparent", "arc_furnace_lamp_emissive", "electrolyzer_battery_emissive", "filter_press_led_red_emissive", "metal_extractor_led_emissive", "chemical_processor_led_red_emissive"})
 			event.getMap().registerSprite(new net.minecraft.util.ResourceLocation(ImmersiveAtomic.MODID, "blocks/" + t));
 		for(Fluid f : IAContent.fluids)
 			for(Fluid g : new Fluid[]{f, FluidRegistry.getFluid(f.getName())})

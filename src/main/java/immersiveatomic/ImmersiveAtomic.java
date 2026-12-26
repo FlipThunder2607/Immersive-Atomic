@@ -49,7 +49,10 @@ public class ImmersiveAtomic
 		immersiveatomic.common.IARawMaterials.lateRecipes();
 		// IE builds its Engineer's Manual in its own client postInit, which runs before ours
 		if(event.getSide().isClient())
+		{
 			immersiveatomic.client.ManualEntries.register();
+			immersiveatomic.client.PlayerDetectors.addLayers();
+		}
 	}
 
 	/** Every mod's items and ore names are in by now: check that each of our recipes can be made (RecipeCheck, in the log). */

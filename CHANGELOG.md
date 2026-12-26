@@ -84,6 +84,14 @@ Back up the world first.
   ladder blocks.
 - **Chromite Bricks**, a refractory of chromite dust, sand and clay fired in a furnace, with stairs and a slab; a steel plate
   makes them **Reinforced Chromite Bricks**, with a slab.
+- **Radiation, first part**: the instruments and the dose. For now only the **Test Radiation Source** radiates, a creative block whose interface
+  sets how much; uranium, machines and fuel do not radiate yet. Radiation falls with the square of the distance, and concrete, leaded glass, lead
+  and formed machines stop part of it. The dose builds up in the body and makes the player ill in four steps, from hunger to constant
+  damage; it goes down slowly by itself. A config tab sets it all, or turns it off.
+- **Field Detector**: in the hand it hangs on the chest, with its probe on a cable; three scales, a needle and clicks that turn into a roar
+  when the tube saturates. Placed on a floor or a wall it goes on measuring and gives a redstone signal that follows the needle.
+- **Portable Counter**: only clicks, from anywhere in the inventory or from Baubles' belt slot.
+- **Pocket Dosimeter**: one reading of the dose in the body, through its lens.
 
 ### Changed
 - **Heating apart from the work**: the Distiller, the Hydrofluoric Acid Kiln, the Hydrofluorinator and the Industrial Dryer heat up as soon as they have power,
